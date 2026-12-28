@@ -16,7 +16,7 @@
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
     { "weight": 6, "suppress_pond": true,
       "jigsaw": { "pool": "skyseed:overgrown_well/well", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
-      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 2 } ] } ] },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 2, "height": 2 } ] } ] },
     { "weight": 5, "suppress_pond": true,
       "jigsaw": { "pool": "skyseed:trail_ruins/ruins", "target": "minecraft:bottom", "depth": 1, "pad": 4, "sink": 3 } }
   ],

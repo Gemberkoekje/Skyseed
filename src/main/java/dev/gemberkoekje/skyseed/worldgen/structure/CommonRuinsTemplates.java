@@ -125,47 +125,85 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Roadside Shrine / Cairn</b> (B6) — a wayside shrine gone to ruin, <em>not a box</em>: a worn mossy-cobble
-     * apron with stepped approaches, a lantern-topped altar plinth flanked by lit candles, and four broken stone-brick
-     * columns of <em>uneven, ruined heights</em> (a tall capped one, a snapped one, a stump) that give it an irregular
-     * silhouette. Moss carpets creep over it and cobwebs hang between the pillars; a temple offering-chest sits at the
-     * foot of the altar. All vanilla. Fits the stone themes (Rocky / Ancient). Peaceful — no guardian.
+     * The <b>Roadside Shrine / Cairn</b> (B6) — a wayside shrine gone to ruin, <em>not a box</em>: one stack of old stone
+     * that draws in at every course up to a wall post with a lantern, inside a broken ring of low stones, some of them
+     * toppled. The offering lies at its foot: a temple chest let into the stack, candles, a pot and flowers. The plants
+     * bring their own moss to stand on, because most of its islands are bare stone. All vanilla. Fits the stone themes
+     * (Rocky / Ancient). Peaceful — no guardian. Laid out round its anchor at (0, 0).
      */
     private static Built cairn() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        final BlockState moss = Blocks.MOSS_BLOCK.defaultBlockState();
+        final BlockState carpet = Blocks.MOSS_CARPET.defaultBlockState();
+        final BlockState brickSlab = Blocks.STONE_BRICK_SLAB.defaultBlockState();
+        final BlockState mossySlab = Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState();
+        final BlockState brickPost = Blocks.STONE_BRICK_WALL.defaultBlockState();
 
-        // A rough 3×3 mossy-cobble apron with a stepped-slab approach on each side; corners left as island surface.
-        for (int x = 1; x <= 3; x++) {
-            for (int z = 1; z <= 3; z++) {
-                m.put(new BlockPos(x, 0, z), pavers(x, z));
+        // Worn paving under it, longest on the side you come from.
+        apron(m);
+        put(m, cobble, -2, 0, 0, 0, 0, 2, 0, 0, -3);
+        put(m, mossy, 2, 0, 0, 0, 0, -2);
+        put(m, moss, 1, 0, -2, -2, 0, 1, 2, 0, 2, -2, 0, -2, -2, 0, 2, 2, 0, -1);
+        // The stack: rough stone below, dressed brick above, each course a step in from the one under it.
+        put(m, cobble, 0, 1, 0, 1, 1, 0, -1, 1, 1);
+        put(m, mossy, -1, 1, 0, 0, 1, 1, 1, 1, 1);
+        put(m, stair(Blocks.MOSSY_COBBLESTONE_STAIRS, Direction.EAST, Half.BOTTOM), -2, 1, 0);
+        put(m, stair(Blocks.COBBLESTONE_STAIRS, Direction.WEST, Half.BOTTOM), 2, 1, 0);
+        put(m, stair(Blocks.COBBLESTONE_STAIRS, Direction.NORTH, Half.BOTTOM), 0, 1, 2);
+        put(m, mossySlab, 1, 1, 2, -1, 2, 1);
+        put(m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 0, 2, 0, 0, 4, 0);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.BOTTOM), -1, 2, 0);
+        put(m, stair(Blocks.MOSSY_STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 1, 2, 0);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM), 0, 2, 1);
+        put(m, Blocks.STONE_BRICKS.defaultBlockState(), 0, 3, 0);
+        put(m, brickSlab, -1, 3, 0);
+        put(m, Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState(), 0, 3, 1);
+        put(m, brickPost, 0, 5, 0);
+        put(m, Blocks.LANTERN.defaultBlockState(), 0, 6, 0);
+
+        // The offering at its foot.
+        m.put(new BlockPos(0, 1, -1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        bes.put(new BlockPos(0, 1, -1), StructureParts.lootChest("minecraft:chests/village/village_temple"));
+        put(m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), -1, 1, -1);
+        put(m, litCandle().setValue(BlockStateProperties.CANDLES, 3), -1, 2, -1);
+        put(m, litCandle(), -1, 1, -2);
+        put(m, Blocks.DECORATED_POT.defaultBlockState(), 1, 1, -1);
+        put(m, Blocks.POTTED_AZURE_BLUET.defaultBlockState(), 1, 1, -2);
+
+        // The ring: low stones, open to the north. One of the front pair still has its cap.
+        put(m, brickPost, -2, 1, -3, 3, 1, 1);
+        put(m, Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState(), 2, 1, -3);
+        put(m, brickSlab, -2, 2, -3, 3, 1, -1);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), -3, 1, -1);
+        put(m, mossy, -3, 1, 1);
+        put(m, Blocks.ANDESITE_WALL.defaultBlockState(), -1, 1, 3);
+        put(m, mossySlab, 1, 1, 3);
+        put(m, carpet, -2, 1, 1, 2, 1, 2, -2, 1, -2, 1, 2, 1);
+        put(m, Blocks.FERN.defaultBlockState(), -2, 1, 2);
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), 2, 1, -1);
+
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:mossy_cobblestone");
+        return shifted(new Built(m, bes), 3, 3);
+    }
+
+    /** The 3×3 of old cobble round (0, 0) that the cairn and the well stand on, level with the ground. */
+    private static void apron(Map<BlockPos, BlockState> m) {
+        final BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                m.put(new BlockPos(x, 0, z), mix(x + 3, 0, z + 3, mossy, Blocks.COBBLESTONE.defaultBlockState(), mossy));
             }
         }
-        for (final BlockPos step : new BlockPos[]{
-                new BlockPos(0, 0, 2), new BlockPos(4, 0, 2), new BlockPos(2, 0, 0), new BlockPos(2, 0, 4)}) {
-            m.put(step, Blocks.COBBLESTONE_SLAB.defaultBlockState());
+    }
+
+    /** Put {@code state} at every x, y, z triple in {@code cells}. */
+    private static void put(Map<BlockPos, BlockState> m, BlockState state, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            m.put(new BlockPos(cells[i], cells[i + 1], cells[i + 2]), state);
         }
-        // Four broken columns at the apron corners, deliberately uneven — a tall capped pillar, a snapped one, a stump.
-        column(m, 1, 1, 3);
-        column(m, 3, 3, 3);
-        column(m, 3, 1, 2);
-        column(m, 1, 3, 1);
-        m.put(new BlockPos(1, 4, 1), Blocks.LANTERN.defaultBlockState()); // a lantern crowns the tallest pillar
-        m.put(new BlockPos(3, 2, 2), Blocks.COBWEB.defaultBlockState());   // strung between the snapped columns (clear of the column tops)
-        m.put(new BlockPos(1, 2, 3), Blocks.COBWEB.defaultBlockState());
-
-        // The altar: a mossy plinth, a wall post, a lantern; two lit candles flanking; moss creeping over the apron.
-        m.put(new BlockPos(2, 1, 2), Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
-        m.put(new BlockPos(2, 2, 2), Blocks.STONE_BRICK_WALL.defaultBlockState());
-        m.put(new BlockPos(2, 3, 2), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(1, 1, 2), litCandle());
-        m.put(new BlockPos(3, 1, 2), litCandle());
-        m.put(new BlockPos(2, 1, 3), Blocks.MOSS_CARPET.defaultBlockState());
-        m.put(new BlockPos(2, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-        bes.put(new BlockPos(2, 1, 1), StructureParts.lootChest("minecraft:chests/village/village_temple"));
-
-        StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:mossy_cobblestone");
-        return new Built(m, bes);
     }
 
     /**
@@ -443,62 +481,65 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Overgrown Well</b> (B5) — a mossy old draw-well, <em>not a box</em>: a raised two-course cobble curb
-     * holding a pool of water, roofed by a stripped-log beam and slab canopy on two posts, with a chain winch hanging
-     * down the shaft. Moss creeps over the curb, cobwebs hang from the canopy, and a traveller's chest sits on a worn
-     * cobble step beside it. Self-contained (it brings its own walled water). All vanilla. Fits the damp themes
-     * (Lush / Mushroom); the theme's {@code mobs} pack (a drowned or two) haunts the shaft.
+     * The <b>Overgrown Well</b> (B5) — a mossy old draw-well that the green has taken back, <em>not a box</em>: a raised
+     * two-course cobble curb with one corner down, holding a pool of water, and half a canopy. One post stands and carries
+     * what is left of the beam, with the winch lantern over the shaft; the other has snapped and its part of the roof lies
+     * on the curb and in the grass. Azalea leaves sit on the roof with vines hanging off them. A traveller's chest stands on
+     * a worn cobble step. Self-contained (it brings its own walled water). All vanilla. Fits the damp themes (Lush /
+     * Mushroom); the theme's {@code mobs} pack (a drowned or two, at {@code height} 2) climbs out onto the curb, so the
+     * space over the curb stays open. Laid out round its anchor at (0, 0).
      */
     private static Built overgrownWell() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        // Mossy-cobble apron under the curb + a worn cobble approach step on each side.
-        for (int x = 1; x <= 3; x++) {
-            for (int z = 1; z <= 3; z++) {
-                m.put(new BlockPos(x, 0, z), pavers(x, z));
-            }
-        }
-        for (final BlockPos step : new BlockPos[]{
-                new BlockPos(0, 0, 2), new BlockPos(4, 0, 2), new BlockPos(2, 0, 0), new BlockPos(2, 0, 4)}) {
-            m.put(step, Blocks.COBBLESTONE.defaultBlockState());
-        }
-        // The raised two-course curb, its water pooled inside and walled on every side.
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        final BlockState plank = Blocks.OAK_SLAB.defaultBlockState();
+        final BlockState beam = along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X);
+
+        // Paving with moss round it, a worn cobble step on each side, and the two-course curb round the shaft.
+        apron(m);
+        put(m, cobble, -2, 0, 0, 2, 0, 0, 0, 0, -2, 0, 0, 2);
+        put(m, Blocks.MOSS_BLOCK.defaultBlockState(), -2, 0, -1, -2, 0, 1, -2, 0, 2, -1, 0, 2, 1, 0, -2, 2, 0, -1, -3, 0, 0,
+                2, 0, 2, 1, 0, 2, 1, 0, -3, -3, 0, 2, 3, 0, 1, -2, 0, -2);
         for (int y = 1; y <= 2; y++) {
-            for (int x = 1; x <= 3; x++) {
-                for (int z = 1; z <= 3; z++) {
-                    if (x == 2 && z == 2) {
-                        continue; // the shaft
-                    }
-                    m.put(new BlockPos(x, y, z), (x + z + y) % 3 == 0
-                            ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    m.put(new BlockPos(x, y, z), x == 0 && z == 0 ? Blocks.WATER.defaultBlockState()
+                            : (x + z + y + 4) % 3 == 0 ? mossy : cobble);
                 }
             }
         }
-        m.put(new BlockPos(2, 1, 2), Blocks.WATER.defaultBlockState());
-        m.put(new BlockPos(2, 2, 2), Blocks.WATER.defaultBlockState());
-        // Two posts hold a stripped-log beam + slab canopy; a chain winch hangs down over the water.
-        for (final int px : new int[]{1, 3}) {
-            m.put(new BlockPos(px, 3, 2), Blocks.OAK_FENCE.defaultBlockState());
-            m.put(new BlockPos(px, 4, 2), Blocks.OAK_FENCE.defaultBlockState());
-        }
-        for (int x = 1; x <= 3; x++) {
-            m.put(new BlockPos(x, 5, 2), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-            m.put(new BlockPos(x, 5, 1), Blocks.OAK_SLAB.defaultBlockState());
-            m.put(new BlockPos(x, 5, 3), Blocks.OAK_SLAB.defaultBlockState());
-        }
-        m.put(new BlockPos(2, 4, 2), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true)); // a winch lantern over the shaft
+        put(m, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState(), 1, 2, 1); // the corner that has come down
+        put(m, stair(Blocks.MOSSY_COBBLESTONE_STAIRS, Direction.WEST, Half.BOTTOM), 2, 1, 2);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), 1, 1, 2);
 
-        // Overgrowth, a couple of cobwebs, moss on the approach, and a traveller's chest on the east step.
-        m.put(new BlockPos(1, 3, 1), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(3, 3, 3), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(2, 1, 0), Blocks.MOSS_CARPET.defaultBlockState());
-        m.put(new BlockPos(2, 1, 4), Blocks.MOSS_CARPET.defaultBlockState());
-        m.put(new BlockPos(4, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST)); // back to the well
-        bes.put(new BlockPos(4, 1, 2), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
+        // The canopy: a whole post under half a roof, a snapped one, and the rest of the wood where it fell.
+        put(m, fence, -1, 3, 0, -1, 4, 0, 1, 3, 0);
+        put(m, beam, -1, 5, 0, 0, 5, 0, 2, 1, -2);
+        put(m, plank, -1, 5, -1, 0, 5, -1, -1, 5, 1, 0, 5, 1, 1, 3, -1, 3, 1, -2);
+        put(m, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), 0, 4, 0);
+
+        // The green: leaves on the roof and over its edge, vines off the leaves and up the curb, moss and ferns below.
+        put(m, Blocks.AZALEA_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true),
+                -1, 6, 0, -1, 6, 1, -2, 5, 1, -2, 4, 1, -2, 5, 0);
+        put(m, Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true),
+                -2, 6, 0, 0, 6, 1, -2, 5, -1);
+        put(m, vine(Direction.EAST), -3, 3, 0, -3, 4, 0, -3, 5, 0, -3, 5, 1, -3, 4, 1, -2, 1, 1, -2, 2, 1);
+        put(m, vine(Direction.NORTH), -2, 5, 2, -2, 4, 2, -2, 3, 2, -1, 1, 2, -1, 2, 2);
+        put(m, vine(Direction.WEST), 2, 2, -1, 2, 1, -1);
+        put(m, vine(Direction.SOUTH), 1, 2, -2, -1, 1, -2, -1, 2, -2);
+        put(m, Blocks.MOSS_CARPET.defaultBlockState(), -1, 3, -1, 0, 3, 1, -1, 3, 1, 0, 1, -2, 0, 1, 2, -3, 1, 0, -2, 1, -1);
+        put(m, Blocks.FLOWERING_AZALEA.defaultBlockState(), -2, 1, 2);
+        put(m, Blocks.FERN.defaultBlockState(), 1, 1, -3, 3, 1, 1);
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), -3, 1, 2, -2, 1, -2);
+        m.put(new BlockPos(2, 1, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST)); // back to the well
+        bes.put(new BlockPos(2, 1, 0), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:cobblestone");
-        return new Built(m, bes);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:mossy_cobblestone");
+        return shifted(new Built(m, bes), 3, 3);
     }
 
     /**
@@ -828,26 +869,9 @@ public final class CommonRuinsTemplates {
         m.put(feet.relative(inward), pillow.defaultBlockState());
     }
 
-    /** A broken stone-brick column of {@code height} rising from the apron at {@code (x, z)}: plain shaft, a weathered
-     *  (cracked/mossy) broken top. */
-    private static void column(Map<BlockPos, BlockState> m, int x, int z, int height) {
-        for (int y = 1; y <= height; y++) {
-            m.put(new BlockPos(x, y, z), y == height ? weatheredBrick(x + y, z) : Blocks.STONE_BRICKS.defaultBlockState());
-        }
-    }
-
     /** A lit candle (a single taper) for a shrine. */
     private static BlockState litCandle() {
         return Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true);
-    }
-
-    /** A deterministic mossy-cobble / cobble paver mix for a worn apron. */
-    private static BlockState pavers(int a, int b) {
-        return switch (Math.floorMod(a * 7 + b * 5, 3)) {
-            case 0 -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
-            case 1 -> Blocks.COBBLESTONE_SLAB.defaultBlockState();
-            default -> Blocks.COBBLESTONE.defaultBlockState();
-        };
     }
 
     /** A deterministic weathered stone-brick mix (plain / mossy / cracked) for a ruined look. */
