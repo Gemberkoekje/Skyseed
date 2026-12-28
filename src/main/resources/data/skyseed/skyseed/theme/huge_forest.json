@@ -1148,7 +1148,7 @@
     { "weight": 6, "_comment": "VARIETYSTRUCTUREPLAN Phase-4 tuning — mirror the base-tier small commons onto the huge tier (it was rare-heavy at ~33% common; this rebalances toward 50/35/15 and dilutes the woodland-mansion flagship further).",
       "jigsaw": { "pool": "skyseed:hunters_blind/blind", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
-    { "weight": 6, "jigsaw": { "pool": "skyseed:graveyard/plot", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+    { "weight": 6, "jigsaw": { "pool": "skyseed:graveyard/plot", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 } ] } ] },
     { "weight": 3, "requires": ["farmersdelight"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
       "jigsaw": { "pool": "skyseed:cook_homestead/homestead", "target": "minecraft:bottom", "depth": 1, "pad": 5 } },

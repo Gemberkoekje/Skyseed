@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -353,7 +354,8 @@ public final class TrialChamberTemplates {
     /**
      * A 7×7 chamber: a connector + 3-tall doorway on the −Z wall (faces the parent after the jigsaw rotates it in), a
      * trial spawner ({@code mob}, or none for a treasure room), {@code vaults} vault(s) along the back wall, a
-     * copper-bulb lamp and a crown cornice — the aged-copper vanilla look.
+     * copper-bulb lamp and a crown cornice — the aged-copper vanilla look. On top of that shell every mob gets a room of
+     * its own; what is added stays clear of the spawner, the vaults and the way in, and inside the 7×7.
      */
     private static Built room(String mob, int vaults) {
         final Map<BlockPos, BlockState> m = new HashMap<>();
@@ -386,7 +388,150 @@ public final class TrialChamberTemplates {
         ceilingLamp(m, mid, ceil, mid);
         crownCornice(m, 1, max - 1, ceil - 1, java.util.Set.of());
         greeble(m, bes, 1, max - 1, ceil);
+        switch (mob == null ? "" : mob) {
+            case "minecraft:zombie" -> crypt(m);
+            case "minecraft:skeleton" -> shootingRange(m);
+            case "minecraft:spider" -> nest(m);
+            case "minecraft:breeze" -> windRoom(m);
+            default -> treasury(m, bes);
+        }
         return new Built(m, bes);
+    }
+
+    /** Zombies: a grave along each side wall. One still has its lid; the other stands open, its lids against the wall. */
+    private static void crypt(Map<BlockPos, BlockState> m) {
+        final BlockState lid = Blocks.DARK_OAK_TRAPDOOR.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST).setValue(BlockStateProperties.OPEN, true);
+        for (final int x : new int[]{1, 5}) { // the head of the west grave is the greeble's suspicious gravel
+            m.put(new BlockPos(x, 1, 1), Blocks.CHISELED_TUFF_BRICKS.defaultBlockState());
+            m.put(new BlockPos(x, 0, 3), Blocks.COARSE_DIRT.defaultBlockState());
+        }
+        m.put(new BlockPos(1, 2, 1), Blocks.TUFF_BRICK_SLAB.defaultBlockState());
+        m.put(new BlockPos(1, 1, 3), Blocks.POLISHED_TUFF_SLAB.defaultBlockState());
+        m.put(new BlockPos(5, 2, 1), Blocks.ZOMBIE_HEAD.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 8));
+        m.put(new BlockPos(5, 0, 2), Blocks.ROOTED_DIRT.defaultBlockState());
+        m.put(new BlockPos(5, 1, 2), lid);
+        m.put(new BlockPos(5, 1, 3), lid);
+        m.put(new BlockPos(2, 0, 1), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        m.put(new BlockPos(4, 0, 1), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        m.put(new BlockPos(3, 1, 5), CANDLE_LIT.setValue(BlockStateProperties.CANDLES, 3));
+    }
+
+    /** Skeletons: a shooting range, with bone pillars in the corners and a target on three walls. */
+    private static void shootingRange(Map<BlockPos, BlockState> m) {
+        final BlockState ring = Blocks.RED_TERRACOTTA.defaultBlockState();
+        for (final int x : new int[]{1, 5}) {
+            for (final int z : new int[]{1, 5}) {
+                fill(m, x, x, 1, 4, z, z, Blocks.BONE_BLOCK.defaultBlockState());
+            }
+        }
+        for (final int[] wall : new int[][]{{0, 3}, {6, 3}, {3, 6}}) {
+            final int across = wall[1] == 6 ? 1 : 0; // the back wall runs along x, the side walls along z
+            for (int off = -1; off <= 1; off++) {
+                m.put(new BlockPos(wall[0] + off * across, 3, wall[1] + off * (1 - across)), ring);
+                m.put(new BlockPos(wall[0], 3 + off, wall[1]), ring);
+            }
+            m.put(new BlockPos(wall[0], 3, wall[1]), Blocks.TARGET.defaultBlockState());
+        }
+        m.put(new BlockPos(3, 1, 5), along(Blocks.HAY_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(3, 2, 5), Blocks.SKELETON_SKULL.defaultBlockState()); // rotation 0 looks north, at the door
+    }
+
+    /** Spiders: a nest. Webs in every corner, moss and vines, and two cocoons hanging from the ceiling. */
+    private static void nest(Map<BlockPos, BlockState> m) {
+        for (final int[] w : new int[][]{{1, 4, 1}, {5, 4, 1}, {1, 3, 1}, {5, 3, 1}, {2, 4, 1}, {5, 4, 2}, {1, 4, 3}, {1, 4, 5},
+                {4, 4, 5}, {5, 4, 5}, {5, 3, 5}, {1, 1, 1}, {1, 1, 5}, {5, 1, 5}, {2, 3, 2}}) {
+            m.put(new BlockPos(w[0], w[1], w[2]), COBWEB);
+        }
+        for (final int c : new int[]{2, 4}) {
+            m.put(new BlockPos(c, 5, c), CHAIN);
+            m.put(new BlockPos(c, 4, c), Blocks.WHITE_WOOL.defaultBlockState());
+        }
+        for (final int[] f : new int[][]{{2, 1}, {1, 3}, {4, 1}, {5, 3}, {2, 4}, {4, 5}}) {
+            m.put(new BlockPos(f[0], 0, f[1]), MOSS);
+        }
+        for (final int[] f : new int[][]{{1, 2}, {5, 3}, {4, 1}}) {
+            m.put(new BlockPos(f[0], 1, f[1]), Blocks.MOSS_CARPET.defaultBlockState());
+        }
+        fill(m, 1, 1, 2, 3, 2, 2, vine(Direction.WEST));
+        fill(m, 5, 5, 2, 3, 3, 3, vine(Direction.EAST));
+    }
+
+    /** The breeze: open grates under and over the spawner, louvres on the side walls, and loose chains to rattle. */
+    private static void windRoom(Map<BlockPos, BlockState> m) {
+        for (int x = 2; x <= 4; x++) {
+            for (int z = 2; z <= 4; z++) {
+                if (x != 3 || z != 3) {
+                    m.put(new BlockPos(x, 0, z), Blocks.WAXED_OXIDIZED_COPPER_GRATE.defaultBlockState());
+                    m.put(new BlockPos(x, 6, z), Blocks.WAXED_OXIDIZED_COPPER_GRATE.defaultBlockState());
+                }
+                if (x != 3 && z != 3) {
+                    fill(m, x, x, x == z ? 5 : 4, 5, z, z, CHAIN);
+                }
+            }
+        }
+        for (int z = 2; z <= 4; z++) {
+            for (final int x : new int[]{1, 5}) {
+                final Direction in = x == 1 ? Direction.EAST : Direction.WEST;
+                m.put(new BlockPos(x, 2, z), louvre(Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR, in));
+                m.put(new BlockPos(x, 3, z), louvre(Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR, in));
+            }
+        }
+        for (final int x : new int[]{1, 5}) {
+            m.put(new BlockPos(x, 1, 1), Blocks.TUFF_BRICK_WALL.defaultBlockState());
+            m.put(new BlockPos(x, 2, 1), Blocks.LIGHTNING_ROD.defaultBlockState());
+        }
+    }
+
+    /** A trapdoor standing open flat against the wall behind it, facing {@code in}to the room. */
+    private static BlockState louvre(Block trapdoor, Direction in) {
+        return trapdoor.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, in).setValue(BlockStateProperties.OPEN, true);
+    }
+
+    /** No mob: a treasury. The two vaults stand in a copper arcade, and a carpet runs up to them between pots on plinths. */
+    private static void treasury(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
+        for (final int x : new int[]{1, 3, 5}) {
+            fill(m, x, x, 1, 3, 5, 5, Blocks.WAXED_CUT_COPPER.defaultBlockState());
+            m.put(new BlockPos(x, 4, 5), Blocks.WAXED_OXIDIZED_CHISELED_COPPER.defaultBlockState());
+        }
+        m.put(new BlockPos(3, 3, 5), COPPER_BULB_LIT);
+        for (final int x : new int[]{1, 5}) {
+            for (final int z : new int[]{1, 3}) {
+                m.put(new BlockPos(x, 1, z), Blocks.CHISELED_TUFF_BRICKS.defaultBlockState());
+                m.put(new BlockPos(x, 2, z), DECORATED_POT);
+                bes.put(new BlockPos(x, 2, z), potBE());
+            }
+        }
+        m.put(new BlockPos(1, 1, 4), CANDLE_LIT.setValue(BlockStateProperties.CANDLES, 3));
+        fill(m, 3, 3, 1, 1, 1, 4, Blocks.CYAN_CARPET.defaultBlockState());
+        fill(m, 2, 4, 1, 1, 4, 4, Blocks.CYAN_CARPET.defaultBlockState());
+    }
+
+    /** The end room: the ominous vault as an altar, on a step between two pillars under a lit copper cross. */
+    private static void altar(Map<BlockPos, BlockState> m) {
+        final BlockState chiseled = Blocks.CHISELED_TUFF_BRICKS.defaultBlockState();
+        final BlockState copper = Blocks.WAXED_OXIDIZED_CHISELED_COPPER.defaultBlockState();
+        for (final int x : new int[]{1, 5}) {
+            fill(m, x, x, 1, 4, 5, 5, chiseled);
+            fill(m, x, x, 2, 3, 5, 5, Blocks.POLISHED_TUFF.defaultBlockState());
+            m.put(new BlockPos(x, 1, 3), Blocks.TUFF_BRICK_WALL.defaultBlockState());
+            m.put(new BlockPos(x, 2, 3), Blocks.SOUL_LANTERN.defaultBlockState());
+        }
+        m.put(new BlockPos(2, 1, 5), stair(Blocks.TUFF_BRICK_STAIRS, Direction.EAST, Half.BOTTOM));
+        m.put(new BlockPos(4, 1, 5), stair(Blocks.TUFF_BRICK_STAIRS, Direction.WEST, Half.BOTTOM));
+        m.put(new BlockPos(3, 1, 4), Blocks.TUFF_BRICK_SLAB.defaultBlockState());
+        fill(m, 2, 4, 2, 4, 6, 6, chiseled);
+        fill(m, 2, 4, 3, 3, 6, 6, Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState());
+        fill(m, 3, 3, 2, 4, 6, 6, Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState());
+        m.put(new BlockPos(3, 3, 6), copper);
+        m.put(new BlockPos(2, 4, 6), COPPER_BULB_LIT);
+        m.put(new BlockPos(4, 4, 6), COPPER_BULB_LIT);
+        for (final int[] f : new int[][]{{2, 2}, {4, 2}, {2, 4}, {4, 4}}) { // a ring let into the floor round the spawner
+            m.put(new BlockPos(f[0], 0, f[1]), copper);
+        }
+        for (final int[] f : new int[][]{{3, 2}, {2, 3}, {4, 3}}) {
+            m.put(new BlockPos(f[0], 0, f[1]), chiseled);
+        }
     }
 
     /**
@@ -661,6 +806,7 @@ public final class TrialChamberTemplates {
         ceilingLamp(m, mid, ceil, mid);
         crownCornice(m, 1, max - 1, ceil - 1, java.util.Set.of());
         greeble(m, bes, 1, max - 1, ceil);
+        altar(m);
         return new Built(m, bes);
     }
 
