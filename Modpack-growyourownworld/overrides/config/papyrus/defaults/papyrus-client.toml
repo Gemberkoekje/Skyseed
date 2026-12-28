@@ -1,0 +1,24 @@
+# The defaults Papyrus last wrote 'papyrus-client.toml' with.
+# Used to tell values left at their default from changed ones; don't edit this file.
+
+watchFiles = true
+
+[screen]
+    pauseMenuButton = true
+
+    pauseMenuButtonPosition = "next_to_mods"
+
+    showOtherMods = true
+
+    exitMessage = true
+
+    animations = "on"
+
+    menuIntegrations = true
+
+    [screen.colours]
+        accent = "#45C4A0"
+
+        background = "#1A2033"
+
+        colouredIcons = true

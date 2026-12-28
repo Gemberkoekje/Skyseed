@@ -306,6 +306,8 @@
 		"Enable Lava Interaction" = true
 		"Allow Opening Shulker Boxes" = true
 		"Allow Rotating Bundles" = true
+		#Set this to true to use left clicks instead of right clicks for all Expanded Item Interactions. Some JEI hints may be incorrect if this is enabled
+		"Invert Clicks" = false
 
 	[management.hotbar_changer]
 		"Animation Time" = 7.0
@@ -342,6 +344,9 @@
 	"Slime In A Bucket" = true
 	"Torch Arrow" = true
 	Trowel = true
+
+	[tools.abacus]
+		"Max Counting Range" = 48
 
 		[tools.abacus.highlight_color]
 			A = 0.4
@@ -627,6 +632,11 @@
 		"Regular Hoe Radius" = 2
 		#Allowed values: [1,5]
 		"High Tier Hoe Radius" = 3
+		#This feature disables itself if any of the following mods are loaded:
+		# - rightclickharvest
+		#This is done to prevent content overlap.
+		#You can turn this on to force the feature to be loaded even if the above mods are also loaded.
+		"Ignore Anti Overlap" = false
 
 	[tweaks.improved_sponges]
 		#The maximum number of water tiles that a sponge can soak up. Vanilla default is 64.
@@ -640,6 +650,8 @@
 	[tweaks.lock_rotation]
 		#When true, lock rotation indicator in the same style as crosshair
 		"Render Like Cross Hair" = true
+		#When true, the keybind for rotation lock will be displayed next to the indicator
+		"Show Keybind" = true
 
 	[tweaks.map_washing]
 		#This feature disables itself if any of the following mods are loaded:
@@ -672,6 +684,10 @@
 		"Pettable Denylist" = ["minecraft:ender_dragon", "minecraft:wither", "minecraft:armor_stand"]
 		#Even if `petAllMobs` is not set, these mobs can be pet
 		"Pettable Allowlist" = []
+		#Minimum distance to mob to allow petting, set to -1 to disable this limit.
+		"Min Pet Distance" = -1.0
+		#Maximum distance to mob to allow petting, set to -1 to disable this limit.
+		"Max Pet Distance" = -1.0
 
 	[tweaks.pig_litters]
 		#Allowed values: [1,)
@@ -721,6 +737,11 @@
 		#Which blocks should right click harvesting simulate a click on instead of breaking?
 		#This is for blocks like sweet berry bushes, which have right click harvesting built in.
 		"Right Clickable Blocks" = ["minecraft:sweet_berry_bush", "minecraft:cave_vines"]
+		#This feature disables itself if any of the following mods are loaded:
+		# - rightclickharvest
+		#This is done to prevent content overlap.
+		#You can turn this on to force the feature to be loaded even if the above mods are also loaded.
+		"Ignore Anti Overlap" = false
 
 	[tweaks.slabs_to_blocks]
 		#Slabs that should NOT be convertible back into full-blocks
@@ -802,11 +823,15 @@
 		#This is done to prevent content overlap.
 		#You can turn this on to force the feature to be loaded even if the above mods are also loaded.
 		"Ignore Anti Overlap" = false
+		#If true, the oak log in the vanilla azalea tree ConfiguredFeature will be replaced with Quark's azalea log. Disabling this makes Azalea unobtainable
+		"Replace Azalea Tree Log" = true
 
 	[world.big_stone_clusters]
 		#Blocks that stone clusters can replace. If you want to make it so it only replaces in one dimension,
 		#do "block|dimension", as we do for netherrack and end stone by default.
 		"Blocks To Replace" = ["minecraft:stone", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:netherrack|minecraft:the_nether", "minecraft:end_stone|minecraft:the_end", "quark:limestone", "quark:jasper", "quark:slate"]
+		#If true, generate hints for JEI based on the config that shows all possible biomes. These may not be 100% accurate if you have unusual configs
+		"Generate Hints" = true
 
 		[world.big_stone_clusters.calcite]
 			Enabled = true
@@ -957,6 +982,8 @@
 	#(Trumpet Trees)
 	[world.blossom_trees]
 		"Drop Leaf Particles" = true
+		#If true, generate hints for JEI based on the config that shows all possible biomes. These may not be 100% accurate if you have unusual configs
+		"Generate Hints" = true
 
 		[world.blossom_trees.blue]
 			Rarity = 200
@@ -1178,6 +1205,10 @@
 		#Should a chunk have spikes, how many would the generator try to place
 		"Tries Per Chunk" = 4
 		"Big Spike Spawners" = true
+		#How many blocks deep do the spikes go into the ground
+		"Spike Depth" = 5
+		#The chance for any given Obsidian block in the spike to be Crying Obsidian (1 is 100%, 0 is 0%)
+		"Crying Obsidian Chance" = 0.05
 
 		[world.nether_obsidian_spikes.dimensions]
 			"Is Blacklist" = false
@@ -2009,3 +2040,5 @@
 		"Destroy Lost Items" = false
 		#Set this to false to only allow the owner of a totem to collect its items rather than any player
 		"Allow Anyone To Collect" = true
+		#Set this to true to make the totem drop everything when punched once
+		"Drop All Items On Hit" = false

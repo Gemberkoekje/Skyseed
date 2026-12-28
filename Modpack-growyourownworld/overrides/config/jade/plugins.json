@@ -68,6 +68,9 @@
   "immersiveengineering": {
     "multiblock_icon": true
   },
+  "quark": {
+    "oretoise_eating_cooldown": true
+  },
   "jade": {
     "coordinates.rel": false,
     "registry_name.special": false,
