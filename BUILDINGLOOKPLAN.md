@@ -295,6 +295,9 @@ in [OutpostTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/struc
   show the old door.
 - A pillager needs block light 8 or less where it appears. `outpostSpawnerHasADarkRoom` measures the watch room.
 - Everything keeps its pad and its loot. The outpost's second chest moved from beside the spawner to a corner.
+- **A wall is a one-way door for a mob that stands on something.** In the desert hamlet of batch 14 a villager climbed onto the
+  trough's post and over the wall behind it, and could not get back to its bed. Where the hedge is a wall, the row behind the
+  trough is now a low block (`VillageLots.hamletGreen`). `a_villager_comes_back_from_behind_the_green` walks it in every style.
 
 ## The verdict
 
