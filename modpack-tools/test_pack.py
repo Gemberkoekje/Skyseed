@@ -329,6 +329,51 @@ class PackTest(unittest.TestCase):
         self.run_pack('notes', '--version', '1.1.0')
         self.assertEqual(self.output, '### Mods\n\n- Added cogs\n')
 
+    def test_notes_start_with_the_flagship_mod(self):
+        settings = json.loads((self.folder / 'pack.json').read_bytes())
+        settings['flagship'] = {'name': 'Cogs', 'project': 102, 'mod': 'cogs', 'changelog': 'COGS.md', 'link': 'https://example.invalid/v{version}'}
+        self.write(self.folder / 'pack.json', json.dumps(settings))
+        self.write(self.root / 'COGS.md', """# Cogs
+## [Unreleased]
+### Added
+- **Not in any pack yet.** Later.
+## [0.10.0] - 2026-03-03
+### Fixed
+- **Cogs no longer
+  jam (→ [PLAN](PLAN.md) T1).** A long story.
+- **`/cogs` works.** Yes.
+- **`teeth` field.** For datapacks.
+- **Gametests for the above.** On both.
+### Added
+- No bold start here. More text.
+## [0.9.0] - 2026-02-02
+### Fixed
+- **Cogs turn:**
+  - left
+  - right
+## [0.8.0] - 2026-01-01
+### Added
+- **Cogs.** The first ones.
+""")
+        self.install('cogs', jar('cogs', '1.21.1_0.8.0'))
+        self.assertEqual(self.addons[-1]['addonID'], 102)
+        self.run_pack('sync')
+        self.run_pack('notes', '--version', '1.0.0')        # the first pack: only the version it has
+        self.assertEqual(self.output, '## Cogs 0.8.0\n\n### Added\n\n- Cogs.\n\n'
+                                      '[Everything about these changes](https://example.invalid/v0.8.0)\n\n## The modpack\n\nFirst **one**.\n')
+        self.commit('test-v1.0.0')
+        self.install('cogs', jar('cogs', '1.21.1_0.10.0'))
+        self.install('axles', jar('axles'))
+        self.run_pack('sync')
+        self.run_pack('notes', '--version', '1.1.0')        # skipped 0.9.0, so tells about that too
+        self.assertEqual(self.output, '## Cogs 0.10.0\n\n### Added\n\n- No bold start here.\n\n### Fixed\n\n'
+                                      '- Cogs no longer jam.\n- `/cogs` works.\n- Cogs turn.\n\n'
+                                      '[Everything about these changes](https://example.invalid/v0.10.0)\n\n'
+                                      '## The modpack\n\n### Mods\n\n- Added axles\n')
+        self.write(self.root / 'COGS.md', '# Cogs')         # nothing to say about it: then it is a mod like the others
+        self.run_pack('notes', '--version', '1.1.0')
+        self.assertIn('- Updated cogs: cogs-', self.output)
+
     def publish(self, answers, version='1.0.0-beta.1', token='secret-token'):
         """Uploads to a server on this PC that gives these answers. Returns the uploads it received."""
         received = []

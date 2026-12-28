@@ -1,7 +1,8 @@
 # Changelog — Skyseed: Grow your own world
 
 What players see on CurseForge. Each heading is a pack version; the pack follows Skyseed's version number.
-`modpack-tools/pack.py` adds the list of changed mods to every version after the first one below.
+Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
+changed mods below it from the second version on.
 
 ## [0.231.0]
 
@@ -18,7 +19,6 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 - The two Kinetic Acceptor quests, because that mod is no longer in the pack.
 
 ### Mods
-- **Skyseed 0.231.0.**
 - Added Better Advanced Tooltips, and the libraries Advanced Core Info and MezzConfig.
 - Updated 86 other mods and packs, including Applied Energistics 2, Artifacts, Farmer's Delight, Iron's Spells 'n
   Spellbooks, Mystical Agriculture, Oh The Biomes We've Gone, Quark, Relics, Sophisticated Storage, Waystones and the

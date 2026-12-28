@@ -4,6 +4,13 @@
   "curseforgeProject": 1601299,
   "tagPrefix": "growyourownworld-v",
   "recommendedRam": 8192,
+  "flagship": {
+    "name": "Skyseed",
+    "project": 1583029,
+    "mod": "skyseed",
+    "changelog": "CHANGELOG_1.21.1.md",
+    "link": "https://github.com/Gemberkoekje/Skyseed/blob/v{version}/CHANGELOG_1.21.1.md"
+  },
   "madeCompatible": [
     { "mod": "iris", "with": "embeddium", "by": "monocle" }
   ]

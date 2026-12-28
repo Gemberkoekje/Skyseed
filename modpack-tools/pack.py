@@ -41,6 +41,10 @@ HOME_PATH = re.compile(r'[A-Za-z]:[\\/]+Users[\\/]|/(?:home|Users)/\w')
 SAVED_AT = re.compile(rb'^#\w{3} \w{3} \d\d \d\d:\d\d:\d\d \S+ \d{4}\n', re.M)    # Java dates a .properties file on every save
 VERSION = re.compile(r'\d+(?:\.\d+)+(?:-(alpha|beta)(?:\.\d+)?)?')
 
+# Headlines about developer matters: these words, or a name in `code` that isn't a /command.
+NOT_FOR_PLAYERS = re.compile(r'(?i:gametest|golden master|code.review|documentation|refactor|diagnostic|\bdebug\b)|\bCI\b|`[^/`][^`]*`')
+PLAN_REFERENCE = re.compile(r'\s*\((?=[^()]*→)(?:[^()]|\([^()]*\))*\)')      # (→ [SIGNOFFPLAN](SIGNOFFPLAN.md) T1)
+
 
 class PackError(Exception):
     """A problem the user has to solve; shown without a stack trace."""
@@ -418,8 +422,9 @@ def mod_list(files):
     return '\n'.join(sections)
 
 
-def mod_changes(old, new):
-    before, after = ({f['project']: f for f in lock['files']} for lock in (old, new))
+def mod_changes(old, new, told=0):
+    """One line per changed mod, except the project that was already told about."""
+    before, after = ({f['project']: f for f in lock['files'] if f['project'] != told} for lock in (old, new))
     out = [f'Added {f["name"]}' for p, f in after.items() if p not in before]
     out += [f'Removed {f["name"]}' for p, f in before.items() if p not in after]
     out += [f'Updated {f["name"]}: {before[p]["file"]} → {f["file"]}' for p, f in after.items()
@@ -429,28 +434,71 @@ def mod_changes(old, new):
     return out
 
 
+def changelog(path):
+    """{version: text} for a changelog with a "## [version]" heading per version."""
+    text = (content(path) or b'').decode('utf-8')
+    return {v: body.strip() for v, body in re.findall(r'^## \[([^\]\n]+)\][^\n]*\n(.*?)(?=^## \[|\Z)', text, re.M | re.S)}
+
+
+def flagship_changes(pack, old, new):
+    """What changed in the mod this pack is built around: the headline of every change in its changelog.
+
+    Covers every version after the one in the old lock, so also those that no pack ever had.
+    """
+    flagship = pack.settings.get('flagship')
+    if not flagship:
+        return ''
+
+    def version_in(lock):
+        file = next((f for f in lock['files'] if f['project'] == flagship['project']), None)
+        return file['mods'][flagship['mod']].rpartition('_')[2] if file else ''     # 1.21.1_0.231.0 -> 0.231.0
+
+    now, before = version_in(new), version_in(old) if old else ''
+    changes = {}
+    for version, text in changelog(ROOT / flagship['changelog']).items():
+        if not now or not VERSION.fullmatch(version) or jars.compare(version, now) > 0:
+            continue
+        if version != now if not before else jars.compare(version, before) <= 0:     # a first pack tells about one version
+            continue
+        for heading, body in re.findall(r'^### ([^\n]+)\n(.*?)(?=^### |\Z)', text, re.M | re.S):
+            for item in re.findall(r'^- (.+?)(?=^- |\Z)', body, re.M | re.S):
+                bold = re.match(r'\*\*(.+?)\*\*', item, re.S)
+                line = ' '.join((bold[1] if bold else re.split(r'(?<=\.)\s', item)[0]).split())
+                line = PLAN_REFERENCE.sub('', line).rstrip('.:')
+                if not NOT_FOR_PLAYERS.search(line):
+                    changes.setdefault(heading.strip(), []).append(f'- {line}.')
+    if not changes:
+        return ''
+    order = ['Added', 'Changed', 'Fixed', 'Removed']
+    parts = [f'### {h}\n\n' + '\n'.join(changes[h]) for h in sorted(changes, key=lambda h: (order + [h]).index(h))]
+    link = flagship['link'].replace('{version}', now)
+    return f'## {flagship["name"]} {now}\n\n' + '\n\n'.join(parts) + f'\n\n[Everything about these changes]({link})'
+
+
 def notes(pack, version):
-    """The version's section of CHANGELOG.md, then what changed in the mod list since the last released version."""
+    """What to tell players: the flagship mod's changes, the version's section of CHANGELOG.md, and the changed mods."""
     release_type(version)
-    text = (content(pack.dir / 'CHANGELOG.md') or b'').decode('utf-8')
     plain = version.partition('-')[0]           # a beta uses the notes of the version it leads to
-    section = next((m[1].strip() for v in (version, plain)
-                    if (m := re.search(rf'^## \[{re.escape(v)}\][^\n]*\n(.*?)(?=^## \[|\Z)', text, re.M | re.S))), '')
+    written = changelog(pack.dir / 'CHANGELOG.md')
+    section = written.get(version) or written.get(plain, '')
     prefix, earlier = pack.settings['tagPrefix'], []
     for tag in git('tag', '--list', f'{prefix}*').split():
         other = VERSION.fullmatch(tag[len(prefix):])
         # A release tells what changed since the last release, not since its own betas.
         if other and jars.compare(other[0], version) < 0 and not (other[1] and release_type(version) == 'release'):
             earlier.append(other[0])
-    changes = []
+    new, old = pack.lock(), None
     if earlier:
         last = max(earlier, key=cmp_to_key(jars.compare))
-        changes = mod_changes(json.loads(git('show', f'{prefix}{last}:{pack.name}/pack.lock.json')), pack.lock())
-    if changes:
-        section += '\n\n### Mods\n\n' + '\n'.join(f'- {c}' for c in changes)
-    if not section.strip():
+        old = json.loads(git('show', f'{prefix}{last}:{pack.name}/pack.lock.json'))
+    top = flagship_changes(pack, old, new)
+    changes = mod_changes(old, new, pack.settings['flagship']['project'] if top else 0) if old else []
+    mods = '### Mods\n\n' + '\n'.join(f'- {c}' for c in changes) if changes else ''
+    heading = '## The modpack' if top and (section or mods) else ''
+    text = '\n\n'.join(part for part in (top, heading, section, mods) if part)
+    if not text:
         raise PackError(f'nothing to tell players: add "## [{plain}]" to {pack.name}/CHANGELOG.md')
-    return section.strip() + '\n'
+    return text + '\n'
 
 
 def publish(pack, version, archive, changelog, api=CURSEFORGE, pause=10):
