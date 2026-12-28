@@ -16,7 +16,12 @@ _To understand this, start by reading `pack.py` (the commands), then `../.github
    ```
 
    The first time, add `--profile "<profile folder>"`. It is remembered in this PC's git config.
-3. Describe the changes in the pack's `CHANGELOG.md` under `## [<version>]`. The list of changed mods is added by itself.
+3. Describe what changed in the pack itself in its `CHANGELOG.md`, under `## [<version>]`. Skyseed's own changes and the
+   list of changed mods are added by themselves. To see the whole text:
+
+   ```powershell
+   python modpack-tools/pack.py notes --version 0.231.0
+   ```
 4. Commit, open a pull request and merge it. GitHub repeats the checks and keeps a trial zip on the run's page.
 5. Tag the merged commit on `main` and push the tag. GitHub builds the zip and uploads it to CurseForge:
 
@@ -73,12 +78,16 @@ Not checked: whether the game starts. Only step 1 shows that.
 | `jars.py` | reads mod jars, compares versions, checks dependencies |
 | `questcheck.py`, `snbt.py` | the quest check, and the parser for the quest files |
 | `test_pack.py` | tests: `python -m unittest discover -s modpack-tools` |
-| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, and conflicts that another mod solves |
+| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, and conflicts that another mod solves |
 | `<pack>/pack.lock.json` | written by `sync`: the exact mods, how each settings file looked, the quest check's result |
 | `<pack>/mods.txt` | written by `sync`: the list of files, for people |
 
 ## Good to know
 
+- Skyseed's part of the changelog is the bold first sentence of every change in `CHANGELOG_1.21.1.md`, for all versions
+  since the previous pack. So write that sentence for players. Sentences about tests, documentation, debugging and other
+  developer matters are left out, and so is every sentence with a name in `code` that isn't a `/command`
+  (`NOT_FOR_PLAYERS` in `pack.py`).
 - The zip holds what git tracks under `overrides/`. To keep a generated file out of the pack, add it to `.gitignore`.
 - KubeJS keeps a private login token in `kubejs/config/web_server.json`. It is ignored and must stay that way. An export
   made with the CurseForge app does include it.
