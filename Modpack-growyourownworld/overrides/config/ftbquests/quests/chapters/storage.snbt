@@ -383,26 +383,5 @@
 			x: 7.5d
 			y: 4.5d
 		}
-		{
-			dependencies: ["5C0000000000B414"]
-			id: "5C0000000000B419"
-			optional: true
-			rewards: [{
-				count: 6
-				id: "5C0000000000D419"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C419"
-				item: { count: 1, id: "create_ae_generator:kinetic_acceptor" }
-				type: "item"
-			}]
-			x: 10.5d
-			y: 4.5d
-		}
 	]
 }
