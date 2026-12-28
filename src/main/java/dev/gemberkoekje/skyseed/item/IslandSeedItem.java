@@ -3,6 +3,7 @@ package dev.gemberkoekje.skyseed.item;
 import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
 import dev.gemberkoekje.skyseed.network.ThrowSeedPayload;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 //? if >=26.1.2 {
 /*import net.minecraft.world.InteractionResult;*/
@@ -12,6 +13,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Players;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 //? if >=26.1.2 {
@@ -99,16 +101,33 @@ public class IslandSeedItem extends Item {
     //? if >=26.1.2 {
     /*@Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (refuse(level, player)) {
+            return InteractionResult.FAIL;
+        }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }*/
     //?} else {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (refuse(level, player)) {
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
+        }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
     //?}
+
+    /** Growing an island is building, so it's not for adventure mode. (A spectator never gets as far as using an item.) */
+    private static boolean refuse(Level level, Player player) {
+        if (player.mayBuild()) {
+            return false;
+        }
+        if (!level.isClientSide()) {
+            Players.actionBar(player, Component.translatable("skyseed.throw.not_allowed"));
+        }
+        return true;
+    }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {

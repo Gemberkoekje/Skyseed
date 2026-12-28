@@ -51,13 +51,29 @@ public final class Jigsaw {
      */
     public static void placeSinglePiece(ServerLevel level, Holder<StructureTemplatePool> pool, BlockPos origin,
                                         Rotation rotation) {
-        final ChunkGenerator generator = level.getChunkSource().getGenerator();
-        final StructureTemplateManager templates = level.getStructureManager();
-        final StructureManager structureManager = level.structureManager();
         final RandomSource random = RandomSource.create(level.getSeed() ^ origin.asLong());
+        final PoolElementStructurePiece piece = singlePiece(level, pool, origin, rotation, random);
+        if (piece != null) {
+            piece.place(level, level.structureManager(), level.getChunkSource().getGenerator(), random,
+                    BoundingBox.infinite(), origin, false);
+        }
+    }
+
+    /** The box {@link #placeSinglePiece} would build in with these arguments; no box for an empty pool. */
+    public static List<BoundingBox> singlePieceBoxes(ServerLevel level, Holder<StructureTemplatePool> pool,
+                                                     BlockPos origin, Rotation rotation) {
+        final PoolElementStructurePiece piece = singlePiece(level, pool, origin, rotation,
+                RandomSource.create(level.getSeed() ^ origin.asLong()));
+        return piece == null ? List.of() : List.of(piece.getBoundingBox());
+    }
+
+    /** The piece {@link #placeSinglePiece} stamps, already in its place; null for an empty pool. */
+    private static PoolElementStructurePiece singlePiece(ServerLevel level, Holder<StructureTemplatePool> pool,
+                                                         BlockPos origin, Rotation rotation, RandomSource random) {
+        final StructureTemplateManager templates = level.getStructureManager();
         final StructurePoolElement element = pool.value().getRandomTemplate(random);
         if (element == EmptyPoolElement.INSTANCE) {
-            return; // an empty pool — nothing to place
+            return null;
         }
         // Reproduce vanilla's start-piece seating (JigsawPlacement.addPieces), identical across our MC nodes: the anchor
         // jigsaw's world offset from origin is rotate(anchorLocal); placing the template's local origin at
@@ -69,7 +85,7 @@ public final class Jigsaw {
         final PoolElementStructurePiece piece = new PoolElementStructurePiece(templates, element, placePos,
                 groundLevelDelta, rotation, box, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
         piece.move(0, placePos.getY() - (box.minY() + groundLevelDelta), 0);
-        piece.place(level, structureManager, generator, random, BoundingBox.infinite(), origin, false);
+        return piece;
     }
 
     /**
@@ -110,28 +126,7 @@ public final class Jigsaw {
         // featureSeed is the world seed and the origin varies per island, so structures still differ by location; in
         // gametests the explicit featureSeed + fixed origin make the whole placement reproducible (no more flaky runs).
         final RandomSource random = RandomSource.create(featureSeed ^ origin.asLong());
-        final Structure.GenerationContext context = new Structure.GenerationContext(
-                level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
-                templates, featureSeed, new ChunkPos(origin.getX() >> 4, origin.getZ() >> 4), level, biome -> true);
-        // 26.1.2 wraps the jigsaw max-distance-from-centre in a JigsawStructure.MaxDistance (was a bare int).
-        //? if >=26.1.2 {
-        /*final JigsawStructure.MaxDistance maxDist = new JigsawStructure.MaxDistance(128);*/
-        //?} else {
-        final int maxDist = 128;
-        //?}
-        // The start-jigsaw name. A BLANK target is the "no specific start jigsaw" signal → reuse the pool's own default
-        // start element (vanilla picks a random start-pool piece); this is what lets us reuse a MOD's start pool, which
-        // has no skyseed `bottom` jigsaw. IMPORTANT: Ids.parse("") is NOT null — it yields `minecraft:` (empty path) —
-        // so a blank target must be guarded explicitly, else vanilla errors "No starting jigsaw minecraft: found in
-        // start pool …". A non-blank but malformed id still resolves to null (Ids.parse), also → the default element.
-        final var startJigsaw = target.value().isBlank() ? null : Ids.parse(target.value());
-        final Optional<Structure.GenerationStub> stub = JigsawPlacement.addPieces(
-                context, pool, Optional.ofNullable(startJigsaw), depth, origin, false, Optional.empty(), maxDist,
-                PoolAliasLookup.EMPTY, JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
-        if (stub.isEmpty()) {
-            return;
-        }
-        final List<StructurePiece> pieces = new ArrayList<>(stub.get().getPiecesBuilder().build().pieces());
+        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, featureSeed);
         if (capCount > 0 && !capPrefix.isEmpty()) {
             // A parallel "over the void" filler pool, by naming convention <filler>_void: lots that land over the void
             // draw from it (plank piers) instead of the on-island fields/gardens. The terrain is already in the world
@@ -162,6 +157,45 @@ public final class Jigsaw {
                 poolPiece.place(level, structureManager, generator, random, BoundingBox.infinite(), origin, keepJigsaws);
             }
         }
+    }
+
+    /**
+     * The boxes of all pieces {@link #placeCapped} would build with these arguments, without building anything. Doesn't
+     * depend on what is in the world. The cap isn't applied: a filler goes in the place of a shop and takes no more ground.
+     */
+    public static List<BoundingBox> pieceBoxes(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
+                                               int depth, BlockPos origin) {
+        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, level.getSeed());
+        if (target.value().isBlank() && !pieces.isEmpty()) {
+            recentreOnOrigin(pieces, origin);
+        }
+        return pieces.stream().map(StructurePiece::getBoundingBox).toList();
+    }
+
+    /** Work out the pieces of a structure and where they go, before the cap and before anything is built. */
+    private static List<StructurePiece> assemble(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
+                                                 int depth, BlockPos origin, long featureSeed) {
+        final ChunkGenerator generator = level.getChunkSource().getGenerator();
+        final StructureTemplateManager templates = level.getStructureManager();
+        final Structure.GenerationContext context = new Structure.GenerationContext(
+                level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
+                templates, featureSeed, new ChunkPos(origin.getX() >> 4, origin.getZ() >> 4), level, biome -> true);
+        // 26.1.2 wraps the jigsaw max-distance-from-centre in a JigsawStructure.MaxDistance (was a bare int).
+        //? if >=26.1.2 {
+        /*final JigsawStructure.MaxDistance maxDist = new JigsawStructure.MaxDistance(128);*/
+        //?} else {
+        final int maxDist = 128;
+        //?}
+        // The start-jigsaw name. A BLANK target is the "no specific start jigsaw" signal → reuse the pool's own default
+        // start element (vanilla picks a random start-pool piece); this is what lets us reuse a MOD's start pool, which
+        // has no skyseed `bottom` jigsaw. IMPORTANT: Ids.parse("") is NOT null — it yields `minecraft:` (empty path) —
+        // so a blank target must be guarded explicitly, else vanilla errors "No starting jigsaw minecraft: found in
+        // start pool …". A non-blank but malformed id still resolves to null (Ids.parse), also → the default element.
+        final var startJigsaw = target.value().isBlank() ? null : Ids.parse(target.value());
+        final Optional<Structure.GenerationStub> stub = JigsawPlacement.addPieces(
+                context, pool, Optional.ofNullable(startJigsaw), depth, origin, false, Optional.empty(), maxDist,
+                PoolAliasLookup.EMPTY, JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
+        return stub.isEmpty() ? new ArrayList<>() : new ArrayList<>(stub.get().getPiecesBuilder().build().pieces());
     }
 
     /**

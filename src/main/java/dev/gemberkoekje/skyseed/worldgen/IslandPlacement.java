@@ -2,6 +2,7 @@ package dev.gemberkoekje.skyseed.worldgen;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -17,10 +18,11 @@ import net.minecraft.world.phys.Vec3;
 public final class IslandPlacement {
     private IslandPlacement() {}
 
-    /** A few overlapping blocks (touching rims, a stray leaf) are fine; more than this is a real collision. */
+    /** A few overlapping blocks (touching rims, a stray leaf) are fine, since the island grows around them ({@link
+     *  GenerationJob}); more than this is a real collision. */
     private static final int GRAZE_TOLERANCE = 8;
 
-    /** Tests whether a world position is solid enough to block an island (non-air, non-replaceable). */
+    /** Tests one world position, e.g. whether it is solid enough to block an island (non-air, non-replaceable). */
     @FunctionalInterface
     public interface Occupancy {
         boolean solid(int x, int y, int z);
@@ -35,41 +37,86 @@ public final class IslandPlacement {
      *         centroid of the blocked blocks for the caller to push away from.
      */
     public static Fit check(IslandPlan plan, Iterable<Vec3> players, Occupancy occupied) {
-        int overlap = 0;
-        int blocked = 0;
-        long sx = 0, sy = 0, sz = 0;
-        boolean buries = false;
+        return check(plan, players, occupied, (x, y, z) -> false);
+    }
+
+    /** As above, and also rejects any block that is {@code offLimits} (land where the thrower may not build). */
+    public static Fit check(IslandPlan plan, Iterable<Vec3> players, Occupancy occupied, Occupancy offLimits) {
+        final Tally tally = new Tally(players, occupied, offLimits);
         for (IslandPlan.BlockPlacement bp : plan.blocks()) {
-            final BlockPos p = bp.pos();
+            tally.add(bp.pos().getX(), bp.pos().getY(), bp.pos().getZ());
+        }
+        return tally.fit(GRAZE_TOLERANCE);
+    }
+
+    /**
+     * Whether the structures of an island fit, with everything that is built around them. Unlike the rim of an island, not
+     * a single block may be in the way: here it is someone's house, and a structure replaces what it lands on.
+     */
+    public static Fit check(Footprint structures, Iterable<Vec3> players, Occupancy occupied, Occupancy offLimits) {
+        final Tally tally = new Tally(players, occupied, offLimits);
+        for (BoundingBox box : structures.room()) {
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                    for (int y = box.minY(); y <= box.maxY(); y++) {
+                        tally.add(x, y, z);
+                    }
+                }
+            }
+        }
+        return tally.fit(0);
+    }
+
+    /** Counts what is in the way, and where. */
+    private static final class Tally {
+        private final Iterable<Vec3> players;
+        private final Occupancy occupied;
+        private final Occupancy offLimits;
+        private int overlap = 0;
+        private int blocked = 0;
+        private long sx = 0, sy = 0, sz = 0;
+        private boolean never = false;
+
+        private Tally(Iterable<Vec3> players, Occupancy occupied, Occupancy offLimits) {
+            this.players = players;
+            this.occupied = occupied;
+            this.offLimits = offLimits;
+        }
+
+        private void add(int x, int y, int z) {
             boolean inTheWay = false;
-            if (occupied.solid(p.getX(), p.getY(), p.getZ())) {
+            if (occupied.solid(x, y, z)) {
                 overlap++;
                 inTheWay = true;
             }
-            for (Vec3 player : players) {
-                if (occupies(p, player)) {
-                    buries = true;
-                    inTheWay = true;
-                }
+            if (offLimits.solid(x, y, z) || onPlayer(x, y, z)) {
+                never = true;
+                inTheWay = true;
             }
             if (inTheWay) {
                 blocked++;
-                sx += p.getX();
-                sy += p.getY();
-                sz += p.getZ();
+                sx += x;
+                sy += y;
+                sz += z;
             }
         }
-        if (!buries && overlap <= GRAZE_TOLERANCE) {
-            return new Fit(true, 0, 0, 0);
-        }
-        return new Fit(false, (double) sx / blocked, (double) sy / blocked, (double) sz / blocked);
-    }
 
-    /** True if island block {@code p} sits where a player's body (the feet or head block) is. */
-    private static boolean occupies(BlockPos p, Vec3 player) {
-        final int fx = Mth.floor(player.x);
-        final int fy = Mth.floor(player.y);
-        final int fz = Mth.floor(player.z);
-        return p.getX() == fx && p.getZ() == fz && (p.getY() == fy || p.getY() == fy + 1);
+        /** True if this block sits where a player's body (the feet or head block) is. */
+        private boolean onPlayer(int x, int y, int z) {
+            for (Vec3 player : players) {
+                final int feet = Mth.floor(player.y);
+                if (x == Mth.floor(player.x) && z == Mth.floor(player.z) && (y == feet || y == feet + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private Fit fit(int tolerance) {
+            if (!never && overlap <= tolerance) {
+                return new Fit(true, 0, 0, 0);
+            }
+            return new Fit(false, (double) sx / blocked, (double) sy / blocked, (double) sz / blocked);
+        }
     }
 }

@@ -1,0 +1,482 @@
+package dev.gemberkoekje.skyseed.gametest_common;
+
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.registry.ModItems;
+import dev.gemberkoekje.skyseed.worldgen.Footprint;
+import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
+import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
+import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
+import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
+import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
+import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+//? if >=26.1.2 {
+/*import net.minecraft.world.entity.npc.villager.Villager;
+*///?} else {
+import net.minecraft.world.entity.npc.Villager;
+//?}
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Tests of what an island may do to the world around it, and of rules that hold for every theme and structure. Written
+ * once for both Minecraft versions: {@code gametest/WorldRulesTests} starts them on 1.21.1, {@code gametest_26_1_2}
+ * registers {@link #TESTS}.
+ *
+ * <p>Everything big grows high up and far from the other tests ({@link #farAway}).
+ */
+public final class WorldRules {
+    /** Every test by its name. */
+    public static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
+    static {
+        TESTS.put("a_village_leaves_its_neighbours_alone", WorldRules::aVillageLeavesItsNeighboursAlone);
+        TESTS.put("an_island_grows_around_what_it_touches", WorldRules::anIslandGrowsAroundWhatItTouches);
+        TESTS.put("a_growing_island_keeps_its_place", WorldRules::aGrowingIslandKeepsItsPlace);
+        TESTS.put("islands_stay_off_claimed_land", WorldRules::islandsStayOffClaimedLand);
+        TESTS.put("a_portal_twin_goes_around_a_build", WorldRules::aPortalTwinGoesAroundABuild);
+        TESTS.put("no_seed_throwing_in_adventure_mode", WorldRules::noSeedThrowingInAdventureMode);
+        TESTS.put("mushrooms_grow_where_they_can_stay", WorldRules::mushroomsGrowWhereTheyCanStay);
+        TESTS.put("fillers_fit_the_lots_they_fill", WorldRules::fillersFitTheLotsTheyFill);
+        TESTS.put("loot_tables_in_structures_exist", WorldRules::lootTablesInStructuresExist);
+        TESTS.put("snow_stays_on_stair_roofs", WorldRules::snowStaysOnStairRoofs);
+        TESTS.put("a_big_mob_gets_room_to_stand", WorldRules::aBigMobGetsRoomToStand);
+    }
+
+    private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
+
+    private WorldRules() {}
+
+    public static void aVillageLeavesItsNeighboursAlone(GameTestHelper helper) {
+        // A Trade Post's lanes and shops reach up to 48 blocks from its island. They were built without looking, and the
+        // passes that finish them worked on that whole square: they put a villager on every red bed in it, dirt under
+        // every floating floor, snow on every roof, and took purple wool for a lane marker.
+        //
+        // The layout depends on the place in the world, and not every layout leaves room for the builds.
+        for (int n = 0; n < 10; n++) {
+            if (villageBesideBuilds(helper, farAway(helper, 0).offset(0, 0, -200 * n))) {
+                helper.succeed();
+                return;
+            }
+        }
+        helper.fail("no village in ten had room beside it for a few small builds");
+    }
+
+    /** @return false if the village at {@code center} has no lot beyond its island, or no room beside its lots */
+    private static boolean villageBesideBuilds(GameTestHelper helper, BlockPos center) {
+        final ServerLevel level = helper.getLevel();
+        final IslandPlan plan = plan(level, "trade_post", "minecraft:snowy_plains", center);
+        final Footprint footprint = Footprint.of(level, plan);
+        helper.assertTrue(plan.snow() > 0f, "the test needs a village with snow");
+
+        // Something small on a spot the village needs, away from the island itself.
+        final Set<Long> island = new HashSet<>();
+        plan.blocks().forEach(bp -> island.add(BlockPos.asLong(bp.pos().getX(), 0, bp.pos().getZ())));
+        final BlockPos lot = footprint.room().stream().flatMap(box -> BlockPos.betweenClosedStream(
+                        new BlockPos(box.minX(), box.getCenter().getY(), box.minZ()),
+                        new BlockPos(box.maxX(), box.getCenter().getY(), box.maxZ())))
+                .filter(p -> !island.contains(BlockPos.asLong(p.getX(), 0, p.getZ())))
+                .map(BlockPos::immutable).findFirst().orElse(null);
+        final List<BlockPos> spots = freeSpots(center, plan, footprint, island);
+        if (lot == null || spots.size() < 4) {
+            return false;
+        }
+        level.setBlock(lot, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+        final IslandPlacement.Fit blocked = new IslandClearance(level, null).check(plan);
+        helper.assertTrue(!blocked.ok(), "a block in the way of a shop should count, also outside the island");
+        helper.assertTrue(BlockPos.containing(blocked.blockedX(), blocked.blockedY(), blocked.blockedZ()).equals(lot),
+                "the check should point at the block that is in the way");
+        level.setBlock(lot, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+
+        // Four small builds within its reach, but outside the lots and lanes.
+        final Map<BlockPos, BlockState> neighbours = new LinkedHashMap<>();
+        for (final BlockPos spot : spots) {
+            neighbours.put(spot, Blocks.OAK_PLANKS.defaultBlockState());
+            neighbours.put(spot.north(), Blocks.OAK_PLANKS.defaultBlockState());
+            neighbours.put(spot.below(), Blocks.AIR.defaultBlockState());
+            neighbours.put(spot.above(2), Blocks.AIR.defaultBlockState());
+        }
+        final BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+        neighbours.put(spots.get(0).above(), bed.setValue(BedBlock.PART, BedPart.FOOT));
+        neighbours.put(spots.get(0).north().above(), bed.setValue(BedBlock.PART, BedPart.HEAD));
+        neighbours.put(spots.get(1).above(), PathSurfacer.MARKER.defaultBlockState());
+        neighbours.put(spots.get(2).above(), Blocks.OAK_FENCE.defaultBlockState());
+        neighbours.put(spots.get(2).north().above(), Blocks.OAK_FENCE.defaultBlockState());
+        neighbours.put(spots.get(3).above(), Blocks.AIR.defaultBlockState());
+        neighbours.forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        helper.assertTrue(new IslandClearance(level, null).check(plan).ok(),
+                "builds beside the lots and lanes should not stop a village");
+
+        grow(helper, level, plan);
+
+        neighbours.forEach((pos, state) -> helper.assertTrue(level.getBlockState(pos).equals(state),
+                "the village changed a build beside it: " + state + " became " + level.getBlockState(pos)));
+        final List<Villager> villagers = level.getEntitiesOfClass(Villager.class,
+                new AABB(center).inflate(plan.jigsaws().get(0).reach() + 8));
+        final Set<GlobalPos> homes = new HashSet<>();
+        for (final Villager villager : villagers) {
+            final GlobalPos home = villager.getBrain().getMemory(MemoryModuleType.HOME).orElse(null);
+            helper.assertTrue(home != null, "a villager has no bed of its own");
+            helper.assertTrue(homes.add(home), "two villagers share a bed");
+            helper.assertTrue(footprint.contains(home.pos()), "a villager lives in a bed that isn't the village's");
+        }
+        helper.assertTrue(!villagers.isEmpty(), "the village has no villagers");
+        helper.assertTrue(level.getEntitiesOfClass(Villager.class, new AABB(spots.get(0)).inflate(3)).isEmpty(),
+                "a villager moved into the bed next door");
+        return true;
+    }
+
+    /** Up to four places for a build of 5x5 within reach of the village, clear of its island, lots and lanes. */
+    private static List<BlockPos> freeSpots(BlockPos center, IslandPlan plan, Footprint footprint, Set<Long> island) {
+        final int reach = plan.jigsaws().get(0).reach();
+        final int floor = plan.jigsaws().get(0).origin().getY() - 1;
+        final List<BlockPos> spots = new ArrayList<>();
+        for (int dx = -reach + 2; dx <= reach - 2 && spots.size() < 4; dx += 7) {
+            for (int dz = -reach + 2; dz <= reach - 2 && spots.size() < 4; dz += 7) {
+                final BlockPos spot = new BlockPos(center.getX() + dx, floor, center.getZ() + dz);
+                boolean free = true;
+                for (int x = -2; x <= 2; x++) {
+                    for (int z = -2; z <= 2; z++) {
+                        free &= !footprint.covers(spot.getX() + x, spot.getZ() + z)
+                                && !island.contains(BlockPos.asLong(spot.getX() + x, 0, spot.getZ() + z));
+                    }
+                }
+                if (free) {
+                    spots.add(spot);
+                }
+            }
+        }
+        return spots;
+    }
+
+    public static void anIslandGrowsAroundWhatItTouches(GameTestHelper helper) {
+        // Up to eight blocks may be in the way of an island's ground, and those used to be replaced by it.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = farAway(helper, 5);
+        final IslandPlan plan = plan(level, "forest", "minecraft:plains", center);
+        final List<BlockPos> terrain = plan.blocks().stream().map(IslandPlan.BlockPlacement::pos)
+                .filter(p -> !plan.scatterPositions().contains(p)).toList();
+        final Set<BlockPos> build = new HashSet<>();
+        for (int n = 0; n < 8; n++) {
+            build.add(terrain.get(n * terrain.size() / 8));
+        }
+        // And a floor right over the island, so that no tree fits. Making room for one used to cut a shaft through it.
+        final int top = terrain.stream().mapToInt(BlockPos::getY).max().orElseThrow();
+        BlockPos.betweenClosed(new BlockPos(center.getX() - 14, top + 4, center.getZ() - 14),
+                new BlockPos(center.getX() + 14, top + 4, center.getZ() + 14)).forEach(p -> build.add(p.immutable()));
+        build.forEach(p -> level.setBlock(p, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS));
+        helper.assertTrue(!plan.trees().isEmpty(), "the test needs an island with trees");
+        helper.assertTrue(new IslandClearance(level, null).check(plan).ok(), "touching a few blocks should be fine");
+
+        grow(helper, level, plan);
+
+        helper.assertTrue(build.stream().allMatch(p -> level.getBlockState(p).is(Blocks.STONE_BRICKS)),
+                "the island replaced blocks that were there before it");
+        final long holes = terrain.stream().filter(p -> level.getBlockState(p).isAir()).count();
+        helper.assertTrue(holes < terrain.size() / 20, "the island misses " + holes + " of its " + terrain.size() + " blocks");
+        helper.succeed();
+    }
+
+    public static void aGrowingIslandKeepsItsPlace(GameTestHelper helper) {
+        // Shops come last, seconds after the seed. A second seed in that time must not take their spot.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = farAway(helper, 1);
+        final IslandPlan plan = plan(level, "hamlet", "minecraft:plains", center);
+        helper.assertTrue(new IslandClearance(level, null).check(plan).ok(), "the test needs an empty spot");
+        IslandGrowth.enqueue(new GenerationJob(level, plan));
+        helper.assertTrue(!new IslandClearance(level, null).check(plan).ok(),
+                "a second island may take the place of one that is still growing");
+        helper.succeed();
+    }
+
+    public static void islandsStayOffClaimedLand(GameTestHelper helper) {
+        // Mods that guard land cancel NeoForge's event for placing a block. Stand in for one that claims the east side.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = farAway(helper, 2);
+        final IslandPlan plan = plan(level, "forest", "minecraft:plains", center);
+        final FakePlayer thrower = FakePlayerFactory.getMinecraft(level);
+        final Consumer<BlockEvent.EntityPlaceEvent> claim = event -> {
+            if (event.getPos().getX() >> 4 == center.getX() >> 4 && event.getEntity() == thrower
+                    && Math.abs(event.getPos().getZ() - center.getZ()) < 64) {
+                event.setCanceled(true);
+            }
+        };
+        helper.assertTrue(new IslandClearance(level, thrower).check(plan).ok(), "nothing is claimed yet");
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, BlockEvent.EntityPlaceEvent.class, claim);
+        try {
+            final IslandClearance clearance = new IslandClearance(level, thrower);
+            helper.assertTrue(!clearance.check(plan).ok(), "the island would grow on somebody else's land");
+            helper.assertTrue(clearance.metRefusal(), "the thrower should be told that they can't build there");
+            helper.assertTrue(new IslandClearance(level, null).check(plan).ok(), "a seed without a thrower can't be asked");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(claim);
+        }
+        helper.succeed();
+    }
+
+    public static void aPortalTwinGoesAroundABuild(GameTestHelper helper) {
+        // With something at the linked spot the twin used to grow straight through it. It goes above or below now, on the
+        // same column, or the two portals no longer meet. (In the overworld: the test world's Nether is solid rock.)
+        final ServerLevel level = helper.getLevel();
+        final var theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:ruined_portal"));
+        final BlockPos linked = farAway(helper, 3);
+        final TwinPlacer.Twin first = TwinPlacer.findSpot(level, theme, linked, null);
+        helper.assertTrue(first != null && first.center().equals(linked),
+                "a twin should grow at the linked spot if that is free");
+
+        final List<BlockPos> build = new ArrayList<>();
+        for (int y = -18; y <= 18; y += 3) {
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    build.add(linked.offset(x, y, z));
+                }
+            }
+        }
+        build.forEach(pos -> level.setBlock(pos, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS));
+        final TwinPlacer.Twin twin = TwinPlacer.findSpot(level, theme, linked, null);
+        helper.assertTrue(twin != null, "there is room above and below the build");
+        helper.assertTrue(twin.center().getX() == linked.getX() && twin.center().getZ() == linked.getZ(),
+                "a twin beside the linked column doesn't link");
+        grow(helper, level, twin.plan());
+        helper.assertTrue(build.stream().allMatch(pos -> level.getBlockState(pos).is(Blocks.STONE_BRICKS)),
+                "the twin grew through the build");
+
+        // Nothing free on the whole column: no twin. A claim on all of it stands in for a tower from top to bottom.
+        final Consumer<BlockEvent.EntityPlaceEvent> claim = event -> {
+            if (Math.abs(event.getPos().getX() - linked.getX()) < 64 && Math.abs(event.getPos().getZ() - linked.getZ()) < 64) {
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, BlockEvent.EntityPlaceEvent.class, claim);
+        try {
+            helper.assertTrue(TwinPlacer.findSpot(level, theme, linked, FakePlayerFactory.getMinecraft(level)) == null,
+                    "a twin should not grow where nothing is free");
+        } finally {
+            NeoForge.EVENT_BUS.unregister(claim);
+        }
+        helper.succeed();
+    }
+
+    public static void noSeedThrowingInAdventureMode(GameTestHelper helper) {
+        final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        final ItemStack seed = new ItemStack(ModItems.DEFAULT_SEED.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, seed);
+        player.getAbilities().mayBuild = false;
+        seed.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(!player.isUsingItem(), "a player who may not build can still throw a seed");
+        player.getAbilities().mayBuild = true;
+        seed.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.isUsingItem(), "a player who may build can't throw a seed");
+        helper.succeed();
+    }
+
+    public static void mushroomsGrowWhereTheyCanStay(GameTestHelper helper) {
+        // On grass in daylight a mushroom pops off as soon as something beside it changes.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = farAway(helper, 4);
+        final String[][] islands = {{"forest", "taiga"}, {"forest", "dark_forest"}, {"forest", "mushroom_fields"},
+                {"forest_large", "taiga"}, {"aquatic_large", "mangrove_swamp"}, {"witch_hut", "swamp"}, {"mushroom", "plains"}};
+        for (final String[] island : islands) {
+            int mushrooms = 0;
+            for (int n = 0; n < 6; n++) { // a small island may happen to have none
+                final Map<BlockPos, BlockState> blocks = new HashMap<>();
+                plan(level, island[0], "minecraft:" + island[1], center.offset(16 * n, 0, 0)).blocks()
+                        .forEach(bp -> blocks.put(bp.pos(), bp.state()));
+                for (final Map.Entry<BlockPos, BlockState> e : blocks.entrySet()) {
+                    if (e.getValue().getBlock() instanceof MushroomBlock) {
+                        mushrooms++;
+                        final BlockState soil = blocks.get(e.getKey().below());
+                        helper.assertTrue(soil.is(Blocks.PODZOL) || soil.is(Blocks.MYCELIUM),
+                                island[0] + " in " + island[1] + " has a mushroom on " + soil + ", where it can't stay");
+                    }
+                }
+            }
+            helper.assertTrue(mushrooms > 0, island[0] + " in " + island[1] + " should have mushrooms");
+        }
+        helper.succeed();
+    }
+
+    public static void fillersFitTheLotsTheyFill(GameTestHelper helper) {
+        // The room for a village is checked before its surplus shops make way for fillers, so a filler must not need more.
+        final ServerLevel level = helper.getLevel();
+        final var templates = level.getStructureManager();
+        int villages = 0;
+        for (final var pool : Lookup.elements(Lookup.registry(level.registryAccess(), Registries.TEMPLATE_POOL)).toList()) {
+            //? if >=26.1.2 {
+            /*final String id = pool.key().identifier().toString();*/
+            //?} else {
+            final String id = pool.key().location().toString();
+            //?}
+            if (!id.startsWith("skyseed:") || !id.endsWith("/fillers")) {
+                continue;
+            }
+            villages++;
+            final String lots = id.replace("/fillers", "/lots");
+            for (final String fillers : List.of(id, id + "_void")) {
+                for (final var filler : Lookup.templatePool(level.registryAccess(), fillers).value()
+                        .getShuffledTemplates(level.getRandom())) {
+                    final BoundingBox mine = filler.getBoundingBox(templates, BlockPos.ZERO, Rotation.NONE);
+                    for (final var shop : Lookup.templatePool(level.registryAccess(), lots).value()
+                            .getShuffledTemplates(level.getRandom())) {
+                        final BoundingBox lot = shop.getBoundingBox(templates, BlockPos.ZERO, Rotation.NONE);
+                        helper.assertTrue(mine.getXSpan() <= lot.getXSpan() && mine.getZSpan() <= lot.getZSpan()
+                                        && mine.getYSpan() <= Math.max(lot.getYSpan(), 10),
+                                fillers + ": " + filler + " is bigger than " + shop);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(villages > 0, "no village with fillers was found");
+        helper.succeed();
+    }
+
+    public static void lootTablesInStructuresExist(GameTestHelper helper) {
+        // A chest or suspicious gravel whose loot table doesn't exist is simply empty, without a word in the log.
+        final var server = helper.getLevel().getServer();
+        final Map<String, String> missing = new TreeMap<>();
+        final Set<String> found = new HashSet<>();
+        for (final var file : server.getResourceManager().listResources("structure",
+                id -> id.getNamespace().equals("skyseed") && id.getPath().endsWith(".nbt")).entrySet()) {
+            final Matcher m = LOOT_TABLE.matcher(read(file.getValue()));
+            while (m.find()) {
+                final String table = m.group(1);
+                if (found.add(table) && Lookup.modLoaded(Id.of(table).namespace())
+                        && server.reloadableRegistries().getLootTable(
+                                ResourceKey.create(Registries.LOOT_TABLE, Ids.parse(table))) == LootTable.EMPTY) {
+                    missing.put(table, file.getKey().toString());
+                }
+            }
+        }
+        helper.assertTrue(found.contains("minecraft:archaeology/trial_chambers") && found.size() > 10,
+                "the search should at least find the Trial Chambers' gravel, but only found " + found);
+        helper.assertTrue(missing.isEmpty(), "these loot tables don't exist: " + missing);
+        helper.succeed();
+    }
+
+    private static String read(Resource file) {
+        try (InputStream in = file.open()) {
+            return NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap()).toString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static void snowStaysOnStairRoofs(GameTestHelper helper) {
+        // Each layer of snow made the one before it check whether it may lie there, and on stairs it may not. A low slab
+        // gets none: the snow would hang half a block above it.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos base = helper.absolutePos(new BlockPos(3, 6, 3));
+        final Block[] roof = {Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_PLANKS};
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 5; z++) {
+                level.setBlock(base.offset(x, 0, z), roof[x / 3].defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        PathSurfacer.snowCover(level, base.below(), base.offset(8, 6, 4), 1.0f, level.getRandom());
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 5; z++) {
+                final Block under = roof[x / 3];
+                helper.assertTrue(level.getBlockState(base.offset(x, 1, z)).is(Blocks.SNOW) == (under != Blocks.SPRUCE_SLAB),
+                        "wrong about snow on " + under.getName().getString());
+            }
+        }
+        helper.succeed();
+    }
+
+    public static void aBigMobGetsRoomToStand(GameTestHelper helper) {
+        // A stairwell one block wide in the middle, a hall further on: a ravager only fits in the hall. On the other side a
+        // crawl space two blocks high, where a wither skeleton doesn't fit.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos base = helper.absolutePos(new BlockPos(5, 6, 8));
+        final Predicate<BlockPos> hall = p -> p.getX() >= 3 && p.getX() <= 6 && Math.abs(p.getZ()) <= 1;
+        for (final BlockPos p : BlockPos.betweenClosed(new BlockPos(-4, 0, -4), new BlockPos(7, 4, 4))) {
+            final boolean open = p.getY() > 0 && (hall.test(p) || p.getX() == 0 && p.getZ() == 0
+                    || p.getX() == -3 && p.getZ() == 0 && p.getY() <= 2);
+            level.setBlock(base.offset(p), (open ? Blocks.AIR : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        final BlockPos ravager = GenerationJob.freeStandSpot(level, EntityType.RAVAGER, base);
+        helper.assertTrue(level.noCollision(EntityType.RAVAGER.getSpawnAABB(ravager.getX() + 0.5, ravager.getY(), ravager.getZ() + 0.5)),
+                "a ravager would stand in the wall at " + ravager.subtract(base));
+        helper.assertTrue(GenerationJob.freeStandSpot(level, EntityType.VILLAGER, base).equals(base.above()),
+                "a villager fits in the stairwell and should stay there");
+        final BlockPos low = base.offset(-3, 0, 0);
+        helper.assertTrue(GenerationJob.freeStandSpot(level, EntityType.VILLAGER, low).equals(low.above()),
+                "a villager fits in the crawl space and should stay there");
+        helper.assertTrue(GenerationJob.freeStandSpot(level, EntityType.WITHER_SKELETON, low).equals(base.above()),
+                "a wither skeleton should go to the stairwell, where it has the height");
+        helper.succeed();
+    }
+
+    // ===== helpers =====
+
+    /** An empty place high in the sky and far from the other tests, another one for each {@code n}. */
+    private static BlockPos farAway(GameTestHelper helper, int n) {
+        final BlockPos here = helper.absolutePos(new BlockPos(8, 8, 8));
+        return new BlockPos(here.getX() + 6000 + 400 * n, 120, here.getZ() + 6000);
+    }
+
+    private static IslandPlan plan(ServerLevel level, String theme, String biome, BlockPos center) {
+        return IslandGenerator.planIsland(level, center, Themes.resolve(level.registryAccess(), Id.of("skyseed:" + theme)),
+                Lookup.biomeHolder(level.registryAccess(), Id.of(biome)),
+                RandomSource.create(level.getSeed() ^ center.asLong()));
+    }
+
+    /** Grow the whole island at once. */
+    private static void grow(GameTestHelper helper, ServerLevel level, IslandPlan plan) {
+        final GenerationJob job = new GenerationJob(level, plan);
+        int ticks = 0;
+        while (!job.tick() && ticks++ < 5000) {
+            // keep going until it is done
+        }
+        helper.assertTrue(ticks < 5000, "the island never finished growing");
+    }
+}

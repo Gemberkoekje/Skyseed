@@ -33,6 +33,9 @@ public final class SkyseedNetwork {
             if (!(ctx.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
                 return;
             }
+            if (!player.mayBuild()) {
+                return; // a spectator or a player in adventure mode; the item refuses it as well, a changed client may not
+            }
             final InteractionHand hand = pkt.hand() == 1 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             final ItemStack stack = player.getItemInHand(hand);
             if (!(stack.getItem() instanceof IslandSeedItem seedItem)) {
