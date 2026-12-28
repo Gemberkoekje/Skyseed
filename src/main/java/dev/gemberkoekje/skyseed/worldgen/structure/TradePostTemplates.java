@@ -340,7 +340,8 @@ public final class TradePostTemplates {
     private static void feature(Map<BlockPos, BlockState> m, Feature feature, BlockState stone, int max) {
         switch (feature) {
             case FORGE -> { // a furnace forge with a stone chimney up through the roof
-                m.put(new BlockPos(1, 1, 1), Blocks.FURNACE.defaultBlockState());
+                m.put(new BlockPos(1, 1, 1), Blocks.FURNACE.defaultBlockState()
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)); // its front faces the room, not the wall
                 for (int y = 4; y <= max; y++) {
                     m.put(new BlockPos(1, y, 1), stone);
                 }
@@ -406,10 +407,11 @@ public final class TradePostTemplates {
             m.put(new BlockPos(mx, 2, z), glass);
             m.put(new BlockPos(mx, 3, z), glass);
         }
-        // benches (upside-down... bottom stairs) down each side, facing the central aisle
+        // Benches down each side, facing the central aisle. A stair's FACING is its high side (the backrest), so each
+        // row's backrest goes to its own wall and the seats open onto the aisle.
         for (int z = 2; z <= mz - 2; z++) {
-            m.put(new BlockPos(1, 1, z), p.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
-            m.put(new BlockPos(mx - 1, 1, z), p.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+            m.put(new BlockPos(1, 1, z), p.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+            m.put(new BlockPos(mx - 1, 1, z), p.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
         }
         // a bell at the head of the hall, flanked by lanterns
         m.put(new BlockPos(mid, 1, mz - 1), Blocks.BELL.defaultBlockState());
@@ -471,7 +473,8 @@ public final class TradePostTemplates {
         m.put(new BlockPos(0, 2, 1), glass);
         m.put(new BlockPos(0, 2, 4), glass);
         // The forge: a furnace with a stone chimney up through the roof.
-        m.put(new BlockPos(3, 1, 1), Blocks.FURNACE.defaultBlockState());
+        m.put(new BlockPos(3, 1, 1), Blocks.FURNACE.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)); // into the room: the only side without a wall
         m.put(new BlockPos(3, 4, 1), stone);
         m.put(new BlockPos(3, 5, 1), stone);
         m.put(new BlockPos(3, 6, 1), stone);

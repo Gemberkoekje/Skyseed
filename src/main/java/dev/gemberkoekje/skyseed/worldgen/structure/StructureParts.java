@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -25,6 +26,23 @@ import java.util.Map;
 /** Shared building blocks for the code-authored structure-island templates: the jigsaw anchor, loot chests, roofs. */
 public final class StructureParts {
     private StructureParts() {}
+
+    /**
+     * The stair for rim cell {@code (x, z)} of a square {@code [lo, hi]} hip-roof course. A stair's {@code FACING} is its
+     * HIGH side, so it points <b>inward</b>, uphill to the ridge — facing the rim instead turns the course into a raised
+     * lip. The corner cells carry their outer-corner shape explicitly: jigsaw placement keeps a template's block shapes
+     * as authored, so nothing works them out in the world.
+     */
+    static BlockState hipRoofStair(Block stairs, int x, int z, int lo, int hi) {
+        final boolean west = x == lo;
+        final boolean east = x == hi;
+        final Direction facing = z == lo ? Direction.SOUTH : z == hi ? Direction.NORTH : west ? Direction.EAST : Direction.WEST;
+        final BlockState stair = stairs.defaultBlockState().setValue(StairBlock.FACING, facing);
+        if ((z != lo && z != hi) || !(west || east)) {
+            return stair;
+        }
+        return stair.setValue(StairBlock.SHAPE, (z == lo) == west ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
+    }
 
     /**
      * Add a pitched gable roof of stairs over a building footprint {@code [x0..x1]×[z0..z1]}: the ridge runs

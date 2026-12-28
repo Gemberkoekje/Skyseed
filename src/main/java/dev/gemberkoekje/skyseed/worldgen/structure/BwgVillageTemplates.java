@@ -487,7 +487,8 @@ public final class BwgVillageTemplates {
         lotConn(m, bes, s, new BlockPos(2, 0, 0), FrontAndTop.NORTH_UP, finalState(s.foundation()));
         set(m, mods, new BlockPos(0, 2, 1), s.glass());
         set(m, mods, new BlockPos(0, 2, 4), s.glass());
-        m.put(new BlockPos(3, 1, 1), Blocks.FURNACE.defaultBlockState());
+        m.put(new BlockPos(3, 1, 1), Blocks.FURNACE.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)); // into the room: the only side without a wall
         for (int y = 4; y <= 6; y++) {
             set(m, mods, new BlockPos(3, y, 1), s.accent()); // chimney
         }
