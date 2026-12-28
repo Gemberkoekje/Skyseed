@@ -61,6 +61,19 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **The Mineshaft looks worn.** Log frames with braces hold up the hub and the big room, floor boards have rotted away or
   are trodden under, rubble lies about and the last tunnel has caved in. The crossing is one block higher. The mesa version
   is the same in dark oak, with its gold.
+- **The Collapsed Cabin is a log cabin.** Log walls on a stone foot, a dark roof with snow on it, a chimney on the outside,
+  and a corner that has really come down. Same loot.
+- **The Tool Shed has a proper roof.** Steep spruce that runs on over the woodpile, a stone foot, leaves on the roof and a
+  chopping stump. Same loot; the levelled ground is one block wider (pad 5, was 4).
+- **The Mine Head leads into a mine.** A rocky mound with a braced log frame and a real tunnel, four blocks deep to where the
+  roof came down, where it used to be two posts and a slit. Same chest-minecart.
+- **The Farmstead is a farm.** The fence runs all the way round, with a few gaps and an open gate. Wheat of all ages grows
+  along a ditch with water, the scarecrow has a body, and a lean-to shelters the chest. Same loot.
+- **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
+  free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
+  out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
+- **Gametest `mobsNeverStartInsideABlock`, on both nodes:** puts the mobs of every rebuilt building where the game would, and
+  fails if one starts with its head in a block.
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops with one bed and
@@ -70,7 +83,7 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
 - **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
   Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium, the graveyard, and the rooms
-  of the Cobblestone Dungeon and the Mineshaft up to their chests. The second grows twelve End Cities and wants exactly one
+  of the Cobblestone Dungeon and the Mineshaft up to their chests, the cabin, the shed, the mine and the farmstead. The second grows twelve End Cities and wants exactly one
   ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies

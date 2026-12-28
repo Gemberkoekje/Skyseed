@@ -20,6 +20,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 5 | End City base, wing, ship tower and ship (9), buried dungeon and lair (11) | built, [pull request 77](https://github.com/Gemberkoekje/Skyseed/pull/77) |
 | 6 | Trial chamber mob rooms (12), nether fortress (13), aquarium (14), graveyard (15) | built, [pull request 79](https://github.com/Gemberkoekje/Skyseed/pull/79) |
 | 7 | Overgrown well (16), cairn (17), cobblestone dungeon (18), mineshaft (19) | built, [pull request 80](https://github.com/Gemberkoekje/Skyseed/pull/80) |
+| 8 | Collapsed cabin (20), tool shed (21), mine head (22), farmstead (23) | built, pull request pending |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -86,6 +87,16 @@ _To understand this, start by reading "The ten best quick wins" below, then
 - Spawner rooms get no light, because monsters need it dark. Lanterns hang only in the hub, the crossing and the vault.
 - The mock had torches in the mineshaft's hub. They are left out: tunnels as old as these are dark.
 - A floor board may only be missing where nothing stands on it. Past the edge of an island there is no stone under it.
+
+**Decided while building batch 8**
+- The levelled ground is the disc `x² + z² <= pad²`, a little smaller than the mocks draw it. So the tool shed got pad 5, and one
+  slab beside the mine's track moved a block closer.
+- A spider and a horse are 1.4 blocks wide: next to a wall they start with their head in it and take damage. The rebuilt stable
+  made that worse (5 of 9 rolls, was 3). `GenerationJob.freeStandSpot` now looks for a spot where the head is free, and
+  `mobsNeverStartInsideABlock` checks it for every rebuilt building. The tool shed has no such spot, so its spider starts on
+  the ridge (`height` 6).
+- Snow layers melt within three blocks of a lantern, so the cabin's lantern stands away from the drifts.
+- Farmland with no water within four blocks turns back to dirt where nothing grows on it. The old farmstead had no water.
 
 ## The verdict
 
@@ -352,7 +363,8 @@ These are not matters of taste. New ones first, wrong-way blocks at the top.
 **State on 2026-12-28:** defects 1 to 3 are fixed ([pull request 73](https://github.com/Gemberkoekje/Skyseed/pull/73)). The stable's
 chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The village forge's torch (7) went
 with batch 3, the End City's chests (6) with batch 5, and the canopy at the end of a fortress bridge (11) with batch 6.
-Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the treasure vault.
+Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the treasure vault. Batch 8 took the mine head's
+lantern (12).
 The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**

@@ -3902,7 +3902,7 @@ public final class SkyseedGameTests {
                     else if (s.is(Blocks.CHEST)) chest = true;
                     else if (s.is(Blocks.COBWEB)) web = true;
                     else if (s.is(Blocks.GLASS_PANE)) pane = true;
-                    else if (s.is(Blocks.OAK_FENCE)) fence = true;
+                    else if (s.is(Blocks.SPRUCE_FENCE)) fence = true;
                 }
             }
         }
@@ -5201,7 +5201,8 @@ public final class SkyseedGameTests {
             "mineshaft/start", "mineshaft/corridor", "mineshaft/corridor_loot", "mineshaft/corridor_spawner",
             "mineshaft/cross", "mineshaft/room", "mineshaft/dead_end",
             "mineshaft_mesa/start", "mineshaft_mesa/corridor", "mineshaft_mesa/corridor_loot", "mineshaft_mesa/corridor_spawner",
-            "mineshaft_mesa/cross", "mineshaft_mesa/room", "mineshaft_mesa/dead_end");
+            "mineshaft_mesa/cross", "mineshaft_mesa/room", "mineshaft_mesa/dead_end",
+            "collapsed_cabin/cabin", "tool_shed/shed", "mine_head/adit", "farmstead/plot");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5452,7 +5453,8 @@ public final class SkyseedGameTests {
     /** You must be able to walk in: down the lair's stair to its door, through the End City's front door to the treasure
      *  and out along the arm, over the End ship's deck into the cabin with the elytra, through the gate of the fortress
      *  keep and of the blaze room, up the steps of the aquarium onto its rim, through the
-     *  graveyard to the crypt, and from the doorway of every dungeon and mineshaft room to its chest. */
+     *  graveyard to the crypt, from the doorway of every dungeon and mineshaft room to its
+     *  chest, into the cabin and the shed, down the mine and to the farmstead's stores. */
     @GameTest(template = BIG_REGION)
     public static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -5483,7 +5485,11 @@ public final class SkyseedGameTests {
                 new Way("mineshaft/start", 0, 2, 1, 0, 4, 1, 2),
                 new Way("mineshaft/cross", 0, 2, 1, 0, 4, 1, 2),
                 new Way("mineshaft/room", 0, 3, 1, 0, 5, 1, 3),
-                new Way("mineshaft_mesa/room", 0, 3, 1, 0, 5, 1, 3));
+                new Way("mineshaft_mesa/room", 0, 3, 1, 0, 5, 1, 3),
+                new Way("collapsed_cabin/cabin", 0, 4, 1, -1, 5, 1, 2),
+                new Way("tool_shed/shed", 0, 3, 1, -1, 3, 1, 2),
+                new Way("mine_head/adit", 0, 5, 1, 1, 5, 1, 6),
+                new Way("farmstead/plot", 0, 3, 1, -1, 2, 1, 5));
         final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
@@ -5494,6 +5500,51 @@ public final class SkyseedGameTests {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
+        helper.succeed();
+    }
+
+    /** Put the mobs of every rebuilt building where the game would (all nine rolls of MobPlanner, then
+     *  {@link GenerationJob#freeStandSpot}), and see that none starts with its head in a block. */
+    @GameTest(template = BIG_REGION)
+    public static void mobsNeverStartInsideABlock(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var mobs = new java.util.TreeMap<String, java.util.Set<AnimalPack.Entry>>();
+        for (final IslandTheme theme : Lookup.registry(level.registryAccess(), SkyseedRegistries.THEME)) {
+            theme.jigsaw().filter(j -> j.sink() == 0).ifPresent(j -> theme.animals().forEach(pack ->
+                    mobs.computeIfAbsent(j.pool().path(), k -> new java.util.HashSet<>()).addAll(pack.entries())));
+            theme.rareStructures().stream().filter(r -> r.jigsaw().sink() == 0).forEach(r -> r.mobs().forEach(pack ->
+                    mobs.computeIfAbsent(r.jigsaw().pool().path(), k -> new java.util.HashSet<>()).addAll(pack.entries())));
+        }
+        mobs.keySet().retainAll(REBUILT_BUILDINGS);
+        mobs.remove("animal/aquarium"); // its animals go through submergedSpot
+        helper.assertTrue(mobs.size() >= 8, "expected more buildings with mobs (got " + mobs.keySet() + ")");
+        final BlockPos corner = helper.absolutePos(new BlockPos(8, 4, 8));
+        final var wrong = new java.util.TreeSet<String>();
+        for (final var building : mobs.entrySet()) {
+            final BlockPos anchor = level.getStructureManager().get(Ids.mod(building.getKey())).orElseThrow()
+                    .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW).stream()
+                    .filter(j -> j.nbt().toString().contains("minecraft:bottom")).findFirst()
+                    .orElseThrow(() -> new IllegalStateException(building.getKey() + " has no anchor")).pos();
+            final StructureTemplate piece = placeOnPad(helper, building.getKey(), corner, anchor.getY());
+            final BlockPos ground = corner.offset(anchor);
+            for (final AnimalPack.Entry entry : building.getValue()) {
+                if (!Lookup.hasEntityType(entry.entity())) {
+                    continue; // from a mod that is not here
+                }
+                final var mob = dev.gemberkoekje.skyseed.compat.Entities.create(Lookup.entityType(entry.entity()), level);
+                for (final BlockPos roll : BlockPos.betweenClosed(ground.offset(-1, entry.height(), -1), ground.offset(1, entry.height(), 1))) {
+                    final BlockPos feet = GenerationJob.freeStandSpot(level, Lookup.entityType(entry.entity()), roll.immutable());
+                    dev.gemberkoekje.skyseed.compat.Entities.place(mob, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
+                    if (mob.isInWall()) {
+                        wrong.add(building.getKey() + ": " + entry.entity() + " at " + feet.subtract(corner).toShortString());
+                    }
+                }
+            }
+            for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(piece.getSize()))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), "starts inside a block: " + String.join("; ", wrong));
         helper.succeed();
     }
 

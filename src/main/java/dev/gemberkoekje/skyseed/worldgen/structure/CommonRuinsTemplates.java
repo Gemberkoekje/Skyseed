@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -47,81 +48,126 @@ public final class CommonRuinsTemplates {
 
     /**
      * The <b>Tool Shed</b> (B1) — a derelict homestead outbuilding, deliberately <em>not a box</em> (see
-     * [[skyseed-no-boxes]]): a 5×4 oak shed with an irregular silhouette (an open lean-to woodshed juts off the east
-     * wall, a chopping stump sits out front), a pitched oak-stair gable that has <em>caved in</em>, planks missing
-     * from the walls and a half-collapsed back corner post. Inside, light falls through the roof hole onto a
-     * toolsmith's chest, a crafting table, a barrel and a dead potted plant, with a floor lantern and cobwebs in the
-     * corners. All vanilla, so it ships in the base mod. Anchored at the shed's floor centre; the theme's {@code mobs}
-     * pack (a lone spider) haunts it.
+     * [[skyseed-no-boxes]]): a 5×4 shed of patched oak boards on a stone foot, under a steep spruce roof that runs on in a
+     * flatter slope over a woodpile. The back-east corner has given way, the roof has a hole, leaves grow on it and vines
+     * hang down the back. Out front stand a rain barrel and a chopping stump with the handle still in it. Inside: a
+     * toolsmith's chest, a crafting table, a barrel, a seat and cobwebs. All vanilla, so it ships in the base mod. Anchored
+     * at the shed's floor; the theme's {@code mobs} pack (a lone spider) starts on the ridge ({@code height} 6): a
+     * spider is too wide for the room inside.
      */
     private static Built toolShed() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState plank = Blocks.OAK_PLANKS.defaultBlockState();
         final BlockState log = Blocks.OAK_LOG.defaultBlockState();
-        final BlockState logX = Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
-        final int xMax = 4, zMax = 3; // the shed proper is 5×4; the lean-to extends it to x=6
+        final BlockState logX = along(Blocks.OAK_LOG, Direction.Axis.X);
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState dirt = Blocks.COARSE_DIRT.defaultBlockState();
+        final int xMax = 4, zMax = 3; // the shed proper is 5×4; the woodshed extends it to x = 6
 
-        // Shed floor + walls: oak-plank walls, oak-log corner posts, two courses tall.
+        // Floor, a stone foot, two courses of boards with a spruce one patched in here and there, boards in the gables.
         for (int x = 0; x <= xMax; x++) {
             for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), plank); // floor
-                final boolean perim = x == 0 || x == xMax || z == 0 || z == zMax;
+                m.put(new BlockPos(x, 0, z), plank);
+                if (x != 0 && x != xMax && z != 0 && z != zMax) {
+                    continue;
+                }
                 final boolean corner = (x == 0 || x == xMax) && (z == 0 || z == zMax);
-                if (perim) {
-                    m.put(new BlockPos(x, 1, z), corner ? log : plank);
-                    m.put(new BlockPos(x, 2, z), corner ? log : plank);
+                m.put(new BlockPos(x, 1, z), corner ? log : mix(x, 1, z, cobble, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), cobble));
+                for (int y = 2; y <= 3; y++) {
+                    m.put(new BlockPos(x, y, z), corner ? log : mix(x, y, z, plank, plank, plank, Blocks.SPRUCE_PLANKS.defaultBlockState(), plank));
                 }
             }
         }
-        // Pitched oak gable roof (ridge along Z at the centre column), flush eaves.
-        gableRoof(m, 0, xMax, 0, zMax, 3, plank, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, 0);
-
-        // Break the box — RUIN: an open doorway (front, z=0), a glass-pane window (west, x=0), planks fallen from the
-        // walls, a half-collapsed back-east corner post, and a caved-in patch of roof that lets the weather in.
-        m.remove(new BlockPos(2, 1, 0));
-        m.remove(new BlockPos(2, 2, 0));                              // doorway
-        m.put(new BlockPos(0, 2, 1), Blocks.GLASS_PANE.defaultBlockState()); // grimy window
-        for (final BlockPos gap : new BlockPos[]{new BlockPos(1, 2, 0), new BlockPos(4, 2, 2), new BlockPos(2, 2, 3)}) {
-            m.remove(gap);                                           // fallen wall planks
+        for (final int z : new int[]{0, zMax}) {
+            put(m, plank, 1, 4, z, 2, 4, z, 3, 4, z, 2, 5, z);
         }
-        m.remove(new BlockPos(xMax, 2, zMax));                       // the back-east corner post, snapped short
-        m.remove(new BlockPos(1, 4, 1));
-        m.remove(new BlockPos(1, 4, 2));                             // caved-in roof patch
+        pitchedRoof(m, -1, 5, -1, 4, 3, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB.defaultBlockState());
+        put(m, Blocks.GLASS_PANE.defaultBlockState(), 2, 5, 0, 0, 2, 1);
+        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH), 2, 5, 3);
+        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.WEST), -1, 2, 2);
 
-        // Interior kit (centre kept clear for the spider): toolsmith's chest, crafting table, barrel, a dead potted
-        // plant, a knocked-over floor lantern, and cobwebs strung in the corners under the broken roof.
+        // The doorway, then the ruin: boards gone, the back-east corner post snapped, a hole in the roof.
+        clear(m, 2, 1, 0, 2, 2, 0);
+        clear(m, 1, 3, 0, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 2, 3, 4, 3, 3, 4, 4, 3, 4, 4, 4, 5, 3, 3, 5, 3, 4, 3, 5, 4);
+        clear(m, 0, 4, 1, 0, 4, 2, 1, 5, 1, 1, 5, 2);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, Half.TOP), 3, 3, 0);
+
+        // Inside: chest, crafting table with a dead plant on it, a barrel and a seat.
         m.put(new BlockPos(3, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
         bes.put(new BlockPos(3, 1, 1), StructureParts.lootChest("minecraft:chests/village/village_toolsmith"));
-        m.put(new BlockPos(1, 1, 1), Blocks.CRAFTING_TABLE.defaultBlockState());
-        m.put(new BlockPos(3, 1, 2), Blocks.BARREL.defaultBlockState());
-        m.put(new BlockPos(1, 1, 2), Blocks.POTTED_DEAD_BUSH.defaultBlockState());
-        m.put(new BlockPos(2, 1, 1), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(1, 2, 1), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(3, 2, 2), Blocks.COBWEB.defaultBlockState());
+        put(m, Blocks.CRAFTING_TABLE.defaultBlockState(), 1, 1, 1);
+        put(m, standingBarrel(), 3, 1, 2);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), 1, 1, 2);
+        put(m, Blocks.POTTED_DEAD_BUSH.defaultBlockState(), 1, 2, 1, 3, 1, -1);
+        put(m, Blocks.COBWEB.defaultBlockState(), 3, 3, 2, 1, 3, 1, 2, 4, 1);
 
-        // The lean-to WOODSHED off the east wall (x=5..6, z=1..2): a worn dirt patch, two oak-fence corner posts, a
-        // flat oak-slab awning resting on them and the shed eave, and a stacked woodpile sheltering beneath. This is
-        // what breaks the rectangular silhouette.
-        for (final int[] c : new int[][]{{5, 1}, {5, 2}, {6, 1}, {6, 2}}) {
-            m.put(new BlockPos(c[0], 0, c[1]), Blocks.COARSE_DIRT.defaultBlockState());
-        }
-        for (final int[] c : new int[][]{{6, 1}, {6, 2}}) {
-            m.put(new BlockPos(c[0], 1, c[1]), Blocks.OAK_FENCE.defaultBlockState());
-            m.put(new BlockPos(c[0], 2, c[1]), Blocks.OAK_FENCE.defaultBlockState());
-        }
-        for (final int[] c : new int[][]{{5, 1}, {5, 2}, {6, 1}, {6, 2}}) {
-            m.put(new BlockPos(c[0], 3, c[1]), Blocks.OAK_SLAB.defaultBlockState()); // awning
-        }
-        m.put(new BlockPos(5, 1, 1), logX);
-        m.put(new BlockPos(5, 1, 2), logX);
-        m.put(new BlockPos(5, 2, 1), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        // A chopping stump out front of the woodshed — a last bit of yard clutter past the walls.
-        m.put(new BlockPos(6, 1, 0), Blocks.STRIPPED_OAK_LOG.defaultBlockState());
+        // Out front: a tool hook by the door, a rain barrel under the eave, a worn step.
+        put(m, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3, 2, -1);
+        put(m, water(2), 1, 1, -1);
+        put(m, cobble, 2, 0, -1);
+        put(m, dirt, 1, 0, -1, 5, 0, 0, 6, 0, 0);
 
-        StructureParts.linkFences(m); // join the lean-to posts before the anchor (jigsaw placement skips neighbour updates)
+        // The woodshed: the roof runs on over the stacked logs, held up by two posts, with a slab fallen out of its edge.
+        for (int z = 1; z <= 3; z++) {
+            put(m, Blocks.SPRUCE_SLAB.defaultBlockState(), 6, 3, z);
+            put(m, dirt, 5, 0, z, 6, 0, z);
+            put(m, logX, 5, 1, z);
+        }
+        put(m, topSlab(Blocks.SPRUCE_SLAB), 7, 2, 1, 7, 2, 3);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.BOTTOM), 5, 3, 3);
+        put(m, Blocks.SPRUCE_FENCE.defaultBlockState(), 6, 1, 1, 6, 2, 1, 6, 1, 3, 6, 2, 3);
+        put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X), 5, 2, 1);
+        put(m, logX, 5, 2, 2);
+        put(m, Blocks.OAK_SLAB.defaultBlockState(), 6, 1, 2, 4, 1, 4);
+        put(m, Blocks.STRIPPED_OAK_LOG.defaultBlockState(), 6, 1, 0); // the stump, with a handle in it
+        put(m, Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST).setValue(BlockStateProperties.POWERED, true), 6, 2, 0);
+
+        // The green.
+        put(m, Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true), -1, 4, 3, -1, 4, 2, 0, 5, 3);
+        put(m, vine(Direction.EAST), -1, 2, 3, -1, 1, 3);
+        put(m, vine(Direction.NORTH), 1, 2, 4, 1, 1, 4, 0, 2, 4);
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), 0, 1, -1, 3, 1, 4);
+        put(m, Blocks.FERN.defaultBlockState(), -1, 1, 1);
+
+        StructureParts.linkFences(m); // join the woodshed posts before the anchor (jigsaw placement skips neighbour updates)
         StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:oak_planks");
-        return new Built(m, bes);
+        return shifted(new Built(m, bes), 1, 1);
+    }
+
+    /** A pitched roof, its ridge along Z over the middle of {@code [x0..x1]}: one course of stairs a step, {@code ridge} on top. */
+    private static void pitchedRoof(Map<BlockPos, BlockState> m, int x0, int x1, int z0, int z1, int eaveY, Block stairs, BlockState ridge) {
+        final int mid = (x0 + x1) / 2;
+        for (int x = x0; x <= x1; x++) {
+            final int y = eaveY + mid - x0 - Math.abs(x - mid);
+            fill(m, x, x, y, y, z0, z1, x == mid ? ridge : stair(stairs, x < mid ? Direction.EAST : Direction.WEST, Half.BOTTOM));
+        }
+    }
+
+    /** Take away what stands at every x, y, z triple in {@code cells}. */
+    private static void clear(Map<BlockPos, BlockState> m, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            m.remove(new BlockPos(cells[i], cells[i + 1], cells[i + 2]));
+        }
+    }
+
+    /** An open trapdoor against the wall it faces away from. */
+    private static BlockState shutter(Block trapdoor, Direction facing) {
+        return trapdoor.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.OPEN, true);
+    }
+
+    private static BlockState topSlab(Block slab) {
+        return slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
+    }
+
+    private static BlockState standingBarrel() {
+        return Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
+    }
+
+    /** A cauldron with {@code level} of 3 parts water: a rain barrel, a trough. */
+    private static BlockState water(int level) {
+        return Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, level);
     }
 
     /**
@@ -351,74 +397,108 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Collapsed Cabin</b> (B2) — a frozen homestead fallen to ruin, <em>not a box</em>: a 7×6 spruce cabin whose
-     * back-east corner has <em>caved in</em> (walls and roof breached, fallen timbers and snow spilling inside), with a
-     * cobblestone chimney breast whose stack punches up past the low eave and has lost its cap. Frosted-glass windows,
-     * an open doorway, a hearth furnace, a snowy-village chest, a barrel and cobwebs within; snow has drifted in through
-     * the breach. All vanilla. Fits Frozen; the theme's {@code mobs} pack (a stray) shelters in it.
+     * The <b>Collapsed Cabin</b> (B2) — a frozen homestead fallen to ruin, <em>not a box</em>: a 7×6 log cabin on a stone
+     * foot, under a dark oak roof with spruce verges and snow on it, whose back-east corner has <em>caved in</em>. Fallen
+     * timbers and snow lie in the breach and snow has drifted in over the floor and up against the walls. The chimney stands
+     * outside the west wall, a wide breast with a stack that lost its cap, over the hearth furnace. Shuttered windows, an open
+     * doorway, a snowy-village chest, a barrel with a lantern on it and cobwebs within. All vanilla. Fits Frozen; the theme's
+     * {@code mobs} pack (a stray) shelters in it.
      */
     private static Built collapsedCabin() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState plank = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        final BlockState log = Blocks.SPRUCE_LOG.defaultBlockState();
-        final BlockState logX = Blocks.SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        final BlockState logX = along(Blocks.SPRUCE_LOG, Direction.Axis.X);
+        final BlockState logZ = along(Blocks.SPRUCE_LOG, Direction.Axis.Z);
         final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        final BlockState andesite = Blocks.ANDESITE.defaultBlockState();
+        final BlockState snow = Blocks.SNOW_BLOCK.defaultBlockState();
         final int xMax = 6, zMax = 5;
 
+        // Floor, a stone foot, two courses of logs that cross at the corner posts, boards in the gables.
         for (int x = 0; x <= xMax; x++) {
             for (int z = 0; z <= zMax; z++) {
                 m.put(new BlockPos(x, 0, z), plank);
-                final boolean perim = x == 0 || x == xMax || z == 0 || z == zMax;
-                final boolean corner = (x == 0 || x == xMax) && (z == 0 || z == zMax);
-                if (perim) {
-                    m.put(new BlockPos(x, 1, z), corner ? log : plank);
-                    m.put(new BlockPos(x, 2, z), corner ? log : plank);
+                final boolean end = z == 0 || z == zMax;
+                final boolean side = x == 0 || x == xMax;
+                if (end || side) {
+                    m.put(new BlockPos(x, 1, z), mix(x, 1, z, cobble, cobble, mossy, andesite));
+                    fill(m, x, x, 2, 3, z, z, end && side ? Blocks.SPRUCE_LOG.defaultBlockState() : end ? logX : logZ);
+                }
+                if (end && !side) {
+                    fill(m, x, x, 4, 3 + Math.min(x, xMax - x), z, z, plank);
                 }
             }
         }
-        gableRoof(m, 0, xMax, 0, zMax, 3, plank, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, 0);
+        // A flat ridge, so that snow can lie on it, and a verge of paler boards over the door.
+        pitchedRoof(m, -1, 7, -1, 6, 3, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        pitchedRoof(m, -1, 7, -1, -1, 3, Blocks.SPRUCE_STAIRS, Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        clear(m, 3, 1, 0, 3, 2, 0); // the doorway
+        put(m, cobble, 3, 0, -1);
+        put(m, Blocks.GLASS_PANE.defaultBlockState(), 3, 5, 0, 1, 2, 0, 5, 2, 0, 6, 2, 2);
+        put(m, shutter(Blocks.DARK_OAK_TRAPDOOR, Direction.EAST), 7, 2, 1, 7, 2, 3);
 
-        // Doorway (front) + two frosted windows.
-        m.remove(new BlockPos(3, 1, 0));
-        m.remove(new BlockPos(3, 2, 0));
-        m.put(new BlockPos(0, 2, 2), Blocks.GLASS_PANE.defaultBlockState());
-        m.put(new BlockPos(xMax, 2, 2), Blocks.GLASS_PANE.defaultBlockState());
-
-        // A cobblestone chimney breast on the west wall, its stack punched up past the low eave, the cap fallen away.
-        for (int y = 1; y <= 5; y++) {
-            m.put(new BlockPos(0, y, 3), cobble);
+        // The chimney outside the west wall: a wide breast, shoulders, a stack; the hearth opens into the room.
+        for (int y = 1; y <= 3; y++) {
+            for (int z = 2; z <= 4; z++) {
+                m.put(new BlockPos(-1, y, z), mix(9, y, z, cobble, mossy, cobble, andesite));
+            }
         }
-        m.put(new BlockPos(0, 6, 3), Blocks.COBBLESTONE_SLAB.defaultBlockState());
-        m.put(new BlockPos(1, 1, 3), Blocks.FURNACE.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)); // the hearth
-
-        // THE COLLAPSE (back-east corner): walls + roof caved in, spilling fallen timbers and snow inside — the ruin
-        // that breaks the rectangular silhouette.
-        for (final BlockPos gone : new BlockPos[]{
-                new BlockPos(6, 1, 4), new BlockPos(6, 2, 4), new BlockPos(6, 2, 5), new BlockPos(5, 2, 5),
-                new BlockPos(4, 2, 5), new BlockPos(4, 5, 5), new BlockPos(5, 4, 5), new BlockPos(5, 4, 4),
-                new BlockPos(6, 3, 5), new BlockPos(6, 3, 4)}) {
-            m.remove(gone);
+        for (int y = 4; y <= 7; y++) {
+            m.put(new BlockPos(-1, y, 3), mix(9, y, 3, cobble, cobble, mossy));
         }
-        m.put(new BlockPos(5, 1, 5), logX);           // fallen timbers
-        m.put(new BlockPos(5, 1, 4), logX);
-        m.put(new BlockPos(6, 1, 5), log);
-        for (final BlockPos drift : new BlockPos[]{
-                new BlockPos(4, 1, 4), new BlockPos(3, 1, 4), new BlockPos(4, 1, 3), new BlockPos(2, 1, 4)}) {
-            m.put(drift, Blocks.SNOW.defaultBlockState());  // snow blown in through the breach
-        }
+        put(m, stair(Blocks.COBBLESTONE_STAIRS, Direction.SOUTH, Half.BOTTOM), -1, 4, 2);
+        put(m, stair(Blocks.MOSSY_COBBLESTONE_STAIRS, Direction.NORTH, Half.BOTTOM), -1, 4, 4);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), -1, 8, 3);
+        put(m, cobble, 0, 2, 3, 0, 3, 3, 0, 4, 3);
+        put(m, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 0, 1, 3);
 
-        // Interior kit (centre clear for the spawned stray): a snowy-village chest, a barrel, a crafting table, cobwebs.
+        // THE COLLAPSE (back-east corner): a bite out of walls and roof that narrows towards the ridge, with fallen timbers and
+        // snow in it.
+        for (final BlockPos p : BlockPos.betweenClosed(3, 2, 3, 7, 7, 6)) {
+            final double reach = p.getY() <= 3 ? 3.3 : 3.9 - 0.35 * (p.getY() - 3);
+            if (Math.pow(p.getX() - 7, 2) + Math.pow(p.getZ() - 6, 2) <= reach * reach + 0.1) {
+                m.remove(p);
+            }
+        }
+        put(m, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState(), 6, 1, 5);
+        put(m, logZ, 6, 2, 3);
+        put(m, logX, 5, 1, 4, 6, 1, 4, 7, 1, 4);
+        put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM), 4, 1, 4);
+        put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM), 5, 2, 4);
+        put(m, snow, 5, 1, 5);
+
+        // Snow: whole patches of the roof, a cover on the ridge, drifts in the breach, over the floor and round the walls.
+        for (final int[] c : new int[][]{{-1, 3, 0}, {-1, 3, 1}, {-1, 3, 2}, {-1, 3, 4}, {-1, 3, 5}, {0, 4, 0}, {0, 4, 1}, {0, 4, 2},
+                {0, 4, 4}, {0, 4, 5}, {1, 5, 1}, {1, 5, 2}, {1, 5, 3}, {1, 5, 4}, {2, 6, 2}, {2, 6, 3}, {4, 6, 1}, {4, 6, 2},
+                {5, 5, 1}, {5, 5, 2}, {6, 4, 0}, {6, 4, 1}, {7, 3, 0}, {7, 3, 1}, {7, 3, 2}}) {
+            m.put(new BlockPos(c[0], c[1], c[2]), snow);
+        }
+        drift(m, 1, 0, 5, 2, 1, 6, 3, -1, 4, 5, 7, 4, 0, 5, 6, 1, 4, 7, 2, 3, 8, 2, 3, 8, 4);
+        drift(m, 2, -1, 4, 0, 2, 7, 2, 0, 5, 4, 6, 5, 1, 3, 8, -1, 3, 8, 1, 3, 8, 3);
+        drift(m, 3, 0, 5, 1, 1, 6, 2, 7, 4, 1, 5, 6, 2, 3, 8, 0, 5, 2, 5);
+        drift(m, 4, -1, 4, 1);
+        drift(m, 1, 2, 1, 4, 3, 1, 3, 4, 1, 6, 7, 1, 1, 0, 1, -1, -1, 1, 5);
+        drift(m, 2, 4, 1, 3, 7, 1, 3, 6, 1, 6, 1, 1, -1, 5, 1, -1, -1, 1, 0);
+        drift(m, 3, 3, 1, 4, 7, 1, 5, 5, 1, 6, 6, 1, -1, -1, 1, 1);
+
+        // Interior kit under a tie beam (centre clear for the spawned stray).
+        fill(m, 1, 5, 3, 3, 2, 2, logX);
         m.put(new BlockPos(5, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
         bes.put(new BlockPos(5, 1, 1), StructureParts.lootChest("minecraft:chests/village/village_snowy_house"));
-        m.put(new BlockPos(1, 1, 2), Blocks.BARREL.defaultBlockState());
-        m.put(new BlockPos(1, 1, 1), Blocks.CRAFTING_TABLE.defaultBlockState());
-        m.put(new BlockPos(1, 2, 1), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(5, 2, 2), Blocks.COBWEB.defaultBlockState());
+        put(m, standingBarrel(), 1, 1, 2);
+        put(m, Blocks.LANTERN.defaultBlockState(), 1, 2, 2);
+        put(m, Blocks.CRAFTING_TABLE.defaultBlockState(), 1, 1, 1);
+        put(m, Blocks.COBWEB.defaultBlockState(), 5, 2, 2, 1, 3, 1, 4, 3, 3);
 
         StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:spruce_planks");
-        return new Built(m, bes);
+        return shifted(new Built(m, bes), 1, 1);
+    }
+
+    /** Snow {@code layers} of 8 deep at every x, y, z triple in {@code cells}. */
+    private static void drift(Map<BlockPos, BlockState> m, int layers, int... cells) {
+        put(m, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, layers), cells);
     }
 
     /**
@@ -593,52 +673,81 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Ruined Farmstead</b> (B3) — a homestead's plot gone back to the wild, <em>not a box</em>: a broken
-     * split-rail fence pen (gaps where the rails have fallen), overgrown crop rows (young wheat on farmland, dead
-     * coarse-dirt patches), a leaning scarecrow (a carved-pumpkin head on a fence-post body with fence arms), a
-     * toppled hay-bale stack and a stores chest. All open, all irregular. All vanilla. Fits Meadow; the theme's
-     * {@code mobs} pack (a lone surviving cow) grazes it.
+     * The <b>Ruined Farmstead</b> (B3) — a homestead's plot gone back to the wild, <em>not a box</em>: a rail fence between log
+     * posts, with gaps where rails have fallen and a gate left open; a field of wheat of all ages with dead patches, along a
+     * ditch that still holds water, and a row of pumpkins; a scarecrow with a stuffed body; and a lean-to with a hole in its
+     * roof over the stores chest and a barrel, with a trough, a compost bin and hay beside it. All vanilla. Fits Meadow; the
+     * theme's {@code mobs} pack (a lone surviving cow) grazes it. Laid out round its anchor at (0, 0).
      */
     private static Built ruinedFarmstead() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
-        // A broken split-rail pen: front (z=0) with gaps at x=2,4; the west side (x=0) with a gap at z=3.
-        for (final int fx : new int[]{0, 1, 3, 5, 6}) {
-            m.put(new BlockPos(fx, 1, 0), fence);
-        }
-        for (final int fz : new int[]{1, 2, 4}) {
-            m.put(new BlockPos(0, 1, fz), fence);
-        }
-        // Overgrown crop rows: farmland with young wheat, dead coarse-dirt patches worked back in.
-        for (int x = 1; x <= 5; x++) {
-            for (int z = 2; z <= 4; z++) {
-                if (Math.floorMod(x * 3 + z, 4) == 0) {
-                    m.put(new BlockPos(x, 0, z), Blocks.COARSE_DIRT.defaultBlockState());
-                } else {
-                    m.put(new BlockPos(x, 0, z), Blocks.FARMLAND.defaultBlockState());
-                    if (Math.floorMod(x * 3 + z, 4) == 1) {
-                        m.put(new BlockPos(x, 1, z), Blocks.WHEAT.defaultBlockState());
-                    }
+        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        final BlockState dirt = Blocks.COARSE_DIRT.defaultBlockState();
+        final BlockState field = Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7);
+
+        // The fence all the way round, rails fallen out of it (one still lies there), and the gate.
+        fill(m, -4, 4, 1, 1, -3, -3, fence);
+        fill(m, -4, 4, 1, 1, 3, 3, fence);
+        fill(m, -4, -4, 1, 1, -3, 3, fence);
+        fill(m, 4, 4, 1, 1, -3, 3, fence);
+        clear(m, 1, 1, -3, 4, 1, 0, 2, 1, 3);
+        put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z), 4, 1, -1);
+        put(m, log, -4, 1, -3, -4, 2, -3, 4, 1, -3, -4, 1, 3, 4, 1, 3);
+        put(m, Blocks.OAK_SLAB.defaultBlockState(), 4, 2, -3);
+        put(m, Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(BlockStateProperties.OPEN, true), -2, 1, -3);
+        put(m, Blocks.DIRT_PATH.defaultBlockState(), -2, 0, -4, -2, 0, -3, -2, 0, -2, -2, 0, -1, -3, 0, -1, -3, 0, 0, -2, 0, 0);
+
+        // The field: three rows of wheat, the ditch, the pumpkins.
+        final int[] ages = {7, 4, 6, 2, 7, 5};
+        for (final int x : new int[]{-1, 0, 1, 3}) {
+            for (int z = -2; z <= 2; z++) {
+                final boolean dead = Math.floorMod(x * 3 + z, 5) == 1;
+                m.put(new BlockPos(x, 0, z), dead ? dirt : field);
+                if (!dead && x < 3 && Math.floorMod(x * 2 + z * 3, 4) != 0) {
+                    m.put(new BlockPos(x, 1, z), Blocks.WHEAT.defaultBlockState()
+                            .setValue(BlockStateProperties.AGE_7, ages[Math.floorMod(x * 5 + z * 2 + 20, 6)]));
                 }
             }
         }
-        // A leaning scarecrow (front-centre), a toppled hay stack, and the stores chest.
-        m.put(new BlockPos(3, 1, 5), fence);
-        m.put(new BlockPos(3, 2, 5), fence);
-        m.put(new BlockPos(2, 2, 5), fence); // arm
-        m.put(new BlockPos(4, 2, 5), fence); // arm
-        m.put(new BlockPos(3, 3, 5), Blocks.CARVED_PUMPKIN.defaultBlockState());
-        m.put(new BlockPos(6, 1, 4), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(6, 1, 3), Blocks.HAY_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        m.put(new BlockPos(6, 2, 4), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(1, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH)); // into the field, not the barrel
-        bes.put(new BlockPos(1, 1, 1), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
-        m.put(new BlockPos(2, 1, 1), Blocks.BARREL.defaultBlockState());
+        fill(m, 2, 2, 0, 0, -1, 1, Blocks.WATER.defaultBlockState());
+        put(m, dirt, 2, 0, -2, 2, 0, 2, 3, 0, 0, 3, 0, 2, 1, 0, -2, -3, 0, -2);
+        put(m, field, 3, 0, -2, 3, 0, -1, 3, 0, 1);
+        put(m, Blocks.PUMPKIN_STEM.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7), 3, 1, -2, 3, 1, -1, 3, 1, 1);
+        put(m, Blocks.PUMPKIN.defaultBlockState(), 3, 1, 0, 3, 1, 2);
+
+        // The scarecrow: one leg, a stuffed body, two arms, a head that looks at the gate side.
+        put(m, fence, 1, 1, -2, 0, 2, -2, 2, 2, -2);
+        put(m, Blocks.HAY_BLOCK.defaultBlockState(), 1, 2, -2, 0, 1, 3);
+        put(m, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 1, 3, -2);
+
+        // The lean-to: tall posts at the back, short ones in front, a roof that drops half a block a step.
+        for (final int x : new int[]{-4, -2}) {
+            fill(m, x, x, 1, 3, 3, 3, log);
+            fill(m, x, x, 1, 2, 1, 1, fence);
+        }
+        put(m, Blocks.SPRUCE_PLANKS.defaultBlockState(), -3, 1, 3, -3, 3, 3);
+        put(m, Blocks.OAK_PLANKS.defaultBlockState(), -3, 2, 3, -4, 1, 2);
+        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.WEST), -4, 2, 2);
+        fill(m, -5, -2, 4, 4, 3, 3, Blocks.SPRUCE_SLAB.defaultBlockState());
+        fill(m, -5, -2, 3, 3, 2, 2, topSlab(Blocks.SPRUCE_SLAB));
+        put(m, Blocks.SPRUCE_SLAB.defaultBlockState(), -5, 3, 1, -4, 3, 1, -2, 3, 1); // a hole in the middle
+        put(m, topSlab(Blocks.SPRUCE_SLAB), -4, 2, 0, -2, 2, 0);
+        fill(m, -4, -2, 0, 0, 1, 2, dirt);
+        m.put(new BlockPos(-3, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        bes.put(new BlockPos(-3, 1, 2), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
+        put(m, standingBarrel(), -2, 1, 2);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), -1, 1, 3);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.Z), -1, 2, 3);
+        put(m, water(3), -4, 1, 0);
+        put(m, Blocks.COMPOSTER.defaultBlockState().setValue(BlockStateProperties.LEVEL_COMPOSTER, 4), -3, 1, -2);
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), 3, 1, -4);
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:farmland");
-        return new Built(m, bes);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:farmland");
+        return shifted(new Built(m, bes), 5, 4);
     }
 
     /**
@@ -689,48 +798,111 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Collapsed Mine Head</b> (B11) — a played-out mine's entrance, <em>not a box</em>: a timbered adit mouth
-     * (oak-log frame + lintel over a dark deepslate opening) set into the ground, a stub of rail running out of it to
-     * a derelict chest-minecart, spoil heaps of cobble/coal/gravel tumbled to the sides, and a lantern on a support
-     * post. All open, irregular. All vanilla. Fits the stone themes (Rocky); the theme's {@code mobs} pack (a cave
-     * spider) nests in the shaft.
+     * The <b>Collapsed Mine Head</b> (B11) — a played-out mine's entrance, <em>not a box</em>: a rocky mound with bare earth and
+     * dead bushes on top, and a real tunnel into it. A braced log frame with a lantern makes the mouth; four blocks in, behind a
+     * second frame, the roof has come down in front of dark deepslate. A track runs out to a stop block with a derelict
+     * chest-minecart on it, between spoil heaps (cobble, gravel, a lump of coal ore), a barrel and a lamp post. All vanilla.
+     * Fits the stone themes (Rocky); the theme's {@code mobs} pack (a cave spider) nests in the tunnel. Laid out round its
+     * anchor at (0, 0), the middle of the tunnel floor.
      */
     private static Built mineHead() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final Map<BlockPos, CompoundTag> entities = new HashMap<>();
-        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        final BlockState logX = along(Blocks.OAK_LOG, Direction.Axis.X);
         final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState gravel = Blocks.GRAVEL.defaultBlockState();
+        final BlockState dirt = Blocks.COARSE_DIRT.defaultBlockState();
+        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        final BlockState plank = Blocks.OAK_PLANKS.defaultBlockState();
 
-        // The timbered adit mouth at the back (z=4): two log posts + a lintel over a dark deepslate opening.
-        m.put(new BlockPos(2, 1, 4), log);
-        m.put(new BlockPos(2, 2, 4), log);
-        m.put(new BlockPos(4, 1, 4), log);
-        m.put(new BlockPos(4, 2, 4), log);
-        for (int x = 2; x <= 4; x++) {
-            m.put(new BlockPos(x, 3, 4), Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X)); // lintel
+        // The mound, half an egg of rock, with earth and scree on top.
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -2; z <= 4; z++) {
+                int top = 0;
+                for (int y = 1; y <= 6; y++) {
+                    if (Math.pow(x / 4.4, 2) + Math.pow((z - 1) / 3.9, 2) + Math.pow(y / 5.9, 2) <= 1) {
+                        m.put(new BlockPos(x, y, z), rock(x, y, z));
+                        top = y;
+                    }
+                }
+                final double patch = Math.sin(x * 0.8 + 2) + Math.sin(z * 0.9 + x * 0.4);
+                if (patch > 0.55 && top > 2) {
+                    m.put(new BlockPos(x, top, z), dirt);
+                    if (Math.floorMod(x * 3 + z * 5, 7) == 0) {
+                        m.put(new BlockPos(x, top + 1, z), Blocks.DEAD_BUSH.defaultBlockState());
+                    } else if (Math.floorMod(x + z, 3) == 0) {
+                        m.put(new BlockPos(x, top + 1, z), Blocks.MOSS_CARPET.defaultBlockState());
+                    }
+                } else if (patch < -1.1 && top > 1 && Math.abs(x) > 2) {
+                    m.put(new BlockPos(x, top, z), gravel);
+                }
+            }
         }
-        m.put(new BlockPos(3, 1, 4), Blocks.DEEPSLATE.defaultBlockState());
-        m.put(new BlockPos(3, 2, 4), Blocks.DEEPSLATE.defaultBlockState()); // the dark tunnel, going nowhere
-        m.put(new BlockPos(3, 3, 4), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-
-        // A rail stub running out of the mouth (along Z, the default shape) to a derelict chest-minecart.
-        for (int z = 0; z <= 3; z++) {
-            m.put(new BlockPos(3, 0, z), Blocks.RAIL.defaultBlockState());
+        // The tunnel: three wide, three high, down to dark deepslate.
+        for (int z = -3; z <= 2; z++) {
+            for (int x = -1; x <= 1; x++) {
+                m.put(new BlockPos(x, 0, z), mix(x + 3, 0, z + 5, gravel, cobble, dirt, gravel));
+                m.put(new BlockPos(x, 4, z), rock(x, 4, z));
+            }
+            fill(m, -1, 1, 1, 3, z, z, Blocks.AIR.defaultBlockState());
+            for (int y = 1; y <= 3 && z > -3; y++) {
+                m.put(new BlockPos(-2, y, z), rock(-2, y, z));
+                m.put(new BlockPos(2, y, z), rock(2, y, z));
+            }
         }
-        m.put(new BlockPos(3, 0, 4), cobble); // the rail bed at the mouth
-        entities.put(new BlockPos(3, 0, 1), StructureParts.chestMinecart("minecraft:chests/abandoned_mineshaft"));
+        fill(m, -1, 1, 1, 3, 3, 3, Blocks.DEEPSLATE.defaultBlockState());
 
-        // Spoil heaps tumbled to the sides: cobble, a chunk of coal ore, gravel.
-        m.put(new BlockPos(1, 1, 3), cobble);
-        m.put(new BlockPos(1, 1, 2), Blocks.COAL_ORE.defaultBlockState());
-        m.put(new BlockPos(2, 1, 2), Blocks.GRAVEL.defaultBlockState());
-        m.put(new BlockPos(5, 1, 3), Blocks.GRAVEL.defaultBlockState());
-        m.put(new BlockPos(5, 1, 2), cobble);
-        m.put(new BlockPos(1, 1, 0), Blocks.COBWEB.defaultBlockState());
+        // The timbered mouth: two posts under a lintel with braces on both sides, and what is left of a little roof.
+        fill(m, -2, -2, 1, 3, -3, -3, Blocks.OAK_LOG.defaultBlockState());
+        fill(m, 2, 2, 1, 3, -3, -3, Blocks.OAK_LOG.defaultBlockState());
+        fill(m, -3, 3, 4, 4, -3, -3, logX);
+        put(m, stair(Blocks.OAK_STAIRS, Direction.WEST, Half.TOP), -1, 3, -3, 3, 3, -3);
+        put(m, stair(Blocks.OAK_STAIRS, Direction.EAST, Half.TOP), 1, 3, -3, -3, 3, -3);
+        put(m, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), 0, 3, -3);
+        put(m, Blocks.SPRUCE_SLAB.defaultBlockState(), -2, 5, -3, -1, 5, -3, 1, 5, -3);
 
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 4), "minecraft:cobblestone");
-        return new Built(m, bes, entities);
+        // The second frame, where the roof gave way.
+        put(m, fence, -1, 1, 2, -1, 2, 2, 1, 1, 2, 1, 2, 2);
+        fill(m, -1, 1, 3, 3, 2, 2, plank);
+        put(m, cobble, 0, 1, 2);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), 0, 2, 2);
+        put(m, Blocks.COBWEB.defaultBlockState(), -1, 3, 1, 1, 3, -1);
+
+        // The track out to the stop block, with the chest-minecart on it.
+        for (int z = -4; z <= 1; z++) {
+            m.put(new BlockPos(0, 0, z), mix(2, 0, z + 9, gravel, cobble, dirt));
+            m.put(new BlockPos(0, 1, z), Blocks.RAIL.defaultBlockState());
+        }
+        put(m, dirt, 0, 0, -5, -1, 0, -4);
+        put(m, logX, 0, 1, -5);
+        entities.put(new BlockPos(0, 1, -4), StructureParts.chestMinecart("minecraft:chests/abandoned_mineshaft"));
+
+        // Spoil heaps on both sides, a barrel and a lamp post.
+        put(m, cobble, -3, 1, -3, -3, 0, -4, -2, 0, -4, -4, 0, -3);
+        put(m, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 3, 1, -3);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), -3, 2, -3, -1, 1, -4);
+        put(m, gravel, -4, 1, -3, -2, 1, -4, 4, 1, -2, 1, 0, -4);
+        put(m, Blocks.COAL_ORE.defaultBlockState(), -3, 1, -4);
+        put(m, standingBarrel(), 3, 1, -4);
+        put(m, fence, 2, 1, -4);
+        put(m, Blocks.LANTERN.defaultBlockState(), 2, 2, -4);
+
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:cobblestone");
+        return shifted(new Built(m, bes, entities), 4, 5);
+    }
+
+    /** Stone with patches of cobble and andesite that run together, mossy near the ground: the rock of the mine's mound. */
+    private static BlockState rock(int x, int y, int z) {
+        final double vein = Math.sin(x * 0.95 + z * 0.55 + y * 0.4) + Math.sin(z * 1.15 - y * 0.75 + x * 0.35 + 1);
+        if (vein > 0.75) {
+            return Blocks.COBBLESTONE.defaultBlockState();
+        }
+        if (vein < -0.95) {
+            return Blocks.ANDESITE.defaultBlockState();
+        }
+        return (vein > 0.45 && y < 3 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE).defaultBlockState();
     }
 
     /**
