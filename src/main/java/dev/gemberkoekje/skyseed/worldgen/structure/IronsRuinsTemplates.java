@@ -363,16 +363,6 @@ public final class IronsRuinsTemplates {
         };
     }
 
-    /** {@code count} lit candles of the given block. */
-    private static BlockState candles(Block candle, int count) {
-        return litCandle(candle).setValue(BlockStateProperties.CANDLES, count);
-    }
-
-    /** A lantern on the underside of the block above it. */
-    private static BlockState hangingLantern() {
-        return Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true);
-    }
-
     /** A ring of upside-down stairs under the ceiling of a room {@code [lo, hi]}, their full side against the wall. */
     private static void cove(Map<BlockPos, BlockState> m, Block stairs, int lo, int hi, int y) {
         for (int x = lo; x <= hi; x++) {
