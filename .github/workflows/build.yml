@@ -11,6 +11,10 @@ name: Build
 # release" step) and — when CurseForge is configured — one CurseForge Release file per MC version
 # (the `curseforge` job at the bottom). Every other trigger just builds, tests, and uploads the
 # jars as run artifacts.
+#
+# A pull request or push to main that can't change the mod (only the modpacks, docs, ... — the list is in the
+# `changes` job) skips the heavy jobs. `build` is a REQUIRED check on main, so never use `paths:` filters under `on:`
+# here: the check would then never report and block the pull request, while a skipped job counts as passed.
 
 on:
   push:
@@ -23,12 +27,55 @@ on:
 permissions:
   contents: write # needed to attach jars to a GitHub Release on tag pushes
 
+# A newer push to a pull request stops the older run. Every commit on main has a group of its own: a modpack-only
+# merge skips the build, so it must not stop the build of the merge before it.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ github.ref == 'refs/heads/main' && github.sha || 'latest' }}
   cancel-in-progress: true
 
 jobs:
+  # Says whether the mod can have changed. Lists what does NOT matter, so a new file or folder always builds, and so
+  # does anything unexpected: a failure here, a tag or a manual run.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mod: ${{ steps.compare.outputs.mod }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2   # a pull request is checked out merged into main, so its first parent is main
+
+      - name: Compare
+        id: compare
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [ "$EVENT" = pull_request ]; then
+            base="HEAD^1"
+          elif [ "$GITHUB_REF" = refs/heads/main ] && [ "$EVENT" = push ]; then
+            git fetch --quiet --depth=1 origin "$BEFORE" && base="$BEFORE"
+          fi
+          mod=true
+          # --no-renames: a file that moves out of src/ counts as a change there. Exit code 0 = no differences.
+          if [ -n "$base" ] && git diff --quiet --no-renames "$base" HEAD -- . \
+              ':(exclude)Modpack-growyourownworld' ':(exclude)modpack-vanilla' ':(exclude)modpack-tools' \
+              ':(exclude)graphify-out' ':(exclude)images' ':(exclude,glob)*.md' \
+              ':(exclude).github/workflows/modpack.yml' ':(exclude).github/dependabot.yml'; then
+            mod=false
+          fi
+          echo "mod=$mod" >> "$GITHUB_OUTPUT"
+          echo "Build the mod: $mod" | tee -a "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: changes
+    # Runs unless `changes` clearly said "false", so also when that job failed.
+    if: ${{ !cancelled() && needs.changes.outputs.mod != 'false' }}
     runs-on: ubuntu-latest
     # Expose the mod version so the curseforge job can download this job's jar artifact by its
     # versioned name (skyseed-jars-<version>) without re-parsing gradle.properties.
@@ -124,7 +171,8 @@ jobs:
   # only (not every tag/main push), since each leg is a slow, heavy mod load. See MODPLACEMENTTESTPLAN.md.
   content-integration:
     name: Content integration (${{ matrix.mod }})
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.mod != 'false' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
