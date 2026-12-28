@@ -6,9 +6,11 @@ import dev.gemberkoekje.skyseed.Skyseed;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,6 +26,10 @@ import java.util.Map;
  * on it. A blast-resistant obsidian floor sits below the charge so the blast can't punch the island's bottom out
  * (it's buried under the floor, so only shows once it goes off). The plate is baked as a wool marker and swapped in
  * by {@link Traps} after the jigsaw assembles (fragile blocks pop on that path); the interior is carved with air.
+ *
+ * <p>Above ground stands what the desert left of the temple: two pylon stumps with their painted bands, a paved way in
+ * and broken walls round the hole. Its lowest course ({@code y6}) disappears in the sand on the desert islands, which
+ * sink the temple a block, and stands on the surface on the temple's own seed.
  * See {@code PLANOFPLANS.md}.
  */
 public final class DesertTempleTemplates {
@@ -84,8 +90,105 @@ public final class DesertTempleTemplates {
         // other y6 cell is left absent, so the island's surface stays intact around the hole.
         m.put(new BlockPos(mid, 6, mid), air);
 
-        // Anchor on a roof block one off the central hole (it can't be the hole), so the structure centres there.
-        StructureParts.anchor(m, bes, new BlockPos(mid, 5, mid + 1), "minecraft:sandstone");
-        return new Built(m, bes);
+        paint(m);
+        ruin(m);
+        // The anchor sits in the hole and turns to air, so the hole is the exact middle of the island and its pad.
+        StructureParts.anchor(m, bes, new BlockPos(mid, 5, mid), "minecraft:air");
+        return shifted(new Built(m, bes), 2, 2); // the ruin reaches two blocks out on every side
+    }
+
+    /** The chamber's decoration: a painted band at eye height with a chiselled block over each chest, and a marked lid. */
+    private static void paint(Map<BlockPos, BlockState> m) {
+        final BlockState orange = Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+        final BlockState blue = Blocks.BLUE_TERRACOTTA.defaultBlockState();
+        final BlockState chiseled = Blocks.CHISELED_SANDSTONE.defaultBlockState();
+        for (int i = 1; i <= 3; i++) {
+            for (final int wall : new int[] {0, 4}) {
+                m.put(new BlockPos(i, 3, wall), i == 2 ? chiseled : orange);
+                m.put(new BlockPos(wall, 3, i), i == 2 ? chiseled : orange);
+            }
+            for (int z = 1; z <= 3; z++) {
+                if (i != 2 || z != 2) {
+                    m.put(new BlockPos(i, 5, z), i == 2 || z == 2 ? orange : blue);
+                }
+            }
+        }
+    }
+
+    /** What still stands of the temple above the chamber, never closed: you can walk in from any side. */
+    private static void ruin(Map<BlockPos, BlockState> m) {
+        final Block stone = Blocks.SANDSTONE;
+        final Block cut = Blocks.CUT_SANDSTONE;
+        final BlockState slab = Blocks.SANDSTONE_SLAB.defaultBlockState();
+        final BlockState paving = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+        final BlockState sunken = Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState();
+        final BlockState orange = Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+        final BlockState blue = Blocks.BLUE_TERRACOTTA.defaultBlockState();
+
+        // Two pylon stumps either side of the way in, one twice as high as the other, with their painted bands.
+        column(m, -2, -2, 5, stone);
+        column(m, -1, -2, 5, stone);
+        column(m, -2, -1, 5, stone);
+        column(m, -1, -1, 4, stone);
+        fill(m, -2, -1, 8, 8, -2, -2, orange);
+        m.put(new BlockPos(-2, 8, -1), orange);
+        m.put(new BlockPos(-2, 9, -2), Blocks.CHISELED_SANDSTONE.defaultBlockState());
+        m.put(new BlockPos(-1, 9, -2), blue);
+        m.put(new BlockPos(-2, 9, -1), blue);
+        m.put(new BlockPos(-2, 11, -2), stair(Blocks.SANDSTONE_STAIRS, Direction.EAST, Half.BOTTOM));
+        m.put(new BlockPos(-1, 11, -2), slab);
+        m.put(new BlockPos(-2, 11, -1), slab);
+        column(m, 5, -2, 3, stone);
+        column(m, 6, -2, 3, stone);
+        column(m, 5, -1, 3, stone);
+        column(m, 6, -1, 2, stone);
+        fill(m, 5, 6, 8, 8, -2, -2, orange);
+        m.put(new BlockPos(6, 8, -1), orange);
+        m.put(new BlockPos(6, 9, -2), slab);
+        m.put(new BlockPos(6, 9, -1), stair(Blocks.SANDSTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
+
+        // Broken walls on the other three sides.
+        column(m, -2, 1, 2, stone);
+        column(m, -2, 2, 2, cut);
+        column(m, -2, 3, 1, stone);
+        column(m, -2, 5, 1, stone);
+        m.put(new BlockPos(-2, 8, 1), slab);
+        m.put(new BlockPos(-2, 7, 3), sunken);
+        column(m, 6, 0, 1, stone);
+        column(m, 6, 2, 1, stone);
+        column(m, 6, 3, 2, cut);
+        column(m, 6, 4, 3, stone);
+        m.put(new BlockPos(6, 7, 2), slab);
+        m.put(new BlockPos(6, 8, 3), stair(Blocks.SANDSTONE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+        column(m, -2, 6, 2, stone);
+        column(m, -1, 6, 1, stone);
+        m.put(new BlockPos(-1, 7, 6), slab);
+        column(m, 1, 6, 1, stone);
+        column(m, 2, 6, 3, cut);
+        m.put(new BlockPos(2, 8, 6), Blocks.CHISELED_SANDSTONE.defaultBlockState());
+        m.put(new BlockPos(2, 9, 6), slab);
+        column(m, 3, 6, 2, stone);
+        m.put(new BlockPos(3, 8, 6), stair(Blocks.SANDSTONE_STAIRS, Direction.WEST, Half.BOTTOM));
+        column(m, 5, 6, 1, stone);
+        column(m, 6, 6, 4, stone);
+        m.put(new BlockPos(6, 9, 6), orange);
+        m.put(new BlockPos(6, 10, 6), slab);
+
+        // The paved way in, and what fell off.
+        fill(m, 1, 3, 6, 6, -2, -2, paving);
+        fill(m, 1, 2, 6, 6, -1, -1, paving);
+        m.put(new BlockPos(2, 6, 0), paving);
+        m.put(new BlockPos(0, 6, -2), sunken);
+        m.put(new BlockPos(3, 6, -1), sunken);
+        m.put(new BlockPos(4, 6, -1), stone.defaultBlockState());
+        m.put(new BlockPos(0, 6, 5), stone.defaultBlockState());
+        m.put(new BlockPos(5, 6, 5), cut.defaultBlockState());
+        m.put(new BlockPos(4, 6, 5), stone.defaultBlockState());
+        m.put(new BlockPos(4, 7, 5), slab);
+    }
+
+    /** {@code height} blocks of {@code block}, from the foot course at {@code y6} up. */
+    private static void column(Map<BlockPos, BlockState> m, int x, int z, int height, Block block) {
+        fill(m, x, x, 6, 5 + height, z, z, block.defaultBlockState());
     }
 }

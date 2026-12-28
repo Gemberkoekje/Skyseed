@@ -5,6 +5,7 @@ import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -597,90 +598,139 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Prospector's Camp</b> (B8) — a lone digger's camp gone cold, <em>not a box</em>: a bedroll (a wool
-     * sleeping bag + pillow), a dead campfire ringed with cobble and log-stump seats, a spoil heap of cobble, a
-     * coal-ore chunk and gravel, a lantern on a fence post, a tools chest, a stores barrel and a couple of dead
-     * bushes. All open, all scattered. All vanilla. Fits the arid themes (Desert); the theme's {@code mobs} pack (a
-     * husk) lurks.
+     * The <b>Prospector's Camp</b> (B8) — a lone digger's camp gone cold, <em>not a box</em>: a striped canvas tent with
+     * a bedroll and a lantern inside, a spoil heap showing the coal it was dug for, a short track to the ore tub, an
+     * awning over the tools chest and stores, a dead campfire with log seats and a lamp on a post. The middle stays
+     * clear for the theme's {@code mobs} pack (a husk). All vanilla. Fits the arid themes (Desert).
      */
     private static Built prospectorsCamp() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
-        final BlockState stump = Blocks.STRIPPED_OAK_LOG.defaultBlockState();
+        final BlockState gravel = Blocks.GRAVEL.defaultBlockState();
+        final BlockState barrel = Blocks.BARREL.defaultBlockState();
+        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
 
-        // A bedroll (a light-blue sleeping bag + white pillow) tucked to one side.
-        m.put(new BlockPos(1, 1, 1), Blocks.LIGHT_BLUE_WOOL.defaultBlockState());
-        m.put(new BlockPos(2, 1, 1), Blocks.LIGHT_BLUE_WOOL.defaultBlockState());
-        m.put(new BlockPos(0, 1, 1), Blocks.WHITE_WOOL.defaultBlockState());
-        // A cold campfire ringed with cobble + log-stump seats (centre kept clear for the husk).
-        m.put(new BlockPos(4, 1, 2), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
-        m.put(new BlockPos(4, 1, 1), cobble);
-        m.put(new BlockPos(4, 1, 3), cobble);
-        m.put(new BlockPos(5, 1, 2), stump);
-        m.put(new BlockPos(4, 1, 0), stump);
-        // A prospector's spoil heap: cobble, a coal-ore chunk, gravel.
-        m.put(new BlockPos(6, 1, 0), cobble);
-        m.put(new BlockPos(6, 2, 0), cobble);
-        m.put(new BlockPos(6, 1, 1), Blocks.COAL_ORE.defaultBlockState());
-        m.put(new BlockPos(5, 1, 0), Blocks.GRAVEL.defaultBlockState());
-        // A lantern post, the tools chest, a stores barrel, dead bushes.
-        m.put(new BlockPos(0, 1, 4), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(0, 2, 4), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(0, 3, 4), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(0, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
-        bes.put(new BlockPos(0, 1, 3), StructureParts.lootChest("minecraft:chests/village/village_mason"));
-        m.put(new BlockPos(6, 1, 4), Blocks.BARREL.defaultBlockState());
-        m.put(new BlockPos(3, 1, 0), Blocks.DEAD_BUSH.defaultBlockState());
-        m.put(new BlockPos(6, 1, 3), Blocks.DEAD_BUSH.defaultBlockState());
+        tent(m, new BlockPos(2, 0, 2), Direction.NORTH, Blocks.WHITE_WOOL, Blocks.LIGHT_BLUE_WOOL,
+                Blocks.LIGHT_BLUE_CARPET, Blocks.WHITE_CARPET);
+        m.put(new BlockPos(3, 1, 1), barrel.setValue(BlockStateProperties.FACING, Direction.UP));
+        m.put(new BlockPos(2, 2, 1), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        // The dig: a heap of spoil stepping down from the corner, and a track to the ore tub.
+        m.put(new BlockPos(8, 1, 0), Blocks.STONE.defaultBlockState());
+        m.put(new BlockPos(8, 2, 0), cobble);
+        m.put(new BlockPos(8, 3, 0), gravel);
+        m.put(new BlockPos(7, 1, 0), cobble);
+        m.put(new BlockPos(7, 2, 0), Blocks.COAL_ORE.defaultBlockState());
+        m.put(new BlockPos(8, 1, 1), Blocks.ANDESITE.defaultBlockState());
+        m.put(new BlockPos(8, 2, 1), cobble);
+        m.put(new BlockPos(7, 1, 1), cobble);
+        m.put(new BlockPos(6, 1, 0), gravel);
+        m.put(new BlockPos(8, 1, 2), gravel);
+        fill(m, 6, 6, 1, 1, 1, 3, Blocks.RAIL.defaultBlockState());
+        m.put(new BlockPos(6, 1, 4), Blocks.CAULDRON.defaultBlockState());
+        m.put(new BlockPos(7, 1, 4), barrel.setValue(BlockStateProperties.FACING, Direction.UP));
+        // The stores, under an awning.
+        fill(m, 0, 0, 1, 2, 5, 5, fence);
+        fill(m, 0, 0, 1, 2, 8, 8, fence);
+        fill(m, 0, 0, 3, 3, 5, 8, Blocks.SPRUCE_SLAB.defaultBlockState());
+        m.put(new BlockPos(0, 1, 6), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        bes.put(new BlockPos(0, 1, 6), StructureParts.lootChest("minecraft:chests/village/village_mason"));
+        fill(m, 0, 0, 1, 2, 7, 7, barrel.setValue(BlockStateProperties.FACING, Direction.EAST));
+        // The cold campfire with its stones and seats, a lamp on an arm, dead bushes.
+        m.put(new BlockPos(5, 1, 6), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        for (final int[] c : new int[][] {{4, 6}, {6, 6}, {5, 5}}) {
+            m.put(new BlockPos(c[0], 1, c[1]), Blocks.COBBLESTONE_SLAB.defaultBlockState());
+        }
+        fill(m, 5, 6, 1, 1, 8, 8, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
+        m.put(new BlockPos(8, 1, 6), along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z));
+        fill(m, 2, 2, 1, 3, 8, 8, fence);
+        m.put(new BlockPos(3, 3, 8), fence);
+        m.put(new BlockPos(3, 2, 8), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        m.put(new BlockPos(8, 1, 8), Blocks.DEAD_BUSH.defaultBlockState());
+        m.put(new BlockPos(5, 1, 1), Blocks.DEAD_BUSH.defaultBlockState());
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:sand");
+        StructureParts.anchor(m, bes, new BlockPos(4, 0, 4), "minecraft:sand");
         return new Built(m, bes);
     }
 
     /**
-     * The <b>Bandit Camp</b> (B9) — an outlaws' hideout, <em>not a box</em>: two wool bedrolls, a cold campfire ringed
-     * with cobble and log seats, a crude banner (black-and-red wool on a fence pole), the picked-clean bones of a past
-     * victim strung with cobwebs, a stores barrel, and a spoils chest of pillager-outpost loot. All open, all menace,
-     * no walls. All vanilla. Fits the arid/rugged themes (Badlands); the theme's {@code mobs} pack (a pair of
-     * pillagers) holds it.
+     * The <b>Bandit Camp</b> (B9) — an outlaws' hideout, <em>not a box</em>: two striped tents with bedrolls, facing a
+     * trodden fire ring with a spit and log seats, under a black-and-red flag. Stolen barrels are stacked by a spoils
+     * chest of pillager-outpost loot; stakes, a skull on a pole and the bones of a past victim warn visitors off. The
+     * middle stays clear for the theme's {@code mobs} pack (a pair of pillagers). All vanilla. Fits the arid/rugged
+     * themes (Badlands).
      */
     private static Built banditCamp() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
-        final BlockState stump = Blocks.STRIPPED_OAK_LOG.defaultBlockState();
+        final BlockState barrel = Blocks.BARREL.defaultBlockState();
+        final BlockState fence = Blocks.SPRUCE_FENCE.defaultBlockState();
 
-        // Two bedrolls at opposite corners.
-        m.put(new BlockPos(0, 1, 0), Blocks.RED_WOOL.defaultBlockState());
-        m.put(new BlockPos(1, 1, 0), Blocks.RED_WOOL.defaultBlockState());
-        m.put(new BlockPos(5, 1, 4), Blocks.GREEN_WOOL.defaultBlockState());
-        m.put(new BlockPos(6, 1, 4), Blocks.GREEN_WOOL.defaultBlockState());
-        // A cold campfire ringed with cobble + log seats (centre clear for the pillagers).
-        m.put(new BlockPos(3, 1, 1), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
-        m.put(new BlockPos(2, 1, 1), cobble);
-        m.put(new BlockPos(4, 1, 1), cobble);
-        m.put(new BlockPos(2, 1, 0), stump);
-        m.put(new BlockPos(4, 1, 0), stump);
-        // A crude banner on a fence pole.
-        for (int y = 1; y <= 3; y++) {
-            m.put(new BlockPos(5, y, 0), Blocks.OAK_FENCE.defaultBlockState());
+        tent(m, new BlockPos(2, 0, 2), Direction.NORTH, Blocks.RED_WOOL, Blocks.BLACK_WOOL, Blocks.BROWN_CARPET, Blocks.GRAY_CARPET);
+        tent(m, new BlockPos(6, 0, 5), Direction.EAST, Blocks.BLACK_WOOL, Blocks.BROWN_WOOL, Blocks.RED_CARPET, Blocks.GRAY_CARPET);
+        m.put(new BlockPos(3, 1, 1), barrel.setValue(BlockStateProperties.FACING, Direction.UP));
+        m.put(new BlockPos(7, 1, 6), barrel.setValue(BlockStateProperties.FACING, Direction.UP));
+        // The cold fire under its spit, stones and log seats round it, the ground trodden bare.
+        m.put(new BlockPos(2, 1, 6), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        fill(m, 1, 1, 1, 2, 6, 6, fence);
+        fill(m, 3, 3, 1, 2, 6, 6, fence);
+        m.put(new BlockPos(2, 2, 6), fence);
+        m.put(new BlockPos(2, 1, 5), Blocks.COBBLESTONE_SLAB.defaultBlockState());
+        m.put(new BlockPos(2, 1, 7), Blocks.COBBLESTONE_SLAB.defaultBlockState());
+        fill(m, 1, 2, 1, 1, 8, 8, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
+        fill(m, 0, 0, 1, 1, 4, 5, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z));
+        for (final int[] c : new int[][] {{3, 4}, {3, 5}, {4, 6}, {5, 4}, {4, 3}, {1, 7}}) {
+            m.put(new BlockPos(c[0], 0, c[1]), Blocks.COARSE_DIRT.defaultBlockState());
         }
-        m.put(new BlockPos(5, 4, 0), Blocks.BLACK_WOOL.defaultBlockState());
-        m.put(new BlockPos(4, 4, 0), Blocks.RED_WOOL.defaultBlockState());
-        // The picked-clean bones of a past victim, strung with cobwebs.
-        m.put(new BlockPos(1, 1, 4), Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        m.put(new BlockPos(2, 1, 4), Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        m.put(new BlockPos(2, 2, 4), Blocks.COBWEB.defaultBlockState());
-        // A stores barrel + the spoils chest.
-        m.put(new BlockPos(0, 1, 4), Blocks.BARREL.defaultBlockState());
-        m.put(new BlockPos(6, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(6, 1, 2), StructureParts.lootChest("minecraft:chests/pillager_outpost"));
+        // The flag, and the spoils beside it.
+        fill(m, 5, 5, 1, 5, 1, 1, fence);
+        fill(m, 6, 7, 4, 5, 1, 1, Blocks.BLACK_WOOL.defaultBlockState());
+        m.put(new BlockPos(6, 4, 1), Blocks.RED_WOOL.defaultBlockState());
+        m.put(new BlockPos(7, 1, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        bes.put(new BlockPos(7, 1, 0), StructureParts.lootChest("minecraft:chests/pillager_outpost"));
+        m.put(new BlockPos(8, 1, 0), barrel.setValue(BlockStateProperties.FACING, Direction.UP));
+        m.put(new BlockPos(8, 2, 0), barrel.setValue(BlockStateProperties.FACING, Direction.SOUTH));
+        m.put(new BlockPos(8, 1, 1), barrel.setValue(BlockStateProperties.FACING, Direction.WEST));
+        // The warning at the far edge: a skull on a pole, picked-clean bones, sharpened stakes.
+        fill(m, 4, 4, 1, 2, 8, 8, fence);
+        m.put(new BlockPos(4, 3, 8), Blocks.SKELETON_SKULL.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 8)); // looks out
+        fill(m, 5, 6, 1, 1, 8, 8, along(Blocks.BONE_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(6, 2, 8), Blocks.COBWEB.defaultBlockState());
+        for (final int[] stake : new int[][] {{0, 2}, {7, 3}, {8, 2}}) {
+            fill(m, stake[0], stake[0], 1, stake[1], 8, 8, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
+            m.put(new BlockPos(stake[0], stake[1] + 1, 8), fence);
+        }
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:coarse_dirt");
+        StructureParts.anchor(m, bes, new BlockPos(4, 0, 4), "minecraft:coarse_dirt");
         return new Built(m, bes);
+    }
+
+    /**
+     * An A-frame tent of wool, five wide and three long: open at {@code door}, closed at the far end, with a bedroll
+     * along its left side. The canvas runs {@code canvas}, {@code stripe}, {@code canvas} from front to back.
+     *
+     * @param door   the ground cell in the middle of the open end
+     * @param inward the way you walk in
+     */
+    private static void tent(Map<BlockPos, BlockState> m, BlockPos door, Direction inward, Block canvas, Block stripe,
+                             Block bed, Block pillow) {
+        final Direction across = inward.getClockWise();
+        for (int depth = 0; depth <= 2; depth++) {
+            final BlockPos middle = door.relative(inward, depth);
+            for (int side = -2; side <= 2; side++) {
+                m.put(middle.relative(across, side).above(3 - Math.abs(side)), (depth == 1 ? stripe : canvas).defaultBlockState());
+            }
+        }
+        final BlockPos back = door.relative(inward, 2);
+        for (int side = -1; side <= 1; side++) {
+            m.put(back.relative(across, side).above(), canvas.defaultBlockState());
+        }
+        m.put(back.above(2), canvas.defaultBlockState());
+        final BlockPos feet = door.relative(across, -1).above();
+        m.put(feet, bed.defaultBlockState());
+        m.put(feet.relative(inward), pillow.defaultBlockState());
     }
 
     /** A broken stone-brick column of {@code height} rising from the apron at {@code (x, z)}: plain shaft, a weathered

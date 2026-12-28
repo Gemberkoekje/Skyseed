@@ -31,6 +31,7 @@ import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import dev.gemberkoekje.skyseed.worldgen.theme.TreeEntry;
 import dev.gemberkoekje.skyseed.worldgen.theme.Variant;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
@@ -5048,7 +5049,8 @@ public final class SkyseedGameTests {
     /** The pieces rebuilt from BUILDINGLOOKPLAN.md; add each one here as it is done. */
     private static final java.util.List<String> REBUILT_BUILDINGS = java.util.List.of(
             "animal/stable", "abandoned/cottage", "wizard_tower/tower",
-            "witch_hut/hut", "wither_arena/arena");
+            "witch_hut/hut", "wither_arena/arena",
+            "animal/poultry_coop", "bandit_camp/camp", "prospectors_camp/camp", "desert_temple/chamber");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5077,6 +5079,9 @@ public final class SkyseedGameTests {
                 continue;
             }
             final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
+            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, 0, size.getZ() - 1))) {
+                level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); // the island's pad
+            }
             template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             for (final BlockPos p : cells) {
                 final BlockState state = level.getBlockState(p);
@@ -5094,7 +5099,8 @@ public final class SkyseedGameTests {
                 }
                 if (state.is(Blocks.CHEST)) {
                     final BlockPos front = p.relative(state.getValue(net.minecraft.world.level.block.ChestBlock.FACING));
-                    if (level.getBlockState(front).isSolidRender(level, front) || level.getBlockState(p.above()).isSolidRender(level, p.above())) {
+                    final boolean plate = name.startsWith("desert_temple/") && level.getBlockState(front).is(Blocks.YELLOW_WOOL); // see Traps
+                    if (!plate && level.getBlockState(front).isSolidRender(level, front) || level.getBlockState(p.above()).isSolidRender(level, p.above())) {
                         wrong.add(where + " is blocked");
                     }
                 }
@@ -5148,6 +5154,92 @@ public final class SkyseedGameTests {
             }
         }
         helper.assertTrue(spawns >= 5, "expected a witch in every theme (got " + spawns + ")");
+        helper.succeed();
+    }
+
+    /** Puts a piece down on a dirt pad one block wider than itself, and returns the ground cell under its anchor. */
+    private static BlockPos placeOnPad(GameTestHelper helper, String name, BlockPos corner) {
+        final ServerLevel level = helper.getLevel();
+        final StructureTemplate piece = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
+        final var size = piece.getSize();
+        for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size.getX(), 0, size.getZ()))) {
+            level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        piece.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        final var anchors = piece.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW);
+        helper.assertTrue(anchors.size() == 1, name + " should have one anchor (got " + anchors.size() + ")");
+        return corner.offset(anchors.get(0).pos());
+    }
+
+    /** A pack spawns within one block of its building's anchor (see MobPlanner), so nothing there may smother it. */
+    @GameTest(template = BIG_REGION)
+    public static void coopAndCampsLeaveRoomForTheirMobs(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var tall = java.util.Map.of("animal/poultry_coop", 1, "bandit_camp/camp", 2, "prospectors_camp/camp", 2);
+        int z = 4;
+        for (final var entry : tall.entrySet()) {
+            final BlockPos ground = placeOnPad(helper, entry.getKey(), helper.absolutePos(new BlockPos(4, 4, z)));
+            z += 14;
+            int free = 0;
+            for (final BlockPos feet : BlockPos.betweenClosed(ground.offset(-1, 1, -1), ground.offset(1, 1, 1))) {
+                boolean open = true;
+                for (int up = 0; up < entry.getValue(); up++) {
+                    final BlockPos p = feet.above(up);
+                    helper.assertTrue(!level.getBlockState(p).isSuffocating(level, p),
+                            entry.getKey() + ": a mob would spawn inside " + level.getBlockState(p).getBlock());
+                    open &= level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+                }
+                free += open ? 1 : 0;
+            }
+            helper.assertTrue(free >= 6, entry.getKey() + ": only " + free + " of 9 spawn cells are free");
+        }
+        helper.succeed();
+    }
+
+    /** Walks the coop as a chicken can: one block up, any way down, 0.7 blocks of headroom. It must get up the ramp into
+     *  the hen house, and must not get over the fence, off whatever stands beside it: the void is a few steps away. */
+    @GameTest(template = BIG_REGION)
+    public static void chickensStayInTheCoop(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, 4));
+        final BlockPos ground = placeOnPad(helper, "animal/poultry_coop", corner);
+        final var todo = new java.util.ArrayDeque<net.minecraft.world.phys.Vec3>();
+        final var seen = new java.util.HashSet<net.minecraft.world.phys.Vec3>();
+        todo.add(new net.minecraft.world.phys.Vec3(ground.getX() - 1, ground.getY() + 1, ground.getZ()));
+        boolean housed = false;
+        while (!todo.isEmpty()) {
+            final var at = todo.poll();
+            if (!seen.add(at)) {
+                continue;
+            }
+            final int x = (int) at.x - corner.getX();
+            final int z = (int) at.z - corner.getZ();
+            helper.assertTrue(x > 0 && x < 6 && z > 0 && z < 6 || at.y == corner.getY() + 3 && z == 6,
+                    "a chicken can get out of the coop at " + x + ", " + (at.y - corner.getY()) + ", " + z);
+            housed |= z == 5 && at.y >= corner.getY() + 3;
+            for (final Direction way : Direction.Plane.HORIZONTAL) {
+                final BlockPos column = new BlockPos((int) at.x, corner.getY(), (int) at.z).relative(way);
+                for (int y = 0; y < 8; y++) {
+                    final BlockPos p = column.above(y);
+                    final var shape = level.getBlockState(p).getCollisionShape(level, p);
+                    if (shape.isEmpty()) {
+                        continue;
+                    }
+                    final double top = p.getY() + shape.max(Direction.Axis.Y);
+                    boolean clear = top - at.y <= 1.125;
+                    for (int up = 1; up <= 2 && clear; up++) {
+                        final BlockPos over = p.above(up);
+                        final var ceiling = level.getBlockState(over).getCollisionShape(level, over);
+                        clear = ceiling.isEmpty() || over.getY() + ceiling.min(Direction.Axis.Y) >= top + 0.7
+                                || over.getY() + ceiling.max(Direction.Axis.Y) <= top;
+                    }
+                    if (clear) {
+                        todo.add(new net.minecraft.world.phys.Vec3(p.getX(), top, p.getZ()));
+                    }
+                }
+            }
+        }
+        helper.assertTrue(housed, "no chicken can get up the ramp into the hen house");
         helper.succeed();
     }
 

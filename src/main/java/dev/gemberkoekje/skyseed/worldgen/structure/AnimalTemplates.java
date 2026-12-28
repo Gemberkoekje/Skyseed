@@ -6,14 +6,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -94,30 +97,81 @@ public final class AnimalTemplates {
         return new Built(m, bes);
     }
 
-    /** 🐔 Poultry: a small enclosed 5×5 coop (chickens jump fences) with a gabled roof, composter and hay. */
+    /**
+     * 🐔 Poultry: a 7×7 fenced run with a hen house on legs at the back, under a spruce cross-gable. A ramp climbs to
+     * the pop-hole, nest boxes hang on the side, and hay, compost and water stand in the front corners. The birds spawn
+     * around the middle, so nothing there may be a full block; and the fence is doubled behind whatever they can hop
+     * onto, or they would walk over it and off the island.
+     */
     private static Built poultryCoop() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:grass_block");
+        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
         final BlockState plank = Blocks.OAK_PLANKS.defaultBlockState();
-        final int max = 4, mid = 2;
-        for (int x = 0; x < 5; x++) {
-            for (int z = 0; z < 5; z++) {
-                if (x == 0 || x == max || z == 0 || z == max) {
-                    m.put(new BlockPos(x, 1, z), plank); // walls
-                    m.put(new BlockPos(x, 2, z), plank);
-                }
-                m.put(new BlockPos(x, 3, z), plank); // flat ceiling (keeps the birds in under the gable)
+        final BlockState post = along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Y);
+        final BlockState straw = along(Blocks.HAY_BLOCK, Direction.Axis.Y);
+        final int max = 6, mid = 3;
+
+        // The run: a fence ring with one gate, its front corners raised, scratched bare in places.
+        fenceRing(m, max + 1);
+        m.put(new BlockPos(mid, 1, max), fence); // the house stands over the ring's back gate
+        for (final int x : new int[] {0, max}) {
+            fill(m, x, x, 2, 2, 0, 1, fence);
+        }
+        m.put(new BlockPos(1, 2, 0), fence);
+        m.put(new BlockPos(max - 1, 2, 0), fence);
+        m.put(new BlockPos(max, 2, 2), fence);
+        m.put(new BlockPos(0, 3, 0), Blocks.LANTERN.defaultBlockState());
+        for (final int[] c : new int[][] {{2, 1}, {3, 1}, {3, 2}, {4, 2}, {2, 3}, {4, 4}, {1, 2}}) {
+            m.put(new BlockPos(c[0], 0, c[1]), Blocks.COARSE_DIRT.defaultBlockState());
+        }
+        m.put(new BlockPos(1, 1, 1), along(Blocks.HAY_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(5, 1, 1), Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, 4));
+        m.put(new BlockPos(5, 1, 2), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+
+        // The hen house: floor y2 on four legs, corner posts, plank walls to y4.
+        for (final int x : new int[] {1, 5}) {
+            for (final int z : new int[] {4, 6}) {
+                m.put(new BlockPos(x, 1, z), fence);
             }
         }
-        // A 2-tall gated doorway in the front wall.
-        m.put(new BlockPos(mid, 1, 0), Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
-        m.remove(new BlockPos(mid, 2, 0));
-        m.put(new BlockPos(1, 1, 1), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(3, 1, 3), Blocks.COMPOSTER.defaultBlockState());
-        m.put(new BlockPos(mid, 2, mid), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-        // Pitched gable roof over the coop, sitting on the y3 ceiling.
-        StructureParts.gableRoof(m, 0, max, 0, max, 3, plank, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, 0);
+        fill(m, 1, 5, 2, 2, 4, 6, plank);
+        fill(m, 1, 5, 3, 4, 4, 4, plank);
+        fill(m, 1, 5, 3, 4, 6, 6, plank);
+        for (final int x : new int[] {1, 5}) {
+            fill(m, x, x, 3, 5, 5, 5, plank); // up into the gable
+            fill(m, x, x, 3, 4, 4, 4, post);
+            fill(m, x, x, 3, 4, 6, 6, post);
+        }
+        // Shuttered windows in front, slatted ones at the back and side; the pop-hole over the ramp.
+        for (final int x : new int[] {2, 4}) {
+            m.put(new BlockPos(x, 4, 4), Blocks.SPRUCE_TRAPDOOR.defaultBlockState()
+                    .setValue(TrapDoorBlock.FACING, Direction.NORTH).setValue(TrapDoorBlock.OPEN, true));
+            m.put(new BlockPos(x, 4, 6), fence);
+            m.put(new BlockPos(x, 3, 5), straw);
+        }
+        m.put(new BlockPos(1, 4, 5), fence);
+        m.remove(new BlockPos(mid, 3, 4));
+        m.put(new BlockPos(mid, 5, 5), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        // Roof: the ridge runs along the house, one block of overhang all round.
+        for (int z = 3; z <= 7; z++) {
+            final int y = 6 - Math.abs(z - 5);
+            fill(m, 0, max, y, y, z, z, z == 5 ? Blocks.SPRUCE_SLAB.defaultBlockState()
+                    : stair(Blocks.SPRUCE_STAIRS, z < 5 ? Direction.SOUTH : Direction.NORTH, Half.BOTTOM));
+        }
+        // The ramp. Its underside is a stair too: a full block there would smother a bird spawned in it.
+        m.put(new BlockPos(mid, 1, 2), stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+        m.put(new BlockPos(mid, 2, 3), stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+        m.put(new BlockPos(mid, 1, 3), stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.TOP));
+        // Nest boxes along the side, on posts.
+        for (int z = 4; z <= 6; z++) {
+            m.put(new BlockPos(max, 3, z), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.EAST));
+        }
+        m.put(new BlockPos(max, 2, 4), fence);
+        m.put(new BlockPos(max, 2, 6), fence);
+
+        connectFences(m);
+        anchor(m, bes, new BlockPos(mid, 0, 3), "minecraft:grass_block");
         return new Built(m, bes);
     }
 
