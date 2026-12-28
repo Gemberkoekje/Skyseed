@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -147,6 +149,60 @@ public final class EndCityTemplates {
         }
     }
 
+    /** The four walls of a square {@code [0..hi]} section, {@code y1..top}, dressed like the tiers: purpur-pillar corners
+     *  and {@code pilasters}, end-stone-brick bands on the two lowest courses and the highest, purpur between. */
+    private static void bandedWalls(Map<BlockPos, BlockState> m, int hi, int top, int... pilasters) {
+        for (int i = 0; i <= hi; i++) {
+            boolean pillar = i == 0 || i == hi;
+            for (final int p : pilasters) {
+                pillar |= i == p;
+            }
+            for (int y = 1; y <= top; y++) {
+                final BlockState b = pillar ? PILLAR : y <= 2 || y == top ? END_BRICK : PURPUR;
+                m.put(new BlockPos(i, y, 0), b);
+                m.put(new BlockPos(i, y, hi), b);
+                m.put(new BlockPos(0, y, i), b);
+                m.put(new BlockPos(hi, y, i), b);
+            }
+        }
+    }
+
+    /** An indoor cornice in the square room {@code [lo..hi]}: upside-down stairs under the ceiling, their full side
+     *  against the walls (the other way round from {@link StructureParts#hipRoofCourse}), mitred in the corners. */
+    private static void cornice(Map<BlockPos, BlockState> m, int lo, int hi, int y) {
+        for (int i = lo + 1; i < hi; i++) {
+            m.put(new BlockPos(i, y, lo), upStair(Direction.NORTH));
+            m.put(new BlockPos(i, y, hi), upStair(Direction.SOUTH));
+            m.put(new BlockPos(lo, y, i), upStair(Direction.WEST));
+            m.put(new BlockPos(hi, y, i), upStair(Direction.EAST));
+        }
+        m.put(new BlockPos(lo, y, lo), upStair(Direction.NORTH).setValue(BlockStateProperties.STAIRS_SHAPE, StairsShape.INNER_LEFT));
+        m.put(new BlockPos(hi, y, lo), upStair(Direction.NORTH).setValue(BlockStateProperties.STAIRS_SHAPE, StairsShape.INNER_RIGHT));
+        m.put(new BlockPos(lo, y, hi), upStair(Direction.SOUTH).setValue(BlockStateProperties.STAIRS_SHAPE, StairsShape.INNER_RIGHT));
+        m.put(new BlockPos(hi, y, hi), upStair(Direction.SOUTH).setValue(BlockStateProperties.STAIRS_SHAPE, StairsShape.INNER_LEFT));
+    }
+
+    /** The treasure chest of a section on a stepped plinth, facing {@code front}, at floor cell {@code (x, z)}. */
+    private static void treasure(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int x, int z, Direction front) {
+        final BlockPos plinth = new BlockPos(x, 1, z);
+        m.put(plinth, END_BRICK);
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            m.put(plinth.relative(side), stair(side.getOpposite()));
+        }
+        m.put(plinth.above(), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front));
+        bes.put(plinth.above(), lootChest("minecraft:chests/end_city_treasure"));
+    }
+
+    /** End rods on pillar stubs in the four corners of the room {@code [lo..hi]}. */
+    private static void cornerLights(Map<BlockPos, BlockState> m, int lo, int hi) {
+        for (final int x : new int[]{lo, hi}) {
+            for (final int z : new int[]{lo, hi}) {
+                m.put(new BlockPos(x, 1, z), PILLAR);
+                m.put(new BlockPos(x, 2, z), ROD);
+            }
+        }
+    }
+
     /** A purpur-stair parapet ringing the 11×11 lip's outer edge at height {@code y}, each stair facing inward. */
     private static void parapet(Map<BlockPos, BlockState> m, int y) {
         for (int z = 0; z <= 10; z++) {
@@ -180,25 +236,44 @@ public final class EndCityTemplates {
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
 
         shell(m, 0, 8, 0, 8, 0, 8);                    // floor y0, walls y1..7, ceiling y8
-        // Pilasters at the wall quarter points, matching the tiers above; the window slits sit framed within them.
-        for (final int[] p : new int[][]{{2, 0}, {6, 0}, {2, 8}, {6, 8}, {0, 2}, {0, 6}, {8, 2}, {8, 6}}) {
-            for (int y = 1; y <= 7; y++) m.put(new BlockPos(p[0], y, p[1]), PILLAR);
+        bandedWalls(m, 8, 7, 2, 6);                    // pilasters at the wall quarter points, as on the tiers above
+        fill(m, 4, 4, 1, 2, 0, 0, AIR);                // south doorway
+        for (int y = 4; y <= 5; y++) {                 // one tall window per wall
+            for (final int[] w : new int[][]{{4, 0}, {4, 8}, {0, 4}, {8, 4}}) {
+                m.put(new BlockPos(w[0], y, w[1]), GLASS);
+            }
         }
-        m.remove(new BlockPos(4, 1, 0));               // south doorway
-        m.remove(new BlockPos(4, 2, 0));
-        for (final int[] w : new int[][]{{2, 4, 0}, {6, 4, 0}, {0, 4, 2}, {0, 4, 6}, {8, 4, 2}, {8, 4, 6}}) {
-            m.put(new BlockPos(w[0], w[1], w[2]), GLASS);   // window slits
+        // Outside: a foot course like the tiers' parapets, and corners clasped by pillars that carry the lip above. They
+        // reach one block past the walls; nothing else may, or the side towers and bridges would collide with the base.
+        hipRoofCourse(m, Blocks.PURPUR_STAIRS, -1, 9, 1, Half.BOTTOM);
+        for (final int x : new int[]{-1, 9}) {
+            for (final int z : new int[]{-1, 9}) {
+                final int inX = x < 0 ? x + 1 : x - 1;
+                final int inZ = z < 0 ? z + 1 : z - 1;
+                for (final int[] c : new int[][]{{x, z}, {inX, z}, {x, inZ}}) {
+                    fill(m, c[0], c[0], 0, 1, c[1], c[1], END_BRICK);
+                    fill(m, c[0], c[0], 2, 7, c[1], c[1], PILLAR);
+                    m.put(new BlockPos(c[0], 8, c[1]), PURPUR);
+                }
+            }
         }
-        m.put(new BlockPos(4, 2, 4), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        bes.put(new BlockPos(4, 2, 4), lootChest("minecraft:chests/end_city_treasure"));
-        for (final int[] c : new int[][]{{1, 2, 1}, {7, 2, 7}, {1, 2, 7}}) m.put(new BlockPos(c[0], c[1], c[2]), ROD);
+        // The front door: a step, two pillars and a hood.
+        fill(m, 3, 5, 0, 0, -1, -1, END_BRICK);
+        fill(m, 3, 3, 1, 2, -1, -1, PILLAR);
+        fill(m, 5, 5, 1, 2, -1, -1, PILLAR);
+        m.remove(new BlockPos(4, 1, -1));
+        fill(m, 3, 5, 3, 3, -1, -1, stair(Direction.SOUTH));
+        // Inside.
+        treasure(m, bes, 4, 4, Direction.NORTH);
+        cornerLights(m, 1, 7);
+        cornice(m, 1, 7, 7);
         // No rods above the ceiling here: the base is capped by the tier that stacks on it, and a block at y9 would
         // push the base's bounding box up into that tier's floor (y9) and make the jigsaw reject it as a collision.
 
         // A low east arm (kept at y0-1, below the stacking tiers, so the base's bounding box never reaches them) leads
         // out to a guaranteed fat tower bearing the ship — pushed clear east so the tower can't collide with the tier lip.
-        m.remove(new BlockPos(8, 1, 4));               // east doorway out of the shell
-        m.remove(new BlockPos(8, 2, 4));
+        fill(m, 8, 8, 1, 2, 4, 4, AIR);                // east doorway out of the shell
+        m.remove(new BlockPos(9, 1, 4));               // the foot course stops for it
         for (int x = 9; x <= 10; x++) {
             m.put(new BlockPos(x, 0, 4), PURPUR);      // walkway
             m.put(new BlockPos(x, 1, 3), PURPUR);      // rails
@@ -208,7 +283,7 @@ public final class EndCityTemplates {
 
         anchor(m, bes, new BlockPos(4, 0, 4), "minecraft:end_stone");   // seats on the island (target minecraft:bottom)
         upJig(m, bes, 4, 8, 4);                                          // stacks the first tier directly above
-        return new Built(m, bes);
+        return shifted(new Built(m, bes), 1, 1);                         // room for the clasped corners
     }
 
     /** {@code fat_tower} (vanilla {@code fat_tower_base/middle/top}): a wide 5×5 climbable shaft reached by the start's
@@ -218,47 +293,114 @@ public final class EndCityTemplates {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         shell(m, 0, 4, 0, 4, 0, 8);                 // floor y0, walls y1-7, deck (ceiling) y8
-        // Pilasters at the wall quarter points, matching the main tower, so the fat tower reads as the same building.
-        for (final int[] p : new int[][]{{1, 0}, {3, 0}, {1, 4}, {3, 4}, {0, 1}, {0, 3}, {4, 1}, {4, 3}}) {
-            for (int y = 1; y <= 7; y++) m.put(new BlockPos(p[0], y, p[1]), PILLAR);
-        }
+        bandedWalls(m, 4, 7);                       // the main tower's bands, so it reads as the same building
         m.remove(new BlockPos(3, 8, 2));            // ladder hole through the deck (east side, by the ship gangway)
-        m.remove(new BlockPos(0, 2, 2));            // headroom over the west doorway (the arm side)
+        fill(m, 0, 0, 1, 2, 2, 2, AIR);             // the west doorway (the arm side)
+        // Fins and a cornice on the two free sides only. West is the arm and east is the ship: one block further out on
+        // either side and the jigsaw would reject this piece, and the ship with its elytra would go with it.
+        for (final int z : new int[]{-1, 5}) {
+            final Direction in = z < 0 ? Direction.SOUTH : Direction.NORTH;
+            fill(m, 0, 4, 8, 8, z, z, upStair(in));
+            fill(m, 0, 4, 9, 9, z, z, stair(in));
+            for (final int x : new int[]{0, 4}) {
+                m.put(new BlockPos(x, 0, z), END_BRICK);
+                fill(m, x, x, 1, 7, z, z, PILLAR);
+                m.put(new BlockPos(x, 8, z), PURPUR);
+                m.put(new BlockPos(x, 9, z), ROD);
+            }
+        }
+        // A parapet round the rest of the deck, open at the gangway.
+        fill(m, 0, 0, 9, 9, 0, 4, stair(Direction.EAST));
+        fill(m, 4, 4, 9, 9, 0, 4, stair(Direction.WEST));
         // The ladder climbs the EAST wall (by the ship), not the west wall: it used to run up z=2 of the west wall,
         // which is the doorway you enter through (so it blocked entry), and its deck exit faced the main stack — where
         // a side spire can grow a block off it and trap you on the ladder. On the east face you step in clear, and the
         // exit pops up beside the ship, away from the stack's spires.
         final BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
         for (int y = 1; y <= 8; y++) m.put(new BlockPos(3, y, 2), ladder);   // backed by the east wall, climbs to the deck
-        for (final int[] g : new int[][]{{2, 0}, {2, 4}}) {                  // tall magenta windows on the side walls
-            m.put(new BlockPos(g[0], 3, g[1]), GLASS);
-            m.put(new BlockPos(g[0], 4, g[1]), GLASS);
-        }
+        fill(m, 2, 2, 3, 5, 0, 0, GLASS);           // tall magenta windows on the side walls and over the door
+        fill(m, 2, 2, 3, 5, 4, 4, GLASS);
+        fill(m, 0, 0, 4, 5, 2, 2, GLASS);
         m.put(new BlockPos(1, 9, 2), ROD);          // deck light, clear of the exit and the ship gangway
         jigAt(m, bes, 0, 1, 2, FrontAndTop.WEST_UP, "skyseed:ec_fattower", "skyseed:ec_dead", SHIP_POOL, "minecraft:air", false);  // the arm docks here
         jigAt(m, bes, 4, 9, 2, FrontAndTop.EAST_UP, "skyseed:ec_shipwall", "skyseed:ec_ship", SHIP_POOL, "minecraft:air", false);  // the ship docks here
-        return new Built(m, bes);
+        return shifted(new Built(m, bes), 0, 1);         // room for the north fins
     }
 
-    /** {@code ship} (vanilla {@code ship}): the End ship docked level with the fat tower's deck — a tapering purpur
-     *  hull, a mast, a dragon-head bowsprit, a brewing stand, and the reward chest with a guaranteed <b>elytra</b>. */
+    /**
+     * {@code ship} (vanilla {@code ship}): the End ship, docked level with the fat tower's deck. A 12-long hull on a
+     * keel, tapering to a dragon-head bow; amidships a mast with two yards and a bellying sail; forward a cabin with the
+     * brewing stand and the {@code end_ship} chest, which holds the guaranteed elytra. The keel hangs two blocks below
+     * the deck, clear of the tower beside it.
+     */
     private static Built ship() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        for (int x = 0; x <= 4; x++) for (int z = 1; z <= 3; z++) m.put(new BlockPos(x, 0, z), PURPUR);  // hull body
-        m.put(new BlockPos(5, 0, 2), PURPUR);                                                            // taper
-        m.put(new BlockPos(6, 0, 2), PURPUR);                                                            // bow tip
-        for (int x = 0; x <= 4; x++) { m.put(new BlockPos(x, 1, 1), PURPUR); m.put(new BlockPos(x, 1, 3), PURPUR); }  // gunwales
-        m.put(new BlockPos(5, 1, 2), PURPUR);
-        m.put(new BlockPos(6, 1, 2), PURPUR);
-        for (int y = 1; y <= 5; y++) m.put(new BlockPos(2, y, 2), PILLAR);   // mast
-        m.put(new BlockPos(2, 6, 2), ROD);                                  // masthead light
-        m.put(new BlockPos(4, 1, 2), ROD);                                 // deck light
-        m.put(new BlockPos(6, 2, 2), Blocks.DRAGON_HEAD.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 4));   // bowsprit, looking east off the bow (4 = E for a head)
-        m.put(new BlockPos(1, 1, 2), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        bes.put(new BlockPos(1, 1, 2), lootChest("skyseed:chests/end_ship"));
-        m.put(new BlockPos(3, 1, 2), Blocks.BREWING_STAND.defaultBlockState());
-        jigAt(m, bes, 0, 1, 2, FrontAndTop.WEST_UP, "skyseed:ec_ship", "skyseed:ec_dead", SHIP_POOL, "minecraft:air", false);  // docks at the fat tower deck
+        final BlockState slab = SLAB.setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
+        final int deck = 2;
+        final int rail = deck + 1;
+
+        // Hull: keel, bottom, bevelled sides under the deck's edge, a planked deck; the bow narrows to one block.
+        fill(m, 2, 7, 0, 0, 2, 2, along(Blocks.PURPUR_PILLAR, Direction.Axis.X));
+        m.put(new BlockPos(1, 0, 2), upStair(Direction.EAST));
+        m.put(new BlockPos(8, 0, 2), upStair(Direction.WEST));
+        fill(m, 1, 8, 1, 1, 1, 3, PURPUR);
+        fill(m, 0, 0, 1, 1, 1, 3, upStair(Direction.EAST));
+        m.put(new BlockPos(9, 1, 1), upStair(Direction.SOUTH));
+        m.put(new BlockPos(9, 1, 2), upStair(Direction.WEST));
+        m.put(new BlockPos(9, 1, 3), upStair(Direction.NORTH));
+        fill(m, 0, 9, deck, deck, 1, 3, END_BRICK);
+        fill(m, 0, 8, deck, deck, 0, 0, upStair(Direction.SOUTH));
+        fill(m, 0, 8, deck, deck, 4, 4, upStair(Direction.NORTH));
+        m.put(new BlockPos(10, deck, 1), upStair(Direction.SOUTH));
+        m.put(new BlockPos(10, deck, 2), PURPUR);
+        m.put(new BlockPos(10, deck, 3), upStair(Direction.NORTH));
+        m.put(new BlockPos(11, deck, 2), upStair(Direction.WEST));
+        // Gunwales, stern lights, and the bow with its dragon head.
+        for (final int z : new int[]{0, 4}) {
+            for (int x = 0; x <= 8; x++) {
+                m.put(new BlockPos(x, rail, z), x == 2 || x == 4 || x == 6 ? PILLAR : PURPUR);
+            }
+            m.put(new BlockPos(0, rail + 1, z), ROD);
+        }
+        m.put(new BlockPos(10, rail, 2), PURPUR);
+        m.put(new BlockPos(10, rail + 1, 2), SLAB);
+        m.put(new BlockPos(11, rail, 2), along(Blocks.PURPUR_PILLAR, Direction.Axis.X));
+        m.put(new BlockPos(11, rail + 1, 2), Blocks.DRAGON_HEAD.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 4));   // looking east off the bow (4 = E for a head)
+
+        // The cabin in the bow: open to the deck, windows either side, a railed roof.
+        fill(m, 6, 6, rail, rail + 1, 1, 1, PILLAR);
+        fill(m, 6, 6, rail, rail + 1, 3, 3, PILLAR);
+        fill(m, 9, 9, rail, rail + 1, 1, 3, PURPUR);
+        fill(m, 6, 8, rail + 2, rail + 2, 1, 3, slab);
+        m.put(new BlockPos(6, rail + 2, 1), PURPUR);
+        m.put(new BlockPos(6, rail + 2, 3), PURPUR);
+        fill(m, 9, 9, rail + 2, rail + 2, 1, 3, stair(Direction.WEST));
+        for (final int z : new int[]{0, 4}) {
+            m.put(new BlockPos(7, rail + 1, z), GLASS);
+            m.put(new BlockPos(8, rail + 1, z), PURPUR);
+            fill(m, 7, 8, rail + 2, rail + 2, z, z, stair(z == 0 ? Direction.SOUTH : Direction.NORTH));
+        }
+        m.put(new BlockPos(8, rail, 1), Blocks.BREWING_STAND.defaultBlockState());
+        m.put(new BlockPos(8, rail, 2), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        bes.put(new BlockPos(8, rail, 2), lootChest("skyseed:chests/end_ship"));
+        m.put(new BlockPos(8, rail, 3), ROD);
+
+        // Mast, two yards, and a sail that bellies out toward the bow.
+        fill(m, 3, 3, rail, rail + 8, 2, 2, PILLAR);
+        m.put(new BlockPos(3, rail + 9, 2), ROD);
+        for (final int z : new int[]{0, 1, 3, 4}) {
+            m.put(new BlockPos(3, rail + 3, z), along(Blocks.PURPUR_PILLAR, Direction.Axis.Z));
+            m.put(new BlockPos(3, rail + 7, z), along(Blocks.PURPUR_PILLAR, Direction.Axis.Z));
+        }
+        for (int row = 3; row <= 7; row++) {
+            final BlockState cloth = (row == 3 || row == 5 ? Blocks.PURPLE_WOOL : Blocks.MAGENTA_WOOL).defaultBlockState();
+            for (int z = 0; z <= 4; z++) {
+                final boolean belly = row > 3 && row < 7 && z > 0 && z < 4;
+                m.put(new BlockPos(belly ? 5 : 4, rail + row, z), cloth);
+            }
+        }
+        jigAt(m, bes, 0, rail, 2, FrontAndTop.WEST_UP, "skyseed:ec_ship", "skyseed:ec_dead", SHIP_POOL, "minecraft:air", false);  // docks at the fat tower deck
         return new Built(m, bes);
     }
 
@@ -428,19 +570,17 @@ public final class EndCityTemplates {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         shell(m, 0, 6, 0, 6, 0, 7);
-        // Pilasters at the wall quarter points (matching the tiers it stacks), framing the windows and the bridge door.
-        for (final int[] p : new int[][]{{2, 0}, {4, 0}, {2, 6}, {4, 6}, {0, 2}, {0, 4}, {6, 2}, {6, 4}}) {
-            for (int y = 1; y <= 6; y++) m.put(new BlockPos(p[0], y, p[1]), PILLAR);
+        bandedWalls(m, 6, 6, 2, 4);                         // as the tiers it stacks, framing the windows and the bridge door
+        for (final int[] g : new int[][]{{3, 0}, {3, 6}, {0, 3}}) {    // a tall magenta window in the other three walls
+            fill(m, g[0], g[0], 3, 4, g[1], g[1], GLASS);
         }
-        for (final int[] g : new int[][]{{2, 0}, {4, 0}, {0, 2}, {0, 4}}) {    // tall magenta windows in the bays
-            m.put(new BlockPos(g[0], 3, g[1]), GLASS);
-            m.put(new BlockPos(g[0], 4, g[1]), GLASS);
-        }
-        m.remove(new BlockPos(6, 2, 3));        // headroom over the east-wall opening where the bridge lands (the
-                                                // bridgeIn below is its lower half) — a 2-tall doorway
-        m.put(new BlockPos(2, 2, 3), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-        bes.put(new BlockPos(2, 2, 3), lootChest("minecraft:chests/end_city_treasure"));
-        m.put(new BlockPos(3, 2, 5), ROD);
+        hipRoofCourse(m, Blocks.PURPUR_STAIRS, 0, 6, 0, Half.TOP);     // it hangs over the void: bevel the underside
+        fill(m, 6, 6, 1, 2, 3, 3, AIR);         // the east-wall opening where the bridge lands (the bridgeIn below is its
+                                                // lower half): a 2-tall doorway
+        m.put(new BlockPos(6, 0, 3), PURPUR);   // and a full sill under it
+        treasure(m, bes, 2, 3, Direction.EAST);
+        cornerLights(m, 1, 5);
+        cornice(m, 1, 5, 6);
         bridgeIn(m, bes, 6, 1, 3, FrontAndTop.EAST_UP);     // the bridge lands on the east wall
         upJig(m, bes, 3, 7, 3);                             // stacks its own tiers
         return new Built(m, bes);

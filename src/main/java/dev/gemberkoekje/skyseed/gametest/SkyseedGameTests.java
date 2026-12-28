@@ -4814,7 +4814,9 @@ public final class SkyseedGameTests {
                     final var st = helper.getBlockState(new BlockPos(x, y, z));
                     if (st.is(Blocks.PURPUR_BLOCK) || st.is(Blocks.PURPUR_PILLAR) || st.is(Blocks.PURPUR_STAIRS) || st.is(Blocks.PURPUR_SLAB)) {
                         purpur++;
-                        maxPurpurY = Math.max(maxPurpurY, y);
+                        if (Math.abs(x - 24) <= 5 && Math.abs(z - 24) <= 5) {
+                            maxPurpurY = Math.max(maxPurpurY, y); // the tower itself, not the mast of the ship beside it
+                        }
                     } else if (st.is(Blocks.CHEST)) {
                         chests++;
                     } else if (st.is(Blocks.DRAGON_HEAD)) {
@@ -4904,7 +4906,7 @@ public final class SkyseedGameTests {
             Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 6, origin, false, "", 0, null, seed);
             for (int x = 0; x < 48; x++) {
                 for (int z = 0; z < 48; z++) {
-                    for (int y = 0; y < 24; y++) {
+                    for (int y = 12; y < 24; y++) { // above the ship, whose deck is end stone brick too
                         if (helper.getBlockState(new BlockPos(x, y, z)).is(Blocks.END_STONE_BRICKS)) {
                             bestBrickReach = Math.max(bestBrickReach, Math.max(Math.abs(x - 24), Math.abs(z - 24)));
                         }
@@ -5103,7 +5105,10 @@ public final class SkyseedGameTests {
     private static final java.util.List<String> REBUILT_BUILDINGS = java.util.List.of(
             "animal/stable", "abandoned/cottage", "wizard_tower/tower",
             "witch_hut/hut", "wither_arena/arena",
-            "animal/poultry_coop", "bandit_camp/camp", "prospectors_camp/camp", "desert_temple/chamber");
+            "animal/poultry_coop", "bandit_camp/camp", "prospectors_camp/camp", "desert_temple/chamber",
+            "end_city/start", "end_city/wing", "end_city/fat_tower", "end_city/ship",
+            "dungeon/lair_zombie", "dungeon/lair_skeleton", "dungeon/lair_spider",
+            "dungeon/buried_zombie", "dungeon/buried_skeleton", "dungeon/buried_spider");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5210,18 +5215,65 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
-    /** Puts a piece down on a dirt pad one block wider than itself, and returns the ground cell under its anchor. */
-    private static BlockPos placeOnPad(GameTestHelper helper, String name, BlockPos corner) {
+    /** Puts a piece down in dirt that is one block wider than itself and reaches up to its layer {@code ground}. */
+    private static StructureTemplate placeOnPad(GameTestHelper helper, String name, BlockPos corner, int ground) {
         final ServerLevel level = helper.getLevel();
         final StructureTemplate piece = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
         final var size = piece.getSize();
-        for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size.getX(), 0, size.getZ()))) {
+        for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size.getX(), ground, size.getZ()))) {
             level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         piece.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        return piece;
+    }
+
+    /** The ground cell of a single-piece building's anchor: the middle of its island. */
+    private static BlockPos anchorOf(GameTestHelper helper, StructureTemplate piece, BlockPos corner) {
         final var anchors = piece.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW);
-        helper.assertTrue(anchors.size() == 1, name + " should have one anchor (got " + anchors.size() + ")");
+        helper.assertTrue(anchors.size() == 1, "expected one anchor (got " + anchors.size() + ")");
         return corner.offset(anchors.get(0).pos());
+    }
+
+    /** Every spot a walker of the given {@code height} can get to from {@code start}, going up at most {@code jump} at a
+     *  time and down any distance, in the box of {@code size} at {@code corner} and one block around it. */
+    private static java.util.Set<net.minecraft.world.phys.Vec3> walk(ServerLevel level, BlockPos corner, net.minecraft.core.Vec3i size,
+                                                                     net.minecraft.world.phys.Vec3 start, double height, double jump) {
+        final var seen = new java.util.HashSet<net.minecraft.world.phys.Vec3>();
+        final var todo = new java.util.ArrayDeque<net.minecraft.world.phys.Vec3>();
+        todo.add(start);
+        while (!todo.isEmpty()) {
+            final var at = todo.poll();
+            if (!seen.add(at)) {
+                continue;
+            }
+            for (final Direction way : Direction.Plane.HORIZONTAL) {
+                final BlockPos column = new BlockPos((int) at.x, corner.getY(), (int) at.z).relative(way);
+                final int x = column.getX() - corner.getX();
+                final int z = column.getZ() - corner.getZ();
+                if (x < -1 || x > size.getX() || z < -1 || z > size.getZ()) {
+                    continue;
+                }
+                for (int y = 0; y <= size.getY(); y++) {
+                    final BlockPos p = column.above(y);
+                    final var shape = level.getBlockState(p).getCollisionShape(level, p);
+                    if (shape.isEmpty()) {
+                        continue;
+                    }
+                    final double top = p.getY() + shape.max(Direction.Axis.Y);
+                    boolean clear = top - at.y <= jump;
+                    for (int up = 1; up <= 3 && clear; up++) {
+                        final BlockPos over = p.above(up);
+                        final var ceiling = level.getBlockState(over).getCollisionShape(level, over);
+                        clear = ceiling.isEmpty() || over.getY() + ceiling.min(Direction.Axis.Y) >= Math.max(top, at.y) + height
+                                || over.getY() + ceiling.max(Direction.Axis.Y) <= top;
+                    }
+                    if (clear) {
+                        todo.add(new net.minecraft.world.phys.Vec3(p.getX(), top, p.getZ()));
+                    }
+                }
+            }
+        }
+        return seen;
     }
 
     /** A pack spawns within one block of its building's anchor (see MobPlanner), so nothing there may smother it. */
@@ -5231,7 +5283,8 @@ public final class SkyseedGameTests {
         final var tall = java.util.Map.of("animal/poultry_coop", 1, "bandit_camp/camp", 2, "prospectors_camp/camp", 2);
         int z = 4;
         for (final var entry : tall.entrySet()) {
-            final BlockPos ground = placeOnPad(helper, entry.getKey(), helper.absolutePos(new BlockPos(4, 4, z)));
+            final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, z));
+            final BlockPos ground = anchorOf(helper, placeOnPad(helper, entry.getKey(), corner, 0), corner);
             z += 14;
             int free = 0;
             for (final BlockPos feet : BlockPos.betweenClosed(ground.offset(-1, 1, -1), ground.offset(1, 1, 1))) {
@@ -5253,46 +5306,66 @@ public final class SkyseedGameTests {
      *  the hen house, and must not get over the fence, off whatever stands beside it: the void is a few steps away. */
     @GameTest(template = BIG_REGION)
     public static void chickensStayInTheCoop(GameTestHelper helper) {
-        final ServerLevel level = helper.getLevel();
         final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, 4));
-        final BlockPos ground = placeOnPad(helper, "animal/poultry_coop", corner);
-        final var todo = new java.util.ArrayDeque<net.minecraft.world.phys.Vec3>();
-        final var seen = new java.util.HashSet<net.minecraft.world.phys.Vec3>();
-        todo.add(new net.minecraft.world.phys.Vec3(ground.getX() - 1, ground.getY() + 1, ground.getZ()));
+        final StructureTemplate coop = placeOnPad(helper, "animal/poultry_coop", corner, 0);
+        final BlockPos ground = anchorOf(helper, coop, corner);
+        final var start = new net.minecraft.world.phys.Vec3(ground.getX() - 1, ground.getY() + 1, ground.getZ());
         boolean housed = false;
-        while (!todo.isEmpty()) {
-            final var at = todo.poll();
-            if (!seen.add(at)) {
-                continue;
-            }
+        for (final var at : walk(helper.getLevel(), corner, coop.getSize(), start, 0.7, 1.125)) {
             final int x = (int) at.x - corner.getX();
             final int z = (int) at.z - corner.getZ();
             helper.assertTrue(x > 0 && x < 6 && z > 0 && z < 6 || at.y == corner.getY() + 3 && z == 6,
                     "a chicken can get out of the coop at " + x + ", " + (at.y - corner.getY()) + ", " + z);
             housed |= z == 5 && at.y >= corner.getY() + 3;
-            for (final Direction way : Direction.Plane.HORIZONTAL) {
-                final BlockPos column = new BlockPos((int) at.x, corner.getY(), (int) at.z).relative(way);
-                for (int y = 0; y < 8; y++) {
-                    final BlockPos p = column.above(y);
-                    final var shape = level.getBlockState(p).getCollisionShape(level, p);
-                    if (shape.isEmpty()) {
-                        continue;
-                    }
-                    final double top = p.getY() + shape.max(Direction.Axis.Y);
-                    boolean clear = top - at.y <= 1.125;
-                    for (int up = 1; up <= 2 && clear; up++) {
-                        final BlockPos over = p.above(up);
-                        final var ceiling = level.getBlockState(over).getCollisionShape(level, over);
-                        clear = ceiling.isEmpty() || over.getY() + ceiling.min(Direction.Axis.Y) >= top + 0.7
-                                || over.getY() + ceiling.max(Direction.Axis.Y) <= top;
-                    }
-                    if (clear) {
-                        todo.add(new net.minecraft.world.phys.Vec3(p.getX(), top, p.getZ()));
-                    }
-                }
-            }
         }
         helper.assertTrue(housed, "no chicken can get up the ramp into the hen house");
+        helper.succeed();
+    }
+
+    /** You must be able to walk in: down the lair's stair to its door, through the End City's front door to the treasure
+     *  and out along the arm, and over the End ship's deck into the cabin with the elytra. */
+    @GameTest(template = BIG_REGION)
+    public static void lairAndEndCityCanBeWalkedInto(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
+        record Way(String piece, int ground, int x, int y, int z, int toX, int toY, int toZ) {}
+        final var ways = java.util.List.of(
+                new Way("dungeon/lair_zombie", 5, 3, 6, 13, 3, 1, 7),
+                new Way("dungeon/lair_skeleton", 5, 3, 6, 13, 3, 1, 7),
+                new Way("dungeon/lair_spider", 5, 3, 6, 13, 3, 1, 7),
+                new Way("end_city/start", 0, 5, 1, -1, 5, 2, 4),
+                new Way("end_city/start", 0, 5, 1, -1, 10, 1, 5),
+                new Way("end_city/ship", 0, 1, 3, 2, 7, 3, 2));
+        int spot = 0;
+        for (final Way way : ways) {
+            final BlockPos corner = helper.absolutePos(new BlockPos(2 + spot % 3 * 15, 3, 2 + spot / 3 * 17));
+            spot++;
+            final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
+            final var there = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.toX(), way.toY(), way.toZ()));
+            final var from = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.x(), way.y(), way.z()));
+            helper.assertTrue(walk(level, corner, size, from, 1.8, 1.25).contains(there), "no way in: " + way);
+        }
+        helper.succeed();
+    }
+
+    /** The ship carries the guaranteed elytra, so no layout may leave it out. It docks through two pieces, and the jigsaw
+     *  silently drops a piece that would touch another one. */
+    @GameTest(template = BIG_REGION)
+    public static void endCityAlwaysHasItsShip(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos origin = helper.absolutePos(new BlockPos(24, 2, 24));
+        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("end_city/start"));
+        for (long seed = 1; seed <= 12; seed++) {
+            for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 6, origin, false, "", 0, null, seed);
+            int heads = 0;
+            for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
+                heads += level.getBlockState(p).is(Blocks.DRAGON_HEAD) ? 1 : 0;
+            }
+            helper.assertTrue(heads == 1, "seed " + seed + ": expected one End ship (got " + heads + ")");
+        }
         helper.succeed();
     }
 

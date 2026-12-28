@@ -13,9 +13,10 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ### Changed
 - **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut, the
-  outside of the Wither Arena, all village shops, the Poultry Coop, the Bandit and Prospector's Camps and the Desert Temple
-  are rebuilt, mob entries get an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`
-  and `coopAndCampsLeaveRoomForTheirMobs` are new.
+  outside of the Wither Arena, all village shops, the Poultry Coop, the Bandit and Prospector's Camps, the Desert Temple,
+  the End City's base, wing, ship tower and ship, and the Dungeon rooms are rebuilt. Mob entries get an optional `height`,
+  and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`, `coopAndCampsLeaveRoomForTheirMobs`,
+  `lairAndEndCityCanBeWalkedInto` and `endCityAlwaysHasItsShip` are new.
 
 ## [0.231.0] - 2026-12-28
 

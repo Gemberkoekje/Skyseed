@@ -17,6 +17,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 2 | Witch hut (6), wither arena (7) | built, [pull request 74](https://github.com/Gemberkoekje/Skyseed/pull/74) |
 | 3 | Village shops (1), 12 trades in 10 skins | built, [pull request 75](https://github.com/Gemberkoekje/Skyseed/pull/75) |
 | 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, [pull request 76](https://github.com/Gemberkoekje/Skyseed/pull/76) |
+| 5 | End City base, wing, ship tower and ship (9), buried dungeon and lair (11) | built, pull request pending |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -54,6 +55,15 @@ _To understand this, start by reading "The ten best quick wins" below, then
   the coop's ramp is a stair, and why the middle of both camps is empty.
 - The desert temple's anchor sits in the hole and turns to air. The hole is now the exact middle of the island, which lets
   the ruin around it fit on a pad of 6.
+
+**Decided while building batch 5**
+- The End City's pieces are put together by the jigsaw, which silently drops a piece that would touch another one. So the
+  ship tower has fins and a cornice on its two free sides only, and the base reaches exactly one block past its walls. The
+  ship holds the guaranteed elytra; `endCityAlwaysHasItsShip` checks that it is always there.
+- The ship's keel hangs two blocks lower than the old hull. Its deck is still level with the tower.
+- There is no gravel in the dungeon's floor, where the mock had some: with nothing below it, gravel falls when a neighbour
+  is broken. The sunken patch above the buried room does have gravel, because it lies on the vault.
+- The spawner's room keeps its middle 3×3 open and gets no light.
 
 ## The verdict
 
@@ -318,8 +328,8 @@ no theme). They are plain, but improving them changes nothing in the game.
 These are not matters of taste. New ones first, wrong-way blocks at the top.
 
 **State on 2026-12-28:** defects 1 to 3 are fixed ([pull request 73](https://github.com/Gemberkoekje/Skyseed/pull/73)). The stable's
-chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The rest is open, and gets fixed when
-its building is rebuilt.
+chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The village forge's torch (7) went
+with batch 3 and the End City's chests (6) with batch 5. The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**
 1. **Trial chamber ceiling cornice, 9 pieces** (`crossing`, `end`, `room_small`, `room_breeze`, `room_skeleton`,
