@@ -78,6 +78,13 @@ public final class StructureParts {
         return options[Math.floorMod(x * 7 + y * 5 + z * 3 + x * z, options.length)];
     }
 
+    /** A number below {@code n} for a cell, without the stripes {@link #mix} makes on a large wall: always the same one. */
+    static int scatter(int x, int y, int z, int n) {
+        int h = x * 374761393 + y * 668265263 + z * 1274126177;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return Math.floorMod(h ^ (h >>> 16), n);
+    }
+
     /** Fill the box {@code [x0..x1]×[y0..y1]×[z0..z1]} with one state. */
     static void fill(Map<BlockPos, BlockState> m, int x0, int x1, int y0, int y1, int z0, int z1, BlockState state) {
         for (int x = x0; x <= x1; x++) {
@@ -121,6 +128,25 @@ public final class StructureParts {
     /** A cauldron with {@code level} of 3 parts water: a rain barrel, a trough. */
     static BlockState waterCauldron(int level) {
         return Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, level);
+    }
+
+    /** {@code count} lit candles of the given block. */
+    static BlockState candles(Block candle, int count) {
+        return candle.defaultBlockState().setValue(BlockStateProperties.LIT, true).setValue(BlockStateProperties.CANDLES, count);
+    }
+
+    /** A lantern on the underside of the block above it. */
+    static BlockState hangingLantern() {
+        return Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true);
+    }
+
+    /** The chain block, renamed {@code IRON_CHAIN} on the 26.1.2 node. */
+    static BlockState chain() {
+        //? if >=26.1.2 {
+        /*return Blocks.IRON_CHAIN.defaultBlockState();*/
+        //?} else {
+        return Blocks.CHAIN.defaultBlockState();
+        //?}
     }
 
     /** Snow {@code layers} of 8 deep at every x, y, z triple in {@code cells}. */

@@ -5,6 +5,7 @@ import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,14 +19,14 @@ import java.util.Map;
 
 /**
  * The <b>Mage's Sanctum</b> — skyseed's home-curated rebuild of Iron's Spells' <b>Citadel</b> (its flagship fortress,
- * far too large to reuse 1:1). Grand at a fraction of the scale, and it uses the huge island's room: a 21×21 keep with a
- * crenellated <b>rampart skirt</b> + corner turrets, over four tall levels — an <b>entrance hall</b> (pillars, a grand
- * gate), the <b>double-height library</b> (bookshelf walls, a two-wide <b>mezzanine</b> balcony, four hanging
- * chandeliers, lecterns — the showpiece), a set-back <b>keeper's chamber</b> (throne, an ominous-reward chest), a
- * tapering <b>deepslate spire</b>, and a buried <b>vault</b> (a trial Vault + a mansion chest). A single ladder core
- * links every floor and climbs out into the keeper's chamber with real headroom. No boxes: buttressed + windowed +
- * set-back massing outside, multi-level carved interiors within. Centred by its central anchor; {@code sink 5} seats the
- * hall floor at the surface and buries the vault below.
+ * far too large to reuse 1:1). Grand at a fraction of the scale, and it uses the huge island's room: a 21×21 rampart with
+ * a tower on every corner and a gatehouse, round a keep of four tall levels — an <b>entrance hall</b> (pillars, long
+ * tables, a grand gate), the <b>double-height library</b> (bookshelf walls, a two-wide <b>mezzanine</b> balcony, four
+ * hanging chandeliers, lecterns — the showpiece), a set-back <b>keeper's chamber</b> (a throne on a dais, an
+ * ominous-reward chest) behind battlements with a turret on each corner, a steep <b>slate spire</b>, and a buried
+ * <b>vault</b> (a trial Vault + a mansion chest). A single ladder core links every floor and climbs out into the keeper's
+ * chamber with real headroom. No boxes: buttressed + windowed + set-back massing outside, multi-level carved interiors
+ * within. Centred by its central anchor; {@code sink 5} seats the hall floor at the surface and buries the vault below.
  *
  * <p>The boss is a single Iron's <b>citadel_keeper</b> (via the theme {@code mobs} pack — no mixed factions that fight
  * each other, no oversized mob that shatters the floor). Inert-safe; all vanilla blocks. See {@code IRONSTRUCTUREREBUILDPLAN.md} §Citadel.
@@ -49,14 +50,20 @@ public final class CitadelTemplates {
         vault(m, bes);          // y0-4 (buried)
         hall(m);                // y5-10
         library(m, bes);        // y10-19 (double height)
+        keepOutside(m);         // y6-20 buttresses, windows, battlements
         keeperChamber(m, bes);  // y19-24
-        spire(m);               // y24-30
-        ramparts(m);            // y5-7 skirt + turrets
+        spire(m);               // y24-35
+        for (final int x : new int[]{LO, HI}) {
+            for (final int z : new int[]{LO, HI}) {
+                turret(m, x, z); // y16-26
+            }
+        }
+        ramparts(m);            // y5-11 wall, corner towers, gatehouse
         circulation(m);         // ladder core through every floor (placed last → cuts its own floor holes)
 
         StructureParts.linkFences(m); // mezzanine + rampart railings
         StructureParts.anchor(m, bes, new BlockPos(MID, 0, MID), "minecraft:deepslate_bricks");
-        return new Built(m, bes);
+        return shifted(new Built(m, bes), 0, 1); // the gatehouse banners hang one block out
     }
 
     // ===================================================================================================== VAULT (y0-4)
@@ -94,22 +101,36 @@ public final class CitadelTemplates {
             }
         }
         keepWalls(m, 6, 9);
-        // Grand front gate (−Z), 3 wide × 4 tall, arched.
+        windowRow(m, 8);
+        // Grand front gate (−Z), 3 wide × 4 tall, arched, with a hood over it.
         for (int x = MID - 1; x <= MID + 1; x++) {
             for (int y = 6; y <= 9; y++) {
                 m.remove(new BlockPos(x, y, LO));
             }
         }
-        m.put(new BlockPos(MID - 1, 9, LO), archStair(Direction.EAST));
-        m.put(new BlockPos(MID + 1, 9, LO), archStair(Direction.WEST));
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP), MID - 1, 9, LO);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP), MID + 1, 9, LO);
+        fill(m, MID - 1, MID + 1, 10, 10, LO - 1, LO - 1, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM));
         // Four chiseled pillars carrying the library above, and a central hearth (clear of the ladder core at 6,6).
         for (final int[] p : new int[][]{{7, 7}, {13, 7}, {7, 13}, {13, 13}}) {
             for (int y = 6; y <= 9; y++) {
                 m.put(new BlockPos(p[0], y, p[1]), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
             }
         }
-        m.put(new BlockPos(MID, 6, MID), Blocks.CAMPFIRE.defaultBlockState());
-        windowRow(m, 8);
+        for (final int z : new int[]{7, 13}) { // the start of an arch from pillar to pillar
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP), 8, 9, z);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP), 12, 9, z);
+        }
+        put(m, Blocks.CAMPFIRE.defaultBlockState(), MID, 6, MID);
+        // A carpet from the gate to the hearth, a banner on the pillars beside it, a long table with benches on each side.
+        fill(m, MID, MID, 6, 6, ILO, 8, Blocks.RED_CARPET.defaultBlockState());
+        put(m, banner(Direction.NORTH), 7, 8, 6, 13, 8, 6);
+        for (final int x : new int[]{6, 14}) {
+            fill(m, x, x, 6, 6, 8, 12, topSlab(Blocks.DARK_OAK_SLAB));
+            fill(m, x - 1, x - 1, 6, 6, 8, 12, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM));
+            fill(m, x + 1, x + 1, 6, 6, 8, 12, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM));
+            put(m, candles(Blocks.CANDLE, x < MID ? 3 : 2), x, 7, 9, x, 7, 11);
+        }
     }
 
     // ==================================================================================================== LIBRARY (y10-19)
@@ -134,8 +155,6 @@ public final class CitadelTemplates {
                 shelf(m, t, y, IHI);
             }
         }
-        windowRow(m, 12);
-        windowRow(m, 16);
         // Two-wide mezzanine balcony at y14, railing at y15 on the inner edge, around a central double-height void.
         for (int x = ILO + 1; x <= IHI - 1; x++) {
             for (int z = ILO + 1; z <= IHI - 1; z++) {
@@ -168,8 +187,85 @@ public final class CitadelTemplates {
         m.put(new BlockPos(IHI - 2, 15, MID), Blocks.LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
     }
 
+    // ================================================================================================ OUTSIDE OF THE KEEP (y6-20)
+    /** Buttresses between tall windows, and a ledge with battlements where the keeper's chamber steps back. */
+    private static void keepOutside(Map<BlockPos, BlockState> m) {
+        final int out = LO - 1, far = HI + 1;
+        stoneRing(m, LO, HI, 10, false);                      // stone over the edge of the library floor
+        for (final int t : new int[]{5, 8, 12, 15}) {
+            final boolean middle = t == 8 || t == 12;
+            for (int y = 6; y <= 14; y++) {
+                if (!middle || y > 9) {
+                    put(m, weathered(t, y, out), t, y, out);   // the two over the gate start above the gatehouse
+                }
+                put(m, weathered(t, y, far), t, y, far);
+                put(m, weathered(out, y, t), out, y, t);
+                put(m, weathered(far, y, t), far, y, t);
+            }
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM), t, 15, out);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM), t, 15, far);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.BOTTOM), out, 15, t);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), far, 15, t);
+        }
+        for (final int y : new int[]{12, 13, 16, 17}) {
+            windowRow(m, y);
+        }
+        for (final int y : new int[]{10, 14}) {               // a sill and a hood for the middle windows
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.TOP), MID, y, far);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP), out, y, MID);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP), far, y, MID);
+        }
+        hipRoofCourse(m, Blocks.STONE_BRICK_STAIRS, out, far, 18, Half.TOP);
+        stoneRing(m, out, far, 19, false);
+        stoneRing(m, out, far, 20, true);
+        fill(m, LO, HI, 19, 19, LO, LO, Blocks.STONE_BRICKS.defaultBlockState());
+        fill(m, LO, HI, 19, 19, HI, HI, Blocks.STONE_BRICKS.defaultBlockState());
+        fill(m, LO, LO, 19, 19, LO, HI, Blocks.STONE_BRICKS.defaultBlockState());
+        fill(m, HI, HI, 19, 19, LO, HI, Blocks.STONE_BRICKS.defaultBlockState());
+    }
+
+    /** A turret hung out over the corner {@code (cx, cz)} of the keep, under a slate cone. */
+    private static void turret(Map<BlockPos, BlockState> m, int cx, int cz) {
+        for (int x = cx - 1; x <= cx + 1; x++) {
+            for (int z = cz - 1; z <= cz + 1; z++) {
+                if (x == cx && z == cz) {
+                    continue;
+                }
+                for (int y = 17; y <= 22; y++) {
+                    put(m, weathered(x, y, z), x, y, z);
+                }
+                if (x < LO || x > HI || z < LO || z > HI) {
+                    put(m, towerStair(Blocks.STONE_BRICK_STAIRS, x - cx, z - cz, Half.TOP), x, 16, z);
+                    if (x == cx || z == cz) {
+                        clear(m, x, 21, z);                   // an arrow slit
+                    }
+                }
+                put(m, towerStair(Blocks.DEEPSLATE_TILE_STAIRS, x - cx, z - cz, Half.BOTTOM), x, 23, z);
+            }
+        }
+        put(m, Blocks.DEEPSLATE_TILES.defaultBlockState(), cx, 23, cz, cx, 24, cz);
+        put(m, Blocks.DEEPSLATE_TILE_WALL.defaultBlockState(), cx, 25, cz);
+        put(m, Blocks.LIGHTNING_ROD.defaultBlockState(), cx, 26, cz);
+    }
+
+    /** The stair for the cell {@code (dx, dz)} beside the middle of a 3×3 tower, its high side inward. */
+    private static BlockState towerStair(Block stairs, int dx, int dz, Half half) {
+        return hipRoofStair(stairs, dx, dz, -1, 1).setValue(BlockStateProperties.HALF, half);
+    }
+
+    /** The square ring {@code [lo..hi]} at {@code y} in weathered stone, whole or as battlements. */
+    private static void stoneRing(Map<BlockPos, BlockState> m, int lo, int hi, int y, boolean battlements) {
+        for (int x = lo; x <= hi; x++) {
+            for (int z = lo; z <= hi; z++) {
+                if ((x == lo || x == hi || z == lo || z == hi) && (!battlements || (x + z) % 2 == 0)) {
+                    put(m, weathered(x, y, z), x, y, z);
+                }
+            }
+        }
+    }
+
     // =============================================================================================== KEEPER'S CHAMBER (y19-24)
-    /** The set-back top chamber: a throne dais, an ominous-reward chest, banners. The ladder climbs out here with headroom. */
+    /** The set-back top chamber: a throne on a dais, an ominous-reward chest, banners. The ladder climbs out here with headroom. */
     private static void keeperChamber(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
         for (int x = ILO; x <= IHI; x++) {
             for (int z = ILO; z <= IHI; z++) {
@@ -190,13 +286,22 @@ public final class CitadelTemplates {
                 {MID, 22, lo}, {MID, 22, hi}, {lo, 22, MID}, {hi, 22, MID}}) {
             m.put(new BlockPos(w[0], w[1], w[2]), Blocks.GLASS_PANE.defaultBlockState()); // tall arched windows
         }
-        m.put(new BlockPos(MID, 20, MID + 1), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        m.put(new BlockPos(MID, 20, MID), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-        m.put(new BlockPos(MID, 21, MID), Blocks.SOUL_LANTERN.defaultBlockState());
+        // The dais at the back: the throne between two posts, a banner over it, a carpet up to it and pillars in the corners.
+        fill(m, 8, 12, 20, 20, 13, 14, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        fill(m, 8, 12, 20, 20, 12, 12, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+        put(m, stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM), MID, 21, 14);
+        put(m, Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(), 9, 21, 14, 11, 21, 14);
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState(), 9, 22, 14, 11, 22, 14);
+        put(m, banner(Direction.NORTH), MID, 23, 14);
+        fill(m, MID, MID, 20, 20, 6, 11, Blocks.RED_CARPET.defaultBlockState());
+        put(m, Blocks.RED_CARPET.defaultBlockState(), MID, 21, 13);
+        for (final int[] c : new int[][]{{6, 14}, {14, 14}, {14, 6}}) { // the ladder comes up in the fourth
+            fill(m, c[0], c[0], 21, 22, c[1], c[1], Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            put(m, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), c[0], 20, c[1], c[0], 23, c[1]);
+        }
         m.put(new BlockPos(MID - 1, 20, MID - 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
         bes.put(new BlockPos(MID - 1, 20, MID - 1), StructureParts.lootChest("minecraft:chests/trial_chambers/reward_ominous"));
-        m.put(new BlockPos(MID - 1, 23, lo), Blocks.RED_WALL_BANNER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        m.put(new BlockPos(MID + 1, 23, lo), Blocks.RED_WALL_BANNER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        put(m, banner(Direction.SOUTH), MID - 1, 23, lo + 1, MID + 1, 23, lo + 1);
         for (int x = lo; x <= hi; x++) {
             for (int z = lo; z <= hi; z++) {
                 m.put(new BlockPos(x, 24, z), Blocks.DEEPSLATE_TILES.defaultBlockState()); // ceiling; the spire rises here
@@ -204,52 +309,92 @@ public final class CitadelTemplates {
         }
     }
 
-    // ===================================================================================================== SPIRE (y25-31)
+    // ===================================================================================================== SPIRE (y24-35)
+    /** A steep slate roof: at every step in, an upright course and a course of stairs. Each stair course has tiles behind
+     *  it for the next upright one to stand on, so the roof is closed and nothing floats. */
     private static void spire(Map<BlockPos, BlockState> m) {
-        final int[] r = {4, 4, 3, 2, 1, 0}; // radius by course above y24
-        for (int i = 0; i < r.length; i++) {
-            final int y = 25 + i;
-            final int rr = r[i];
-            for (int x = MID - rr; x <= MID + rr; x++) {
-                for (int z = MID - rr; z <= MID + rr; z++) {
-                    final boolean edge = x == MID - rr || x == MID + rr || z == MID - rr || z == MID + rr;
-                    if (edge || rr == 0) {
-                        m.put(new BlockPos(x, y, z), (i % 2 == 0) ? Blocks.COBBLED_DEEPSLATE.defaultBlockState()
-                                : Blocks.DEEPSLATE_TILES.defaultBlockState());
-                    }
+        hipRoofCourse(m, Blocks.DEEPSLATE_TILE_STAIRS, ILO, IHI, 24, Half.BOTTOM);
+        int y = 25;
+        for (int r = 5; r >= 1; r--) {
+            if (r < 5) {
+                tileRing(m, r, y++);
+            }
+            if (r > 1) {
+                tileRing(m, r - 1, y);
+            }
+            hipRoofCourse(m, Blocks.DEEPSLATE_TILE_STAIRS, MID - r, MID + r, y++, Half.BOTTOM);
+        }
+        put(m, Blocks.DEEPSLATE_TILES.defaultBlockState(), MID, y - 1, MID);
+        put(m, Blocks.DEEPSLATE_TILE_WALL.defaultBlockState(), MID, y, MID);
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState(), MID, y + 1, MID); // the beacon finial
+    }
+
+    /** A square ring of roof tiles {@code r} from the middle, one in five of them cracked. */
+    private static void tileRing(Map<BlockPos, BlockState> m, int r, int y) {
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (Math.abs(dx) == r || Math.abs(dz) == r) {
+                    put(m, (scatter(dx, y, dz, 5) == 0 ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.DEEPSLATE_TILES).defaultBlockState(),
+                            MID + dx, y, MID + dz);
                 }
             }
         }
-        m.put(new BlockPos(MID, 31, MID), Blocks.SOUL_LANTERN.defaultBlockState()); // the beacon finial
     }
 
-    // ================================================================================================= RAMPARTS (y5-7 skirt)
+    // ================================================================================================= RAMPARTS (y5-11)
     private static void ramparts(Map<BlockPos, BlockState> m) {
-        final int lo = 0, hi = 20;
-        for (int t = lo; t <= hi; t++) {
-            rampartCol(m, t, lo);
-            rampartCol(m, t, hi);
-            rampartCol(m, lo, t);
-            rampartCol(m, hi, t);
+        final int hi = 20;
+        for (int y = 2; y <= 6; y++) {      // y2-4 a buried foundation skirt (roots the base into the island), y5-6 the wall
+            stoneRing(m, 0, hi, y, false);
         }
-        for (final int[] c : new int[][]{{lo, lo}, {lo, hi}, {hi, lo}, {hi, hi}}) {
-            for (int y = 2; y <= 9; y++) {
-                m.put(new BlockPos(c[0], y, c[1]), weathered(c[0], y, c[1])); // corner turrets, footed 3 into the island
+        stoneRing(m, 0, hi, 7, true);
+        for (final int cx : new int[]{1, hi - 1}) {
+            for (final int cz : new int[]{1, hi - 1}) {
+                cornerTower(m, cx, cz);
             }
         }
-        for (int x = MID - 1; x <= MID + 1; x++) {
-            m.remove(new BlockPos(x, 6, lo)); // gate gap aligned with the keep door
-            m.remove(new BlockPos(x, 7, lo));
-        }
+        gatehouse(m);
     }
 
-    private static void rampartCol(Map<BlockPos, BlockState> m, int x, int z) {
-        for (int y = 2; y <= 6; y++) { // y2-4 a buried foundation skirt (roots the base into the island), y5-6 the wall
-            m.put(new BlockPos(x, y, z), weathered(x, y, z));
+    /** A 3×3 tower footed 3 deep in the island, with slits to the outside and a soul lantern between its merlons. */
+    private static void cornerTower(Map<BlockPos, BlockState> m, int cx, int cz) {
+        for (int x = cx - 1; x <= cx + 1; x++) {
+            for (int z = cz - 1; z <= cz + 1; z++) {
+                for (int y = 2; y <= 10; y++) {
+                    put(m, weathered(x, y, z), x, y, z);
+                }
+                put(m, x != cx && z != cz ? weathered(x, 11, z) : Blocks.STONE_BRICK_SLAB.defaultBlockState(), x, 11, z);
+            }
         }
-        if ((x + z) % 2 == 0) {
-            m.put(new BlockPos(x, 7, z), weathered(x, 7, z)); // crenellations
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState(), cx, 11, cz);
+        put(m, Blocks.IRON_BARS.defaultBlockState(), cx, 8, cz < MID ? 0 : 20, cx < MID ? 0 : 20, 8, cz);
+    }
+
+    /** The way through the rampart, in line with the keep's gate: two piers, a raised portcullis, banners. */
+    private static void gatehouse(Map<BlockPos, BlockState> m) {
+        for (int x = 7; x <= 13; x++) {
+            final boolean passage = Math.abs(x - MID) <= 1;
+            for (int z = 0; z <= 1; z++) {
+                for (int y = 2; y <= 9; y++) {
+                    if (!passage || y == 9) {
+                        put(m, weathered(x, y, z), x, y, z);
+                    } else if (y >= 6) {
+                        clear(m, x, y, z);
+                    }
+                }
+                put(m, passage || (x + z) % 2 == 0 ? Blocks.STONE_BRICK_SLAB.defaultBlockState() : weathered(x, 10, z), x, 10, z);
+            }
+            if (passage) {
+                put(m, Blocks.IRON_BARS.defaultBlockState(), x, 8, 0);
+                for (int z = 0; z <= LO; z++) {
+                    put(m, mix(x, 5, z, Blocks.STONE_BRICKS.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
+                            Blocks.CRACKED_STONE_BRICKS.defaultBlockState()), x, 5, z);
+                }
+            }
         }
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP), MID - 1, 8, 1);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP), MID + 1, 8, 1);
+        put(m, banner(Direction.NORTH), 8, 8, -1, 12, 8, -1);
     }
 
     // ================================================================================================= CIRCULATION (ladder core)
@@ -306,46 +451,37 @@ public final class CitadelTemplates {
                 : Blocks.BOOKSHELF.defaultBlockState());
     }
 
-    /** A hanging chandelier: two chains from {@code ceilY}, a hanging lantern, ringed by four more. */
+    /** A hanging chandelier: a chain from {@code ceilY} to a cross of fences, a lantern under each of its five ends. */
     private static void chandelier(Map<BlockPos, BlockState> m, int x, int z, int ceilY) {
-        m.put(new BlockPos(x, ceilY, z), chain());
-        m.put(new BlockPos(x, ceilY - 1, z), chain());
-        m.put(new BlockPos(x, ceilY - 2, z), hangLantern());
-        for (final int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-            m.put(new BlockPos(x + d[0], ceilY - 2, z + d[1]), hangLantern());
+        put(m, chain(), x, ceilY, z);
+        for (final int[] d : new int[][]{{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            put(m, Blocks.DARK_OAK_FENCE.defaultBlockState(), x + d[0], ceilY - 1, z + d[1]);
+            put(m, hangingLantern(), x + d[0], ceilY - 2, z + d[1]);
         }
     }
 
-    private static BlockState hangLantern() {
-        return Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true);
-    }
-
-    /** The chain block — renamed {@code IRON_CHAIN} on the 26.1.2 node. */
-    private static BlockState chain() {
-        //? if >=26.1.2 {
-        /*return Blocks.IRON_CHAIN.defaultBlockState();*/
-        //?} else {
-        return Blocks.CHAIN.defaultBlockState();
-        //?}
-    }
-
-    private static BlockState archStair(Direction facing) {
-        return Blocks.STONE_BRICK_STAIRS.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.HALF, Half.TOP);
+    /** A red banner on the wall it faces away from. */
+    private static BlockState banner(Direction facing) {
+        return Blocks.RED_WALL_BANNER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
     }
 
     private static BlockState candle() {
         return Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true);
     }
 
-    /** Weathered fortress stone: stone bricks, mossy + cracked, cobbled-deepslate accents. */
-    private static BlockState weathered(int a, int b, int c) {
-        return switch (Math.floorMod(a * 5 + b * 7 + c * 11, 7)) {
-            case 0 -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
-            case 1 -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
-            case 2 -> Blocks.COBBLED_DEEPSLATE.defaultBlockState();
-            default -> Blocks.STONE_BRICKS.defaultBlockState();
-        };
+    /** Weathered fortress stone: moss near the ground, cracks anywhere, patches of darker stone. */
+    private static BlockState weathered(int x, int y, int z) {
+        final int roll = scatter(x, y, z, 20);
+        if (roll < (y < 9 ? 5 : 1)) {
+            return Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+        }
+        if (roll == 7 || y >= 9 && roll < 3) {
+            return Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+        }
+        if (roll < 14 && scatter(Math.floorDiv(x, 3), Math.floorDiv(y, 3), Math.floorDiv(z, 3), 5) == 0) {
+            return (roll % 2 == 0 ? Blocks.TUFF_BRICKS : Blocks.COBBLED_DEEPSLATE).defaultBlockState();
+        }
+        return Blocks.STONE_BRICKS.defaultBlockState();
     }
 
     /** Deepslate vault mix. */

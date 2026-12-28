@@ -248,6 +248,7 @@ public final class SkyseedTests {
         reg(event, "structure_theme_records_jigsaw", REGION, SkyseedTests::structureThemeRecordsJigsaw);
         reg(event, "mansion_garrison_planned", REGION, SkyseedTests::mansionGarrisonPlanned);
         reg(event, "mansion_assembles_with_flush_wings", BIG_REGION, SkyseedTests::mansionAssemblesWithFlushWings);
+        reg(event, "mansion_has_a_wing_at_every_doorway", BIG_REGION, SkyseedTests::mansionHasAWingAtEveryDoorway);
         reg(event, "mansion_cores_have_distinct_footprints", REGION, SkyseedTests::mansionCoresHaveDistinctFootprints);
         reg(event, "village_houses_use_vanilla_blocks", BIG_REGION, SkyseedTests::villageHousesUseVanillaBlocks);
         reg(event, "tool_shed_assembles", BIG_REGION, SkyseedTests::toolShedAssembles);
@@ -3667,17 +3668,47 @@ public final class SkyseedTests {
                 for (int y = 1; y <= 18; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.BIRCH_PLANKS)) birch++;
-                    else if (s.is(Blocks.DARK_OAK_PLANKS)) darkOak++;
+                    else if (s.is(Blocks.DARK_OAK_LOG)) darkOak++;
                     else if (s.is(Blocks.GLASS_PANE)) glass++;
                     else if (s.is(Blocks.IRON_BARS) || s.is(Blocks.LECTERN) || s.is(Blocks.BARREL)) wingBlocks++;
                 }
             }
         }
         helper.assertTrue(birch > 80, "the mansion should lay a birch-plank floor (got " + birch + ")");
-        helper.assertTrue(darkOak > 80, "the mansion should have dark-oak walls (got " + darkOak + ")");
+        helper.assertTrue(darkOak > 80, "the mansion should have a dark-oak timber frame (got " + darkOak + ")");
         helper.assertTrue(glass > 0, "the mansion should have glass-pane windows (got " + glass + ")");
         helper.assertTrue(wingBlocks > 0,
                 "at least one wing must attach flush — no wing block found means the wings were rejected for overlap");
+        helper.succeed();
+    }
+
+    /** Every doorway of the mansion must lead into a wing. The jigsaw silently drops a wing that would touch another
+     *  piece, and then the doorway opens onto the grass: the long hall used to lose one on each side that way. */
+    static void mansionHasAWingAtEveryDoorway(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos origin = helper.absolutePos(new BlockPos(24, 2, 24));
+        final var wrong = new java.util.ArrayList<String>();
+        for (final var core : java.util.Map.of("core_square", 3, "core_long", 4, "core_wide", 4).entrySet()) {
+            final var pool = net.minecraft.core.Holder.direct(new net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool(
+                    Lookup.templatePool(level.registryAccess(), Id.of("minecraft:empty")),
+                    java.util.List.of(com.mojang.datafixers.util.Pair.of(net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement
+                            .single("skyseed:woodland_mansion/" + core.getKey()), 1)),
+                    net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection.RIGID));
+            for (long seed = 1; seed <= 4; seed++) {
+                for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+                Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 2, origin, false, "", 0, null, seed);
+                int chests = 0; // three in the house, one in every wing
+                for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
+                    chests += level.getBlockState(p).is(Blocks.CHEST) ? 1 : 0;
+                }
+                if (chests != 3 + core.getValue()) {
+                    wrong.add(core.getKey() + " with seed " + seed + " has " + (chests - 3) + " wings at " + core.getValue() + " doorways");
+                }
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();
     }
 
@@ -4906,7 +4937,10 @@ public final class SkyseedTests {
             "mineshaft_mesa/cross", "mineshaft_mesa/room", "mineshaft_mesa/dead_end",
             "collapsed_cabin/cabin", "tool_shed/shed", "mine_head/adit", "farmstead/plot",
             "hunters_blind/blind", "igloo/igloo", "animal/pasture_pen", "animal/wool_pen", "impaled_boat/wreck",
-            "fishing_camp/camp", "cursed_obelisk/obelisk", "wizard_hut/hut", "jungle_temple/temple");
+            "fishing_camp/camp", "cursed_obelisk/obelisk", "wizard_hut/hut", "jungle_temple/temple",
+            "ruined_portal/portal", "ruined_portal/portal_nether", "citadel/keep",
+            "woodland_mansion/core_square", "woodland_mansion/core_long", "woodland_mansion/core_wide",
+            "woodland_mansion/wing_library", "woodland_mansion/wing_prison", "woodland_mansion/wing_storeroom");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5174,7 +5208,8 @@ public final class SkyseedTests {
      *  graveyard to the crypt, from the doorway of every dungeon and mineshaft room to its
      *  chest, into the cabin and the shed, down the mine, to the farmstead's stores, through the
      *  igloo's tunnel and over the rail of the impaled boat to its chest, along the shore to the fisher's stores,
-     *  into the wizard's hut, and through the mouth of the jungle temple to its chests. */
+     *  into the wizard's hut, through the mouth of the jungle temple to its chests, round the ruined portal, through
+     *  both gates of the citadel, up the mansion's stairs to its chests and into its wings. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5213,7 +5248,16 @@ public final class SkyseedTests {
                 new Way("impaled_boat/wreck", 0, 3, 1, 2, 7, 2, 5),
                 new Way("fishing_camp/camp", 0, 2, 1, -1, 7, 1, 4),
                 new Way("wizard_hut/hut", 0, 3, 1, -1, 3, 1, 3),
-                new Way("jungle_temple/temple", 0, 5, 1, -1, 4, 1, 6));
+                new Way("jungle_temple/temple", 0, 5, 1, -1, 4, 1, 6),
+                new Way("ruined_portal/portal", 0, 3, 1, -1, 3, 1, 7),
+                new Way("citadel/keep", 5, 10, 6, -1, 9, 6, 10),
+                new Way("woodland_mansion/core_square", 0, 5, 1, 3, 2, 6, 3),
+                new Way("woodland_mansion/core_square", 0, 5, 1, 3, 8, 6, 3),
+                new Way("woodland_mansion/core_long", 0, 5, 1, 3, 2, 6, 3),
+                new Way("woodland_mansion/core_wide", 0, 8, 1, 3, 14, 6, 3),
+                new Way("woodland_mansion/wing_library", 0, 3, 1, 0, 2, 1, 4),
+                new Way("woodland_mansion/wing_prison", 0, 3, 1, 0, 3, 1, 4),
+                new Way("woodland_mansion/wing_storeroom", 0, 3, 1, 0, 3, 1, 4));
         final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
