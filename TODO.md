@@ -15,8 +15,9 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 ## Before 0.232.0
 
-4. **Buildings:** decide how far to take it; the biggest improvements are done. Next in line are the AE2 lab, the trail
-   ruins, the ocean monuments and the Immersive Engineering factory.
+4. **Buildings:** finish the list in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) as one large overhaul. Next are the AE2 lab, the
+   trail ruins, the ocean monuments and the Immersive Engineering factory (batch 15), then the train shed, pylon, drill rig,
+   catacombs, evoker cell, outpost and cook's homestead.
 
 ## Releases
 
@@ -39,7 +40,9 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 12. **Code cleanup:** one debug seed instead of about 550, tests out of the released jar, and `graphify-out/` out of Git.
 13. **More settings and translations.**
-14. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
+14. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+    later versions", so they don't make the overhaul in 0.232.0 larger.
+15. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
     quests.
 
 ## Done

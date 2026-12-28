@@ -27,7 +27,24 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
 | 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, [pull request 96](https://github.com/Gemberkoekje/Skyseed/pull/96) |
+| 15 | AE2 lab (47), trail ruins (48), ocean monument and grand monument (49), Immersive Engineering factory (50) | mocks sent, waiting for approval |
 | later | Everything else, in ranked order | needs a mock picture first |
+
+**Scope: one large overhaul now, bigger things later**
+
+The user decided on 28 December 2026: the next version gets one large overhaul, and bigger, better and more varied buildings
+come in later versions.
+
+- **This overhaul:** the buildings that exist today, down the ranked list. After batch 15 that is the train shed (51), the
+  pylon and drill rig (52), the catacombs (56), the evoker cell (57), the outpost (58) and the cook's homestead (59). Buildings
+  53 to 55 fall under decision D1, so ask first.
+- **Later versions:** new buildings, several designs for one building, and buildings that need more room than their island
+  gives today. An idea like that goes on the list below and does not make this round larger.
+
+**For later versions**
+
+- More than one design per building, so two islands of the same kind differ.
+- Different materials per theme for buildings that grow on many of them, such as the trail ruins (10 themes, one palette).
 
 **Decided while building batch 1**
 - Overhangs reach past the old footprint. `StructureParts.shifted` moves the finished piece, so the inside keeps its
