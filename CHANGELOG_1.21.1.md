@@ -50,22 +50,37 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **Six Trial Chamber rooms get a look of their own:** graves for the zombies, a shooting range for the skeletons, a nest
   for the spiders, grates and louvres for the breeze, a treasury for the two vaults, and an altar in the end room.
   Spawners, vaults and the size of the rooms are unchanged.
+- **The Overgrown Well is overgrown.** Half of its roof has come down over a taller curb, and azalea, vines and moss have
+  taken the rest. Its drowned now stand on the curb; they used to appear inside the stone. Same loot.
+- **The Cairn is a shrine in a ring of stones.** One stack of old stone draws in towards a lantern on top, with an offering
+  at its foot, where it used to be a small platform with posts. Same loot.
+- **The Cobblestone Dungeon has better masonry.** Every doorway gets a brick surround with a keystone, brick paths run
+  through the floors, and the rooms get a cornice. Each room shows what it is: cages in the hub, bones, webs and torn-up
+  floor in the three spawner rooms, a prisoner in the cells, dripstone in the flooded room, a barred strongroom for the
+  vault. The stairs are stairs now, so you no longer jump down them. Same sizes, spawners and loot.
+- **The Mineshaft looks worn.** Log frames with braces hold up the hub and the big room, floor boards have rotted away or
+  are trodden under, rubble lies about and the last tunnel has caved in. The crossing is one block higher. The mesa version
+  is the same in dark oak, with its gold.
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops with one bed and
   exactly one villager work block each.
 - **Gametests `chickensStayInTheCoop`, `aquariumKeepsItsAnimals` and `buildingsLeaveRoomForTheirMobs`, on both nodes.** The
   first walks the coop the way a chicken can and fails if one could get over the fence; the second keeps the aquarium's rim
-  out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
+  out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium, the graveyard and the well clear.
 - **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
-  Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium and the graveyard. The second
-  grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now
-  checks twelve layouts and wants a bridge in each.
+  Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium, the graveyard, and the rooms
+  of the Cobblestone Dungeon and the Mineshaft up to their chests. The second grows twelve End Cities and wants exactly one
+  ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
+- **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
+  fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
+  beyond the hub.
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.
 
 ### Fixed
+- **The chest in the Mineshaft's big room opens.** A log lay on top of it. It stands against the wall now.
 - **Sugar cane no longer pops off a new island's shore.** The banks are planted together with the pond, and later steps
   could take a cane's soil or water away: the crater of a wild meteor, the levelled ground of a structure, the roots of a
   mangrove. A crater now takes the plants that stood on it, and cane that lost its footing is left out of the island.

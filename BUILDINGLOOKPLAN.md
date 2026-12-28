@@ -19,6 +19,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, [pull request 76](https://github.com/Gemberkoekje/Skyseed/pull/76) |
 | 5 | End City base, wing, ship tower and ship (9), buried dungeon and lair (11) | built, [pull request 77](https://github.com/Gemberkoekje/Skyseed/pull/77) |
 | 6 | Trial chamber mob rooms (12), nether fortress (13), aquarium (14), graveyard (15) | built, [pull request 79](https://github.com/Gemberkoekje/Skyseed/pull/79) |
+| 7 | Overgrown well (16), cairn (17), cobblestone dungeon (18), mineshaft (19) | built, [pull request 80](https://github.com/Gemberkoekje/Skyseed/pull/80) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -76,6 +77,14 @@ _To understand this, start by reading "The ten best quick wins" below, then
   of that 3×3.
 - The keep reaches out on three sides only. The fourth is the bridge's: one block further and the jigsaw drops the bridge.
 - The suspicious gravel in the zombies' room is the head of a grave, so that grave's lid covers only its foot.
+
+**Decided while building batch 7**
+- The cairn's islands are bare stone, so its fern and grass stand on moss of its own. The well's outer plants do the same.
+- The well's drowned spawn at `height` 2, on the curb. Before, they appeared inside its stone.
+- The lower door of the dungeon stairs is three blocks high. Under a lower lintel you would bump your head on the last step.
+- Spawner rooms get no light, because monsters need it dark. Lanterns hang only in the hub, the crossing and the vault.
+- The mock had torches in the mineshaft's hub. They are left out: tunnels as old as these are dark.
+- A floor board may only be missing where nothing stands on it. Past the edge of an island there is no stone under it.
 
 ## The verdict
 
@@ -342,6 +351,7 @@ These are not matters of taste. New ones first, wrong-way blocks at the top.
 **State on 2026-12-28:** defects 1 to 3 are fixed ([pull request 73](https://github.com/Gemberkoekje/Skyseed/pull/73)). The stable's
 chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The village forge's torch (7) went
 with batch 3, the End City's chests (6) with batch 5, and the canopy at the end of a fortress bridge (11) with batch 6.
+Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the treasure vault.
 The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**

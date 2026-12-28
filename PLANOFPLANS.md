@@ -153,7 +153,7 @@ recorded for that pass.
 | Finding | Priority | What & why |
 |---|---|---|
 | Citadel keep wall gap (`CitadelTemplates.java:124`) | medium | The hall walls end at y9 and the library walls start at y11, but the y10 library floor spans only the interior — leaving a continuous 1-block open slot around the whole keep perimeter at y10 (light/weather leak). Fix: a `keepWalls(m,10,18)` course. |
-| Mineshaft chest un-openable (`MineshaftTemplates.java:163`) | medium | The room loot chest at (5,1,1) sits under a corner log pillar, leaving a solid log at (5,2,1) directly above it — a chest under an opaque block can't be opened. Relocate the chest or the pillar (mirror the air-above-chest checks the other templates use). |
+| Mineshaft chest un-openable (`MineshaftTemplates.java:163`) | **fixed** | Moved against the wall in batch 7 of `BUILDINGLOOKPLAN.md`. It was: the room loot chest at (5,1,1) sits under a corner log pillar, leaving a solid log at (5,2,1) directly above it — a chest under an opaque block can't be opened. Relocate the chest or the pillar (mirror the air-above-chest checks the other templates use). |
 | Woodland Mansion gable gap (`WoodlandMansionTemplates.java:131`) | low | `buildCore`/`wing` call `gableRoof` without the solid ceiling course every other caller lays, leaving a 1-block gap along the gable-end walls + unsupported hanging lanterns. |
 | Trade Post railing palette (`TradePostTemplates.java:487`) | low | The blacksmith patio railing is hardcoded `OAK_FENCE` instead of `p.fence()`, ignoring the per-biome palette. |
 | Bastion broken-deck railing (`BastionTemplates.java:187`) | low | The bridge railing loop skips x==4/7 but not the broken deck column x==6, so two brick railings float over the intended deck gap. |
