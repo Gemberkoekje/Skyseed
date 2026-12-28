@@ -248,9 +248,10 @@ public final class DungeonComplexTemplates {
         m.put(new BlockPos(3, 1, 2), AIR);
         m.put(new BlockPos(3, 2, 2), AIR);
         m.put(new BlockPos(3, 1, 4), Blocks.GOLD_BLOCK.defaultBlockState());
-        chest(m, bes, new BlockPos(2, 1, 4), Direction.EAST);
-        chest(m, bes, new BlockPos(4, 1, 4), Direction.WEST);
-        chest(m, bes, new BlockPos(3, 1, 5), Direction.NORTH);
+        // The two flanking the gold face the gate; the one behind it opens sideways (gold in front, wall behind).
+        chest(m, bes, new BlockPos(2, 1, 4), Direction.NORTH);
+        chest(m, bes, new BlockPos(4, 1, 4), Direction.NORTH);
+        chest(m, bes, new BlockPos(3, 1, 5), Direction.EAST);
         m.put(new BlockPos(1, 3, 5), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
         return new Built(m, bes);
     }

@@ -317,7 +317,7 @@ no theme). They are plain, but improving them changes nothing in the game.
 
 These are not matters of taste. New ones first, wrong-way blocks at the top.
 
-**State on 2026-12-28:** defects 1 to 3 are fixed on the separate branch `claude/fix-remaining-block-facing`. The stable's
+**State on 2026-12-28:** defects 1 to 3 are fixed ([pull request 73](https://github.com/Gemberkoekje/Skyseed/pull/73)). The stable's
 chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The rest is open, and gets fixed when
 its building is rebuilt.
 

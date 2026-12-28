@@ -2672,12 +2672,16 @@ public final class SkyseedGameTests {
         // resolve to AIR without BWG on the classpath, so we assert only the vanilla-surviving markers + the village
         // MECHANICS, and that it is NOT the plains set (no oak planks). This validates the pool refs + the mod-id .nbt
         // load cleanly. (Loads dev-generated .nbt; syncDevStructures keeps the node copy current.)
+        // The assembly is seeded from (featureSeed ^ ABSOLUTE origin), and the runner drops this test somewhere else
+        // whenever the suite's layout shifts, so a few fixed seeds sample DIFFERENT villages between runs and now and then
+        // none seats a house in the scan box. So sample until every positive marker has appeared (as on the 26.1.2 node);
+        // oak (the plains set) is checked on every seed we sample, so a wrong-style wiring still fails.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 3, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("village_skyris/start"));
         final var fillers = Lookup.templatePool(level.registryAccess(), Ids.mod("village_skyris/fillers"));
         int beds = 0, andesite = 0, blueGlass = 0, oak = 0;
-        for (long seed = 1; seed <= 4; seed++) {
+        for (long seed = 1; seed <= 16 && (beds == 0 || andesite == 0 || blueGlass == 0); seed++) {
             for (int x = 4; x <= 44; x++) {
                 for (int z = 4; z <= 44; z++) {
                     for (int y = 1; y <= 14; y++) {
@@ -2698,7 +2702,7 @@ public final class SkyseedGameTests {
                 }
             }
         }
-        helper.assertTrue(beds > 0, "skyris village placed no beds across 4 seeds (buildings/villagers missing)");
+        helper.assertTrue(beds > 0, "skyris village placed no beds across the sampled seeds (buildings/villagers missing)");
         helper.assertTrue(andesite > 0, "skyris village square/foundation (polished_andesite) missing");
         helper.assertTrue(blueGlass > 0, "skyris village windows (light_blue_stained_glass_pane) missing — wrong style assembled");
         helper.assertTrue(oak == 0, "skyris village must not use the plains oak set (oak_planks=" + oak + ")");
@@ -5012,37 +5016,86 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
-    /** A furnace's front must look into the room. The default state faces north, which in a corner by the door wall is
-     *  straight into the masonry (every village forge and the igloo shipped that way). */
+    /** Furnaces, chests and chiseled bookshelves must show their front, not press it into a full block. The default state
+     *  faces north, which in a corner is often straight into the masonry (every village forge shipped that way). */
     @GameTest(template = REGION)
-    public static void furnacesFaceOpenSpace(GameTestHelper helper) {
-        final var mgr = helper.getLevel().getServer().getStructureManager();
+    public static void blockFrontsFaceOpenSpace(GameTestHelper helper) {
+        // Wool in the desert temple is a stand-in for its pressure plate; the watermill's chest is walled in on all sides.
+        final var exempt = java.util.Set.of("desert_temple/chamber", "watermill/mill");
+        final var expected = java.util.Map.of(Blocks.FURNACE, 15, Blocks.CHEST, 60, Blocks.CHISELED_BOOKSHELF, 30);
+        final var found = new java.util.HashMap<net.minecraft.world.level.block.Block, Integer>();
         final var blocked = new java.util.TreeSet<String>();
-        int furnaces = 0;
+        final var mgr = helper.getLevel().getServer().getStructureManager();
         for (final var id : mgr.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)).toList()) {
             final StructureTemplate template = mgr.get(id).orElseThrow();
-            final var found = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.FURNACE);
-            if (found.isEmpty()) {
+            final var fronted = new java.util.ArrayList<StructureTemplate.StructureBlockInfo>();
+            for (final var block : expected.keySet()) {
+                final var infos = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block);
+                found.merge(block, infos.size(), Integer::sum);
+                fronted.addAll(infos);
+            }
+            if (fronted.isEmpty() || exempt.contains(id.getPath())) {
                 continue;
             }
             final var solid = new java.util.HashSet<BlockPos>();
             for (final var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
-                if (block.defaultBlockState().isSolidRender(helper.getLevel(), BlockPos.ZERO)) {
+                // A jigsaw connector is swapped for something else on placement (often air), so it is no wall.
+                if (block != Blocks.JIGSAW && block.defaultBlockState().isSolidRender(helper.getLevel(), BlockPos.ZERO)) {
                     for (final var info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block)) {
                         solid.add(info.pos());
                     }
                 }
             }
-            for (final var furnace : found) {
-                furnaces++;
-                if (solid.contains(furnace.pos().relative(furnace.state().getValue(
-                        net.minecraft.world.level.block.FurnaceBlock.FACING)))) {
-                    blocked.add(id.getPath());
+            for (final var info : fronted) {
+                if (solid.contains(info.pos().relative(info.state().getValue(
+                        net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)))) {
+                    blocked.add(id.getPath() + " " + info.pos().toShortString());
                 }
             }
         }
-        helper.assertTrue(furnaces >= 15, "expected to find the shipped furnaces (got " + furnaces + ")");
-        helper.assertTrue(blocked.isEmpty(), "furnaces face a wall in " + blocked);
+        expected.forEach((block, least) -> helper.assertTrue(found.get(block) >= least,
+                "expected at least " + least + " of " + block + " (got " + found.get(block) + ")"));
+        helper.assertTrue(blocked.isEmpty(), "block fronts are covered in " + blocked);
+        helper.succeed();
+    }
+
+    /** The trial chambers' ceiling trim must back onto the wall (a stair's FACING is its full side), not hang off the room
+     *  side with a gap behind it. */
+    @GameTest(template = REGION)
+    public static void trialChamberTrimBacksOntoTheWall(GameTestHelper helper) {
+        final var mgr = helper.getLevel().getServer().getStructureManager();
+        final var reversed = new java.util.TreeSet<String>();
+        int trim = 0;
+        for (final var id : mgr.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
+                && t.getPath().startsWith("trial_chamber/")).toList()) {
+            final StructureTemplate template = mgr.get(id).orElseThrow();
+            final var stairs = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
+            if (stairs.isEmpty()) {
+                continue;
+            }
+            final var wall = new java.util.HashSet<BlockPos>();
+            for (final var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                if (block.defaultBlockState().isSolidRender(helper.getLevel(), BlockPos.ZERO)) {
+                    for (final var info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block)) {
+                        wall.add(info.pos());
+                    }
+                }
+            }
+            for (final var stair : stairs) {
+                if (stair.state().getValue(net.minecraft.world.level.block.StairBlock.HALF)
+                        != net.minecraft.world.level.block.state.properties.Half.TOP) {
+                    continue;
+                }
+                trim++;
+                final var facing = stair.state().getValue(net.minecraft.world.level.block.StairBlock.FACING);
+                // Trim that crosses a doorway has no wall on either side; only a wall at its open side means it is reversed.
+                if (!wall.contains(stair.pos().relative(facing)) && wall.contains(stair.pos().relative(facing.getOpposite()))) {
+                    reversed.add(id.getPath());
+                }
+            }
+        }
+        helper.assertTrue(trim > 100, "expected to find the ceiling trim (got " + trim + ")");
+        helper.assertTrue(reversed.isEmpty(), "ceiling trim faces away from its wall in " + reversed);
         helper.succeed();
     }
 
