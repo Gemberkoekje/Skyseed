@@ -470,6 +470,31 @@ final class PondCarver {
                 || isWater(blockMap, support.north()) || isWater(blockMap, support.south());
     }
 
+    /**
+     * Remove every sugar cane that can no longer stand, the whole stalk at once. {@link #bankPlant} only plants cane that
+     * can, but the passes after the pond may dig out or replace the block under it or the water beside that block.
+     * Consumes no randomness, so an island whose cane all stands is unchanged.
+     */
+    static void dropStrandedCane(Map<BlockPos, BlockState> blockMap) {
+        final List<BlockPos> stranded = new ArrayList<>();
+        for (final Map.Entry<BlockPos, BlockState> e : blockMap.entrySet()) {
+            final BlockPos below = e.getKey().below();
+            if (e.getValue().is(Blocks.SUGAR_CANE) && !isCane(blockMap, below) && !caneCanStand(blockMap, below)) {
+                stranded.add(e.getKey());
+            }
+        }
+        for (final BlockPos foot : stranded) {
+            for (BlockPos p = foot; isCane(blockMap, p); p = p.above()) {
+                blockMap.remove(p);
+            }
+        }
+    }
+
+    private static boolean isCane(Map<BlockPos, BlockState> blockMap, BlockPos p) {
+        final BlockState s = blockMap.get(p);
+        return s != null && s.is(Blocks.SUGAR_CANE);
+    }
+
     private static boolean isWater(Map<BlockPos, BlockState> blockMap, BlockPos p) {
         final BlockState s = blockMap.get(p);
         return s != null && s.getFluidState().is(FluidTags.WATER);
