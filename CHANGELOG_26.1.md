@@ -19,6 +19,10 @@ the version-number sequence, so a version can appear in one changelog and not th
   `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`, `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`,
   `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip` are new.
 
+### Fixed
+- **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): sugar cane no longer
+  pops off a new island's shore beside a meteor crater, a structure or a mangrove. Three new gametests.
+
 ## [0.231.0] - 2026-12-28
 
 ### Fixed

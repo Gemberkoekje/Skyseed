@@ -154,6 +154,10 @@ public final class IslandGenerator {
         final List<BlockPos> fluidTicks = new ArrayList<>();
         theme.ladderShaft().ifPresent(shaft -> ShaftPlanner.carve(blockMap, center, shaft, random, fluidTicks, force.waterfall()));
 
+        // Standing rule: no sugar cane may be left where it would pop. The banks are planted with the pond, and any pass
+        // since (meteor crater, structure pad, mangrove roots, waterfall) may have taken a cane's soil or its water.
+        PondCarver.dropStrandedCane(blockMap);
+
         // Standing rule: no sand/gravel-type block may hang over the void. Stamp a solid base under any that would
         // (the island underside, a carved pond/cave/shaft floor). Runs last, so it sees every block any pass placed.
         supportFallingBlocks(blockMap);

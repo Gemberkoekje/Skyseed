@@ -191,6 +191,9 @@ public final class SkyseedTests {
         reg(event, "rocky_has_ore", REGION, SkyseedTests::rockyHasOre);
         reg(event, "placement_rejects_overlap_and_players", REGION, SkyseedTests::placementRejectsOverlapAndPlayers);
         reg(event, "bank_sugar_cane_stands_in_water", REGION, SkyseedTests::bankSugarCaneStandsInWater);
+        reg(event, "bank_sugar_cane_stands_beside_a_meteor_crater", REGION, SkyseedTests::bankSugarCaneStandsBesideAMeteorCrater);
+        reg(event, "bank_sugar_cane_stands_beside_a_structure_pad", REGION, SkyseedTests::bankSugarCaneStandsBesideAStructurePad);
+        reg(event, "bank_sugar_cane_stands_beside_a_mangrove", REGION, SkyseedTests::bankSugarCaneStandsBesideAMangrove);
 
         // --- world-apply: the throw -> germinate -> GenerationJob pipeline (covers IslandSeedEntity + GenerationJob) ---
         // Generous 400-tick budget: the one async, wall-clock-sensitive e2e path (seed arm + async drain to first
@@ -2445,28 +2448,92 @@ public final class SkyseedTests {
         // it instantly pops.)
         int totalCane = 0;
         for (long seed = 1; seed <= 8; seed++) {
-            final java.util.Map<BlockPos, BlockState> map = new java.util.HashMap<>();
-            for (IslandPlan.BlockPlacement bp : plan(helper, "gametest/water", seed).blocks()) {
-                map.put(bp.pos(), bp.state());
-            }
-            for (var e : map.entrySet()) {
-                if (!e.getValue().is(Blocks.SUGAR_CANE)) {
-                    continue;
-                }
-                totalCane++;
-                final BlockPos below = e.getKey().below();
-                final BlockState ground = map.get(below);
-                final boolean onCane = ground != null && ground.is(Blocks.SUGAR_CANE);
-                final boolean onWetSoil = ground != null
-                        && (ground.is(BlockTags.DIRT) || ground.is(Blocks.SAND) || ground.is(Blocks.RED_SAND))
-                        && (isWaterAt(map, below.east()) || isWaterAt(map, below.west())
-                            || isWaterAt(map, below.north()) || isWaterAt(map, below.south()));
-                helper.assertTrue(onCane || onWetSoil,
-                        "sugar cane at " + e.getKey() + " would pop — no cane below and no water beside its support");
-            }
+            totalCane += assertCaneStands(helper, plan(helper, "gametest/water", seed), "gametest/water seed " + seed);
         }
         helper.assertTrue(totalCane > 0, "no sugar cane grew across 8 water-island seeds to verify");
         helper.succeed();
+    }
+
+    /** A position whose wild-meteor roll hits at the default config. The roll comes from the island's position, so at a
+     *  test's own (random) position it hits about 1 run in 100. */
+    private static final BlockPos METEOR_CENTRE = new BlockPos(-943555, -52, -14989068);
+
+    static void bankSugarCaneStandsBesideAMeteorCrater(GameTestHelper helper) {
+        // The banks are planted with the pond, before the crater is dug: whatever stood on a dug-out column must go too.
+        final ServerLevel level = helper.getLevel();
+        final Holder<Biome> plains = biome(level, Biomes.PLAINS);
+        int cane = 0;
+        boolean crater = false;
+        for (long seed = 1; seed <= 8; seed++) {
+            final IslandPlan p = IslandGenerator.planIsland(level, METEOR_CENTRE, theme(level, "gametest/water"),
+                    plains, RandomSource.create(seed));
+            crater |= planHas(p, Blocks.OBSIDIAN);
+            cane += assertCaneStands(helper, p, "gametest/water seed " + seed);
+            final Set<BlockPos> filled = new HashSet<>();
+            p.blocks().forEach(bp -> filled.add(bp.pos()));
+            for (final IslandPlan.BlockPlacement bp : p.blocks()) {
+                helper.assertTrue(!bp.state().is(Blocks.SHORT_GRASS) || filled.contains(bp.pos().below()),
+                        "gametest/water seed " + seed + ": the crater left bank grass hanging at " + bp.pos());
+            }
+        }
+        helper.assertTrue(crater, "no wild meteor at " + METEOR_CENTRE + ", so this test checks nothing");
+        helper.assertTrue(cane > 0, "no sugar cane grew beside the craters to verify");
+        helper.succeed();
+    }
+
+    static void bankSugarCaneStandsBesideAStructurePad(GameTestHelper helper) {
+        // A structure's levelled pad comes after the pond and can pave over the water beside a cane's soil.
+        final ServerLevel level = helper.getLevel();
+        final Holder<Biome> plains = biome(level, Biomes.PLAINS);
+        final IslandTheme aquatic = theme(level, "aquatic_large");
+        int cane = 0;
+        for (int rare = 0; rare < aquatic.rareStructures().size(); rare++) {
+            for (long seed = 1; seed <= 6; seed++) {
+                cane += assertCaneStands(helper, IslandGenerator.planIsland(level, new BlockPos(0, 80, 0), aquatic,
+                        plains, RandomSource.create(seed), DebugForce.rare(rare)),
+                        "aquatic_large with rare structure " + rare + ", seed " + seed);
+            }
+        }
+        helper.assertTrue(cane > 0, "no sugar cane grew beside the structure pads to verify");
+        helper.succeed();
+    }
+
+    static void bankSugarCaneStandsBesideAMangrove(GameTestHelper helper) {
+        // A hand-built mangrove comes after the pond and its roots can replace a cane's soil.
+        final ServerLevel level = helper.getLevel();
+        final Holder<Biome> swamp = biome(level, Biomes.MANGROVE_SWAMP);
+        int cane = 0;
+        for (long seed = 1; seed <= 6; seed++) {
+            cane += assertCaneStands(helper, IslandGenerator.planIsland(level, new BlockPos(0, 80, 0),
+                    theme(level, "aquatic"), swamp, RandomSource.create(seed)), "aquatic in a mangrove swamp, seed " + seed);
+        }
+        helper.assertTrue(cane > 0, "no sugar cane grew beside the mangroves to verify");
+        helper.succeed();
+    }
+
+    /** Fails if any sugar cane in {@code plan} would pop. @return how many cane blocks were checked. */
+    private static int assertCaneStands(GameTestHelper helper, IslandPlan plan, String what) {
+        final java.util.Map<BlockPos, BlockState> map = new java.util.HashMap<>();
+        for (IslandPlan.BlockPlacement bp : plan.blocks()) {
+            map.put(bp.pos(), bp.state());
+        }
+        int cane = 0;
+        for (var e : map.entrySet()) {
+            if (!e.getValue().is(Blocks.SUGAR_CANE)) {
+                continue;
+            }
+            cane++;
+            final BlockPos below = e.getKey().below();
+            final BlockState ground = map.get(below);
+            final boolean onCane = ground != null && ground.is(Blocks.SUGAR_CANE);
+            final boolean onWetSoil = ground != null
+                    && (ground.is(BlockTags.DIRT) || ground.is(Blocks.SAND) || ground.is(Blocks.RED_SAND))
+                    && (isWaterAt(map, below.east()) || isWaterAt(map, below.west())
+                        || isWaterAt(map, below.north()) || isWaterAt(map, below.south()));
+            helper.assertTrue(onCane || onWetSoil, what + ": sugar cane at " + e.getKey()
+                    + " would pop — no cane below and no water beside its support");
+        }
+        return cane;
     }
 
     private static boolean isWaterAt(java.util.Map<BlockPos, BlockState> map, BlockPos p) {
