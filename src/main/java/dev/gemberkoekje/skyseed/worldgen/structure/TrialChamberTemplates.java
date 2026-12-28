@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.io.IOException;
@@ -140,9 +141,11 @@ public final class TrialChamberTemplates {
         m.put(new BlockPos(x, ceil - 1, z), CHAIN);
     }
 
-    /** A crown cornice: top-half waxed-copper stairs ringing the interior wall-top, each facing in toward the room
-     *  centre — the vanilla trial-chamber ceiling trim. {@code lo}/{@code hi} are the INTERIOR bounds; skips {@code keep}
-     *  columns (packed x,z via {@link BlockPos#asLong}) so it never buries the ladder or a doorway. */
+    /** A crown cornice: top-half waxed-copper stairs ringing the interior wall-top, each backed onto its wall so the lip
+     *  overhangs into the room — the vanilla trial-chamber ceiling trim. A stair's {@code FACING} is its full side, so it
+     *  points AT the wall; the corners carry their inner-corner shape (jigsaw placement keeps shapes as authored).
+     *  {@code lo}/{@code hi} are the INTERIOR bounds; skips {@code keep} columns (packed x,z via {@link BlockPos#asLong})
+     *  so it never buries the ladder or a doorway. */
     private static void crownCornice(Map<BlockPos, BlockState> m, int lo, int hi, int y, java.util.Set<Long> keep) {
         for (int x = lo; x <= hi; x++) {
             for (int z = lo; z <= hi; z++) {
@@ -152,10 +155,16 @@ public final class TrialChamberTemplates {
                 if (keep.contains(new BlockPos(x, 0, z).asLong())) {
                     continue;
                 }
-                final Direction face = x == lo ? Direction.EAST : x == hi ? Direction.WEST
-                        : z == lo ? Direction.SOUTH : Direction.NORTH;
-                m.put(new BlockPos(x, y, z), Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS.defaultBlockState()
-                        .setValue(StairBlock.FACING, face).setValue(StairBlock.HALF, Half.TOP));
+                final boolean west = x == lo;
+                final boolean north = z == lo;
+                final Direction face = west ? Direction.WEST : x == hi ? Direction.EAST
+                        : north ? Direction.NORTH : Direction.SOUTH;
+                BlockState stair = Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS.defaultBlockState()
+                        .setValue(StairBlock.FACING, face).setValue(StairBlock.HALF, Half.TOP);
+                if ((west || x == hi) && (north || z == hi)) {
+                    stair = stair.setValue(StairBlock.SHAPE, west == north ? StairsShape.INNER_RIGHT : StairsShape.INNER_LEFT);
+                }
+                m.put(new BlockPos(x, y, z), stair);
             }
         }
     }
@@ -209,7 +218,7 @@ public final class TrialChamberTemplates {
         return true;
     }
 
-    /** A rectangular belt of top-half {@code stair}s facing inward along the interior wall ring at height {@code y} — a
+    /** A rectangular belt of top-half {@code stair}s backed onto the wall along the interior wall ring at height {@code y} — a
      *  wall-top cornice OR a mid-wall ridge that breaks up a tall blank wall. Skips {@code keep} columns (packed x,z). */
     private static void beltRect(Map<BlockPos, BlockState> m, int loX, int hiX, int loZ, int hiZ, int y,
                                  BlockState stair, BlockState corner, java.util.Set<Long> keep) {

@@ -124,9 +124,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_dieselgen"
+				criterion: ""
 				id: "5C0000000000CA06"
-				item: { count: 1, id: "immersiveengineering:diesel_generator" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 0.0d
 			y: 1.5d
@@ -153,30 +154,6 @@
 			}]
 			x: 4.5d
 			y: 0.0d
-		}
-		{
-			dependencies: [
-				"5C0000000000BA01"
-				"5C0000000000B411"
-			]
-			id: "5C0000000000BA08"
-			optional: true
-			rewards: [{
-				count: 6
-				id: "5C0000000000DA08"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CA08"
-				item: { count: 1, id: "create_ae_generator:kinetic_acceptor" }
-				type: "item"
-			}]
-			x: 3.0d
-			y: 1.5d
 		}
 	]
 }
