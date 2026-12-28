@@ -38,6 +38,7 @@ FOLDERS = {6: 'mods', 12: 'resourcepacks', 6552: 'shaderpacks'}     # CurseForge
 SETTINGS = ('config', 'defaultconfigs', 'kubejs')                   # folders of the profile that belong to the pack
 SECRET = re.compile(r'''["']?\b(auth|token|password|passwd|secret|api_?key)["']?\s*[:=]\s*["']?[\w\-+/=.]{16,}''', re.I)
 HOME_PATH = re.compile(r'[A-Za-z]:[\\/]+Users[\\/]|/(?:home|Users)/\w')
+SAVED_AT = re.compile(rb'^#\w{3} \w{3} \d\d \d\d:\d\d:\d\d \S+ \d{4}\n', re.M)    # Java dates a .properties file on every save
 VERSION = re.compile(r'\d+(?:\.\d+)+(?:-(alpha|beta)(?:\.\d+)?)?')
 
 
@@ -75,11 +76,11 @@ def git(*args, data=None, ok=(0,)):
 
 
 def content(path):
-    """A file's bytes, text with LF line endings, or None when there is no such file."""
+    """A file's bytes, or None when there is no such file. Text gets LF line endings and loses its save date."""
     if not path.is_file():
         return None
     raw = path.read_bytes()
-    return raw if b'\0' in raw else raw.replace(b'\r\n', b'\n')
+    return raw if b'\0' in raw else SAVED_AT.sub(b'', raw.replace(b'\r\n', b'\n'))
 
 
 def write(path, raw):

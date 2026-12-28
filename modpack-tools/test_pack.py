@@ -178,6 +178,15 @@ class PackTest(unittest.TestCase):
         self.assertEqual(self.run_pack('sync'), 0, self.output)
         self.assertEqual((self.folder / 'pack.lock.json').read_bytes(), before)
 
+    def test_sync_ignores_the_date_of_the_last_start(self):
+        file = self.profile / 'config/gui.properties'
+        self.write(file, '#Shader settings\n#Mon Dec 28 14:51:04 CET 2026\r\nshaders=true\n')
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
+        self.assertEqual(self.repo('config/gui.properties').read_bytes(), b'#Shader settings\nshaders=true\n')
+        self.write(file, '#Shader settings\n#Tue Dec 29 09:00:00 CET 2026\r\nshaders=true\n')
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
+        self.assertNotIn('gui.properties', self.output)
+
     def test_sync_takes_changes_from_the_profile(self):
         self.write(self.profile / 'config/gears.toml', 'speed = 2\r\n')
         self.write(self.profile / 'config/new.toml', 'a = 1\n')
