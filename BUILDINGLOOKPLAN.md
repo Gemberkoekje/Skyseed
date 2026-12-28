@@ -23,7 +23,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 8 | Collapsed cabin (20), tool shed (21), mine head (22), farmstead (23) | built, [pull request 81](https://github.com/Gemberkoekje/Skyseed/pull/81) |
 | 9 | Hunter's blind (24), igloo (25), pasture and wool pens (26), impaled boat (27) | built, [pull request 83](https://github.com/Gemberkoekje/Skyseed/pull/83) |
 | 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
-| 11 | Woodland mansion (32), citadel (33), ruined portal (34) | [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
+| 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
