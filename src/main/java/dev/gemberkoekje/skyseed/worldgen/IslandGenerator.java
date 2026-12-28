@@ -578,7 +578,7 @@ public final class IslandGenerator {
         return overridden.orElseGet(() -> useBase ? base.get() : neutral);
     }
 
-    /** Flatten a {@code pad}-radius disc to {@code gy} for a building: clear above, solid below, no decoration. */
+    /** Flatten a {@code pad}-radius disc to {@code gy} for a building: clear above, solid down to the island, no decoration. */
     private static void levelStructurePad(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList,
                                           BlockPos center, int gy, int pad, BlockState surface, BlockState fill) {
         final int pad2 = pad * pad;
@@ -602,8 +602,41 @@ public final class IslandGenerator {
         surfaceList.removeIf(p -> {
             final int dx = p.getX() - center.getX();
             final int dz = p.getZ() - center.getZ();
-            return dx * dx + dz * dz <= pad2;
+            if (dx * dx + dz * dz > pad2) {
+                return false;
+            }
+            // The pad is three blocks thick. Where the island lies lower, the gap would be a dark cave under the building.
+            for (int y = p.getY(); y < gy - 2; y++) {
+                blockMap.put(new BlockPos(p.getX(), y, p.getZ()), fill);
+            }
+            return true;
         });
+        bankPad(blockMap, surfaceList, center, gy, pad, fill);
+    }
+
+    /**
+     * Bank the ground up against a pad, one block down for every block out, until it meets the island. The pad is level
+     * with the island's top, so on a domed island its edge was a ledge three to five blocks high: you could not walk up
+     * to the building. Ground that lies high enough already is left alone, and so is a column something stands on.
+     */
+    private static void bankPad(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList, BlockPos center,
+                                int gy, int pad, BlockState fill) {
+        for (int i = 0; i < surfaceList.size(); i++) {
+            final BlockPos p = surfaceList.get(i);
+            final int dx = p.getX() - center.getX();
+            final int dz = p.getZ() - center.getZ();
+            final int top = gy - (int) Math.ceil(Math.sqrt(dx * dx + dz * dz) - pad);
+            final BlockState ground = blockMap.get(p);
+            if (p.getY() >= top || ground == null || blockMap.containsKey(p.above())) {
+                continue;
+            }
+            for (int y = p.getY(); y < top; y++) {
+                blockMap.put(new BlockPos(p.getX(), y, p.getZ()), fill);
+            }
+            final BlockPos raised = new BlockPos(p.getX(), top, p.getZ());
+            blockMap.put(raised, ground);
+            surfaceList.set(i, raised);
+        }
     }
 
     /** The ore list with a one-off lava vein appended (rolled last, so it doesn't shift the real ores' RNG). */

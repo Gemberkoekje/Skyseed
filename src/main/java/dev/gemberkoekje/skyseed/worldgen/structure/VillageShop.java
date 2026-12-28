@@ -118,6 +118,7 @@ final class VillageShop {
         m.put(new BlockPos(MAX - 1, 1, MAX - 1), t.workBlock);
         fill(m, 2, 4, 1, 1, 3, 4, t.rug.defaultBlockState());
         set(m, mods, new BlockPos(MID, 3, MID), s.lantern().analog().setValue(LanternBlock.HANGING, true), s.lantern().id());
+        set(m, mods, new BlockPos(MID, EAVE + 1, MID), s.lantern()); // in the closed loft, so no monster appears there
         set(m, mods, new BlockPos(1, 1, 2), stair(s.roof().block(), Direction.WEST, Half.TOP), s.roof().id()); // the counter
         goods(m, mods, s, t);
         linkFences(m);

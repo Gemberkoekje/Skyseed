@@ -39,7 +39,7 @@
       "jigsaw": { "pool": "skyseed:train_shed/shed", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:spider", "adults": 1 } ] } ] },
     { "weight": 6,
-      "jigsaw": { "pool": "skyseed:mine_head/adit", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "jigsaw": { "pool": "skyseed:mine_head/adit", "target": "minecraft:bottom", "depth": 1, "pad": 7 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:cave_spider", "adults": 1 } ] } ] },
     { "weight": 6,
       "jigsaw": { "pool": "skyseed:cairn/shrine", "target": "minecraft:bottom", "depth": 1, "pad": 4 } },

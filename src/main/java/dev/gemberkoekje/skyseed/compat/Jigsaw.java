@@ -5,7 +5,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -41,6 +40,25 @@ public final class Jigsaw {
     }
 
     /**
+     * A structure that has been put together but not placed: where every piece will stand is settled, the world is still
+     * untouched. {@link #place} may be called once — it draws from {@code random} where the assembly left off, so
+     * assembling first and placing later gives the same structure as doing both at once.
+     */
+    public record Assembly(List<PoolElementStructurePiece> pieces, RandomSource random, BlockPos origin) {
+
+        /** The answer for a structure that can't be built: no pieces. */
+        public static final Assembly NOTHING = new Assembly(List.of(), RandomSource.create(0), BlockPos.ZERO);
+
+        /** Stamp the pieces into the world. */
+        public void place(ServerLevel level, boolean keepJigsaws) {
+            final ChunkGenerator generator = level.getChunkSource().getGenerator();
+            for (final PoolElementStructurePiece piece : pieces) {
+                piece.place(level, level.structureManager(), generator, random, BoundingBox.infinite(), origin, keepJigsaws);
+            }
+        }
+    }
+
+    /**
      * Place a SINGLE fixed start piece from {@code pool} at {@code origin} with an EXPLICIT {@code rotation}, seating it
      * exactly as {@link JigsawPlacement#addPieces} would: the pool's named {@code minecraft:bottom} anchor lands at
      * {@code origin} in XZ (for any rotation), then a vertical shift seats its ground level. Vanilla always rolls a
@@ -51,13 +69,17 @@ public final class Jigsaw {
      */
     public static void placeSinglePiece(ServerLevel level, Holder<StructureTemplatePool> pool, BlockPos origin,
                                         Rotation rotation) {
-        final ChunkGenerator generator = level.getChunkSource().getGenerator();
+        assembleSinglePiece(level, pool, origin, rotation).place(level, false);
+    }
+
+    /** {@link #placeSinglePiece} without the placing. */
+    public static Assembly assembleSinglePiece(ServerLevel level, Holder<StructureTemplatePool> pool, BlockPos origin,
+                                               Rotation rotation) {
         final StructureTemplateManager templates = level.getStructureManager();
-        final StructureManager structureManager = level.structureManager();
         final RandomSource random = RandomSource.create(level.getSeed() ^ origin.asLong());
         final StructurePoolElement element = pool.value().getRandomTemplate(random);
         if (element == EmptyPoolElement.INSTANCE) {
-            return; // an empty pool — nothing to place
+            return Assembly.NOTHING; // an empty pool — nothing to place
         }
         // Reproduce vanilla's start-piece seating (JigsawPlacement.addPieces), identical across our MC nodes: the anchor
         // jigsaw's world offset from origin is rotate(anchorLocal); placing the template's local origin at
@@ -69,7 +91,7 @@ public final class Jigsaw {
         final PoolElementStructurePiece piece = new PoolElementStructurePiece(templates, element, placePos,
                 groundLevelDelta, rotation, box, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
         piece.move(0, placePos.getY() - (box.minY() + groundLevelDelta), 0);
-        piece.place(level, structureManager, generator, random, BoundingBox.infinite(), origin, false);
+        return new Assembly(List.of(piece), random, origin);
     }
 
     /**
@@ -102,9 +124,17 @@ public final class Jigsaw {
     public static void placeCapped(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
                                    int depth, BlockPos origin, boolean keepJigsaws, String capPrefix, int capCount,
                                    Holder<StructureTemplatePool> fillerPool, long featureSeed) {
+        assembleCapped(level, pool, target, depth, origin, capPrefix, capCount, fillerPool, featureSeed)
+                .place(level, keepJigsaws);
+    }
+
+    /** {@link #placeCapped(ServerLevel, Holder, Id, int, BlockPos, boolean, String, int, Holder, long) placeCapped}
+     *  without the placing. The island's terrain must be in the world already (see {@link #overVoid}). */
+    public static Assembly assembleCapped(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
+                                          int depth, BlockPos origin, String capPrefix, int capCount,
+                                          Holder<StructureTemplatePool> fillerPool, long featureSeed) {
         final ChunkGenerator generator = level.getChunkSource().getGenerator();
         final StructureTemplateManager templates = level.getStructureManager();
-        final StructureManager structureManager = level.structureManager();
         // Seed the cap's filler selection + the piece stamping deterministically from (featureSeed, origin) instead of
         // the shared world RNG (level.getRandom()), so the same call always produces the same structure. In-game the
         // featureSeed is the world seed and the origin varies per island, so structures still differ by location; in
@@ -129,7 +159,7 @@ public final class Jigsaw {
                 context, pool, Optional.ofNullable(startJigsaw), depth, origin, false, Optional.empty(), maxDist,
                 PoolAliasLookup.EMPTY, JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
         if (stub.isEmpty()) {
-            return;
+            return Assembly.NOTHING;
         }
         final List<StructurePiece> pieces = new ArrayList<>(stub.get().getPiecesBuilder().build().pieces());
         if (capCount > 0 && !capPrefix.isEmpty()) {
@@ -157,11 +187,13 @@ public final class Jigsaw {
         if (target.value().isBlank() && !pieces.isEmpty()) {
             recentreOnOrigin(pieces, origin);
         }
+        final List<PoolElementStructurePiece> poolPieces = new ArrayList<>();
         for (final StructurePiece piece : pieces) {
             if (piece instanceof PoolElementStructurePiece poolPiece) {
-                poolPiece.place(level, structureManager, generator, random, BoundingBox.infinite(), origin, keepJigsaws);
+                poolPieces.add(poolPiece);
             }
         }
+        return new Assembly(List.copyOf(poolPieces), random, origin);
     }
 
     /**

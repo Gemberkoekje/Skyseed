@@ -28,6 +28,11 @@ the version-number sequence, so a version can appear in one changelog and not th
   island or thrown seed no longer stops the server, now or at the next restart, and an island no longer cancels a
   `/forceload` on its chunks. Four new gametests.
 - **Shared structure fix:** the chest in the Mineshaft's big room opens; a log lay on top of it.
+- **Shared building fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): island trees keep out
+  of buildings, the ground slopes down from a building instead of ending in a ledge, the Nether Fortress keep has a gate at
+  ground level, the Graveyard and the Mine Head have room in front of their entrances, closed lofts are lit, and the
+  Woodland Mansion stands on stone. Four new gametests. The shops of the Biomes We've Gone villages are fixed in the shared
+  files too.
 - **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): sugar cane no longer
   pops off a new island's shore beside a meteor crater, a structure or a mangrove. Three new gametests.
 
