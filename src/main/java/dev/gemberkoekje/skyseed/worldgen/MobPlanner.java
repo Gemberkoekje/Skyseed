@@ -56,7 +56,7 @@ final class MobPlanner {
                 final int dx = random.nextInt(3) - 1;
                 final int dz = random.nextInt(3) - 1;
                 // Land: stand on the pad (pos = surface, spawn goes on top). Water: a block up, inside the tank.
-                final BlockPos pos = new BlockPos(center.getX() + dx, center.getY() + (water ? 1 : 0), center.getZ() + dz);
+                final BlockPos pos = new BlockPos(center.getX() + dx, center.getY() + e.height() + (water ? 1 : 0), center.getZ() + dz);
                 out.add(new IslandPlan.AnimalSpawn(type, pos, i >= e.adults(), water));
             }
         }

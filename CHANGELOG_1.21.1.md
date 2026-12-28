@@ -7,7 +7,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 
 ## [Unreleased]
 
-Building looks, first batch of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
+Building looks, the first batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
 
 ### Changed
 - **The Stable is a timber-framed barn** instead of a flat-roofed plank box: overhanging spruce gable, cobblestone foot,
@@ -16,10 +16,19 @@ Building looks, first batch of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only 
   rubble, a dead hearth and a broken chimney still there, where it used to be a plank cube with holes in a flat lid.
 - **The Wizard's Tower wears a witch's hat:** a tall, bent dark-oak roof on a stone cornice, with buttresses, a hood over
   the door and a balcony that is attached to the wall.
+- **The Witch Hut stands on stilts.** It is a crooked swamp hut with a steep patched roof, a porch you climb to by ladder,
+  a mossy chimney and vines, where it used to be a small plank box on the ground. The witch and her cat spawn on the
+  raised floor. Its seed's smallest island is one block wider (radius 6–7, was 5–7).
+- **The Wither Arena looks like a fortress.** Corner towers with soul lanterns, buttresses, battlements, crying-obsidian
+  veins and a gate with skulls now dress the outside. The room you fight in, the shelter and the loot are unchanged. Its
+  island is a little larger to carry them (radius 11–12, was 9–11).
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether`, on both nodes.** It places every rebuilt piece in a world and requires each
   block to be able to stay where it is, and each chest to have its front and the block above it clear.
+- **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
+  blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
+  five themes that grow it in step.
 
 ## [0.231.0] - 2026-07-08
 

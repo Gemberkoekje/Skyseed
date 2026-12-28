@@ -1,12 +1,17 @@
 package dev.gemberkoekje.skyseed.worldgen.structure;
 
+import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -48,7 +53,7 @@ public final class WitherArenaTemplates {
                 m.put(new BlockPos(x, 0, z), soulPatch ? soul : obs);
             }
         }
-        // Walls (obsidian) with nether-brick trim courses, a narrow entrance on the south wall, glowstone windows.
+        // Walls (obsidian) with nether-brick trim courses, a narrow entrance on the north wall, glowstone windows.
         for (int x = 0; x <= max; x++) {
             for (int z = 0; z <= max; z++) {
                 if (x != 0 && x != max && z != 0 && z != max) {
@@ -104,7 +109,81 @@ public final class WitherArenaTemplates {
         m.put(new BlockPos(1, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
         bes.put(new BlockPos(1, 1, 2), StructureParts.lootChest("minecraft:chests/bastion_treasure"));
 
+        dress(m, max, mid, roofY);
         StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:soul_sand");
-        return new Built(m, bes);
+        return StructureParts.shifted(new Built(m, bes), 2, 2);
+    }
+
+    /**
+     * The fortress front, all of it <em>outside</em> the 13×13 obsidian shell so the fight inside is untouched: corner
+     * towers with soul lanterns, sloped buttresses at the thirds of each wall, battlements on the rim, veins of crying
+     * obsidian in the walls (every bit as blast-resistant) and a skull-crowned gate.
+     */
+    private static void dress(Map<BlockPos, BlockState> m, int max, int mid, int roofY) {
+        final BlockState brick = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        final BlockState cracked = Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        final BlockState chiseled = Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
+        final int rim = roofY + 1;
+        // Corner towers: an L of three columns round each corner, the outer one taller and carrying the light.
+        for (final int ix : new int[]{0, max}) {
+            for (final int iz : new int[]{0, max}) {
+                final int ox = ix == 0 ? -1 : max + 1, oz = iz == 0 ? -1 : max + 1;
+                for (final int[] c : new int[][]{{ix, oz}, {ox, iz}}) {
+                    fill(m, c[0], c[0], 0, rim + 1, c[1], c[1], brick);
+                    m.put(new BlockPos(c[0], 5, c[1]), cracked);
+                }
+                fill(m, ix, ix, rim, rim + 1, iz, iz, brick);
+                fill(m, ox, ox, 0, rim + 2, oz, oz, brick);
+                m.put(new BlockPos(ox, 4, oz), chiseled);
+                m.put(new BlockPos(ox, 8, oz), chiseled);
+                m.put(new BlockPos(ox, rim + 3, oz), Blocks.POLISHED_BLACKSTONE_BRICK_WALL.defaultBlockState());
+                m.put(new BlockPos(ox, rim + 4, oz), Blocks.SOUL_LANTERN.defaultBlockState());
+            }
+        }
+        for (final Direction out : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
+            // Two stepped buttresses a side, both slopes leaning on the wall.
+            for (final int t : new int[]{3, max - 3}) {
+                final BlockPos foot = outside(out, t, max);
+                fill(m, foot.getX(), foot.getX(), 0, 6, foot.getZ(), foot.getZ(), brick);
+                m.put(foot.above(3), chiseled);
+                final BlockState slope = stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, out.getOpposite(), Half.BOTTOM);
+                m.put(foot.above(7), slope);
+                final BlockPos step = foot.relative(out);
+                fill(m, step.getX(), step.getX(), 0, 2, step.getZ(), step.getZ(), brick);
+                m.put(step.above(3), slope);
+            }
+            // Battlements along the rim, and the wall's crying-obsidian veins.
+            for (int t = 1; t < max; t++) {
+                m.put(outside(out, t, max).relative(out.getOpposite()).above(rim),
+                        t % 2 == 0 ? brick : Blocks.POLISHED_BLACKSTONE_BRICK_SLAB.defaultBlockState());
+            }
+            for (final int[] v : VEINS) {
+                m.computeIfPresent(outside(out, v[0], max).relative(out.getOpposite()).above(v[1]),
+                        (p, was) -> was.is(Blocks.OBSIDIAN) ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : was);
+            }
+        }
+        // The gate in the north wall: chiselled jambs under skulls (rotation 0 looks north, at whoever comes), a lintel, and
+        // a soul fire either side. Plain skeleton skulls on purpose: wither ones would be two thirds of a free Wither.
+        for (final int x : new int[]{mid - 1, mid + 1}) {
+            fill(m, x, x, 0, 4, -1, -1, chiseled);
+            m.put(new BlockPos(x, 5, -1), Blocks.SKELETON_SKULL.defaultBlockState());
+        }
+        m.put(new BlockPos(mid, 4, -1), Blocks.POLISHED_BLACKSTONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        m.put(new BlockPos(mid - 2, 1, -1), Blocks.SOUL_CAMPFIRE.defaultBlockState());
+        m.put(new BlockPos(mid + 2, 1, -1), Blocks.SOUL_CAMPFIRE.defaultBlockState());
+    }
+
+    /** Where crying obsidian shows in each wall: {along the wall, height}. */
+    private static final int[][] VEINS = {{5, 6}, {5, 7}, {6, 7}, {7, 5}, {7, 6}, {1, 6}, {1, 7}, {11, 3}, {11, 4}, {10, 5}, {2, 3}, {5, 3}};
+
+    /** The ground cell just outside the {@code out} wall, {@code t} blocks along it (clockwise walls run the other way,
+     *  so opposite faces don't mirror each other). */
+    private static BlockPos outside(Direction out, int t, int max) {
+        return switch (out) {
+            case NORTH -> new BlockPos(t, 0, -1);
+            case SOUTH -> new BlockPos(max - t, 0, max + 1);
+            case WEST -> new BlockPos(-1, 0, max - t);
+            default -> new BlockPos(max + 1, 0, t);
+        };
     }
 }

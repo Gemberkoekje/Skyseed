@@ -1,12 +1,12 @@
 {
   "dimensions": ["minecraft:overworld"],
-  "shape": { "radius": { "min": 5, "max": 7 }, "rim_noise": 0.18, "underside": "teardrop", "top_dome": { "min": 1, "max": 1 } },
+  "shape": { "radius": { "min": 6, "max": 7 }, "rim_noise": 0.18, "underside": "teardrop", "top_dome": { "min": 1, "max": 1 } },
   "palette": { "surface": "minecraft:grass_block", "fill": "minecraft:dirt", "core": "minecraft:stone", "fill_depth": 3,
     "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.22 }, { "block": "minecraft:moss_block", "chance": 0.10 } ] },
   "ores": [],
-  "jigsaw": { "pool": "skyseed:witch_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
+  "jigsaw": { "pool": "skyseed:witch_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
   "animals": [
-    { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1 }, { "entity": "minecraft:cat", "adults": 1 } ] }
+    { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1, "height": 3 }, { "entity": "minecraft:cat", "adults": 1, "height": 3 } ] }
   ],
   "variants": [
     { "weight": 1, "name": "swamp", "decoration": {
