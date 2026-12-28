@@ -75,12 +75,12 @@ public final class IronsRuinsTemplates {
         // The pointed witch-hat roof: two converging spruce-stair rings to a lantern-topped spire.
         for (int x = 0; x <= max; x++) {
             for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 3, z), roofRing(x, z, 0, max) ? spruceRoofStair(x, z, 0, max) : plank);
+                m.put(new BlockPos(x, 3, z), roofRing(x, z, 0, max) ? hipRoofStair(Blocks.SPRUCE_STAIRS, x, z, 0, max) : plank);
             }
         }
         for (int x = 1; x <= 3; x++) {
             for (int z = 1; z <= 3; z++) {
-                m.put(new BlockPos(x, 4, z), roofRing(x, z, 1, 3) ? spruceRoofStair(x, z, 1, 3) : plank);
+                m.put(new BlockPos(x, 4, z), roofRing(x, z, 1, 3) ? hipRoofStair(Blocks.SPRUCE_STAIRS, x, z, 1, 3) : plank);
             }
         }
         m.put(new BlockPos(mid, 5, mid), plank);
@@ -155,7 +155,7 @@ public final class IronsRuinsTemplates {
         // A pointed spruce-stair roof + lantern spire on top (y7+).
         for (int x = 0; x <= max; x++) {
             for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 7, z), roofRing(x, z, 0, max) ? spruceRoofStair(x, z, 0, max) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+                m.put(new BlockPos(x, 7, z), roofRing(x, z, 0, max) ? hipRoofStair(Blocks.SPRUCE_STAIRS, x, z, 0, max) : Blocks.SPRUCE_PLANKS.defaultBlockState());
             }
         }
         m.put(new BlockPos(mid, 8, mid), Blocks.OAK_FENCE.defaultBlockState());
@@ -240,21 +240,6 @@ public final class IronsRuinsTemplates {
     /** Whether {@code (x, z)} is on the rim of the {@code [lo, hi]} square (a roof-ring cell, i.e. a sloped stair). */
     private static boolean roofRing(int x, int z, int lo, int hi) {
         return x == lo || x == hi || z == lo || z == hi;
-    }
-
-    /** A spruce roof stair on a rim cell, facing the rim so the roof slopes up toward the centre (a pyramid/hat). */
-    private static BlockState spruceRoofStair(int x, int z, int lo, int hi) {
-        final Direction f;
-        if (z == lo) {
-            f = Direction.NORTH;
-        } else if (z == hi) {
-            f = Direction.SOUTH;
-        } else if (x == lo) {
-            f = Direction.WEST;
-        } else {
-            f = Direction.EAST;
-        }
-        return Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, f);
     }
 
     /** A lit single candle of the given candle block. */

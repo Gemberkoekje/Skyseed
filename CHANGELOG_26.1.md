@@ -12,13 +12,18 @@ the version-number sequence, so a version can appear in one changelog and not th
 ## [0.231.0] - 2026-07-08
 
 ### Fixed
+- **Players could be disconnected while joining a world**
+  ([#69](https://github.com/Gemberkoekje/Skyseed/issues/69), thanks to SimonMeskens for the report and the fix). The
+  Almanac recipe's two codecs each held their own `GuideRecipe`, so `StreamCodec.unit` refused to encode the loaded one
+  (`Can't encode 'GuideRecipe@…', expected 'GuideRecipe@…'`) whenever NeoForge synced recipes to the client. Both now
+  share one instance. 26.1.2 only — the 1.21.1 build uses a different serializer and was never affected.
 - **Shared-engine worldgen/structure fixes from the code-review pass** (full notes in
   [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [0.231.0]): the meteor crater's uncarved centre mound without AE2
-  (`MeteorPlacer`), the lone-half `tall_seagrass` in a sloped pond's shallow rim column (`PondCarver`), the Dragon
-  Monument's outward-facing dragon heads (`DragonTrophyTemplates`), and the multi-`theme_override` rare-structure
-  debug-index offset (`ThemeScanner`). All live in the shared codebase, so they apply here too. The first three change
-  generated output, so the 26.1.2 golden-master gametests for those structures need regenerating; the `ThemeScanner`
-  fix is debug-tab only and leaves generation byte-identical.
+  (`MeteorPlacer`), the lone-half `tall_seagrass` in a sloped pond's shallow rim column (`PondCarver`), the
+  wrong-way blocks (dragon heads, three hip roofs, the great-hall benches, village and igloo furnaces), and the
+  multi-`theme_override` rare-structure debug-index offset (`ThemeScanner`). All live in the shared codebase and `.nbt`,
+  so they apply here too. The golden master covers only the `gametest/*` themes and is unchanged; the `ThemeScanner` fix
+  is debug-tab only.
 
 ### Changed
 - **Shared cleanups + documentation pass** (see [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [0.231.0]): the

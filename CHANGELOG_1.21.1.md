@@ -9,9 +9,11 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 
 Code-review + documentation pass. Four worldgen/structure correctness fixes (surfaced by an adversarial review of the
 whole codebase, then re-verified), a set of behaviour-neutral cleanups, and a documentation sweep. The meteor / pond /
-Dragon-Monument / War-Barrow / Cairn fixes **change generated output**, so the golden-master gametests for those
-structures need regenerating (not re-run in this commit — no local build environment here). The `theme_override`
-debug-index fix, the code cleanups, and all the documentation changes leave generation byte-identical.
+Dragon-Monument / War-Barrow / Cairn fixes **change generated output**; the committed `.nbt` of those three structures
+have been regenerated to match. The golden master covers only the `gametest/*` themes, so it is unaffected. The
+`theme_override` debug-index fix, the code cleanups, and all the documentation changes leave generation byte-identical.
+
+A follow-up pass then checked every shipped structure for **blocks facing the wrong way** (see *Fixed*).
 
 ### Fixed
 - **Meteor crater no longer leaves an uncarved mound without AE2.** `MeteorPlacer` preserved the sky-stone-globe region
@@ -24,12 +26,25 @@ debug-index fix, the code cleanups, and all the documentation changes leave gene
   (`floorY == waterY`) `PondCarver` placed only the LOWER half of `tall_seagrass` — an invalid `DoublePlantBlock` state
   that pops on the next block update, leaving nothing. Both halves are now placed only where there is room; otherwise
   the column falls back to short `seagrass`. (`wild_rice` is surface-anchored and was already safe.)
-- **The Dragon Monument's four dragon heads face the egg again.** `DragonTrophyTemplates` used Z-mirrored `ROTATION_16`
-  corner values, so the trophy heads pointed OUTWARD instead of inward at the central egg pedestal. Corrected to face it.
+- **The Dragon Monument's four dragon heads face the egg.** `DragonTrophyTemplates` had wrong `ROTATION_16` corner
+  values, so the released heads looked sideways past the central egg pedestal. (A head's rotation runs clockwise from
+  north — half a turn off a standing sign's.) The End City ship's **dragon-head bowsprit** had the same mix-up and looked
+  back at its own mast; it now looks out off the bow.
+- **Three roofs were built with every stair backwards.** The Evoker Cell, the Wizard's Hut and the Wizard's Tower faced
+  their hip-roof stairs at the rim, so each course read as a raised lip instead of a slope. They now climb toward the
+  centre with proper corner stairs, through one shared `StructureParts.hipRoofStair`.
+- **The Trade Post great hall's benches face the aisle**, not the wall (all four biome styles).
+- **Furnaces show their front to the room.** The village forge (all ten styles), the Trade Post armourer's shop (all four
+  styles) and the igloo had theirs turned to the wall.
 - **A second `theme_override` adding `rare_structures` gets the right debug seed.** `ThemeScanner` offset an override's
   forced-rare index by only the base theme's rare count, so a second override on the same theme mis-targeted an earlier
   override's structure. It now threads a per-theme running offset. Creative debug-tab only; no shipped data triggered
   it, so generation is unchanged.
+
+### Added
+- **Gametests for the above, on both nodes.** `roofStairsClimbTowardTheRidge` and `furnacesFaceOpenSpace` check the stair
+  and furnace direction of every shipped template, `skyseedRecipesSyncToClients` sends every Skyseed recipe through the
+  network codec, and the Dragon Monument test now requires each head to face the pedestal.
 
 ### Changed
 - **Code-review cleanups (behaviour-neutral).** `GenerationJob` resolves the jigsaw filler pool only in the branch that

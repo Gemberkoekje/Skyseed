@@ -4935,21 +4935,23 @@ public final class SkyseedGameTests {
     @GameTest(template = BIG_REGION)
     public static void dragonTrophyMonumentHasEmptyEggPedestal(GameTestHelper helper) {
         // Phase 6 capstone: the Dragon Trophy grows a monument — a purpur-capped pedestal + four dragon heads — but
-        // NO dragon egg (the egg is unique; the player sets their own). Verify it assembles and carries no egg. (Loads .nbt.)
+        // NO dragon egg (the egg is unique; the player sets their own). Verify it assembles and carries no egg. (Loads .nbt.) Every head must look
+        // at the pedestal: a head's rotation runs clockwise from north, half a turn off a sign's, which is easy to flip.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("dragon_trophy/monument"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        int heads = 0;
-        boolean purpur = false, egg = false, brick = false;
+        final var heads = new java.util.HashMap<BlockPos, Integer>();
+        BlockPos pedestal = null;
+        boolean egg = false, brick = false;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 for (int y = 0; y < 24; y++) {
                     final var st = helper.getBlockState(new BlockPos(x, y, z));
                     if (st.is(Blocks.DRAGON_HEAD)) {
-                        heads++;
+                        heads.put(new BlockPos(x, y, z), st.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION));
                     } else if (st.is(Blocks.PURPUR_BLOCK)) {
-                        purpur = true;
+                        pedestal = new BlockPos(x, y, z);
                     } else if (st.is(Blocks.DRAGON_EGG)) {
                         egg = true;
                     } else if (st.is(Blocks.END_STONE_BRICKS)) {
@@ -4959,9 +4961,112 @@ public final class SkyseedGameTests {
             }
         }
         helper.assertTrue(brick, "the trophy dais should be end-stone bricks");
-        helper.assertTrue(purpur, "the trophy pedestal should have a purpur cap");
-        helper.assertTrue(heads >= 4, "the trophy should have four dragon heads (got " + heads + ")");
+        helper.assertTrue(pedestal != null, "the trophy pedestal should have a purpur cap");
+        helper.assertTrue(heads.size() == 4, "the trophy should have four dragon heads (got " + heads.size() + ")");
+        for (final var head : heads.entrySet()) {
+            final double yaw = Math.toRadians(head.getValue() * 22.5);   // 0 = north (-Z), clockwise
+            final double dx = pedestal.getX() - head.getKey().getX(), dz = pedestal.getZ() - head.getKey().getZ();
+            final double toward = (Math.sin(yaw) * dx - Math.cos(yaw) * dz) / Math.hypot(dx, dz);   // 1 = straight at it
+            helper.assertTrue(toward > 0.9, "the dragon head at " + head.getKey() + " should face the egg pedestal (rotation "
+                    + head.getValue() + ")");
+        }
         helper.assertTrue(!egg, "the trophy must NOT include a dragon egg (it would duplicate the unique egg)");
+        helper.succeed();
+    }
+
+    /** Roof courses must climb the way their stairs do: a stair's FACING is its high side, so the next course up sits in
+     *  FRONT of it. The same stair one up and BEHIND means the course is turned round (the Wizard Hut / Evoker Cell
+     *  roofs), which renders as a row of raised lips. Checks every shipped template; block facing is otherwise inert. */
+    @GameTest(template = REGION)
+    public static void roofStairsClimbTowardTheRidge(GameTestHelper helper) {
+        final var mgr = helper.getLevel().getServer().getStructureManager();
+        final var reversed = new java.util.TreeSet<String>();
+        int climbing = 0;
+        for (final var id : mgr.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)).toList()) {
+            final StructureTemplate template = mgr.get(id).orElseThrow();
+            final var stairs = new java.util.HashMap<BlockPos, net.minecraft.core.Direction>();
+            for (final var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                if (block instanceof net.minecraft.world.level.block.StairBlock) {
+                    for (final var info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block)) {
+                        if (info.state().getValue(net.minecraft.world.level.block.StairBlock.HALF)
+                                == net.minecraft.world.level.block.state.properties.Half.BOTTOM) {
+                            stairs.put(info.pos(), info.state().getValue(net.minecraft.world.level.block.StairBlock.FACING));
+                        }
+                    }
+                }
+            }
+            for (final var stair : stairs.entrySet()) {
+                final var facing = stair.getValue();
+                final BlockPos above = stair.getKey().above();
+                if (stairs.get(above.relative(facing)) == facing) {
+                    climbing++;
+                } else if (stairs.get(above.relative(facing.getOpposite())) == facing) {
+                    reversed.add(id.getPath());
+                }
+            }
+        }
+        helper.assertTrue(climbing > 1000, "expected to find the shipped roofs (got " + climbing + " climbing stairs)");
+        helper.assertTrue(reversed.isEmpty(), "roof stairs face away from the ridge in " + reversed);
+        helper.succeed();
+    }
+
+    /** A furnace's front must look into the room. The default state faces north, which in a corner by the door wall is
+     *  straight into the masonry (every village forge and the igloo shipped that way). */
+    @GameTest(template = REGION)
+    public static void furnacesFaceOpenSpace(GameTestHelper helper) {
+        final var mgr = helper.getLevel().getServer().getStructureManager();
+        final var blocked = new java.util.TreeSet<String>();
+        int furnaces = 0;
+        for (final var id : mgr.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)).toList()) {
+            final StructureTemplate template = mgr.get(id).orElseThrow();
+            final var found = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.FURNACE);
+            if (found.isEmpty()) {
+                continue;
+            }
+            final var solid = new java.util.HashSet<BlockPos>();
+            for (final var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                if (block.defaultBlockState().isSolidRender(helper.getLevel(), BlockPos.ZERO)) {
+                    for (final var info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block)) {
+                        solid.add(info.pos());
+                    }
+                }
+            }
+            for (final var furnace : found) {
+                furnaces++;
+                if (solid.contains(furnace.pos().relative(furnace.state().getValue(
+                        net.minecraft.world.level.block.FurnaceBlock.FACING)))) {
+                    blocked.add(id.getPath());
+                }
+            }
+        }
+        helper.assertTrue(furnaces >= 15, "expected to find the shipped furnaces (got " + furnaces + ")");
+        helper.assertTrue(blocked.isEmpty(), "furnaces face a wall in " + blocked);
+        helper.succeed();
+    }
+
+    /** Every Skyseed recipe must survive the trip to a client. NeoForge syncs recipes at login as soon as any mod asks for
+     *  them, and one that cannot encode drops the connection — how the Almanac recipe locked players out on 26.1.2 (#69). */
+    @GameTest(template = REGION)
+    public static void skyseedRecipesSyncToClients(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        int synced = 0;
+        for (final var recipe : level.getRecipeManager().getRecipes()) {
+            if (!recipe.id().getNamespace().equals(Skyseed.MODID)) {
+                continue;
+            }
+            final var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),
+                    level.registryAccess(), net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+            try {
+                net.minecraft.world.item.crafting.Recipe.STREAM_CODEC.encode(buf, recipe.value());
+                net.minecraft.world.item.crafting.Recipe.STREAM_CODEC.decode(buf);
+            } catch (RuntimeException e) {
+                helper.fail("recipe " + recipe.id() + " cannot be synced to a client: " + e.getMessage());
+            } finally {
+                buf.release();
+            }
+            synced++;
+        }
+        helper.assertTrue(synced > 80, "expected the seed + Almanac recipes to be synced (got " + synced + ")");
         helper.succeed();
     }
 

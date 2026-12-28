@@ -25,12 +25,15 @@ import net.minecraft.world.level.Level;
 public class GuideRecipe extends CustomRecipe {
     // 26.1.2 dropped CustomRecipe's category ctor arg (category() defaults to MISC) and replaced
     // SimpleCraftingRecipeSerializer with a RecipeSerializer(MapCodec, StreamCodec) record — this is a
-    // stateless recipe, so both codecs are unit.
+    // stateless recipe, so both codecs are unit — and both MUST hold the same instance: StreamCodec.unit refuses to
+    // encode anything not equal to its own value, so a recipe loaded through a second instance kicked every player at
+    // login as soon as another mod (e.g. a recipe viewer) asked NeoForge to sync the crafting recipes (issue #69).
     //? if >=26.1.2 {
-    /*public static final MapCodec<GuideRecipe> MAP_CODEC = MapCodec.unit(new GuideRecipe());
-    public static final StreamCodec<RegistryFriendlyByteBuf, GuideRecipe> STREAM_CODEC = StreamCodec.unit(new GuideRecipe());
+    /*private static final GuideRecipe INSTANCE = new GuideRecipe();
+    public static final MapCodec<GuideRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
+    public static final StreamCodec<RegistryFriendlyByteBuf, GuideRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
-    public GuideRecipe() {
+    private GuideRecipe() {
     }
     *///?} else {
     public GuideRecipe(CraftingBookCategory category) {

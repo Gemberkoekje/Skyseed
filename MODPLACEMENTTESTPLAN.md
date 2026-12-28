@@ -122,8 +122,8 @@ were) — check the mod's "depending on…" docs / maven listing for exact curre
 - **Blocks:** `mysticalagriculture:{inferium,prosperity,soulium}_ore`,
   `mysticalagriculture:deepslate_{inferium,prosperity}_ore` (ore).
 - **Themes:** `theme_override/mysticalagriculture_*` (8 files).
-- **Load:** BlameJared / CurseMaven → `com.blakebr0.mysticalagriculture:MysticalAgriculture:<ver>` +
-  **`com.blakebr0.cucumber:Cucumber:<ver>`** (required lib).
+- **Load:** CurseMaven → `curse.maven:mystical-agriculture-246640:<fileId>` +
+  **`curse.maven:cucumber-272335:<fileId>`** (required lib).
 - **Test:** ore pass; ancient (deepslate variants) per `mysticalAgricultureCompatTargetsAncient`.
 
 ### 3.6 Quark — stones + geodes + blossom saplings (needs Zeta) ⚠️ availability risk
