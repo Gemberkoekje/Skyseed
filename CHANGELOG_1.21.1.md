@@ -20,10 +20,21 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   porch, a roof in another material than the walls and goods that fit the trade, inside and out. Three roof shapes
   alternate along the street: a gable, a gable turned sideways and a hipped roof. They replace the flat lids and the
   stepped pyramids of planks. Each shop still has the same footprint, bed and work block.
+- **The Poultry Coop is a hen house in a run.** A little house on legs with a ramp, shutters and nest boxes stands at the
+  back of a fenced yard, instead of a plank box. The fence is higher where a bird could hop over it. The levelled ground
+  is one block wider (pad 5, was 4).
+- **The Bandit Camp and the Prospector's Camp have tents.** Striped wool A-frames you can walk into replace the bedrolls
+  in the open. The bandits also get a fire with a spit, a proper flag, stacked spoils and a skull on a pole; the
+  prospector a spoil heap, a track to the ore tub and an awning over the stores. Same loot and mobs, pad 6 (was 5).
+- **The Desert Temple shows above the ground.** Two pylon stumps, broken walls and a paved way in stand round the hole
+  that used to be the only sign of it, and the chamber has a painted band. Loot and trap are unchanged. The hole is now
+  the exact middle of the island (it was one block off), and the pad is 6 (was 4).
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops with one bed and
   exactly one villager work block each.
+- **Gametests `chickensStayInTheCoop` and `coopAndCampsLeaveRoomForTheirMobs`, on both nodes.** The first walks the coop
+  the way a chicken can and fails if one could get over the fence; the second keeps the spawn cells of the three clear.
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.

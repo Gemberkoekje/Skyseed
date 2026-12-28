@@ -13,8 +13,9 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ### Changed
 - **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut, the
-  outside of the Wither Arena and all village shops are rebuilt, mob entries get an optional `height`, and the gametest
-  `witchSpawnsOnTheHutFloor` is new.
+  outside of the Wither Arena, all village shops, the Poultry Coop, the Bandit and Prospector's Camps and the Desert Temple
+  are rebuilt, mob entries get an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`
+  and `coopAndCampsLeaveRoomForTheirMobs` are new.
 
 ## [0.231.0] - 2026-12-28
 

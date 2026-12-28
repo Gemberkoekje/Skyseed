@@ -15,8 +15,8 @@ _To understand this, start by reading "The ten best quick wins" below, then
 |---|---|---|
 | 1 | Stable (2), abandoned cottage (3), wizard tower (4) | built, [pull request 72](https://github.com/Gemberkoekje/Skyseed/pull/72) |
 | 2 | Witch hut (6), wither arena (7) | built, [pull request 74](https://github.com/Gemberkoekje/Skyseed/pull/74) |
-| 3 | Village shops (1), 12 trades in 10 skins | built, in the third pull request |
-| 4 | Poultry coop (5), bandit camp and prospectors' camp (8) | mocks sent, waiting for approval |
+| 3 | Village shops (1), 12 trades in 10 skins | built, [pull request 75](https://github.com/Gemberkoekje/Skyseed/pull/75) |
+| 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, [pull request 76](https://github.com/Gemberkoekje/Skyseed/pull/76) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -46,6 +46,14 @@ _To understand this, start by reading "The ten best quick wins" below, then
   villager would have taken the wrong job from them. The gametest counts one work block per shop.
 - Every skin names its own roof material: spruce on oak, red sandstone in the desert, dark oak on acacia and spruce, slate in
   Salem, and so on. Red Rock and Swamp keep their thatch.
+
+**Decided while building batch 4**
+- The coop's fence is doubled in its two front corners. Hay, composter and cauldron stand there, and a chicken could have
+  hopped from them over a single fence and off the island. `chickensStayInTheCoop` checks this.
+- Mobs spawn within one block of a building's anchor, so nothing there may be a full block. That is why the underside of
+  the coop's ramp is a stair, and why the middle of both camps is empty.
+- The desert temple's anchor sits in the hole and turns to air. The hole is now the exact middle of the island, which lets
+  the ruin around it fit on a pad of 6.
 
 ## The verdict
 
@@ -159,7 +167,8 @@ The six mock pictures were made from edited scratch copies of the `.nbt`. They s
 
 **11. Buried dungeon and lair** — 6 pieces, 2 designs, 3 seeds each
 - *Works:* the lair has an entrance.
-- *Weak:* the buried room is 100% clean cobblestone and nothing shows at the surface. The lair's mouth reads as loose floating cobbles.
+- *Weak:* the buried room is plain cobblestone and nothing shows at the surface. (Corrected: it is not 100% clean, the
+  pool's `hamlet_weathering` processor turns 30% of it mossy when it is placed.) The lair's mouth reads as loose floating cobbles.
 - *Improve:* (a) reuse the mossy scatter of `dungeon_complex`, add bones, webs and a cracked floor (**small**); (b) frame the
   lair as a cellar mouth with side walls and stair steps (**small**); (c) a sunken mossy patch above the buried room as a hint (**small**).
 
