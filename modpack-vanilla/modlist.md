@@ -56,6 +56,7 @@ Slugs are a guide for finding each on CurseForge; the CurseForge app resolves th
 ## Dependencies (CurseForge resolves these automatically)
 
 - **Configured** → **Framework** + **Catalogue** (both listed above).
+- **Just Enough Items** → **MezzConfig**.
 - **Vein Mining** is self-contained (no Architectury/Cloth needed).
 
 ## Deliberately excluded (popular but break the "no content" rule)
