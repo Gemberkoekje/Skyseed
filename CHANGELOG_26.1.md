@@ -9,6 +9,12 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
+## [Unreleased]
+
+### Changed
+- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Stable, the
+  Abandoned Cottage and the Wizard's Tower are rebuilt, with the `rebuiltBuildingsHoldTogether` gametest.
+
 ## [0.231.0] - 2026-07-08
 
 ### Fixed

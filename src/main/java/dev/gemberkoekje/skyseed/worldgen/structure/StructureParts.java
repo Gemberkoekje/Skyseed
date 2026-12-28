@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -42,6 +43,60 @@ public final class StructureParts {
             return stair;
         }
         return stair.setValue(StairBlock.SHAPE, (z == lo) == west ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
+    }
+
+    /** One square {@code [lo, hi]} hip-roof course at {@code y} (see {@link #hipRoofStair}). {@link Half#TOP} turns it
+     *  upside down, which makes a cornice: the full side against the wall, the lip hanging out over the drop. */
+    static void hipRoofCourse(Map<BlockPos, BlockState> m, Block stairs, int lo, int hi, int y, Half half) {
+        for (int x = lo; x <= hi; x++) {
+            for (int z = lo; z <= hi; z++) {
+                if (x == lo || x == hi || z == lo || z == hi) {
+                    m.put(new BlockPos(x, y, z), hipRoofStair(stairs, x, z, lo, hi).setValue(StairBlock.HALF, half));
+                }
+            }
+        }
+    }
+
+    /** A stair whose high side is toward {@code high}. */
+    static BlockState stair(Block stairs, Direction high, Half half) {
+        return stairs.defaultBlockState().setValue(StairBlock.FACING, high).setValue(StairBlock.HALF, half);
+    }
+
+    /** A log or hay bale lying along {@code axis}. */
+    static BlockState along(Block pillar, Direction.Axis axis) {
+        return pillar.defaultBlockState().setValue(BlockStateProperties.AXIS, axis);
+    }
+
+    /** A vine clinging to the block on its {@code wall} side. */
+    static BlockState vine(Direction wall) {
+        return Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(wall), true);
+    }
+
+    /** Fill the box {@code [x0..x1]×[y0..y1]×[z0..z1]} with one state. */
+    static void fill(Map<BlockPos, BlockState> m, int x0, int x1, int y0, int y1, int z0, int z1, BlockState state) {
+        for (int x = x0; x <= x1; x++) {
+            for (int y = y0; y <= y1; y++) {
+                for (int z = z0; z <= z1; z++) {
+                    m.put(new BlockPos(x, y, z), state);
+                }
+            }
+        }
+    }
+
+    /**
+     * The finished piece moved by {@code (dx, dz)}. Structure NBT can't hold negative positions, so a building whose
+     * eaves, porch or buttresses reach past its walls is laid out around its walls (0-based, overhangs negative) and
+     * moved clear of zero at the very end.
+     */
+    static Built shifted(Built b, int dx, int dz) {
+        return new Built(shift(b.blocks(), dx, dz), shift(b.blockEntities(), dx, dz), shift(b.entities(), dx, dz),
+                shift(b.modNames(), dx, dz));
+    }
+
+    private static <T> Map<BlockPos, T> shift(Map<BlockPos, T> cells, int dx, int dz) {
+        final Map<BlockPos, T> moved = new HashMap<>();
+        cells.forEach((p, v) -> moved.put(p.offset(dx, 0, dz), v));
+        return moved;
     }
 
     /**

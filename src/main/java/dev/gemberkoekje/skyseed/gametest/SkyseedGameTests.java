@@ -5044,6 +5044,48 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
+    /** The pieces rebuilt from BUILDINGLOOKPLAN.md; add each one here as it is done. */
+    private static final java.util.List<String> REBUILT_BUILDINGS = java.util.List.of(
+            "animal/stable", "abandoned/cottage", "wizard_tower/tower");
+
+    /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
+     *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
+     *  above it clear. Template placement does no updates of its own, so nothing else would show these. */
+    @GameTest(template = BIG_REGION)
+    public static void rebuiltBuildingsHoldTogether(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var wrong = new java.util.ArrayList<String>();
+        for (final String name : REBUILT_BUILDINGS) {
+            final StructureTemplate template = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
+            final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, 4));
+            final var size = template.getSize();
+            if (size.getX() == 0) {
+                wrong.add(name + " is missing"); // a lookup that found no file caches an EMPTY template under the name
+                continue;
+            }
+            final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
+            template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            for (final BlockPos p : cells) {
+                final BlockState state = level.getBlockState(p);
+                final String where = name + " " + p.subtract(corner).toShortString() + " " + state.getBlock();
+                if (!state.canSurvive(level, p)) {
+                    wrong.add(where + " has nothing to hold it");
+                }
+                if (state.is(Blocks.CHEST)) {
+                    final BlockPos front = p.relative(state.getValue(net.minecraft.world.level.block.ChestBlock.FACING));
+                    if (level.getBlockState(front).isSolidRender(level, front) || level.getBlockState(p.above()).isSolidRender(level, p.above())) {
+                        wrong.add(where + " is blocked");
+                    }
+                }
+            }
+            for (final BlockPos p : cells) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
     /** Every Skyseed recipe must survive the trip to a client. NeoForge syncs recipes at login as soon as any mod asks for
      *  them, and one that cannot encode drops the connection — how the Almanac recipe locked players out on 26.1.2 (#69). */
     @GameTest(template = REGION)

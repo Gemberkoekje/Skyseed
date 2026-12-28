@@ -10,10 +10,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -135,44 +139,97 @@ public final class AnimalTemplates {
         return new Built(m, bes);
     }
 
-    /** 🐴 Stable: a 7×5 roofed shelter, front fence + gates, a loot chest and hay. */
+    /**
+     * 🐴 Stable: a 7×5 timber-framed barn on a cobblestone foot, under an overhanging spruce gable. The front is two
+     * double-gated bays — two clear blocks each, because a horse is wider than one — and the middle of the floor stays
+     * empty for the animals that spawn there. A ladder at the back climbs to a hay loft with an open loading door.
+     */
     private static Built stable() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:grass_block");
         final BlockState plank = Blocks.OAK_PLANKS.defaultBlockState();
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        final BlockState post = Blocks.STRIPPED_OAK_LOG.defaultBlockState();
+        final BlockState beamX = along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X);
+        final BlockState beamZ = along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z);
+        final BlockState loft = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+        final BlockState lantern = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
         final int maxX = 6, maxZ = 4, midX = 3;
-        for (int x = 0; x <= maxX; x++) {
-            for (int z = 0; z <= maxZ; z++) {
-                m.put(new BlockPos(x, 4, z), plank); // roof
-                final boolean back = z == maxZ;
-                final boolean side = x == 0 || x == maxX;
-                if (back || side) {
-                    for (int y = 1; y <= 3; y++) {
-                        m.put(new BlockPos(x, y, z), plank);
-                    }
+
+        // Trampled earth inside; the gaps keep the island's own grass.
+        for (int x = 1; x < maxX; x++) {
+            for (int z = 1; z < maxZ; z++) {
+                if (Math.floorMod(x * 7 + z * 5, 3) != 0) {
+                    m.put(new BlockPos(x, 0, z), Blocks.COARSE_DIRT.defaultBlockState());
                 }
             }
         }
-        // Front (z=0): fence with three stall gates.
-        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
-        final BlockState gate = Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH);
-        for (int x = 0; x <= maxX; x++) {
-            m.put(new BlockPos(x, 1, 0), fence);
+        // Back and side walls: a cobblestone course, planks above, a beam on top; a barred vent in each side.
+        fill(m, 0, maxX, 1, 1, maxZ, maxZ, cobble);
+        fill(m, 0, maxX, 2, 3, maxZ, maxZ, plank);
+        for (final int x : new int[]{0, maxX}) {
+            fill(m, x, x, 1, 1, 1, maxZ, cobble);
+            fill(m, x, x, 2, 3, 1, maxZ, plank);
+            fill(m, x, x, 4, 4, 0, maxZ, beamZ);
+            m.put(new BlockPos(x, 2, 2), Blocks.OAK_FENCE.defaultBlockState());
         }
-        m.put(new BlockPos(1, 1, 0), gate);
-        m.put(new BlockPos(3, 1, 0), gate);
-        m.put(new BlockPos(5, 1, 0), gate);
-        // Loot chest, hay, light.
-        m.put(new BlockPos(1, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-        final CompoundTag chest = new CompoundTag();
-        chest.putString("id", "minecraft:chest");
-        chest.putString("LootTable", "skyseed:chests/stable");
-        bes.put(new BlockPos(1, 1, 3), chest);
-        m.put(new BlockPos(5, 1, 3), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(midX, 3, 2), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-        connectFences(m);
-        return new Built(m, bes);
+        fill(m, 1, maxX - 1, 4, 4, 0, 0, beamX);
+        fill(m, 1, maxX - 1, 4, 4, maxZ, maxZ, beamX);
+        m.put(new BlockPos(2, 1, maxZ), mossy);
+        m.put(new BlockPos(0, 1, 2), mossy);
+        m.put(new BlockPos(maxX, 1, 3), mossy);
+        for (final int x : new int[]{0, midX, maxX}) {
+            fill(m, x, x, 1, 3, 0, 0, post);
+            fill(m, x, x, 1, 3, maxZ, maxZ, post);
+        }
+        // Front: two double-gated bays, each under a bracketed arch.
+        final BlockState gate = Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH);
+        for (final int x : new int[]{1, 4}) {
+            m.put(new BlockPos(x, 1, 0), gate);
+            m.put(new BlockPos(x + 1, 1, 0), gate);
+            m.put(new BlockPos(x, 3, 0), stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.TOP));
+            m.put(new BlockPos(x + 1, 3, 0), stair(Blocks.SPRUCE_STAIRS, Direction.EAST, Half.TOP));
+        }
+        // Roof, then the loading door in the front gable with a hoist beam and lantern over it.
+        StructureParts.gableRoof(m, 0, maxX, 0, maxZ, 4, plank, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, 1);
+        for (final int z : new int[]{0, maxZ}) {
+            m.put(new BlockPos(midX - 1, 5, z), post);
+            m.put(new BlockPos(midX + 1, 5, z), post);
+            m.put(new BlockPos(midX, 7, z), beamZ);
+        }
+        m.remove(new BlockPos(midX, 5, 0));
+        m.remove(new BlockPos(midX, 6, 0));
+        m.put(new BlockPos(midX, 7, -1), beamZ);
+        m.put(new BlockPos(midX, 7, maxZ + 1), beamZ);
+        m.put(new BlockPos(midX, 6, -1), lantern);
+        // Hay loft, reached by a ladder on the back wall.
+        fill(m, 1, maxX - 1, 4, 4, 1, maxZ - 1, loft);
+        m.put(new BlockPos(midX, 4, 2), Blocks.SPRUCE_PLANKS.defaultBlockState()); // a lantern can't hang off a slab
+        for (int y = 1; y <= 4; y++) {
+            m.put(new BlockPos(4, y, 3), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
+        }
+        m.put(new BlockPos(1, 5, 2), along(Blocks.HAY_BLOCK, Direction.Axis.Z));
+        m.put(new BlockPos(1, 5, 3), along(Blocks.HAY_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(2, 5, 3), along(Blocks.HAY_BLOCK, Direction.Axis.Y));
+        m.put(new BlockPos(2, 6, 3), along(Blocks.HAY_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(5, 5, 2), along(Blocks.HAY_BLOCK, Direction.Axis.Z));
+        // Along the back wall: the loot chest, a trough and feed. The rest of the floor belongs to the horses.
+        m.put(new BlockPos(1, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        bes.put(new BlockPos(1, 1, 3), StructureParts.lootChest("skyseed:chests/stable"));
+        m.put(new BlockPos(2, 1, 3), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        m.put(new BlockPos(5, 1, 3), along(Blocks.HAY_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(midX, 3, 2), lantern);
+        // Outside clutter: stacked bales on one side, a barrel and a rain butt on the other.
+        m.put(new BlockPos(maxX + 1, 1, 1), along(Blocks.HAY_BLOCK, Direction.Axis.Z));
+        m.put(new BlockPos(maxX + 1, 1, 2), along(Blocks.HAY_BLOCK, Direction.Axis.X));
+        m.put(new BlockPos(maxX + 1, 2, 2), along(Blocks.HAY_BLOCK, Direction.Axis.Z));
+        m.put(new BlockPos(-1, 1, 3), Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        m.put(new BlockPos(-1, 1, 1), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+
+        linkFences(m);
+        anchor(m, bes, new BlockPos(midX, 0, 2), "minecraft:coarse_dirt");
+        return shifted(new Built(m, bes), 1, 1);
     }
 
     /** 🌊 Aquarium: a 9×9 glass tank of water over a sea-lantern-lit sand floor with coral and lily pads. */

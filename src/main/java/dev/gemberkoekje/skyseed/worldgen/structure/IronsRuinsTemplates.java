@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -107,7 +108,9 @@ public final class IronsRuinsTemplates {
     /**
      * The <b>Wizard's Tower</b> (B21) — a mage's study risen over the land, <em>not a box</em> by nature: a 5×5
      * stone-brick tower six courses tall (two storeys split by a plank floor, joined by a ladder), arrow-slit + glass
-     * windows, a small jutting balcony, and a pointed spruce-stair spire crowned with a lantern. The lower floor holds a
+     * windows, a small railed balcony, and a tall dark-oak <b>witch's hat</b> of a roof: a brim flaring out on a stone
+     * cornice, a lit window in the crown, a bent tip with a soul lantern on it, and one corner of the brim torn off.
+     * Mossy buttresses seat the shaft and a stone hood covers the door. The lower floor holds a
      * bookshelf study; the upper the wizard's alchemy — a brewing stand, an amethyst focus, candles, and the chest. All
      * vanilla, weathered with moss + cobwebs. Fits Rocky / Ancient; the theme's {@code mobs} pack (two mages) holds it.
      */
@@ -131,7 +134,7 @@ public final class IronsRuinsTemplates {
         m.remove(new BlockPos(mid, 1, 0));
         m.remove(new BlockPos(mid, 2, 0)); // doorway
         for (final BlockPos slit : new BlockPos[]{
-                new BlockPos(0, 3, 2), new BlockPos(max, 3, 2), new BlockPos(2, 4, max), new BlockPos(0, 5, 2)}) {
+                new BlockPos(0, 3, 2), new BlockPos(2, 4, max), new BlockPos(0, 5, 2)}) {
             m.put(slit, Blocks.GLASS_PANE.defaultBlockState());
         }
         // A mid floor at y3 (splits the two storeys) with a ladder hatch, and a ladder up the west wall.
@@ -145,21 +148,55 @@ public final class IronsRuinsTemplates {
         for (int y = 1; y <= 5; y++) {
             m.put(new BlockPos(1, y, 1), Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         }
-        // A small jutting balcony off the east wall (the anti-box protrusion): a 2-tall doorway in the wall, a slab
-        // platform out past it, and a fence rail.
+        // A railed balcony off the east wall (the anti-box protrusion): a 2-tall doorway in the wall and a stone ledge
+        // under it, carried by the wall as upside-down stairs.
         m.remove(new BlockPos(max, 4, 2));
         m.remove(new BlockPos(max, 5, 2)); // the balcony doorway
-        m.put(new BlockPos(max + 1, 4, 2), Blocks.STONE_BRICK_SLAB.defaultBlockState());
-        m.put(new BlockPos(max + 1, 5, 2), Blocks.OAK_FENCE.defaultBlockState());
-
-        // A pointed spruce-stair roof + lantern spire on top (y7+).
-        for (int x = 0; x <= max; x++) {
-            for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 7, z), roofRing(x, z, 0, max) ? hipRoofStair(Blocks.SPRUCE_STAIRS, x, z, 0, max) : Blocks.SPRUCE_PLANKS.defaultBlockState());
-            }
+        for (int z = 1; z <= 3; z++) {
+            m.put(new BlockPos(max + 1, 3, z), stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP));
+            m.put(new BlockPos(max + 1, 4, z), Blocks.SPRUCE_FENCE.defaultBlockState());
         }
-        m.put(new BlockPos(mid, 8, mid), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(mid, 9, mid), Blocks.LANTERN.defaultBlockState());
+        // Mossy buttresses against both faces of every corner, a hood over the door, a barrel to set a light on.
+        for (final int c : new int[]{0, max}) {
+            buttress(m, -1, c, Direction.EAST);
+            buttress(m, max + 1, c, Direction.WEST);
+            buttress(m, c, -1, Direction.SOUTH);
+            buttress(m, c, max + 1, Direction.NORTH);
+        }
+        for (int x = 1; x <= 3; x++) {
+            m.put(new BlockPos(x, 3, -1), stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.TOP));
+        }
+        m.put(new BlockPos(3, 1, -1), Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        m.put(new BlockPos(3, 2, -1), litCandle(Blocks.CANDLE));
+        for (int y = 3; y <= 5; y++) {
+            m.put(new BlockPos(-1, y, 3), vine(Direction.EAST));
+            m.put(new BlockPos(1, y, max + 1), vine(Direction.NORTH));
+        }
+        m.put(new BlockPos(-1, 5, 1), vine(Direction.EAST));
+        m.put(new BlockPos(-1, 4, 1), vine(Direction.EAST));
+        m.put(new BlockPos(1, 2, max + 1), vine(Direction.NORTH));
+
+        // The witch's hat (y6+), hollow up to the crown: stone cornice, wide brim, straight crown with patched boards and
+        // a window lit from inside, then a peak that bends over to the east.
+        final BlockState hat = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+        final BlockState patch = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        hipRoofCourse(m, Blocks.STONE_BRICK_STAIRS, -1, max + 1, 6, Half.TOP);
+        hipRoofCourse(m, Blocks.DARK_OAK_STAIRS, -1, max + 1, 7, Half.BOTTOM);
+        hipRoofCourse(m, Blocks.DARK_OAK_STAIRS, 0, max, 8, Half.BOTTOM);
+        fill(m, 1, 3, 9, 9, 1, 3, hat);
+        m.put(new BlockPos(1, 9, 1), patch);
+        m.put(new BlockPos(2, 9, 3), patch);
+        m.put(new BlockPos(3, 9, 3), patch);
+        m.put(new BlockPos(mid, 9, 1), Blocks.GLASS_PANE.defaultBlockState());
+        hipRoofCourse(m, Blocks.DARK_OAK_STAIRS, 1, 3, 10, Half.BOTTOM);
+        fill(m, mid, mid, 10, 12, mid, mid, hat);
+        m.put(new BlockPos(mid, 9, mid), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        m.put(new BlockPos(mid, 13, mid), stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM));
+        m.put(new BlockPos(3, 13, mid), hat);
+        m.put(new BlockPos(3, 14, mid), Blocks.DARK_OAK_FENCE.defaultBlockState());
+        m.put(new BlockPos(3, 12, mid), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        m.remove(new BlockPos(max, 7, -1)); // the torn corner of the brim
+        m.remove(new BlockPos(max + 1, 7, -1));
 
         // Lower floor — the study (bookshelves + a lectern); upper floor — the alchemy (brewing + amethyst + the chest).
         m.put(new BlockPos(1, 1, 3), Blocks.BOOKSHELF.defaultBlockState());
@@ -176,7 +213,14 @@ public final class IronsRuinsTemplates {
 
         StructureParts.linkFences(m);
         StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:stone_bricks");
-        return new Built(m, bes);
+        return shifted(new Built(m, bes), 1, 1);
+    }
+
+    /** A two-high stone buttress at {@code (x, z)}, its sloped top leaning on the wall on its {@code wall} side. */
+    private static void buttress(Map<BlockPos, BlockState> m, int x, int z, Direction wall) {
+        final boolean mossy = x < z; // the damp side: west and south
+        m.put(new BlockPos(x, 1, z), (mossy ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
+        m.put(new BlockPos(x, 2, z), stair(mossy ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS, wall, Half.BOTTOM));
     }
 
     /**
