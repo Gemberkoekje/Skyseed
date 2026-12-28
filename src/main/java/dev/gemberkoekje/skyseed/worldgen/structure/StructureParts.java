@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiPredicate;
 
 /** Shared building blocks for the code-authored structure-island templates: the jigsaw anchor, loot chests, roofs. */
 public final class StructureParts {
@@ -71,6 +72,48 @@ public final class StructureParts {
     /** A stair whose high side is toward {@code high}. */
     static BlockState stair(Block stairs, Direction high, Half half) {
         return stairs.defaultBlockState().setValue(StairBlock.FACING, high).setValue(StairBlock.HALF, half);
+    }
+
+    /**
+     * Turn the edge of a round or eight-sided platform into steps that climb inward from every side, corner shapes
+     * included. {@code inside} says which cells the platform has, {@code r} how far it reaches from (0, 0).
+     *
+     * @param inner whether the cell behind a cut corner becomes a stair too, so that several platforms on top of each
+     *              other make one unbroken flight; otherwise it stays whole
+     */
+    static void steps(Map<BlockPos, BlockState> m, Block stairs, int y, int r, BiPredicate<Integer, Integer> inside, boolean inner) {
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                if (inside.test(x, z)) {
+                    final BlockState step = step(stairs, x, z, inside, inner);
+                    if (step != null) {
+                        m.put(new BlockPos(x, y, z), step);
+                    }
+                }
+            }
+        }
+    }
+
+    /** The stair for one cell of {@link #steps}, or {@code null} where the platform is whole. */
+    private static BlockState step(Block stairs, int x, int z, BiPredicate<Integer, Integer> inside, boolean inner) {
+        final boolean north = !inside.test(x, z - 1);
+        final boolean south = !inside.test(x, z + 1);
+        final boolean west = !inside.test(x - 1, z);
+        final boolean east = !inside.test(x + 1, z);
+        if (north || south || west || east) {
+            final BlockState stair = stair(stairs, north ? Direction.SOUTH : south ? Direction.NORTH : west ? Direction.EAST : Direction.WEST, Half.BOTTOM);
+            return !(north || south) || !(west || east) ? stair
+                    : stair.setValue(StairBlock.SHAPE, north == west ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
+        }
+        for (final int dx : new int[]{-1, 1}) {
+            for (final int dz : new int[]{-1, 1}) {
+                if (inner && !inside.test(x + dx, z + dz)) {
+                    return stair(stairs, dx > 0 ? Direction.WEST : Direction.EAST, Half.BOTTOM)
+                            .setValue(StairBlock.SHAPE, dx == dz ? StairsShape.INNER_RIGHT : StairsShape.INNER_LEFT);
+                }
+            }
+        }
+        return null;
     }
 
     /** A log or hay bale lying along {@code axis}. */
