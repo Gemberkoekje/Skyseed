@@ -1,0 +1,368 @@
+# BUILDINGLOOKPLAN — how every building looks, and what would make it better
+
+> **Status: being built, a few buildings per pull request.** The user chose "all of them, one by one" on 2026-12-28.
+> See "Progress" below. The review itself was made from pictures of the `.nbt` files at 0.231.0.
+> Every design under `data/skyseed/structure/` was looked at from outside, in place on its ground, and cut open.
+> `gametest/` and `debug_streets/` were left out.
+
+_To understand this, start by reading "The ten best quick wins" below, then
+[StructureParts.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/StructureParts.java) (roof helpers) and
+[TradePostTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/TradePostTemplates.java) (`shop(...)`)._
+
+## Progress
+
+| Batch | Buildings | State |
+|---|---|---|
+| 1 | Stable (2), abandoned cottage (3), wizard tower (4) | built, in the first pull request |
+| 2 | Witch hut (6), wither arena (7) | mocks approved, next |
+| 3 | Village shops (1) | mock approved |
+| later | Everything else, in ranked order | needs a mock picture first |
+
+**Decided while building batch 1**
+- Overhangs reach past the old footprint. `StructureParts.shifted` moves the finished piece, so the inside keeps its
+  coordinates.
+- The stable's front has two double-gated bays where the mock had three single gates: a horse does not fit through a gap
+  one block wide. There is no stall divider in the middle either, because that is where the animals spawn.
+- The tower's hat ends in a fence, not the lightning rod of the mock. A rod would call lightning onto a wooden roof.
+- Every rebuilt piece goes on the list in the `rebuiltBuildingsHoldTogether` gametest. It catches what pictures cannot:
+  a lantern under a slab, a vine on a window, grass on planks.
+- A rebuilt `.nbt` needs **two** 1.21.1 game-test runs: the first one writes the file, the second one can see it. A piece
+  that is not there yet loads as an empty template, so the gametest reports a size of 0 as missing.
+- The abandoned cottage has no bed on purpose: a bed in a structure spawns a villager.
+
+## The verdict
+
+You are right: most of them can look better cheaply. The same five weaknesses come back almost everywhere.
+
+1. **Walls and roof in the same wood.** The building reads as one lump. A second wood for the roof is the cheapest fix there is.
+2. **Flat lids.** Stable, abandoned cottage, wizard tower, a third of the shops and the wither arena end in a flat top.
+3. **Nothing sticks out or goes in.** No overhang, porch, buttress or recessed door, so every wall is one flat plane.
+4. **Walls start straight out of the grass.** A cobblestone or mossy bottom row and some clutter would seat them.
+5. **Ruins that are a tidy box with holes in it.** A ruin needs one side that really fell down, with the rubble still lying there.
+
+The best work already in the mod shows the way: the End Portal chamber, the outpost, the war barrow, the ocean ruin,
+the inferium plot and the cook's homestead. Leave those alone.
+
+**Effort.** *Small*: a few dozen lines in one builder, same footprint. *Medium*: a new roof or footprint, or several pieces.
+*Large*: a redesign.
+
+## The ten best quick wins
+
+| # | Building | The change in one line | Effort | Grown by | Mock |
+|---|---|---|---|---|---|
+| 1 | Shops in every village (12 designs, up to 10 skins) | Second roof wood, real hip and gable roofs, door set back in a porch, trade goods | small + medium | Trade Post, Village Center, all village biomes | yes |
+| 2 | Stable | Overhanging spruce gable with a hay loft, log frame, cobblestone foot | medium | its own seed | yes |
+| 3 | Abandoned cottage | Half-fallen gable roof, bare rafters, broken corner, chimney | medium | Hamlet, Piglin Trading Post | yes |
+| 4 | Wizard tower | Tall crooked hat on a flared stone rim, corner buttresses | medium | 6 seeds | yes |
+| 5 | Poultry coop | Raise it on legs with a ramp, spruce roof, nest boxes | small | its own seed | no |
+| 6 | Witch hut | Raise it on stilts, porch and ladder, steep dark roof, crooked chimney | medium | its own seed + 4 | yes |
+| 7 | Wither arena | Blackstone corner towers, buttresses and battlements outside the untouched obsidian shell | medium | its own seed | yes |
+| 8 | Bandit camp and prospectors' camp | Real A-frame tents instead of solid wool bars | small | 3 + 3 seeds | no |
+| 9 | End City start, wing and fat tower | End stone brick bands, corner pillars, a purpur stair cornice | medium | its own seed | no |
+| 10 | Desert temple | A broken sandstone ring above ground, so the island is not empty | medium | its own seed + 5 | no |
+
+If you want only one, take **the shops**. Two builders cover every village in the mod.
+If you want the biggest change on one island, take **the stable**.
+
+The six mock pictures were made from edited scratch copies of the `.nbt`. They show the intended look, not final blocks.
+
+## All buildings, ranked by improvement per effort
+
+"Seeds" is how many seed themes can grow it. **[D1]** marks the six small "epics" that
+[EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) says must stay exactly as they are. Changing one means reversing that decision.
+
+### Tier A — clear wins
+
+**1. Village shops** — 12 designs, `trade_post*` and `village_*`
+- *Works:* log posts, plaster band, cobblestone foot; every shop has its work block and bed.
+- *Weak:* all twelve share one 7×7 shell with everything flush. The roof is the wall wood. Flat roofs are a lid with a
+  rim, and "stepped" roofs are a pyramid of solid planks. Inside: a bed, a work block and a torch in the middle of the floor.
+- *Improve:* (a) give each palette its own roof wood, for example spruce on oak (**small**); (b) build STEPPED with
+  `hipRoofStair` and replace FLAT with a gable turned sideways, so a street alternates (**small**); (c) set the door wall
+  back one block as a porch with a hanging lantern, and add a rug, a counter and goods per trade (**medium**).
+
+**2. Stable** — 1 seed
+- *Works:* open front with gates, hay.
+- *Weak:* a windowless oak box with a flat roof. It is the whole island, so there is nothing else to look at.
+- *Improve:* (a) `gableRoof` in spruce with one block of overhang (**small**); (b) stripped oak log frame, cobblestone and
+  mossy cobblestone bottom row, fence vents in the side walls (**small**); (c) spruce slab loft with hay bales behind an open
+  loft door, fence stall dividers, a water cauldron as trough, hay stacked outside (**small**).
+
+**3. Abandoned cottage** — 2 seeds
+- *Works:* the corner logs, the webs and the chest.
+- *Weak:* a clean plank cube with five neat holes in a flat lid. It looks unfinished, not abandoned.
+- *Improve:* (a) spruce gable roof with one quarter fallen in, showing a log ridge beam and stair rafters (**medium**);
+  (b) bottom row of cobblestone and mossy cobblestone, one corner broken down in steps, the fallen roof lying beside it
+  (**small**); (c) stone chimney with a dead campfire, moss, ferns and vines inside (**small**).
+
+**4. Wizard tower** — 6 seeds
+- *Works:* the inside is charming: books, amethyst, brewing stand, webs.
+- *Weak:* a 5×5 stone box with an almost flat two-step cap. Nothing says "wizard".
+- *Improve:* (a) flared rim of upside-down stone brick stairs and a tall dark oak hat with a bent tip (**medium**);
+  (b) mossy buttresses at the corners and a stair hood over the door (**small**); (c) carry the balcony on brackets; today
+  it touches nothing (**small**).
+
+**5. Poultry coop** — 1 seed
+- *Works:* a gable roof at least, and the right size.
+- *Weak:* all oak, no windows, sits flat on the grass, reads as a small shed.
+- *Improve:* (a) lift it one or two blocks on oak fence legs with a ramp of stairs or slabs (**small**); (b) spruce roof
+  with overhang (**small**); (c) a row of barrels or composters with hay as nest boxes on the side, and a small fenced run (**small**).
+
+**6. Witch hut** — 5 seeds
+- *Works:* roof and dark corner logs.
+- *Weak:* the same cottage shape as every other house. No stilts, no porch, open doorway, nearly empty inside.
+- *Improve:* (a) raise it three blocks on spruce logs with a fenced porch and ladder (**medium**); (b) steeper dark oak roof
+  patched with spruce, with the front ridge sagging one block (**small**); (c) cobblestone chimney outside, brewing corner,
+  potted mushrooms, vines (**small**).
+
+**7. Wither arena** — 1 seed
+- *Works:* it survives the fight, and the soul sand patch and anchor corner make sense.
+- *Weak:* the plainest box in the mod, a black cube with glowstone dots. The gate is an unmarked hole.
+- *Improve:* leave the obsidian shell alone and build outside it. (a) Corner towers and sloped buttresses of polished
+  blackstone brick (**medium**); (b) battlements on the rim and veins of crying obsidian (**small**); (c) a gate frame of
+  chiseled blackstone with wither skulls and soul campfires (**small**).
+
+**8. Bandit camp and prospectors' camp** — 3 seeds each
+- *Works:* good clutter and layout.
+- *Weak:* the tents are solid bars of wool two blocks high, so they read as coloured logs.
+- *Improve:* (a) A-frame tents: a fence ridge pole, wool sloping down in two steps, open ends, a bed or carpet inside
+  (**small**); (b) a campfire ring with stripped log seats (**small**).
+
+**9. End City** — 13 pieces, 1 seed
+- *Works:* the stacked tower reads very well when assembled, and `floor_b`, the bridges and the tower pieces are fine.
+- *Weak:* `start`, `wing` and `fat_tower` are bare purpur cubes. The ship is short and blunt.
+- *Improve:* (a) reuse `floor_b`'s end stone brick bands on those three (**small**); (b) purpur pillars standing one block
+  proud at the corners with a purpur stair cornice (**medium**); (c) a longer ship hull with a mast and sail (**medium**).
+
+**10. Desert temple** — 6 seeds
+- *Works:* the buried trap chamber is a nice surprise.
+- *Weak:* above ground there is a one-block hole in bare sand. On its own seed the island looks empty. Chamber walls are bare.
+- *Improve:* (a) a broken ring of low sandstone walls with two stumps of pylons in orange and blue terracotta around the
+  hole (**medium**); (b) a chiseled sandstone and orange terracotta band around the chamber (**small**).
+
+**11. Buried dungeon and lair** — 6 pieces, 2 designs, 3 seeds each
+- *Works:* the lair has an entrance.
+- *Weak:* the buried room is 100% clean cobblestone and nothing shows at the surface. The lair's mouth reads as loose floating cobbles.
+- *Improve:* (a) reuse the mossy scatter of `dungeon_complex`, add bones, webs and a cracked floor (**small**); (b) frame the
+  lair as a cellar mouth with side walls and stair steps (**small**); (c) a sunken mossy patch above the buried room as a hint (**small**).
+
+**12. Trial chamber mob rooms** — 15 pieces, 1 seed plus 1 rare
+- *Works:* the tuff and copper mosaic is good and the hub is strong.
+- *Weak:* the zombie, skeleton, spider, breeze, treasure and end rooms are one shell with another spawner.
+- *Improve:* (a) turn the ceiling cornice round, see defect 1 (**small**); (b) one signature per room: graves for zombies,
+  bone pillars and targets for skeletons, webs and a pit for spiders, open grates and chains for the breeze (**small** each).
+
+**13. Nether fortress** — 7 pieces, 1 seed plus the blaze room on 4 more
+- *Works:* the bridge spans and pillars.
+- *Weak:* `keep` and `blaze_room` are open brick boxes.
+- *Improve:* (a) battlements of nether brick wall and fence on the rim (**small**); (b) red nether brick bands and arched
+  windows from stairs (**small**); (c) thicker corner pillars (**small**).
+
+**14. Aquarium** — 1 seed
+- *Works:* a glass tank as an island is a good idea.
+- *Weak:* three blocks of coral in a large bare tank with raw glass edges.
+- *Improve:* (a) kelp, seagrass, coral fans, sea pickles and a small rock arch (**small**); (b) a prismarine or log frame
+  along the edges (**small**).
+
+**15. Graveyard** — 3 seeds
+- *Works:* graves and mood.
+- *Weak:* the crypt is a two-block cube and the dead tree is a square arch of logs.
+- *Improve:* (a) a proper dead tree with sideways branches (**small**); (b) a crypt with a stair roof and an iron door
+  (**small**); (c) podzol mounds and a broken but continuous fence (**small**).
+
+**16. Overgrown well** — 4 seeds
+- *Works:* a nice shape. *Weak:* hardly overgrown.
+- *Improve:* vines, moss carpet, leaves on the roof, one broken post (**small**).
+
+**17. Cairn** — 5 seeds
+- *Works:* small and quiet. *Weak:* four loose pillars.
+- *Improve:* taper the main stack with walls and slabs, add a broken ring of low stones and an offering (**small**).
+
+**18. Cobblestone dungeon complex** — 14 pieces, 3 seeds
+- *Works:* the mossy scatter; the cell block and the vault have character.
+- *Weak:* the rest is cobblestone in one tone with flat ceilings.
+- *Improve:* (a) stone brick arches at every doorway (**small**, it repeats everywhere); (b) cracked and mossy brick paths
+  through the floor (**small**); (c) hanging chains, cages and a few lanterns (**small**).
+
+**19. Mineshaft** (`mineshaft_mesa` is a re-skin in dark oak) — 7 pieces, 2 seeds
+- *Works:* the corridors with supports. *Weak:* `start`, `room` and `cross` are clean plank platforms.
+- *Improve:* (a) ragged floor edges, gaps and gravel (**small**); (b) cross beams in the three open pieces (**small**).
+
+### Tier B — worth doing when you are in that file
+
+**20. Collapsed cabin** (2) — *Works:* gable, chimney, caved corner. *Weak:* all one spruce. *Improve:* cobblestone foot, snow on the roof, dark oak roof (**small**).
+
+**21. Tool shed** (3) — *Works:* L shape and lean-to. *Weak:* all oak. *Improve:* spruce roof, cobblestone foot (**small**).
+
+**22. Mine head** (3) — *Works:* the idea. *Weak:* two posts and a slit, no lintel, so its lantern hangs from nothing. *Improve:* log lintel and a dirt and cobblestone mound behind it (**small**).
+
+**23. Farmstead** (3) — *Works:* honest little plot. *Weak:* very sparse. *Improve:* continuous broken fence, a scarecrow with a body, a lean-to (**small**).
+
+**24. Hunter's blind** (3) — *Works:* readable. *Weak:* thick log legs. *Improve:* fence legs, leaves as camouflage, a sloped roof (**small**).
+
+**25. Igloo** (3) — *Works:* the dome. *Weak:* lumpy steps, bare inside without a bed. *Improve:* a short entrance tunnel, smoother rings, a bed and a rug (**small**).
+
+**26. Pasture and wool pens** (1 each) — *Works:* clear. *Weak:* bare fence rings. *Improve:* log corner posts, a lean-to shelter, a trough; dye barrels at the wool pen (**small**).
+
+**27. Impaled boat** (2) — *Works:* a great idea. *Weak:* the hull reads as a plank pile from some sides. *Improve:* a mast with a torn wool sail, more missing hull (**small**).
+
+**28. Fishing camp** (2) — *Works:* the boat. *Weak:* little sign of fishing. *Improve:* a short jetty, a drying rack from fences and trapdoors (**small**).
+
+**29. Cursed obelisk** (6) — *Works:* strong silhouette. *Weak:* one tone. *Improve:* crying obsidian and chiseled blackstone accents, a snapped tip lying beside it (**small**).
+
+**30. Wizard hut** (6) — *Works:* pointed roof. *Weak:* solid and still. *Improve:* lit window, crooked tip, vines (**small**).
+
+**31. Jungle temple** (4) — *Works:* stepped pyramid. *Weak:* flat faces, unmarked entrance. *Improve:* a stair-framed entrance with a chiseled face, cracks and leaves (**small**).
+
+**32. Woodland mansion** (2; 3 cores and 3 wings) — *Works:* assembled silhouette, rugs, the library. *Weak:* nearly all dark wood, empty upper floor, wings share one shell. *Improve:* birch or white terracotta panels between the timbers (**medium**); dormers or a chimney (**small**); furnish the upper floor (**medium**).
+
+**33. Citadel** (1) — *Works:* the mass, and the library floor is excellent. *Weak:* three stacked boxes, evenly dotted windows, moss and deepslate in straight vertical stripes, an empty hall and throne room. *Improve:* scattered weathering instead of stripes (**small**); a ledge of upside-down stairs at each setback (**small**); corner turrets, a throne with carpet, long tables (**medium**).
+
+**34. Ruined portal** (10; `portal_nether` is a variant) — *Works:* instantly clear. *Weak:* small and bare. *Improve:* spreading netherrack and magma, a broken stone brick footing, chains (**small**).
+
+**35. Piglin trading post** (1) — *Works:* open market hall. *Weak:* low, dark, almost no goods. *Improve:* counters, gilded blackstone trim, crimson slab roof edge, lanterns (**small**).
+
+**36. Bastion** (1, `remnant` on 3; 5 pieces) — *Works:* the remnant with crying obsidian. *Weak:* open blackstone pens; housing is very plain. *Improve:* broken battlements and chains (**small**); basalt pillars and half an upper floor in housing (**medium**).
+
+**37. Village forge** — *Works:* the patio. *Weak:* flat-roofed L. *Improve:* a lean-to roof of stairs over the hearth (**small**).
+
+**38. Village great hall** — *Works:* size. *Weak:* tall blank gable walls. *Improve:* timber frame, a high window, banners (**small**).
+
+**39. BWG village houses** (`house_cottage`, `house_long`, `house_porch`, `house_tower`) — *Works:* varied shapes and lovely palettes, Red Rock, Skyris and Forgotten most of all. *Weak:* `house_tower` has a flat top; Salem's oak plaster band is a yellow stripe on green. *Improve:* a pitched cap on the tower; another band block for Salem (**small**).
+
+**40. Village small lots** (square, garden, hamlet hub, street ends) — *Works:* paths. *Weak:* bare; the square is a cross of cobblestone with one lantern. *Improve:* mixed paving, a trough, a bench, a hedge (**small**).
+
+**41. Fossil dig** (6) — *Works:* the theme. *Weak:* a heap of bone cubes. *Improve:* rib arches using the bone block's axis, a skull shape, a dug pit with sand steps (**medium**).
+
+**42. Windmill** (4) — *Works:* the height. *Weak:* the sails are loose white cubes. *Improve:* four fence arms with wool or trapdoor panels in one plane, on a tapered stone stump (**medium**).
+
+**43. Watermill** (3) — *Works:* the wheel. *Weak:* the hut is a plank slab. *Improve:* stone walls and a broken pitched roof (**medium**).
+
+**44. Ancient city plaza** (1) — *Works:* the frame. *Weak:* a flat square with four pillars and a box hut in the centre. *Improve:* broken walls and arches at the edge, creeping sculk, chipped rim (**medium**).
+
+**45. Frozen warren** (1) — *Works:* the ice spires. *Weak:* empty inside. *Improve:* icicles, bone piles, snow nests (**small**).
+
+**46. Return portal and dragon trophy** (1 each) — *Works:* clean. *Weak:* a little sterile. *Improve:* stairs on the step edges, some worn end stone (**small**).
+
+**47. AE2 lab** (6) — *Works:* the broken dome. *Weak:* one shade of blue. *Improve:* smoother steps, dark accents (**small**).
+
+**48. Trail ruins** (10) — *Works:* fits archaeology. *Weak:* three specks at the surface. *Improve:* two stub walls and a decorated pot above ground (**small**).
+
+### Tier C — more work, or little to gain
+
+**49. Ocean monument and grand monument** (2 and 1, one design in two sizes) — *Works:* the size. *Weak:* above ground it is a square swimming pool with eight thin pillars; inside is a bare floor with the gold core. *Improve:* a stepped prismarine crown with arches between the pillars, sea lantern clusters, inner walls (**large**).
+
+**50. IE factory** (6) — *Works:* the machines. *Weak:* flat metal lid, patchwork walls. *Improve:* a sawtooth roof and a chimney (**medium**).
+
+**51. Train shed** (3) — *Works:* the broken arch. *Weak:* one material. *Improve:* contrasting roof, longer track (**small**).
+
+**52. Powerline pylon** (6) and **drill rig** (6) — good silhouettes. *Improve:* only a concrete or gravel footing (**small**).
+
+**53. Substation** (3) **[D1]** — *Weak:* one quartz half and one rusty half. *Improve:* mix the two, add a roof stub (**medium**).
+
+**54. Ruined chapel** (12) **[D1]** — *Works:* altar, stained glass, candles. *Weak:* the three straight ribs read as a garden pergola and the walls all end level. *Improve:* pointed arches from upside-down stairs, a taller front gable with a round window, buttresses, rubble (**medium**). It is on more seeds than any other building, so it would sit in the top five without D1.
+
+**55. Magitech workshop** (3), **distillery** (3), **freight depot** (3), **essence farm** (3) **[D1]** — *Weak:* low open boxes, and the farm's trellis is heavy square logs. *Improve:* broken rafters and a collapsed wall; copper chimney; a crane arm; fence and slab trellis (**small** to **medium** each).
+
+**56. Catacombs** (1) — strong inside. *Improve:* bone, candle and soul fire accents against the grey (**small**).
+
+**57. Evoker cell** (3) — attractive. *Improve:* a ridge on the flat top (**small**).
+
+**58. Outpost** (5) — one of the best. *Improve:* sloped tents, banners on the lookout, close the gap under the roof (**small**).
+
+**59. Cook's homestead** (6) — good. *Improve:* darker roof, a path to the door (**small**).
+
+**60. War barrow** (1), **ocean ruin** (1), **inferium plot** (4), **vault cell** (1), **village stalls, wells, piers, fields and pens** — good enough. Leave them.
+
+**61. End portal chamber** (1) — the best building in the mod. Leave it.
+
+**Not reachable in play:** `hamlet/cottage_*` (only used by test themes) and `village_center/hall_*` and `plaza` (used by
+no theme). They are plain, but improving them changes nothing in the game.
+
+## What is only a re-skin
+
+- `trade_post_desert`, `_savanna`, `_spruce`: the same 32 pieces as `trade_post` in another palette. The desert set is all
+  sandstone with almost no contrast, so give it terracotta bands and coloured awnings.
+- `village_forgotten`, `_pumpkin_patch`, `_red_rock`, `_salem`, `_skyris`, `_swamp`: one set of 36 pieces in six palettes.
+- `mineshaft_mesa`: `mineshaft` in dark oak with gold.
+- `dungeon/buried_*` and `dungeon/lair_*`: two designs, each with three spawners.
+
+## Defects seen on the way
+
+These are not matters of taste. New ones first, wrong-way blocks at the top.
+
+**State on 2026-12-28:** defects 1 to 3 are fixed on the separate branch `claude/fix-remaining-block-facing`. The stable's
+chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The rest is open, and gets fixed when
+its building is rebuilt.
+
+**Blocks facing the wrong way**
+1. **Trial chamber ceiling cornice, 9 pieces** (`crossing`, `end`, `room_small`, `room_breeze`, `room_skeleton`,
+   `room_spider`, `room_treasure`, `room_zombie`, `vaulted_chamber`): the upside-down stairs have their full side toward
+   the room and a gap against the wall. `crownCornice` in `TrialChamberTemplates.java` turns them inward; the hub's
+   `beltRect` in the same file turns them toward the wall, which is right.
+2. **Chests with their front against a block:** `animal/stable` (1,1,3), `bastion/bridge` (10,4,4), `bastion/treasure`
+   (5,1,4), `cursed_obelisk` (4,1,2), `dungeon_complex/treasure_vault` (3,1,5), (2,1,4) and (4,1,4), `fishing_camp`
+   (0,1,2), `fossil_dig` (0,1,2), `impaled_boat` (5,2,5), `overgrown_well` (4,1,2). They still open.
+3. **Citadel library:** all 68 chiseled bookshelves face north, and only 16 of those fronts are visible. The others show a blank side.
+
+**Chests that cannot open**
+
+4. `woodland_mansion/wing_library` (3,1,5): a bookshelf sits on top.
+5. `mineshaft/room` and `mineshaft_mesa/room` (5,1,1): a log sits on top. Already in `PLANOFPLANS.md`, still there.
+
+**Blocks held up by nothing**
+
+6. `end_city/start` (4,2,4) and `end_city/wing` (2,2,3): the chest floats one block above the floor.
+7. Village `forge` (1,2,1), all 10 skins: a torch on nothing.
+8. `citadel/keep`: 16 chandelier lanterns at y=16 hang from nothing, and one glass pane (10,8,3) floats above the gate.
+9. `catacombs/crypt`: three soul lanterns (10,4,14), (10,4,6), (6,4,10), two candles (9,2,13), (11,2,13), and three loose
+    blocks above ground (15,18,9), (11,19,5), (9,19,5).
+10. `woodland_mansion`: three upper-floor lanterns per core and one per wing hang from nothing; two carpets per core lie over the open stairwell.
+11. `nether_fortress/end`: a canopy of three stairs at (2,5,2) to (2,5,4) floats.
+12. `mine_head/adit` (3,3,4): the lantern has no beam.
+13. `wizard_tower/tower` (5,4,2) and (5,5,2): the balcony touches nothing.
+14. `outpost/tower`: a one-block gap between the corner posts and the roof.
+
+**Already on your list:** mansion front torches, citadel upper banners, missing corner stairs on End City and Trial Chamber
+pieces, the citadel wall gap, the mansion gable gap, the Trade Post forge railing.
+
+**Already fixed in 0.231.0:** the furnaces in the igloo and in all ten village forges faced a wall; both scans were rerun on the current files.
+
+**How sure:** defects 1 to 3 come from a scan of every piece, then a look at the neighbouring blocks. That scan only knows
+stairs, chests, furnaces and a few work blocks. Doors, beds, signs and heads were only judged by eye.
+
+## Before you build: things that will bite
+
+- **Island room.** A pad is only solid out to its radius. The wider mocks need more than they have today:
+
+  | Mock | Reaches from the centre, in blocks | Pad now | Smallest island radius now | Needs |
+  |---|---|---|---|---|
+  | Stable | 5 | 5 | 7 | nothing |
+  | Shops | same 7×7 lot | – | – | nothing |
+  | Wizard tower | 4.2 | 5 | 6 | nothing |
+  | Abandoned cottage | 5.7 | 5 | 7 (Piglin Trading Post) | pad 6 |
+  | Witch hut | 5 (the ladder) | 4 | 5 | pad 5, radius 6 on its own seed |
+  | Wither arena | 10 (corner towers) | 7 | 9 | pad 10, radius 11, or slimmer towers |
+
+- **Shops cannot overhang.** Lots stand wall to wall, so all depth has to come from inside the 7×7. The street connector stays at (3,0,0).
+- **Villagers need a free block next to the bed and the work block.** Trade goods must not wall them in.
+- **The witch spawns one block above the pad.** With a raised hut the witch would start underneath it.
+- **Block direction.** A stair's `facing` is its high side. Hip roofs need the outer corner shape, which `hipRoofStair` gives.
+- **Chests** need a free block above them and their front toward the room.
+- **Regenerating.** Change the `*Templates.java`, delete the target `.nbt`, then run the game tests for 1.21.1 and 26.1.2. Only newly grown islands change.
+- `skyseed:hamlet_weathering` swaps some cobblestone for mossy and some oak logs for stripped ones. The mocks do not show that.
+
+## What pictures could not tell
+
+- Real light: how dark rooms are, and how anything looks at night.
+- How a random layout falls. Villages, dungeons and the End City were only put together by hand.
+- How a building sits on a real, uneven island. The pictures use flat ground.
+- Chests, beds, heads, signs and banners are drawn as crude boxes, and some AE2 and Immersive Engineering blocks have no texture here.
+- Whether villagers, animals and monsters can move around in the new shapes.
+- Buildings from other mods that grow on Skyseed islands (Biomes We've Gone, Iron's Spells) were not reviewed.
+
+## File map
+
+- New: `BUILDINGLOOKPLAN.md` (this file). No other file in the repository was touched.
+- Mock pictures, the edited `.nbt` copies and the render scripts are kept outside the repository, in the side-session notes
+  folder under `building-look/`.

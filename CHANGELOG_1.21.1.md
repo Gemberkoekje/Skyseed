@@ -5,6 +5,22 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
+## [Unreleased]
+
+Building looks, first batch of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
+
+### Changed
+- **The Stable is a timber-framed barn** instead of a flat-roofed plank box: overhanging spruce gable, cobblestone foot,
+  two double-gated bays, and a hay loft you can climb to. Its loot chest now faces the room instead of the wall.
+- **The Abandoned Cottage looks abandoned.** Its gable roof has fallen in over one corner, with the bare ridge pole, the
+  rubble, a dead hearth and a broken chimney still there, where it used to be a plank cube with holes in a flat lid.
+- **The Wizard's Tower wears a witch's hat:** a tall, bent dark-oak roof on a stone cornice, with buttresses, a hood over
+  the door and a balcony that is attached to the wall.
+
+### Added
+- **Gametest `rebuiltBuildingsHoldTogether`, on both nodes.** It places every rebuilt piece in a world and requires each
+  block to be able to stay where it is, and each chest to have its front and the block above it clear.
+
 ## [0.231.0] - 2026-07-08
 
 Code-review + documentation pass. Four worldgen/structure correctness fixes (surfaced by an adversarial review of the

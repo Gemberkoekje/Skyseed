@@ -7,13 +7,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -209,53 +214,135 @@ public final class RareStructureTemplates {
     }
 
     /**
-     * A 7×7 oak cottage gone to ruin: cobwebs inside, gaps punched in the walls and roof, an open doorway, a
-     * village-house chest — and, pointedly, no bed (the spawned zombie villager is the last "resident").
+     * The <b>Abandoned Cottage</b> — a Hamlet home gone to ruin: a 7×7 plank house on a mossy cobblestone foot whose
+     * spruce gable has <em>fallen in</em> over the north-east corner. The ridge pole still spans the hole with a few bare
+     * rafters on it, the corner wall has crumbled down in steps, and the roof lies in the room and the grass where it
+     * landed. A dead hearth under a broken chimney, a door left ajar, vines, moss and cobwebs do the rest. Pointedly
+     * no bed: the zombie villager that spawns in the middle is the last "resident", and a bed would bring a live one.
      */
     private static Built abandonedCottage() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState plank = Blocks.OAK_PLANKS.defaultBlockState();
         final BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        final BlockState moss = Blocks.MOSS_BLOCK.defaultBlockState();
+        final BlockState dirt = Blocks.COARSE_DIRT.defaultBlockState();
+        final BlockState pane = Blocks.GLASS_PANE.defaultBlockState();
         final BlockState web = Blocks.COBWEB.defaultBlockState();
         final int max = 6, mid = 3;
 
+        // Floor and walls: a stone foot under two courses of planks, log corners, the north-east one snapped off.
         for (int x = 0; x <= max; x++) {
             for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 0, z), plank); // floor
-                final boolean perim = x == 0 || x == max || z == 0 || z == max;
-                final boolean corner = (x == 0 || x == max) && (z == 0 || z == max);
-                if (perim) {
-                    for (int h = 1; h <= 3; h++) {
-                        m.put(new BlockPos(x, h, z), corner ? log : plank);
-                    }
+                m.put(new BlockPos(x, 0, z), plank);
+                if (x == 0 || x == max || z == 0 || z == max) {
+                    m.put(new BlockPos(x, 1, z), Math.floorMod(x * 5 + z * 3, 3) == 0 ? mossy : cobble);
+                    m.put(new BlockPos(x, 2, z), plank);
+                    m.put(new BlockPos(x, 3, z), plank);
                 }
-                m.put(new BlockPos(x, 4, z), plank); // roof
             }
         }
-        // Punch the ruin: missing wall blocks and roof holes let the weather (and the light) in.
+        fill(m, 0, 0, 1, 3, 0, 0, log);
+        fill(m, 0, 0, 1, 3, max, max, log);
+        fill(m, max, max, 1, 3, max, max, log);
+        m.put(new BlockPos(max, 1, 0), log);
         for (final BlockPos gap : new BlockPos[]{
-                new BlockPos(max, 2, 2), new BlockPos(0, 3, 4), new BlockPos(4, 3, max), new BlockPos(2, 2, 0),
-                new BlockPos(2, 4, 2), new BlockPos(4, 4, 4), new BlockPos(3, 4, 5), new BlockPos(5, 4, 2)}) {
+                new BlockPos(max, 2, 0), new BlockPos(max, 3, 0),                                      // the snapped post
+                new BlockPos(4, 3, 0), new BlockPos(5, 3, 0), new BlockPos(5, 2, 0),                   // front wall, stepped
+                new BlockPos(max, 1, 1), new BlockPos(max, 2, 1), new BlockPos(max, 3, 1),             // side wall, stepped
+                new BlockPos(max, 3, 2), new BlockPos(max, 3, 3),
+                new BlockPos(0, 2, 2), new BlockPos(2, 2, max)}) {                                     // smashed windows
             m.remove(gap);
         }
-        // Open doorway in the front (z=0) wall — the door long since gone.
-        m.remove(new BlockPos(mid, 1, 0));
-        m.remove(new BlockPos(mid, 2, 0));
+        m.put(new BlockPos(max, 2, 2), stair(Blocks.OAK_STAIRS, Direction.SOUTH, Half.BOTTOM));
+        m.put(new BlockPos(max, 2, 4), Blocks.OAK_FENCE.defaultBlockState());
+        m.put(new BlockPos(0, 2, 4), pane);
+        m.put(new BlockPos(4, 2, max), pane);
+        final BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH).setValue(DoorBlock.OPEN, true);
+        m.put(new BlockPos(mid, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        m.put(new BlockPos(mid, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
 
-        // Cobwebs strung through the corners (never the centre, where the zombie villager spawns).
-        for (final BlockPos w : new BlockPos[]{
-                new BlockPos(1, 1, 1), new BlockPos(1, 2, 1), new BlockPos(5, 1, 5),
-                new BlockPos(5, 3, 1), new BlockPos(1, 1, 5), new BlockPos(5, 2, 4)}) {
+        // The roof, minus the part that came down; the ridge pole and a few rafters outlasted it.
+        final Map<BlockPos, BlockState> roof = new HashMap<>();
+        StructureParts.gableRoof(roof, 0, max, 0, max, 3, plank, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, 1);
+        roof.keySet().removeIf(p -> cottageRoofFell(p.getX(), p.getZ()));
+        m.putAll(roof);
+        fill(m, mid, mid, 6, 6, -1, max - 1, along(Blocks.OAK_LOG, Direction.Axis.Z));
+        for (final BlockPos rafter : new BlockPos[]{
+                new BlockPos(4, 5, 1), new BlockPos(4, 5, 3), new BlockPos(5, 4, 3), new BlockPos(max, 3, 3)}) {
+            m.put(rafter, stair(Blocks.OAK_STAIRS, Direction.WEST, Half.BOTTOM));
+        }
+
+        // The hearth, set into the west wall under what is left of its chimney.
+        m.put(new BlockPos(0, 1, 3), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false)
+                .setValue(CampfireBlock.FACING, Direction.EAST));
+        m.put(new BlockPos(0, 2, 3), cobble);
+        fill(m, -1, -1, 1, 4, 3, 3, cobble);
+        m.put(new BlockPos(-1, 2, 3), mossy);
+        m.put(new BlockPos(-1, 5, 3), Blocks.COBBLESTONE_WALL.defaultBlockState());
+        m.put(new BlockPos(-1, 1, 2), mossy);
+        m.put(new BlockPos(-1, 1, 4), mossy);
+        m.put(new BlockPos(-1, 1, 5), Blocks.COBBLESTONE_SLAB.defaultBlockState());
+
+        // Where the roof landed: in the corner of the room and out in the grass.
+        m.put(new BlockPos(5, 1, 1), stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.BOTTOM));
+        m.put(new BlockPos(5, 1, 2), stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM));
+        m.put(new BlockPos(4, 1, 1), Blocks.SPRUCE_SLAB.defaultBlockState());
+        m.put(new BlockPos(4, 1, 2), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        m.put(new BlockPos(7, 1, 0), stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM));
+        m.put(new BlockPos(7, 1, 1), Blocks.SPRUCE_SLAB.defaultBlockState());
+        m.put(new BlockPos(max, 1, -1), plank);
+
+        // The wild moving in. Every plant brings its own soil: the island under it may be sand.
+        for (final BlockPos p : new BlockPos[]{new BlockPos(mid, 0, 3), new BlockPos(2, 0, 4), new BlockPos(4, 0, 4)}) {
+            m.put(p, moss);
+        }
+        m.put(new BlockPos(mid, 1, 3), Blocks.MOSS_CARPET.defaultBlockState());
+        m.put(new BlockPos(2, 1, 4), Blocks.MOSS_CARPET.defaultBlockState());
+        m.put(new BlockPos(4, 1, 4), Blocks.FERN.defaultBlockState());
+        for (final BlockPos soil : new BlockPos[]{
+                new BlockPos(7, 0, 2), new BlockPos(7, 0, 4), new BlockPos(1, 0, -1), new BlockPos(5, 0, -1)}) {
+            m.put(soil, dirt);
+        }
+        m.put(new BlockPos(7, 1, 2), Blocks.FERN.defaultBlockState());
+        m.put(new BlockPos(7, 1, 4), Blocks.AZALEA.defaultBlockState());
+        m.put(new BlockPos(1, 1, -1), Blocks.FERN.defaultBlockState());
+        m.put(new BlockPos(5, 1, -1), Blocks.SHORT_GRASS.defaultBlockState());
+        final BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        m.put(new BlockPos(-1, 1, 0), leaves);
+        m.put(new BlockPos(-1, 1, 1), leaves);
+        m.put(new BlockPos(-1, 2, 1), leaves);
+        for (int y = 1; y <= 2; y++) {
+            m.put(new BlockPos(7, y, 5), vine(Direction.WEST));
+        }
+        m.put(new BlockPos(7, 2, max), vine(Direction.WEST));
+        for (int y = 1; y <= 3; y++) {
+            m.put(new BlockPos(1, y, 7), vine(Direction.NORTH));
+        }
+        m.put(new BlockPos(5, 3, 7), vine(Direction.NORTH));
+        m.put(new BlockPos(5, 2, 7), vine(Direction.NORTH));
+
+        // What the last owner left: a table and chair, a barrel, webs, and a looted-but-not-empty chest.
+        m.put(new BlockPos(2, 1, 5), Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        m.put(new BlockPos(mid, 1, 5), stair(Blocks.OAK_STAIRS, Direction.EAST, Half.BOTTOM));
+        m.put(new BlockPos(1, 1, 5), Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        for (final BlockPos w : new BlockPos[]{new BlockPos(1, 1, 1), new BlockPos(1, 2, 1), new BlockPos(1, 3, 5), new BlockPos(5, 3, 5)}) {
             m.put(w, web);
         }
-        // A looted-but-not-empty chest, and a chunk of fallen masonry.
-        m.put(new BlockPos(5, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(5, 1, 1), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
-        m.put(new BlockPos(1, 1, 4), Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+        m.put(new BlockPos(5, 1, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        bes.put(new BlockPos(5, 1, 5), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
 
-        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:oak_planks");
-        return new Built(m, bes);
+        linkFences(m);
+        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:moss_block");
+        return shifted(new Built(m, bes), 1, 1);
+    }
+
+    /** The columns of the {@link #abandonedCottage()} roof that are gone: the north-east quarter and three stray holes. */
+    private static boolean cottageRoofFell(int x, int z) {
+        return x >= 3 && z <= 2 || x >= 4 && z <= 3 || x >= 6 && z <= 4
+                || x == 5 && z == 4 || x == 1 && z == 5 || x == 2 && z == -1;
     }
 
     /**
