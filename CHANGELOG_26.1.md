@@ -9,13 +9,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
-## [Unreleased]
-
-### Changed
-- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Stable, the
-  Abandoned Cottage and the Wizard's Tower are rebuilt, with the `rebuiltBuildingsHoldTogether` gametest.
-
-## [0.231.0] - 2026-07-08
+## [0.231.0] - 2026-12-28
 
 ### Fixed
 - **Players could be disconnected while joining a world**
@@ -26,12 +20,14 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Shared-engine worldgen/structure fixes from the code-review pass** (full notes in
   [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [0.231.0]): the meteor crater's uncarved centre mound without AE2
   (`MeteorPlacer`), the lone-half `tall_seagrass` in a sloped pond's shallow rim column (`PondCarver`), the
-  wrong-way blocks (dragon heads, three hip roofs, the great-hall benches, village and igloo furnaces), and the
-  multi-`theme_override` rare-structure debug-index offset (`ThemeScanner`). All live in the shared codebase and `.nbt`,
-  so they apply here too. The golden master covers only the `gametest/*` themes and is unchanged; the `ThemeScanner` fix
-  is debug-tab only.
+  wrong-way blocks (dragon heads, three hip roofs, the great-hall benches, village and igloo furnaces, eleven loot
+  chests, the trial chambers' ceiling trim, the Citadel's chiseled bookshelves), and the multi-`theme_override`
+  rare-structure debug-index offset (`ThemeScanner`). All live in the shared codebase and `.nbt`, so they apply here
+  too. The golden master covers only the `gametest/*` themes and is unchanged; the `ThemeScanner` fix is debug-tab only.
 
 ### Changed
+- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [0.231.0]): the Stable, the
+  Abandoned Cottage and the Wizard's Tower are rebuilt, with the `rebuiltBuildingsHoldTogether` gametest.
 - **Shared cleanups + documentation pass** (see [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [0.231.0]): the
   behaviour-neutral `GenerationJob`/`WoodlandMansionTemplates` cleanups and the `WarBarrow`/`Cairn` coordinate nudges,
   plus the stale-comment corrections, the README theme-codec reference completion, and the dangling retired-plan-doc
