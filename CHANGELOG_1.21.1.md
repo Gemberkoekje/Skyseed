@@ -78,6 +78,14 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   second gate is on the east side now; the shed stands where it was.
 - **The Impaled Boat is a ship.** A hull with sloped sides, a mast with a torn sail, and an ice spike that comes up through its
   side and leans over it. Same loot.
+- **The Fishing Camp is at the water.** A little inlet with a jetty and a lamp, a drying rack with a net and a rowing boat with
+  proper sides, where it used to be a plank boat on dry sand. Same loot.
+- **The Cursed Obelisk is cursed.** Bands of crying obsidian, an altar with a skull and candles, and dead ground round it. The
+  tip has snapped off and lies in pieces behind it. Same loot.
+- **The Wizard's Hut wears a wizard's hat.** A wide brim, a purple band with a lit buckle and a bent tip with a lantern, over
+  white walls in a timber frame with windows that glow. Same loot.
+- **The Jungle Temple has a face.** A stone mask two tiers high, with the door in its mouth. The tiers slope, a small shrine
+  stands on top, and leaves and vines are taking it back. Same trap and loot.
 - **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
   free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
   out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
@@ -95,7 +103,7 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
   Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium, the graveyard, and the rooms
   of the Cobblestone Dungeon and the Mineshaft up to their chests, the cabin, the shed, the mine, the
-  farmstead, the igloo and the impaled boat. The second grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
+  farmstead, the igloo, the impaled boat, the fishing camp, the wizard's hut and the jungle temple. The second grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
   beyond the hub.

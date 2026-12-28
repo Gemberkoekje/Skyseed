@@ -16,9 +16,9 @@ the version-number sequence, so a version can appear in one changelog and not th
   outside of the Wither Arena, all village shops, the Poultry Coop, the Bandit and Prospector's Camps, the Desert Temple,
   the End City's base, wing, ship tower and ship, the Dungeon rooms, the Nether Fortress keep and Blaze Room, the Aquarium,
   the Graveyard, six Trial Chamber rooms, the Overgrown Well, the Cairn, the Cobblestone Dungeon, both Mineshafts, the
-  Collapsed Cabin, the Tool Shed, the Mine Head, the Farmstead, the Hunter's Blind, the Igloo, the Pasture, the Wool Farm
-  and the Impaled Boat are rebuilt. Mob entries get an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`,
-  `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`, `rebuiltBuildingsCanBeWalkedInto`,
+  Collapsed Cabin, the Tool Shed, the Mine Head, the Farmstead, the Hunter's Blind, the Igloo, the Pasture, the Wool Farm,
+  the Impaled Boat, the Fishing Camp, the Cursed Obelisk, the Wizard's Hut and the Jungle Temple are rebuilt. Mob entries get
+  an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`, `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`, `rebuiltBuildingsCanBeWalkedInto`,
   `endCityAlwaysHasItsShip`, `dungeonStairsNeedNoJump`, `mobsNeverStartInsideABlock` and `animalsStayInTheirPens` are new.
 
 ### Fixed
