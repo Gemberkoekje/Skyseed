@@ -123,9 +123,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersiveengineering:main/mb_cokeoven"
+				criterion: ""
 				id: "5C0000000000C906"
-				item: { count: 1, id: "immersiveengineering:coke_oven" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 3.0d
 			y: 0.0d
@@ -143,9 +144,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersiveengineering:main/mb_blastfurnace"
+				criterion: ""
 				id: "5C0000000000C907"
-				item: { count: 1, id: "immersiveengineering:blast_furnace" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 4.5d
 			y: 0.0d
@@ -186,9 +188,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_crusher"
+				criterion: ""
 				id: "5C0000000000C909"
-				item: { count: 1, id: "immersiveengineering:crusher" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 7.5d
 			y: -1.5d
@@ -209,9 +212,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_excavator"
+				criterion: ""
 				id: "5C0000000000C910"
-				item: { count: 1, id: "immersiveengineering:excavator" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 7.5d
 			y: 0.0d
@@ -269,9 +273,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersivepetroleum:main/mb_distillationtower"
+				criterion: ""
 				id: "5C0000000000C913"
-				item: { count: 1, id: "immersivepetroleum:distillation_tower" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 9.0d
 			y: 1.5d
@@ -309,9 +314,10 @@
 				type: "item"
 			}]
 			tasks: [{
+				advancement: "immersiveengineering:multiblocks/mb_dieselgen"
+				criterion: ""
 				id: "5C0000000000C915"
-				item: { count: 1, id: "immersiveengineering:diesel_generator" }
-				type: "item"
+				type: "advancement"
 			}]
 			x: 10.5d
 			y: 0.5d
