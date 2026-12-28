@@ -4312,7 +4312,7 @@ public final class SkyseedTests {
             }
         }
         helper.assertTrue(spire, "cursed obelisk must have its dark-stone spire");
-        helper.assertTrue(beacon, "cursed obelisk must have its soul-lantern beacon (not a plain box)");
+        helper.assertTrue(beacon, "cursed obelisk must have the soul lanterns at its altar");
         helper.assertTrue(rose, "cursed obelisk must have its wither rose (necrotic)");
         helper.assertTrue(chest, "cursed obelisk must place its grave-goods chest");
         helper.succeed();
@@ -4905,7 +4905,8 @@ public final class SkyseedTests {
             "mineshaft_mesa/start", "mineshaft_mesa/corridor", "mineshaft_mesa/corridor_loot", "mineshaft_mesa/corridor_spawner",
             "mineshaft_mesa/cross", "mineshaft_mesa/room", "mineshaft_mesa/dead_end",
             "collapsed_cabin/cabin", "tool_shed/shed", "mine_head/adit", "farmstead/plot",
-            "hunters_blind/blind", "igloo/igloo", "animal/pasture_pen", "animal/wool_pen", "impaled_boat/wreck");
+            "hunters_blind/blind", "igloo/igloo", "animal/pasture_pen", "animal/wool_pen", "impaled_boat/wreck",
+            "fishing_camp/camp", "cursed_obelisk/obelisk", "wizard_hut/hut", "jungle_temple/temple");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5172,7 +5173,8 @@ public final class SkyseedTests {
      *  keep and of the blaze room, up the steps of the aquarium onto its rim, through the
      *  graveyard to the crypt, from the doorway of every dungeon and mineshaft room to its
      *  chest, into the cabin and the shed, down the mine, to the farmstead's stores, through the
-     *  igloo's tunnel and over the rail of the impaled boat to its chest. */
+     *  igloo's tunnel and over the rail of the impaled boat to its chest, along the shore to the fisher's stores,
+     *  into the wizard's hut, and through the mouth of the jungle temple to its chests. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5208,7 +5210,10 @@ public final class SkyseedTests {
                 new Way("mine_head/adit", 0, 5, 1, 1, 5, 1, 6),
                 new Way("farmstead/plot", 0, 3, 1, -1, 2, 1, 5),
                 new Way("igloo/igloo", 0, 4, 1, -1, 5, 1, 5),
-                new Way("impaled_boat/wreck", 0, 3, 1, 2, 7, 2, 5));
+                new Way("impaled_boat/wreck", 0, 3, 1, 2, 7, 2, 5),
+                new Way("fishing_camp/camp", 0, 2, 1, -1, 7, 1, 4),
+                new Way("wizard_hut/hut", 0, 3, 1, -1, 3, 1, 3),
+                new Way("jungle_temple/temple", 0, 5, 1, -1, 4, 1, 6));
         final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();

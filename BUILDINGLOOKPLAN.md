@@ -22,6 +22,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 7 | Overgrown well (16), cairn (17), cobblestone dungeon (18), mineshaft (19) | built, [pull request 80](https://github.com/Gemberkoekje/Skyseed/pull/80) |
 | 8 | Collapsed cabin (20), tool shed (21), mine head (22), farmstead (23) | built, [pull request 81](https://github.com/Gemberkoekje/Skyseed/pull/81) |
 | 9 | Hunter's blind (24), igloo (25), pasture and wool pens (26), impaled boat (27) | built, [pull request 83](https://github.com/Gemberkoekje/Skyseed/pull/83) |
+| 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -107,6 +108,12 @@ _To understand this, start by reading "The ten best quick wins" below, then
 - The igloo needs pad 5 for its tunnel. Its dome's centre is one block behind the anchor.
 - Snow layers cannot lie on ice or packed ice, so on the impaled boat they are only on the wood.
 - `put`, `clear`, `drift`, `shutter`, `topSlab`, `standingBarrel` and `waterCauldron` are shared helpers in `StructureParts` now.
+
+**Decided while building batch 10**
+- A stair at y=0 beside a building's floor makes a dip, not a step: that layer replaces the ground, and its top is level with it.
+  The jungle temple's threshold is full blocks.
+- The jungle temple's dispenser, hooks, string and chests have not moved. Its trap works in one line across the room (`Traps`).
+- The fishing camp has water of its own, enclosed by its beach, so it does not need to stand at the island's pond.
 
 ## The verdict
 
@@ -374,7 +381,8 @@ These are not matters of taste. New ones first, wrong-way blocks at the top.
 chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The village forge's torch (7) went
 with batch 3, the End City's chests (6) with batch 5, and the canopy at the end of a fortress bridge (11) with batch 6.
 Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the treasure vault. Batch 8 took the mine head's
-lantern (12). Batch 9 took the impaled boat's chest (2).
+lantern (12). Batch 9 took the impaled boat's chest (2),
+and batch 10 those of the cursed obelisk and the fishing camp (2).
 The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**
