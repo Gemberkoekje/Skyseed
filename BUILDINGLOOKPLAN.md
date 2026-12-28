@@ -19,7 +19,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, [pull request 76](https://github.com/Gemberkoekje/Skyseed/pull/76) |
 | 5 | End City base, wing, ship tower and ship (9), buried dungeon and lair (11) | built, [pull request 77](https://github.com/Gemberkoekje/Skyseed/pull/77) |
 | 6 | Trial chamber mob rooms (12), nether fortress (13), aquarium (14), graveyard (15) | built, [pull request 79](https://github.com/Gemberkoekje/Skyseed/pull/79) |
-| 7 | Overgrown well (16), cairn (17), cobblestone dungeon (18), mineshaft (19) | built, pull request pending |
+| 7 | Overgrown well (16), cairn (17), cobblestone dungeon (18), mineshaft (19) | built, [pull request 80](https://github.com/Gemberkoekje/Skyseed/pull/80) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
