@@ -125,7 +125,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
   are lined up. `Jigsaw.ANCHOR_LOCAL` has to follow when the anchor moves inside the template.
 - The weathering of large walls uses `StructureParts.scatter`. `mix` makes stripes on a wall wider than a few blocks.
 
-**A look at batches 1 to 11 on grown islands**
+**A look at batches 1 to 11 on grown islands** ([pull request 92](https://github.com/Gemberkoekje/Skyseed/pull/92))
 
 All rebuilt buildings were grown on real islands with the island check (`island-check/check.py`, three seeds for the small
 ones) and looked at from outside, per floor and at night.
