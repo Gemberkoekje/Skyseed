@@ -24,7 +24,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 9 | Hunter's blind (24), igloo (25), pasture and wool pens (26), impaled boat (27) | built, [pull request 83](https://github.com/Gemberkoekje/Skyseed/pull/83) |
 | 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
 | 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
-| 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
+| 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
