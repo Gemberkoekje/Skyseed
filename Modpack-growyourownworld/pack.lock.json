@@ -181,7 +181,7 @@
   "config/botanypots-mysticalagriculture/tiers/mysticalagriculture/elemental.json": "cb516382e714c1c7",
   "config/botanypots.json": "4c2c8d447ff50ed3",
   "config/botanypotstiers.json": "570b5e253678ad99",
-  "config/camera-zoom.properties": "2eff4d855bb6beb6",
+  "config/camera-zoom.properties": "7a27ac906a462588",
   "config/catalogue.properties": "9355d649d8f41a9b",
   "config/chefsdelight-common.toml": "348bf9f89d3dc287",
   "config/configured-client.properties": "a9f1058d68eb630e",
@@ -261,7 +261,7 @@
   "config/immersivepetroleum-client.toml": "7edff578c52fce7b",
   "config/immersivepetroleum-server.toml": "b11a9f55084cb97a",
   "config/iris-excluded.json": "4d3264b58c502afa",
-  "config/iris.properties": "37f7423aff5eaacb",
+  "config/iris.properties": "7ec8990f069bf7c0",
   "config/irons_spellbooks-client.toml": "0eb35dca70dcf2a8",
   "config/irons_spellbooks-server.toml": "d03bccc6ba88c413",
   "config/irons_spellbooks_spell_config/global_config.json": "7a8fd5e37e183ccc",
@@ -372,7 +372,7 @@
   "kubejs/data/tmted/recipe/fermenter/rotten_tomato.json": "b49c1b3f745488de",
   "kubejs/data/tmted/recipe/fermenter/tomato_crate.json": "56156a265cf63ad7",
   "kubejs/server_scripts/remove_ae2_essence_bypasses.js": "eb42c07b18eefe62",
-  "options.txt": "4b485039a5dc2d4c",
-  "shaderpacks/ComplementaryReimagined_r5.10.1 + EuphoriaPatches_1.11.8.txt": "f10d387ef8554646"
+  "options.txt": "1c0c80c4a3e52ba0",
+  "shaderpacks/ComplementaryReimagined_r5.10.1 + EuphoriaPatches_1.11.8.txt": "ba154fc3f9e64ea7"
  }
 }
