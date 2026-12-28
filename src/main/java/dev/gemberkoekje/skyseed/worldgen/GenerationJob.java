@@ -47,6 +47,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
 import java.util.HashMap;
@@ -472,7 +473,7 @@ public final class GenerationJob {
                 }
                 continue;
             }
-            final Entity e = as.type().spawn(level, freeStandSpot(as.pos()), SPAWNER);
+            final Entity e = as.type().spawn(level, freeStandSpot(level, as.type(), as.pos()), SPAWNER);
             if (e != null) {
                 applyTraits(e, as.baby());
             }
@@ -501,31 +502,49 @@ public final class GenerationJob {
      * The position a land mob should spawn at (its feet), given the floor block {@code base} it was planned on.
      * If that column is blocked by a kit block (a cauldron, hay, composter), search outward for a clear column
      * so the mob doesn't spawn inside furniture — e.g. a Witch Hut witch cooking herself in her own cauldron.
+     * A mob wider than a block (a horse, a spider) also needs its head clear of the walls beside that column, or it
+     * suffocates; it only gets a spot without that when there is no better one within two blocks.
      */
-    private BlockPos freeStandSpot(BlockPos base) {
-        if (standClear(base)) {
-            return base.above();
-        }
-        for (int r = 1; r <= 2; r++) {
+    public static BlockPos freeStandSpot(ServerLevel level, EntityType<?> type, BlockPos base) {
+        BlockPos narrow = null;
+        for (int r = 0; r <= 2; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     final BlockPos p = base.offset(dx, 0, dz);
-                    if (standClear(p)) {
+                    if (!standClear(level, p)) {
+                        continue;
+                    }
+                    if (headClear(level, type, p.above())) {
                         return p.above();
+                    }
+                    if (narrow == null) {
+                        narrow = p.above();
                     }
                 }
             }
         }
-        return base.above();
+        return narrow != null ? narrow : base.above();
     }
 
     /** True if {@code base} is solid footing with two non-colliding blocks above it (room for a standing mob). */
-    private boolean standClear(BlockPos base) {
+    private static boolean standClear(ServerLevel level, BlockPos base) {
         final BlockPos foot = base.above();
         final BlockPos head = base.above(2);
         return !level.getBlockState(base).getCollisionShape(level, base).isEmpty()
                 && level.getBlockState(foot).getCollisionShape(level, foot).isEmpty()
                 && level.getBlockState(head).getCollisionShape(level, head).isEmpty();
+    }
+
+    /** True if a {@code type} standing at {@code feet} would not have its head in a block (see {@link Entity#isInWall}). */
+    private static boolean headClear(ServerLevel level, EntityType<?> type, BlockPos feet) {
+        final double reach = type.getWidth() * 0.4;
+        final Vec3 eyes = Vec3.atBottomCenterOf(feet).add(0, type.getDimensions().eyeHeight(), 0);
+        for (final BlockPos p : BlockPos.betweenClosed(BlockPos.containing(eyes.add(-reach, 0, -reach)), BlockPos.containing(eyes.add(reach, 0, reach)))) {
+            if (level.getBlockState(p).isSuffocating(level, p)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void applyTraits(Entity e, boolean baby) {

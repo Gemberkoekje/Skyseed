@@ -15,10 +15,10 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut, the
   outside of the Wither Arena, all village shops, the Poultry Coop, the Bandit and Prospector's Camps, the Desert Temple,
   the End City's base, wing, ship tower and ship, the Dungeon rooms, the Nether Fortress keep and Blaze Room, the Aquarium,
-  the Graveyard, six Trial Chamber rooms, the Overgrown Well, the Cairn, the Cobblestone Dungeon and both Mineshafts are
-  rebuilt. Mob entries get an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`,
+  the Graveyard, six Trial Chamber rooms, the Overgrown Well, the Cairn, the Cobblestone Dungeon, both Mineshafts, the
+  Collapsed Cabin, the Tool Shed, the Mine Head and the Farmstead are rebuilt. Mob entries get an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`,
   `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`, `rebuiltBuildingsCanBeWalkedInto`,
-  `endCityAlwaysHasItsShip` and `dungeonStairsNeedNoJump` are new.
+  `endCityAlwaysHasItsShip`, `dungeonStairsNeedNoJump` and `mobsNeverStartInsideABlock` are new.
 
 ### Fixed
 - **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): an error in one growing
