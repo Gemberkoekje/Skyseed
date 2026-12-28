@@ -28,8 +28,8 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
 | 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, [pull request 96](https://github.com/Gemberkoekje/Skyseed/pull/96) |
 | 15 | AE2 lab (47), trail ruins (48), ocean monument and grand monument (49), Immersive Engineering factory (50) | built, [pull request 97](https://github.com/Gemberkoekje/Skyseed/pull/97) |
-| 16 | Train shed (51), powerline pylon and drill rig (52), catacombs (56) | built, PRLINK |
-| 17 | Evoker cell (57), outpost (58), cook's homestead (59) | built, PRLINK |
+| 16 | Train shed (51), powerline pylon and drill rig (52), catacombs (56) | built, [pull request 99](https://github.com/Gemberkoekje/Skyseed/pull/99) |
+| 17 | Evoker cell (57), outpost (58), cook's homestead (59) | built, [pull request 99](https://github.com/Gemberkoekje/Skyseed/pull/99) |
 | open | Substation (53), ruined chapel (54), magitech workshop, distillery, freight depot and essence farm (55) | decision D1 keeps them as they are; ask first |
 
 **Scope: one large overhaul now, bigger things later**

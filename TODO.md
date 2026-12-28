@@ -62,7 +62,7 @@ Since 0.231.0, on 28 December 2026:
 - What the island check showed in the rebuilt buildings is repaired: Biomes We've Gone villages have their shops, trees stay out of
   buildings, and you can walk up to the Citadel ([#92](https://github.com/Gemberkoekje/Skyseed/pull/92)).
 - Buildings: batches 2 to 17 ([#74](https://github.com/Gemberkoekje/Skyseed/pull/74) to [#87](https://github.com/Gemberkoekje/Skyseed/pull/87),
-  [#94](https://github.com/Gemberkoekje/Skyseed/pull/94) to [#97](https://github.com/Gemberkoekje/Skyseed/pull/97), and TODOLINK).
+  [#94](https://github.com/Gemberkoekje/Skyseed/pull/94) to [#97](https://github.com/Gemberkoekje/Skyseed/pull/97), and [#99](https://github.com/Gemberkoekje/Skyseed/pull/99)).
 - Sugar cane no longer grows where it would pop off ([#78](https://github.com/Gemberkoekje/Skyseed/pull/78)).
 - Both modpacks are uploaded to CurseForge with Skyseed 0.231.0, and are now released from the repo ([#85](https://github.com/Gemberkoekje/Skyseed/pull/85), [#89](https://github.com/Gemberkoekje/Skyseed/pull/89)).
 - Impossible quests in Grow Your Own World are fixed ([#71](https://github.com/Gemberkoekje/Skyseed/pull/71)).
