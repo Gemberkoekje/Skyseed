@@ -25,7 +25,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
 | 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
 | 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
-| 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, pull request pending |
+| 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
