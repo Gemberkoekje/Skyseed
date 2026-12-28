@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -33,8 +34,8 @@ import java.util.Map;
  * <p><b>Verified Create ids (create 6.0.10).</b> Propertyless full cubes ({@code andesite_casing}, {@code brass_casing},
  * {@code copper_casing}, {@code millstone}) map to a {@code STONE} analog; the six-way {@code facing} of
  * {@code water_wheel} / {@code mechanical_drill} to {@code END_ROD}; the horizontal {@code facing} of
- * {@code mechanical_press} to {@code CARVED_PUMPKIN}; the {@code axis} of {@code shaft} / {@code cogwheel} to a log. A
- * subset of properties is fine — the drill omits {@code waterlogged}, which defaults to false on load.
+ * {@code mechanical_press} to {@code CARVED_PUMPKIN}; the {@code axis} of {@code shaft} / {@code cogwheel} to a log; the
+ * six-way {@code facing} of {@code white_sail} / {@code sail_frame} to {@code END_ROD}. A subset of properties is fine — the drill omits {@code waterlogged}, which defaults to false on load.
  */
 public final class CreateRuinsTemplates {
     private CreateRuinsTemplates() {}
@@ -50,87 +51,146 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Broken Windmill</b> (B13) — a grain mill fallen still, <em>not a box</em>: a stone-brick mill house whose
-     * open front face carries a great four-armed sail (radiating {@code create:shaft} spokes hung with wool cloth), one
-     * arm snapped short so the silhouette reads asymmetric and ruined. A {@code create:millstone} + an
-     * {@code andesite_casing} machine sit at the base linked by a {@code cogwheel}, moss and cobwebs creep over it, and a
-     * kinetic-scrap chest waits inside. Fits the grass themes (Meadow / Hamlet); the theme's {@code mobs} pack (a zombie)
-     * haunts it.
+     * The <b>Broken Windmill</b> (B13) — a tower mill fallen still, <em>not a box</em>: an eight-sided stone stump, wide at
+     * the foot and tapering to a narrower tower, under a wooden cap that hangs out over it. Four arms of fence stand in one
+     * plane before the door, hung with Create's own sails; one has broken off and lies in the grass. A corner of the tower
+     * and its cap has fallen in, and ivy climbs the back. Below are hay, a machine with its cogwheel and a ladder; above, on
+     * the grinding floor, the millstone under its shaft and the chest of kinetic scrap. Fits the grass themes (Meadow /
+     * Hamlet); the theme's {@code mobs} pack (a zombie) haunts it. Laid out round its anchor at (0, 0), its front to −Z.
      */
     private static Built windmill() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 4, zMax = 4;
+        millTower(m);
+        millCap(m);
+        millCollapse(m);
+        millSails(m, mods);
 
-        // A 5×5 stone-brick apron, weathered (mossy/cracked mix), with a little rubble spilling onto it.
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), weatheredBrick(x, z));
-            }
-        }
-        // The mill house: a 3-wide × 2-deep tower at the back (z 3..4), stone-brick walls two-and-a-bit courses tall,
-        // andesite-casing corner posts, and a broken-open top course (ruin).
-        for (int x = 1; x <= 3; x++) {
-            for (int z = 3; z <= 4; z++) {
-                final boolean corner = (x == 1 || x == 3) && z == 4;
-                for (int y = 1; y <= 3; y++) {
-                    if (corner) {
-                        set(m, mods, new BlockPos(x, y, z), cube(), CREATE + "andesite_casing");
-                    } else if (x == 2 && z == 3) {
-                        continue; // the open front doorway of the mill house
-                    } else {
-                        m.put(new BlockPos(x, y, z), weatheredBrick(x + y, z));
+        // The ground floor: a post with the ladder, hay, and a machine with its cogwheel. The middle stays free.
+        final BlockState web = Blocks.COBWEB.defaultBlockState();
+        fill(m, -1, -1, 1, 3, 2, 2, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
+        fill(m, -1, -1, 1, 4, 1, 1, Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), 0, 1, 2, 1, 1, 2);
+        set(m, mods, new BlockPos(2, 1, 1), cube(), CREATE + "andesite_casing");
+        set(m, mods, new BlockPos(2, 2, 1), shaft(Direction.Axis.Y), CREATE + "cogwheel");
+        put(m, hangingLantern(), 0, 3, 0);
+        put(m, web, 1, 2, 2, -2, 3, -1);
+
+        // The grinding floor: the millstone under the shaft that comes down from the axle, and the chest of scrap.
+        set(m, mods, new BlockPos(0, 5, 0), cube(), CREATE + "millstone");
+        set(m, mods, new BlockPos(0, 6, 0), shaft(Direction.Axis.Y), CREATE + "shaft");
+        set(m, mods, new BlockPos(0, 7, 0), cube(), CREATE + "andesite_casing");
+        final BlockPos chest = new BlockPos(1, 5, 1);
+        m.put(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        bes.put(chest, StructureParts.lootChest(SCRAP));
+        put(m, web, -1, 7, -1, 1, 8, -1);
+
+        linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:stone_bricks");
+        return shifted(built(m, bes, mods), 4, 4);
+    }
+
+    /** Whether {@code (x, z)} is in the wall of the eight-sided tower that is {@code r} blocks from its middle to a flat side. */
+    private static boolean onEightSides(int x, int z, int r) {
+        final int ax = Math.abs(x);
+        final int az = Math.abs(z);
+        return Math.max(ax, az) == r && ax + az <= r + 1 || ax < r && az < r && ax + az == r + 1;
+    }
+
+    /** The stump: a foot three courses high, a slope of stairs on it, and the narrower tower with the grinding floor. */
+    private static void millTower(Map<BlockPos, BlockState> m) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                if (Math.abs(x) + Math.abs(z) <= 4) {
+                    m.put(new BlockPos(x, 0, z), scatter(x, 0, z, 4) == 0 ? Blocks.ANDESITE.defaultBlockState() : millBrick(x, 0, z));
+                }
+                if (onEightSides(x, z, 3)) {
+                    for (int y = 1; y <= 3; y++) {
+                        m.put(new BlockPos(x, y, z), millBrick(x, y, z));
+                    }
+                    final Direction in = z == -3 ? Direction.SOUTH : z == 3 ? Direction.NORTH : x == -3 ? Direction.EAST : Direction.WEST;
+                    m.put(new BlockPos(x, 4, z), Math.max(Math.abs(x), Math.abs(z)) == 3
+                            ? stair(Blocks.STONE_BRICK_STAIRS, in, Half.BOTTOM) : Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                }
+                if (onEightSides(x, z, 2)) {
+                    for (int y = 4; y <= 8; y++) {
+                        m.put(new BlockPos(x, y, z), millBrick(x, y, z));
                     }
                 }
             }
         }
-        m.remove(new BlockPos(1, 3, 3)); // caved-in front-top corners of the mill house
-        m.remove(new BlockPos(3, 3, 4));
+        fill(m, -1, 1, 4, 4, -1, 1, Blocks.SPRUCE_PLANKS.defaultBlockState());
+        clear(m, 0, 1, -3, 0, 2, -3); // the doorway
+        put(m, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), 0, 3, -3);
+        put(m, Blocks.SPRUCE_FENCE.defaultBlockState(), -3, 2, 0, 3, 2, 0, -2, 6, 0, 2, 6, 0); // the windows
+    }
 
-        // The machinery at the mill floor: a millstone + an andesite-casing machine, linked by a horizontal cogwheel.
-        set(m, mods, new BlockPos(1, 1, 4), cube(), CREATE + "millstone");
-        set(m, mods, new BlockPos(2, 1, 4), shaft(Direction.Axis.X), CREATE + "cogwheel");
-        set(m, mods, new BlockPos(3, 1, 4), cube(), CREATE + "andesite_casing");
-        m.put(new BlockPos(2, 1, 3), Blocks.COBWEB.defaultBlockState());
+    /** The cap: a wall plate on the tower, boards over the loft, and three courses of stairs. */
+    private static void millCap(Map<BlockPos, BlockState> m) {
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (onEightSides(x, z, 2)) {
+                    m.put(new BlockPos(x, 9, z), along(Blocks.STRIPPED_SPRUCE_LOG, Math.abs(x) == 2 ? Direction.Axis.Z : Direction.Axis.X));
+                }
+            }
+        }
+        fill(m, -1, 1, 10, 10, -1, 1, Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        clear(m, 0, 10, 0);
+        hipRoofCourse(m, Blocks.DARK_OAK_STAIRS, -3, 3, 9, Half.BOTTOM);
+        hipRoofCourse(m, Blocks.DARK_OAK_STAIRS, -2, 2, 10, Half.BOTTOM);
+        hipRoofCourse(m, Blocks.DARK_OAK_STAIRS, -1, 1, 11, Half.BOTTOM);
+        put(m, Blocks.DARK_OAK_PLANKS.defaultBlockState(), 0, 11, 0);
+        put(m, Blocks.DARK_OAK_SLAB.defaultBlockState(), 0, 12, 0);
+    }
 
-        // The kinetic-scrap chest tucked in the mill house, facing out the doorway; the wall above it is caved open so
-        // the loot stays reachable (an opaque block on top would jam the chest) and the ruin reads harder.
-        m.put(new BlockPos(3, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(3, 1, 3), StructureParts.lootChest(SCRAP));
-        m.remove(new BlockPos(3, 2, 3));
-        m.remove(new BlockPos(3, 3, 3));
+    /** What fell in: one corner of the tower and its cap, with the stones at the foot of the wall; and ivy on the back. */
+    private static void millCollapse(Map<BlockPos, BlockState> m) {
+        clear(m, 3, 9, 3, 2, 9, 3, 1, 9, 3, 3, 9, 2, 3, 9, 1, 3, 9, 0, 2, 9, 1, 1, 9, 2,
+                2, 10, 2, 1, 10, 2, 2, 10, 1, 2, 10, 0, 1, 10, 1, 1, 11, 1, 2, 8, 1, 1, 8, 2, 2, 7, 1, 1, 7, 2);
+        final BlockState slab = Blocks.STONE_BRICK_SLAB.defaultBlockState();
+        put(m, slab, 2, 8, 0, 4, 1, 2, 2, 1, 3, 3, 2, 2);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 1, 6, 2);
+        put(m, Blocks.COBBLESTONE.defaultBlockState(), 3, 1, 3);
+        put(m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 3, 1, 2);
+        put(m, vine(Direction.NORTH), -1, 8, 3, -1, 7, 3, -1, 6, 3, -1, 5, 3, 0, 8, 3, 0, 7, 3, -1, 3, 4, -1, 2, 4);
+    }
 
-        // The great sail on the mill's front face: a hub of andesite casing at (2,3,2), four shaft arms radiating in the
-        // X–Y plane hung with white-wool cloth. The +Y arm is snapped short (one wool, no tip) — the ruin that breaks
-        // the box. Arms sit one block proud of the house (z=2), clear of the walls.
-        set(m, mods, new BlockPos(2, 3, 2), cube(), CREATE + "andesite_casing"); // sail hub
-        // down arm
-        set(m, mods, new BlockPos(2, 2, 2), shaft(Direction.Axis.Y), CREATE + "shaft");
-        set(m, mods, new BlockPos(2, 1, 2), shaft(Direction.Axis.Y), CREATE + "shaft");
-        m.put(new BlockPos(1, 1, 2), Blocks.WHITE_WOOL.defaultBlockState());
-        m.put(new BlockPos(3, 1, 2), Blocks.WHITE_WOOL.defaultBlockState());
-        // up arm — SNAPPED short (ruin): a single shaft, cloth torn away
-        set(m, mods, new BlockPos(2, 4, 2), shaft(Direction.Axis.Y), CREATE + "shaft");
-        // west arm
-        set(m, mods, new BlockPos(1, 3, 2), shaft(Direction.Axis.X), CREATE + "shaft");
-        set(m, mods, new BlockPos(0, 3, 2), shaft(Direction.Axis.X), CREATE + "shaft");
-        m.put(new BlockPos(0, 4, 2), Blocks.WHITE_WOOL.defaultBlockState());
-        m.put(new BlockPos(0, 2, 2), Blocks.WHITE_WOOL.defaultBlockState());
-        // east arm
-        set(m, mods, new BlockPos(3, 3, 2), shaft(Direction.Axis.X), CREATE + "shaft");
-        set(m, mods, new BlockPos(4, 3, 2), shaft(Direction.Axis.X), CREATE + "shaft");
-        m.put(new BlockPos(4, 4, 2), Blocks.WHITE_WOOL.defaultBlockState());
-        m.put(new BlockPos(4, 2, 2), Blocks.WHITE_WOOL.defaultBlockState());
+    /** The axle through the wall, and the arms in one plane, each with its cloth on the same side; the eastern one broke off. */
+    private static void millSails(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState arm = Blocks.SPRUCE_FENCE.defaultBlockState();
+        final int hub = 7;
+        final int front = -4;
+        clear(m, 0, 8, -3);
+        set(m, mods, new BlockPos(0, hub, -1), shaft(Direction.Axis.Z), CREATE + "shaft");
+        set(m, mods, new BlockPos(0, hub, -2), cube(), CREATE + "andesite_casing");
+        set(m, mods, new BlockPos(0, hub, -3), shaft(Direction.Axis.Z), CREATE + "shaft");
+        set(m, mods, new BlockPos(0, hub, front), cube(), CREATE + "andesite_casing");
+        for (int k = 1; k <= 4; k++) {
+            put(m, arm, 0, hub + k, front, -k, hub, front, 0, hub - k, front);
+            if (k > 1) { // two of the cloths have torn off their frame
+                sail(m, mods, -1, hub + k, front, Direction.NORTH, k == 2);
+                sail(m, mods, -k, hub - 1, front, Direction.NORTH, false);
+                sail(m, mods, 1, hub - k, front, Direction.NORTH, k == 4);
+            }
+        }
+        put(m, arm, 1, hub, front, 2, hub, front, 3, 1, -3, 4, 1, -3);
+        sail(m, mods, 3, 1, front, Direction.UP, false);
+        sail(m, mods, 2, 1, front, Direction.UP, true);
+    }
 
-        // Yard clutter: a rubble heap + a dead bush breaking the apron edge.
-        m.put(new BlockPos(0, 1, 0), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(1, 1, 0), Blocks.ANDESITE.defaultBlockState());
-        m.put(new BlockPos(0, 2, 0), Blocks.COBBLESTONE_SLAB.defaultBlockState());
-        m.put(new BlockPos(4, 1, 0), Blocks.DEAD_BUSH.defaultBlockState());
+    /** One of Create's sails, or the bare frame; its cloth is toward {@code facing}. */
+    private static void sail(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, int x, int y, int z, Direction facing, boolean torn) {
+        set(m, mods, new BlockPos(x, y, z), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, facing),
+                CREATE + (torn ? "sail_frame" : "white_sail"));
+    }
 
-        StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:stone_bricks");
-        return built(m, bes, mods);
+    private static BlockState millBrick(int x, int y, int z) {
+        return switch (scatter(x, y, z, 5)) {
+            case 1 -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            case 3 -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+            default -> Blocks.STONE_BRICKS.defaultBlockState();
+        };
     }
 
     /**

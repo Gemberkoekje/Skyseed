@@ -187,6 +187,7 @@ public final class Jigsaw {
     /**
      * The boxes of all pieces {@link #placeCapped} would build with these arguments, without building anything. Doesn't
      * depend on what is in the world. The cap isn't applied: a filler goes in the place of a shop and takes no more ground.
+     * It can be taller, see {@link #tallest}.
      */
     public static List<BoundingBox> pieceBoxes(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
                                                int depth, BlockPos origin) {
@@ -195,6 +196,14 @@ public final class Jigsaw {
             recentreOnOrigin(pieces, origin);
         }
         return pieces.stream().map(StructurePiece::getBoundingBox).toList();
+    }
+
+    /** How many blocks high the tallest element of {@code pool} is; 0 for an empty pool. */
+    public static int tallest(ServerLevel level, Holder<StructureTemplatePool> pool) {
+        return pool.value().getShuffledTemplates(RandomSource.create(0L)).stream()
+                .filter(element -> !(element instanceof EmptyPoolElement))
+                .mapToInt(element -> element.getBoundingBox(level.getStructureManager(), BlockPos.ZERO, Rotation.NONE).getYSpan())
+                .max().orElse(0);
     }
 
     /** Work out the pieces of a structure and where they go, before the cap and before anything is built. */

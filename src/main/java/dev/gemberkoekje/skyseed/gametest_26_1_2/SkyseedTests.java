@@ -1541,15 +1541,25 @@ public final class SkyseedTests {
     }
 
     static void villageCenterpieceLandsOnSquareCentre(GameTestHelper helper) {
-        // The anvil capstone (GenerationJob) is stamped at the jigsaw origin, which must be the start square's centre
-        // tile — its lantern. Assemble just the start square and confirm the lantern sits exactly at origin: the spot
-        // the capstone replaces. Guards against the jigsaw seating shifting and the capstone landing off-centre/floating.
+        // The capstone (the village center's anvil) goes by the jigsaw origin, which must be the start square's centre tile.
+        // The square's lamp post stands there, so the anvil goes on the step beside it, on the square's floor: it is a
+        // falling block. Without a post the centre itself is free.
         final ServerLevel level = helper.getLevel();
-        final BlockPos origin = helper.absolutePos(new BlockPos(24, 3, 24));
+        final BlockPos centre = new BlockPos(24, 3, 24);
+        final BlockPos origin = helper.absolutePos(centre);
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("trade_post/start"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        helper.assertTrue(helper.getBlockState(new BlockPos(24, 3, 24)).is(Blocks.LANTERN),
-                "the start square's centre tile must land at origin (where the centerpiece capstone is stamped)");
+        helper.assertTrue(helper.getBlockState(centre).is(Blocks.STONE_BRICKS) && helper.getBlockState(centre.above()).is(Blocks.OAK_FENCE),
+                "the start square's lamp post must stand at origin (got " + helper.getBlockState(centre) + ")");
+        final BlockPos capstone = GenerationJob.centerpieceSpot(level, origin);
+        helper.assertTrue(level.getBlockState(capstone).is(Blocks.STONE_BRICK_SLAB), "the capstone must take a cell of the step beside the post (got "
+                + level.getBlockState(capstone) + ")");
+        helper.assertTrue(!level.getBlockState(capstone.below()).isAir() && level.getBlockState(capstone.above()).isAir(),
+                "the capstone needs the floor under it and room above it");
+        for (int y = 0; y <= 6; y++) {
+            helper.setBlock(centre.above(y), Blocks.AIR);
+        }
+        helper.assertTrue(GenerationJob.centerpieceSpot(level, origin).equals(origin), "with nothing in the middle the capstone goes there");
         helper.succeed();
     }
 
@@ -3873,27 +3883,32 @@ public final class SkyseedTests {
 
     static void fossilDigAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 1 — the Fossil Dig: assemble its pool and confirm the site landed (bone fossil,
-        // brushable suspicious sand, the scaffold dig-frame, the tools chest). Loads dev-generated .nbt.
+        // brushable suspicious sand, the scaffold dig-frame, the tools chest), and that the badlands' one is the same site in
+        // red sand. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
-        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("fossil_dig/dig"));
-        Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        boolean bone = false, dig = false, scaffold = false, chest = false;
-        for (int x = 0; x < 48; x++) {
-            for (int z = 0; z < 48; z++) {
-                for (int y = 1; y <= 12; y++) {
-                    final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
-                    if (s.is(Blocks.BONE_BLOCK)) bone = true;
-                    else if (s.is(Blocks.SUSPICIOUS_SAND) || s.is(Blocks.SUSPICIOUS_GRAVEL)) dig = true;
-                    else if (s.is(Blocks.SCAFFOLDING)) scaffold = true;
-                    else if (s.is(Blocks.CHEST)) chest = true;
+        for (final boolean red : new boolean[]{false, true}) {
+            final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod(red ? "fossil_dig/dig_red" : "fossil_dig/dig"));
+            Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
+            boolean bone = false, dig = false, scaffold = false, chest = false, wrongSand = false;
+            for (int x = 0; x < 48; x++) {
+                for (int z = 0; z < 48; z++) {
+                    for (int y = 1; y <= 12; y++) {
+                        final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
+                        if (s.is(Blocks.BONE_BLOCK)) bone = true;
+                        else if (s.is(Blocks.SUSPICIOUS_SAND) || s.is(Blocks.SUSPICIOUS_GRAVEL)) dig = true;
+                        else if (s.is(Blocks.SCAFFOLDING)) scaffold = true;
+                        else if (s.is(Blocks.CHEST)) chest = true;
+                        else if (s.is(red ? Blocks.SAND : Blocks.RED_SAND) || s.is(red ? Blocks.SANDSTONE : Blocks.RED_SANDSTONE)) wrongSand = true;
+                    }
                 }
             }
+            helper.assertTrue(bone, "fossil dig must have its bone-block skeleton");
+            helper.assertTrue(dig, "fossil dig must have brushable archaeology blocks");
+            helper.assertTrue(scaffold, "fossil dig must have its scaffold dig-frame (not a plain box)");
+            helper.assertTrue(chest, "fossil dig must place its tools chest");
+            helper.assertTrue(!wrongSand, "the dig must be in the sand of its own land");
         }
-        helper.assertTrue(bone, "fossil dig must have its bone-block skeleton");
-        helper.assertTrue(dig, "fossil dig must have brushable archaeology blocks");
-        helper.assertTrue(scaffold, "fossil dig must have its scaffold dig-frame (not a plain box)");
-        helper.assertTrue(chest, "fossil dig must place its tools chest");
         helper.succeed();
     }
 
@@ -4082,25 +4097,28 @@ public final class SkyseedTests {
     static void windmillAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 2 — the Create Broken Windmill. Assemble on the vanilla gametest classpath (no
         // Create): the create: machinery (casing/shaft/cogwheel) resolves to AIR, so we assert the VANILLA shell — the
-        // stone-brick mill house, the white-wool sail cloth (the anti-box silhouette), the scrap chest, a cobweb.
+        // stone-brick tower, its cap, the fence arms of the sails (the anti-box silhouette), the scrap chest, a cobweb.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("windmill/mill"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        boolean brick = false, sail = false, chest = false, web = false;
+        boolean brick = false, cap = false, chest = false, web = false;
+        int arms = 0;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
-                for (int y = 1; y <= 12; y++) {
+                for (int y = 1; y <= 16; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.STONE_BRICKS) || s.is(Blocks.MOSSY_STONE_BRICKS) || s.is(Blocks.CRACKED_STONE_BRICKS)) brick = true;
-                    else if (s.is(Blocks.WHITE_WOOL)) sail = true;
+                    else if (s.is(Blocks.DARK_OAK_STAIRS)) cap = true;
+                    else if (s.is(Blocks.SPRUCE_FENCE)) arms++;
                     else if (s.is(Blocks.CHEST)) chest = true;
                     else if (s.is(Blocks.COBWEB)) web = true;
                 }
             }
         }
-        helper.assertTrue(brick, "windmill must have its stone-brick mill house");
-        helper.assertTrue(sail, "windmill must have its white-wool sail cloth (not a plain box)");
+        helper.assertTrue(brick, "windmill must have its stone-brick tower");
+        helper.assertTrue(cap, "windmill must have its wooden cap");
+        helper.assertTrue(arms >= 16, "windmill must have the arms of its sails (not a plain box; got " + arms + " fences)");
         helper.assertTrue(chest, "windmill must place its scrap chest");
         helper.assertTrue(web, "windmill must be cobwebbed (derelict)");
         helper.succeed();
@@ -4956,21 +4974,24 @@ public final class SkyseedTests {
             "woodland_mansion/core_square", "woodland_mansion/core_long", "woodland_mansion/core_wide",
             "woodland_mansion/wing_library", "woodland_mansion/wing_prison", "woodland_mansion/wing_storeroom",
             "piglin_trading_post/trading_post",
-            "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard");
+            "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard",
+            "fossil_dig/dig", "windmill/mill");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
      *  above it clear. Template placement does no updates of its own, so nothing else would show these.
      *
-     *  <p>The village shops and forges come along in every skin. Each needs one bed and exactly one work block: goods that
-     *  double as another trade's (a barrel, a composter) would hand its villager the wrong job. The great hall has neither. */
+     *  <p>The village's buildings come along in every skin. A shop and a forge need one bed and exactly one work block: goods
+     *  that double as another trade's (a barrel, a composter) would hand its villager the wrong job. A home has only beds; the
+     *  great hall, the square, the hamlet's green, the garden and the seat at a street's end have neither. */
     static void rebuiltBuildingsHoldTogether(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var wrong = new java.util.ArrayList<String>();
         final var names = new java.util.ArrayList<>(REBUILT_BUILDINGS);
         level.getStructureManager().listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
-                && t.getPath().matches("(trade_post|village)[a-z_]*/(shop_[a-z]+|forge|great_hall)")).map(t -> t.getPath()).sorted().forEach(names::add);
-        helper.assertTrue(names.size() == REBUILT_BUILDINGS.size() + 134, "expected 12 shops and a forge in 10 skins and 4 great halls (got " + (names.size() - REBUILT_BUILDINGS.size()) + ")");
+                && t.getPath().matches("(trade_post|village)[a-z_]*/(shop_[a-z]+|forge|great_hall|house_[a-z]+|square(_dense)?|hamlet_hub|garden|terminator)")).map(t -> t.getPath()).sorted().forEach(names::add);
+        helper.assertTrue(names.size() == REBUILT_BUILDINGS.size() + 208, "expected 12 shops, a forge and 5 open places in 10 skins, 4 great halls and 4 homes in 6 skins (got "
+                + (names.size() - REBUILT_BUILDINGS.size()) + ")");
         for (final String name : names) {
             // Without Biomes We've Gone its blocks load as air, so what hangs on them hangs on nothing.
             final boolean partial = name.startsWith("village_") && !ModList.get().isLoaded("biomeswevegone");
@@ -4984,7 +5005,8 @@ public final class SkyseedTests {
                 continue;
             }
             final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
-            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, 0, size.getZ() - 1))) {
+            final int ground = name.equals("fossil_dig/dig") ? 2 : 0; // a pit: its template starts below the surface
+            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, ground, size.getZ() - 1))) {
                 level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); // the island's pad
             }
             template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -5014,8 +5036,9 @@ public final class SkyseedTests {
                     }
                 }
             }
-            final int villagers = name.endsWith("/great_hall") ? 0 : 1;
-            if (name.matches("(trade_post|village).*") && (workBlocks != villagers || beds != villagers)) {
+            final boolean trade = name.matches(".*/(shop_[a-z]+|forge)");
+            final int sleepers = name.endsWith("/house_long") ? 2 : trade || name.contains("/house_") ? 1 : 0;
+            if (name.matches("(trade_post|village).*") && (workBlocks != (trade ? 1 : 0) || beds != sleepers)) {
                 wrong.add(name + " has " + workBlocks + " work blocks and " + beds + " beds");
             }
             for (final BlockPos p : cells) {
@@ -5056,7 +5079,8 @@ public final class SkyseedTests {
         final var names = new java.util.ArrayList<>(REBUILT_BUILDINGS);
         names.removeIf(name -> name.matches("(dungeon|dungeon_complex|mineshaft|mineshaft_mesa|trial_chamber|desert_temple)/.*"));
         level.getStructureManager().listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
-                && t.getPath().matches("trade_post[a-z_]*/(shop_[a-z]+|forge|great_hall)")).map(t -> t.getPath()).sorted().forEach(names::add);
+                && t.getPath().matches(ModList.get().isLoaded("biomeswevegone")
+                        ? "(trade_post|village)[a-z_]*/(shop_[a-z]+|forge|great_hall|house_[a-z]+)" : "trade_post[a-z_]*/(shop_[a-z]+|forge|great_hall)")).map(t -> t.getPath()).sorted().forEach(names::add);
         final var wrong = new java.util.ArrayList<String>();
         for (final String name : names) {
             final StructureTemplate piece = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
@@ -5446,7 +5470,8 @@ public final class SkyseedTests {
      *  into the wizard's hut, through the mouth of the jungle temple to its chests, round the ruined portal, through
      *  both gates of the citadel, up the mansion's stairs to its chests and into its wings, to the chests of the trading post
      *  and of every bastion, over the bridge, up to the housing's upper floor, through the courtyard, and past the hearth of
-     *  the village forge and through the great hall. */
+     *  the village forge and through the great hall, into the village homes, across the square and up to the garden's bench,
+     *  down into the fossil's pit and to the chest on its edge, and into the windmill. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5488,6 +5513,16 @@ public final class SkyseedTests {
                 new Way("wizard_hut/hut", 0, 3, 1, -1, 3, 1, 3),
                 new Way("jungle_temple/temple", 0, 5, 1, -1, 4, 1, 6),
                 new Way("ruined_portal/portal", 0, 3, 1, -1, 3, 1, 7),
+                new Way("village_forgotten/house_cottage", 0, 3, 1, -1, 4, 1, 3),
+                new Way("village_forgotten/house_porch", 0, 3, 1, -1, 4, 1, 3),
+                new Way("village_forgotten/house_tower", 0, 3, 1, -1, 2, 1, 2),
+                new Way("village_forgotten/house_long", 0, 3, 1, -1, 5, 1, 2),
+                new Way("trade_post/square", 0, 3, 1, -1, 3, 1, 6),
+                new Way("trade_post/square", 0, -1, 1, 3, 6, 1, 3),
+                new Way("trade_post/garden", 0, 3, 1, -1, 3, 1, 4),
+                new Way("fossil_dig/dig", 2, 0, 3, 10, 6, 1, 6),
+                new Way("fossil_dig/dig", 2, 0, 3, 10, 8, 3, 1),
+                new Way("windmill/mill", 0, 4, 1, -1, 3, 1, 4),
                 new Way("citadel/keep", 5, 10, 6, -1, 9, 6, 10),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 2, 6, 3),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 8, 6, 3),

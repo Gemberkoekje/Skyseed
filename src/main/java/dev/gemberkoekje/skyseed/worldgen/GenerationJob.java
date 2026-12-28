@@ -760,22 +760,20 @@ public final class GenerationJob {
             // Link up any fences / panes / walls (incl. the bridge railings just placed) in their default state.
             linkConnections(level, js.origin(), area);
             spawnVillagersAtBeds(js.origin(), area);
-            // A capstone block at the very centre, if the theme set one. The start square's centre tile — its lantern —
-            // sits exactly at the origin (the jigsaw seats the floor at origin.y - 1, so the block one above the floor
-            // lands at origin), and the anvil replaces it, resting on that floor block so a falling block won't drop.
+            // A capstone block at the centre, if the theme set one (see centerpieceSpot).
             final var centerpiece = js.centerpiece().filter(Lookup::hasBlock);
-            final boolean hasCenterpiece = centerpiece.isPresent();
-            centerpiece.ifPresent(cp -> level.setBlock(js.origin(), Lookup.blockState(cp), 3));
-            // Guard golems spawn at the centre — unless a centerpiece holds it, in which case post them a couple of
-            // blocks aside (the start square is 7 wide) so they stand on the floor beside the capstone, not on it.
+            centerpiece.ifPresent(cp -> level.setBlock(centerpieceSpot(level, js.origin()), Lookup.blockState(cp), 3));
+            // Guard golems spawn at the centre — unless something holds it (a village square has its lamp there), in which
+            // case post them a couple of blocks aside (the start square is 7 wide) so they stand on the floor beside it.
+            final boolean centreTaken = centerpiece.isPresent() || golemSpot(js.origin()).isEmpty();
             final BlockPos[] guardSpots = {
                     js.origin().offset(2, 0, 0), js.origin().offset(-2, 0, 0),
                     js.origin().offset(0, 0, 2), js.origin().offset(0, 0, -2)};
             for (int i = 0; i < js.ironGolems(); i++) {
                 final IronGolem golem = Entities.create(EntityType.IRON_GOLEM, level);
                 if (golem != null) {
-                    final BlockPos base = hasCenterpiece ? guardSpots[i % guardSpots.length] : js.origin();
-                    final BlockPos spot = golemSpot(base);
+                    final BlockPos base = centreTaken ? guardSpots[i % guardSpots.length] : js.origin();
+                    final BlockPos spot = golemSpot(base).orElse(base.above());
                     Entities.place(golem, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.0F, 0.0F);
                     golem.setPersistenceRequired();
                     level.addFreshEntity(golem);
@@ -882,20 +880,29 @@ public final class GenerationJob {
     }
 
     /**
+     * Where the capstone of a structure at {@code origin} goes: the centre itself, on the floor there (the jigsaw seats the
+     * floor one below {@code origin}, so a falling block won't drop). A lamp post stands in the middle of a village square,
+     * so there it goes on the step beside the post.
+     */
+    public static BlockPos centerpieceSpot(ServerLevel level, BlockPos origin) {
+        return level.getBlockState(origin.above()).isAir() ? origin : origin.offset(1, 0, 1);
+    }
+
+    /**
      * Feet position for a structure's iron golem. The structure floor sits a block below the jigsaw origin, so
      * the golem stands at the origin itself; but it's ~2.7 tall, so spawning it on the floor of a tight pen (the
      * Outpost cage, a 3-tall box) jams its head into the ceiling and suffocates it. Find the lowest level at/above
      * the floor with three clear blocks, dropping the golem to the floor where there's room and only nudging up
-     * when the floor column is blocked.
+     * when the floor column is blocked. Empty when a post fills the whole column.
      */
-    private BlockPos golemSpot(BlockPos origin) {
+    private Optional<BlockPos> golemSpot(BlockPos origin) {
         for (int dy = 0; dy <= 4; dy++) {
             final BlockPos feet = origin.above(dy);
             if (clearForGolem(feet)) {
-                return feet;
+                return Optional.of(feet);
             }
         }
-        return origin.above(); // nothing clear nearby — fall back to the old one-up spawn
+        return Optional.empty();
     }
 
     /** True if {@code feet} and the two blocks above it have no collision (room for a ~2.7-tall iron golem). */

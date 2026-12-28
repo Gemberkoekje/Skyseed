@@ -465,62 +465,125 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Fossil Dig</b> (B12) — a half-excavated paleontology site, <em>not a box</em>: a sandy patch (with exposed
-     * sandstone bedrock) where a fossil skeleton lies part-unearthed — a broken spine with ribs arcing up and a skull —
-     * beside brushable suspicious sand/gravel (archaeology finds). A scaffold tower with a lantern, a short scaffold
-     * walkway, a mason's tools chest, a fallen support beam and dead bushes make the excavation clutter. All vanilla.
-     * Fits the arid themes (Desert / Badlands); the theme's {@code mobs} pack (a husk) lurks.
+     * The <b>Fossil Dig</b> (B12) — a half-excavated skeleton in a real pit, <em>not a box</em>: two steps lead down to a
+     * backbone that lies in the floor, with pairs of ribs standing up from it out of the sand, one of them snapped, and a
+     * long skull with dark eyes and teeth at the western end. Toward the tail everything is still in the ground. Two
+     * suspicious sands and a gravel in the floor wait for a brush. On the edge: a table of finds and a mason's chest under
+     * an awning, a scaffold with a lamp, the spoil heap and dead bushes. All vanilla. Fits the arid themes (Desert /
+     * Badlands, which reads it through {@code fossil_dig/dig_red} for its red sand); the theme's {@code mobs} pack (a husk)
+     * lurks.
+     *
+     * <p>Seated at {@code sink} 2: the ground's surface is y = 2, the lower step y = 1 and the pit's floor y = 0, and the air
+     * above the floor is part of the template. Laid out round its anchor at (0, 0), in the backbone.
      */
     private static Built fossilDig() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState boneX = Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
-        final BlockState boneZ = Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-        final int xMax = 6, zMax = 4;
+        digPit(m);
+        digRibs(m);
+        digSkull(m);
+        digFind(m, bes, 1, 1, Blocks.SUSPICIOUS_SAND, "minecraft:archaeology/desert_pyramid");
+        digFind(m, bes, -1, -2, Blocks.SUSPICIOUS_SAND, "minecraft:archaeology/desert_well");
+        digFind(m, bes, 1, -2, Blocks.SUSPICIOUS_GRAVEL, "minecraft:archaeology/desert_well");
 
-        // Sandy dig floor with a little exposed sandstone bedrock.
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), (x * 3 + z) % 5 == 0
-                        ? Blocks.SANDSTONE.defaultBlockState() : Blocks.SAND.defaultBlockState());
+        // The awning, with the chest and the table of finds.
+        put(m, Blocks.OAK_FENCE.defaultBlockState(), 1, 3, -5, 1, 4, -5, 3, 3, -5, 3, 4, -5, 3, 3, -4, 3, 4, -4);
+        fill(m, 1, 3, 5, 5, -5, -4, Blocks.WHITE_WOOL.defaultBlockState());
+        fill(m, 2, 2, 5, 5, -5, -4, Blocks.LIGHT_GRAY_WOOL.defaultBlockState());
+        final BlockPos chest = new BlockPos(2, 3, -5);
+        m.put(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        bes.put(chest, StructureParts.lootChest("minecraft:chests/village/village_mason"));
+        put(m, topSlab(Blocks.OAK_SLAB), 0, 3, -5, -1, 3, -5);
+        put(m, Blocks.DECORATED_POT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 0, 4, -5);
+        put(m, Blocks.LANTERN.defaultBlockState(), -1, 4, -5, -4, 6, -4);
+
+        // The scaffold beside the skull, the spoil heap on the other side, and what grows here.
+        put(m, Blocks.SCAFFOLDING.defaultBlockState().setValue(BlockStateProperties.STABILITY_DISTANCE, 0),
+                -4, 3, -4, -4, 4, -4, -4, 5, -4, -3, 3, -5);
+        put(m, Blocks.SAND.defaultBlockState(), 0, 3, 5, 1, 3, 5);
+        put(m, Blocks.SANDSTONE_SLAB.defaultBlockState(), 1, 4, 5, 2, 3, 5, -1, 3, 5);
+        put(m, Blocks.DEAD_BUSH.defaultBlockState(), -3, 3, 5, 5, 3, -3);
+
+        linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:bone_block[axis=x]");
+        return shifted(new Built(m, bes), 6, 5);
+    }
+
+    /** The pit, in two oval steps. Its floor is stone near the rim, where the island is thin and sand would fall out of it. */
+    private static void digPit(Map<BlockPos, BlockState> m) {
+        final BlockState air = Blocks.AIR.defaultBlockState();
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -4; z <= 4; z++) {
+                if (x * x + z * z > 36) {
+                    continue; // past the levelled ground
+                }
+                if (oval(x + 1, z, 4.6, 3.4)) {
+                    m.put(new BlockPos(x, 0, z), digFloor(x, 0, z));
+                    m.put(new BlockPos(x, 1, z), air);
+                    m.put(new BlockPos(x, 2, z), air);
+                } else if (oval(x + 0.8, z, 5.6, 4.5)) {
+                    m.put(new BlockPos(x, 1, z), digFloor(x, 1, z));
+                    m.put(new BlockPos(x, 2, z), air);
+                }
             }
         }
-        // The fossil: a broken spine (a gap at x=3 where the centre mob spawns), grounded rib pairs arcing up, a skull.
-        for (final int sx : new int[]{1, 2, 4, 5}) {
-            m.put(new BlockPos(sx, 1, 2), boneX);
-        }
-        for (final BlockPos rib : new BlockPos[]{
-                new BlockPos(2, 1, 1), new BlockPos(2, 2, 1), new BlockPos(2, 3, 1),
-                new BlockPos(2, 1, 3), new BlockPos(2, 2, 3), new BlockPos(2, 3, 3),
-                new BlockPos(4, 1, 1), new BlockPos(4, 2, 1), new BlockPos(4, 1, 3), new BlockPos(4, 2, 3)}) {
-            m.put(rib, boneZ);
-        }
-        m.put(new BlockPos(5, 2, 2), boneX); // skull, on the last vertebra
+    }
 
-        // Brushable finds (archaeology) sunk in the sand.
-        m.put(new BlockPos(1, 1, 1), Blocks.SUSPICIOUS_SAND.defaultBlockState());
-        bes.put(new BlockPos(1, 1, 1), StructureParts.suspicious("minecraft:archaeology/desert_pyramid"));
-        m.put(new BlockPos(3, 1, 3), Blocks.SUSPICIOUS_SAND.defaultBlockState());
-        bes.put(new BlockPos(3, 1, 3), StructureParts.suspicious("minecraft:archaeology/desert_well"));
-        m.put(new BlockPos(5, 1, 3), Blocks.SUSPICIOUS_GRAVEL.defaultBlockState());
-        bes.put(new BlockPos(5, 1, 3), StructureParts.suspicious("minecraft:archaeology/desert_well"));
+    private static boolean oval(double x, double z, double halfLength, double halfWidth) {
+        return x * x / (halfLength * halfLength) + z * z / (halfWidth * halfWidth) <= 1;
+    }
 
-        // The dig frame: a scaffold tower + lantern, a short scaffold walkway, a mason's chest, a fallen beam, dead bushes.
-        for (int y = 1; y <= 3; y++) {
-            m.put(new BlockPos(6, y, 0), Blocks.SCAFFOLDING.defaultBlockState());
+    private static BlockState digFloor(int x, int y, int z) {
+        final boolean middle = x * x + z * z <= 12;
+        return (middle && scatter(x, y, z, 3) != 0 ? Blocks.SAND : Blocks.SANDSTONE).defaultBlockState();
+    }
+
+    /** The backbone in the floor and three pairs of ribs, lower toward the tail, whose last pair just breaks the surface. */
+    private static void digRibs(Map<BlockPos, BlockState> m) {
+        final BlockState spine = along(Blocks.BONE_BLOCK, Direction.Axis.X);
+        final BlockState across = along(Blocks.BONE_BLOCK, Direction.Axis.Z);
+        final BlockState upright = along(Blocks.BONE_BLOCK, Direction.Axis.Y);
+        fill(m, -1, 3, 0, 0, 0, 0, spine);
+        for (final int side : new int[]{-1, 1}) {
+            for (final int[] rib : new int[][]{{0, 5}, {2, 6}, {4, 4}}) {
+                final int x = rib[0];
+                final int top = rib[1];
+                if (x < 4) {
+                    put(m, across, x, 0, side, x, 0, 2 * side);
+                    put(m, upright, x, 0, 3 * side);
+                }
+                for (int y = 1; y < top; y++) {
+                    put(m, upright, x, y, 3 * side);
+                }
+                put(m, across, x, top, 3 * side, x, top, 2 * side);
+            }
+            put(m, across, 6, 3, side);
         }
-        m.put(new BlockPos(6, 4, 0), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(5, 1, 0), Blocks.SCAFFOLDING.defaultBlockState());
-        m.put(new BlockPos(4, 1, 0), Blocks.SCAFFOLDING.defaultBlockState());
-        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST)); // back to the spine
-        bes.put(new BlockPos(0, 1, 2), StructureParts.lootChest("minecraft:chests/village/village_mason"));
-        m.put(new BlockPos(1, 1, 4), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        m.put(new BlockPos(2, 1, 4), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        m.put(new BlockPos(0, 1, 0), Blocks.DEAD_BUSH.defaultBlockState());
-        m.put(new BlockPos(6, 1, 4), Blocks.DEAD_BUSH.defaultBlockState());
+        // One rib has snapped; its end lies on the step.
+        clear(m, 2, 4, -3, 2, 5, -3, 2, 6, -3, 2, 6, -2);
+        put(m, spine, 1, 2, -4, 2, 2, -4);
+    }
 
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:sand");
-        return new Built(m, bes);
+    /** The skull, looking west: a cranium with dark eyes, a snout with its teeth, and the jaw on the pit's floor. */
+    private static void digSkull(Map<BlockPos, BlockState> m) {
+        final BlockState bone = along(Blocks.BONE_BLOCK, Direction.Axis.X);
+        final BlockState tooth = stair(Blocks.SMOOTH_QUARTZ_STAIRS, Direction.EAST, Half.TOP);
+        fill(m, -5, -3, 0, 0, -1, 1, bone);
+        fill(m, -4, -2, 2, 2, -1, 1, bone);
+        fill(m, -3, -2, 3, 4, -1, 1, bone);
+        put(m, bone, -4, 3, 0, -5, 2, 0);
+        for (final int side : new int[]{-1, 1}) {
+            put(m, Blocks.COAL_BLOCK.defaultBlockState(), -3, 3, side);
+            put(m, along(Blocks.BONE_BLOCK, Direction.Axis.Y), -2, 1, side);
+            put(m, tooth, -4, 1, side, -3, 1, side);
+        }
+        put(m, tooth, -5, 1, 0);
+    }
+
+    /** Something to brush out of the pit's floor. */
+    private static void digFind(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int x, int z, Block block, String loot) {
+        m.put(new BlockPos(x, 0, z), block.defaultBlockState());
+        bes.put(new BlockPos(x, 0, z), StructureParts.suspicious(loot));
     }
 
     /**

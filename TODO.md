@@ -7,7 +7,7 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 ## For Arie
 
-1. **Walk through the new buildings in the game** before 0.232.0. Batches 2 to 12 of
+1. **Walk through the new buildings in the game** before 0.232.0. Batches 2 to 13 of
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) have only been seen in pictures and tests. The stable, the abandoned cottage and
    the wizard tower (batch 1) are already in 0.231.0.
 2. **Join a 26.1.2 world with 0.231.0.** The login kick is fixed according to the tests. Skip this if you've already joined one.
@@ -15,8 +15,8 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 ## Before 0.232.0
 
-4. **Buildings:** decide how far to take it; the biggest improvements are done. Next in line are the Biomes We've Gone village
-   houses, the small village lots, the fossil dig and the windmill.
+4. **Buildings:** decide how far to take it; the biggest improvements are done. Next in line are the watermill, the ancient
+   city plaza, the frozen warren and the return portal.
 
 ## Releases
 

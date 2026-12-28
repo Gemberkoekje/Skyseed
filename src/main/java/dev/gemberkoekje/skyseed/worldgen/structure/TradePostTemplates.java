@@ -30,17 +30,20 @@ import java.util.Map;
  * for now, but generating a distinct set per biome — rather than recolouring one — is what lets the building
  * <em>details</em> (flat sandstone roofs, snow caps, …) diverge per biome later. {@link #PLAINS} is the
  * original oak/cobblestone set; {@link #DESERT} is the first variant (sand/sandstone). The shops themselves are built by
- * {@link VillageShop} and the forge and great hall by {@link VillageLandmarks}, shared with the Biomes We've Gone villages.
+ * {@link VillageShop}, the forge and great hall by {@link VillageLandmarks} and the open places by {@link VillageLots}, all
+ * shared with the Biomes We've Gone villages.
  */
 public final class TradePostTemplates {
     private TradePostTemplates() {}
 
     /** The pool namespace prefix + the material set a trade-post piece set is built from. {@code roof}/{@code ridge} are
      *  the shops' roof stairs and slab, in another material than the walls so the roof stands out; {@code chimney} is
-     *  theirs too. {@code banner} (a wall banner) and {@code carpet} are the village's colour, shown in the great hall. */
+     *  theirs too. {@code banner} (a wall banner) and {@code carpet} are the village's colour, shown in the great hall.
+     *  {@code lots} is what the open places are made of: the square, the hamlet's green, the garden and the street's end. */
     public record Palette(String pool, Block wall, Block post, Block stairs, Block slab, Block door,
                           Block foundation, Block glass, Block fence, Block fieldBorder, Block accent,
-                          Block roof, Block ridge, Block chimney, Block banner, Block carpet) {}
+                          Block roof, Block ridge, Block chimney, Block banner, Block carpet,
+                          VillageLots.Skin lots) {}
 
     // Materials mirror the vanilla village houses: a cobblestone foundation, plank walls with a contrasting
     // plaster/accent upper course (the plains white-terracotta look), STRIPPED-log corner posts, glass-PANE windows.
@@ -48,23 +51,23 @@ public final class TradePostTemplates {
             Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_DOOR, Blocks.COBBLESTONE, Blocks.GLASS_PANE,
             Blocks.OAK_FENCE, Blocks.DIRT, Blocks.WHITE_TERRACOTTA,
             Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.BRICKS,
-            Blocks.RED_WALL_BANNER, Blocks.RED_CARPET);
+            Blocks.RED_WALL_BANNER, Blocks.RED_CARPET, VillageLots.PLAINS);
     public static final Palette DESERT = new Palette("skyseed:trade_post_desert", Blocks.SMOOTH_SANDSTONE,
             Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB, Blocks.OAK_DOOR,
             Blocks.SANDSTONE, Blocks.GLASS_PANE, Blocks.OAK_FENCE, Blocks.SAND, Blocks.CUT_SANDSTONE,
             Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE,
-            Blocks.ORANGE_WALL_BANNER, Blocks.ORANGE_CARPET);
+            Blocks.ORANGE_WALL_BANNER, Blocks.ORANGE_CARPET, VillageLots.DESERT);
     public static final Palette SAVANNA = new Palette("skyseed:trade_post_savanna", Blocks.ACACIA_PLANKS,
             Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_DOOR,
             Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.ACACIA_FENCE, Blocks.DIRT, Blocks.ACACIA_PLANKS,
             Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.BRICKS,
-            Blocks.YELLOW_WALL_BANNER, Blocks.YELLOW_CARPET);
+            Blocks.YELLOW_WALL_BANNER, Blocks.YELLOW_CARPET, VillageLots.SAVANNA);
     /** Spruce set shared by the taiga and snowy overrides (they currently diverge only by island surface). */
     public static final Palette SPRUCE = new Palette("skyseed:trade_post_spruce", Blocks.SPRUCE_PLANKS,
             Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_DOOR,
             Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.SPRUCE_FENCE, Blocks.DIRT, Blocks.SPRUCE_PLANKS,
             Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.COBBLESTONE,
-            Blocks.BLUE_WALL_BANNER, Blocks.BLUE_CARPET);
+            Blocks.BLUE_WALL_BANNER, Blocks.BLUE_CARPET, VillageLots.SPRUCE);
 
     /** The materials {@link VillageShop} builds this palette's shops from. */
     private static VillageShop.Skin shopSkin(Palette p) {
@@ -97,17 +100,17 @@ public final class TradePostTemplates {
                 field(p, Blocks.POTATOES.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7)));
         writeIfAbsent(dir.resolve("carrot_field.nbt"),
                 field(p, Blocks.CARROTS.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7)));
-        writeIfAbsent(dir.resolve("garden.nbt"), garden(p));
+        writeIfAbsent(dir.resolve("garden.nbt"), VillageLots.garden(p.lots()));
         // More scenery plots for the surplus-lot fillers: a village well, an animal pen, a market stall.
         writeIfAbsent(dir.resolve("well.nbt"), well(p));
         writeIfAbsent(dir.resolve("animal_pen.nbt"), animalPen(p));
         writeIfAbsent(dir.resolve("market_stall.nbt"), marketStall(p));
-        // A tiny lamp-post plot, the lots' fallback: a lot too tight for a shop/field gets this instead of a bare gap.
-        writeIfAbsent(dir.resolve("terminator.nbt"), terminator(p));
+        // The smallest filler: a seat under a lamp at the end of a street.
+        writeIfAbsent(dir.resolve("terminator.nbt"), VillageLots.streetEnd(p.lots()));
         // A plank pier for lots that land over the void — used by the _void filler pool instead of a floating farm.
         writeIfAbsent(dir.resolve("pier.nbt"), pier(p));
         // A tiny hamlet green that reuses this set's shops — the Hamlet theme starts from it (see hamlet/start pool).
-        writeIfAbsent(dir.resolve("hamlet_hub.nbt"), hamletHub(p));
+        writeIfAbsent(dir.resolve("hamlet_hub.nbt"), VillageLots.hamletGreen(p.lots(), p.pool() + "/lots"));
     }
 
     /**
@@ -120,56 +123,11 @@ public final class TradePostTemplates {
      * make the 5-wide lots between them overlap. The large section's single, isolated lot draws the large_lots pool.
      */
     private static void writeStreetSkeleton(Path dir, Palette p, String streetsPool, String suffix) throws IOException {
-        writeIfAbsent(dir.resolve("square" + suffix + ".nbt"), square(p, streetsPool));
+        writeIfAbsent(dir.resolve("square" + suffix + ".nbt"), VillageLots.square(p.lots(), streetsPool));
         writeIfAbsent(dir.resolve("street_straight" + suffix + ".nbt"), straightStreet(p, streetsPool));
         writeIfAbsent(dir.resolve("street_corner" + suffix + ".nbt"), streetSegment(p, streetsPool,
                 new FrontAndTop[]{FrontAndTop.WEST_UP, FrontAndTop.SOUTH_UP}, new FrontAndTop[]{}));
         writeIfAbsent(dir.resolve("street_large" + suffix + ".nbt"), largeStreet(p, streetsPool));
-    }
-
-    /**
-     * A 3×3 hamlet green: a lamp post and three lot connectors that pull this palette's {@code lots} pool — i.e. the
-     * very same profession shops the trade post uses. The Hamlet theme starts from this hub (capped to 1–2 shops),
-     * so a hamlet shows the trade post's building diversity in miniature, in the biome's materials.
-     */
-    private static Built hamletHub(Palette p) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        for (int x = 0; x <= 2; x++) {
-            for (int z = 0; z <= 2; z++) {
-                m.put(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
-            }
-        }
-        conn(m, bes, new BlockPos(1, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot", "skyseed:lot_door",
-                p.pool() + "/lots", "minecraft:grass_block");
-        conn(m, bes, new BlockPos(0, 0, 1), FrontAndTop.WEST_UP, "skyseed:lot", "skyseed:lot_door",
-                p.pool() + "/lots", "minecraft:grass_block");
-        conn(m, bes, new BlockPos(2, 0, 1), FrontAndTop.EAST_UP, "skyseed:lot", "skyseed:lot_door",
-                p.pool() + "/lots", "minecraft:grass_block");
-        m.put(new BlockPos(1, 1, 1), p.fence().defaultBlockState());      // a lamp post on the green
-        m.put(new BlockPos(1, 2, 1), Blocks.LANTERN.defaultBlockState());
-        anchor(m, bes, new BlockPos(1, 0, 1), "minecraft:grass_block"); // the start's bottom anchor, under the lamp
-        return new Built(m, bes);
-    }
-
-    /** 7×7 solid village square: the island anchor + a lantern, and four outward street connectors into {@code streetsPool}. */
-    private static Built square(Palette p, String streetsPool) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState base = p.foundation().defaultBlockState();
-        for (int x = 0; x <= 6; x++) {
-            for (int z = 0; z <= 6; z++) {
-                m.put(new BlockPos(x, 0, z), base);
-            }
-        }
-        final String floor = id(p.foundation());
-        streetConn(m, bes, new BlockPos(3, 0, 0), FrontAndTop.NORTH_UP, streetsPool, floor);
-        streetConn(m, bes, new BlockPos(3, 0, 6), FrontAndTop.SOUTH_UP, streetsPool, floor);
-        streetConn(m, bes, new BlockPos(0, 0, 3), FrontAndTop.WEST_UP, streetsPool, floor);
-        streetConn(m, bes, new BlockPos(6, 0, 3), FrontAndTop.EAST_UP, streetsPool, floor);
-        m.put(new BlockPos(3, 1, 3), Blocks.LANTERN.defaultBlockState());
-        anchor(m, bes, new BlockPos(3, 0, 3), floor); // last, so the floor loop can't clobber it
-        return new Built(m, bes);
     }
 
     /** A 3×3 marker street deck with through-connectors on {@code streetSides} and lot connectors on {@code lotSides}. */
@@ -274,27 +232,6 @@ public final class TradePostTemplates {
         return new Built(m, bes);
     }
 
-    /** A 5×5 flower garden with a central lamp post. No villager (scenery). */
-    private static Built garden(Palette p) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int max = 4, mid = 2;
-        for (int x = 0; x <= max; x++) {
-            for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
-            }
-        }
-        m.put(new BlockPos(1, 1, 1), Blocks.POPPY.defaultBlockState());
-        m.put(new BlockPos(3, 1, 1), Blocks.DANDELION.defaultBlockState());
-        m.put(new BlockPos(1, 1, 3), Blocks.AZURE_BLUET.defaultBlockState());
-        m.put(new BlockPos(3, 1, 3), Blocks.OXEYE_DAISY.defaultBlockState());
-        m.put(new BlockPos(mid, 1, mid), p.fence().defaultBlockState()); // lamp post
-        m.put(new BlockPos(mid, 2, mid), Blocks.LANTERN.defaultBlockState());
-        conn(m, bes, new BlockPos(mid, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot_door", "skyseed:lot",
-                "minecraft:empty", "minecraft:grass_block");
-        return new Built(m, bes);
-    }
-
     /** A 5×5 village well: a cobble (biome foundation) rim around a central water pool, four posts, a slab roof, a lantern. */
     private static Built well(Palette p) {
         final Map<BlockPos, BlockState> m = new HashMap<>();
@@ -382,28 +319,6 @@ public final class TradePostTemplates {
         m.put(new BlockPos(mid, 2, mid), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
         conn(m, bes, new BlockPos(mid, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot_door", "skyseed:lot",
                 "minecraft:empty", id(p.foundation()));
-        return new Built(m, bes);
-    }
-
-    /**
-     * A tiny 3×3 lot terminator: a lamp post on a small grass plot with a couple of flowers. It's the lots' fallback —
-     * smaller than any building or field, so a lot the jigsaw couldn't squeeze a (taller, wider) shop or field into
-     * still gets a tidy little decoration instead of a bare gap, the way vanilla drops a lamp/patch on a leftover plot.
-     */
-    private static Built terminator(Palette p) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        for (int x = 0; x <= 2; x++) {
-            for (int z = 0; z <= 2; z++) {
-                m.put(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
-            }
-        }
-        m.put(new BlockPos(0, 1, 0), Blocks.POPPY.defaultBlockState());
-        m.put(new BlockPos(2, 1, 2), Blocks.OXEYE_DAISY.defaultBlockState());
-        m.put(new BlockPos(1, 1, 1), p.fence().defaultBlockState());    // lamp post
-        m.put(new BlockPos(1, 2, 1), Blocks.LANTERN.defaultBlockState());
-        conn(m, bes, new BlockPos(1, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot_door", "skyseed:lot",
-                "minecraft:empty", "minecraft:grass_block");
         return new Built(m, bes);
     }
 

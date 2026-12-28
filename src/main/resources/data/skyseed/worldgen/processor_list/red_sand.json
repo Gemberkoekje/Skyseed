@@ -1,0 +1,24 @@
+{
+  "processors": [
+    {
+      "processor_type": "minecraft:rule",
+      "rules": [
+        {
+          "input_predicate": { "predicate_type": "minecraft:block_match", "block": "minecraft:sand" },
+          "location_predicate": { "predicate_type": "minecraft:always_true" },
+          "output_state": { "Name": "minecraft:red_sand" }
+        },
+        {
+          "input_predicate": { "predicate_type": "minecraft:block_match", "block": "minecraft:sandstone" },
+          "location_predicate": { "predicate_type": "minecraft:always_true" },
+          "output_state": { "Name": "minecraft:red_sandstone" }
+        },
+        {
+          "input_predicate": { "predicate_type": "minecraft:block_match", "block": "minecraft:sandstone_slab" },
+          "location_predicate": { "predicate_type": "minecraft:always_true" },
+          "output_state": { "Name": "minecraft:red_sandstone_slab", "Properties": {"type": "bottom", "waterlogged": "false"} }
+        }
+      ]
+    }
+  ]
+}

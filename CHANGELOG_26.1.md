@@ -18,8 +18,8 @@ the version-number sequence, so a version can appear in one changelog and not th
   the Graveyard, six Trial Chamber rooms, the Overgrown Well, the Cairn, the Cobblestone Dungeon, both Mineshafts, the
   Collapsed Cabin, the Tool Shed, the Mine Head, the Farmstead, the Hunter's Blind, the Igloo, the Pasture, the Wool Farm,
   the Impaled Boat, the Fishing Camp, the Cursed Obelisk, the Wizard's Hut, the Jungle Temple, the
-  Woodland Mansion, the Citadel, the Ruined Portal, the Piglin Trading Post, the Bastion, the village forges and the Great
-  Hall are rebuilt. The mansion's long hall gets all four of its wings, checked by the
+  Woodland Mansion, the Citadel, the Ruined Portal, the Piglin Trading Post, the Bastion, the village forges, the Great
+  Hall, the Biomes We've Gone homes, the village squares and gardens, the Fossil Dig and the Broken Windmill are rebuilt. The mansion's long hall gets all four of its wings, checked by the
   gametest `mansionHasAWingAtEveryDoorway`. Mob entries get
   an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`, `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`, `rebuiltBuildingsCanBeWalkedInto`,
   `endCityAlwaysHasItsShip`, `dungeonStairsNeedNoJump`, `mobsNeverStartInsideABlock` and `animalsStayInTheirPens` are new.

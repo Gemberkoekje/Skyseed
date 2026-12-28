@@ -284,7 +284,7 @@
       "jigsaw": { "pool": "skyseed:powerline/pylon", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:creeper", "adults": 1 } ] } ] },
     { "weight": 3, "requires": ["create"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Broken Windmill (Create-gated; inert without Create).",
-      "jigsaw": { "pool": "skyseed:windmill/mill", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
+      "jigsaw": { "pool": "skyseed:windmill/mill", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 1 } ] } ] },
     {
       "_comment": "A Pillager Outpost towers over the meadow; a pillager band garrisons it.",
