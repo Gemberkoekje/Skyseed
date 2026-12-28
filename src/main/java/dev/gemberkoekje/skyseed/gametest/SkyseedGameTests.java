@@ -5105,12 +5105,23 @@ public final class SkyseedGameTests {
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
-     *  above it clear. Template placement does no updates of its own, so nothing else would show these. */
+     *  above it clear. Template placement does no updates of its own, so nothing else would show these.
+     *
+     *  <p>The village shops come along in every skin. Each needs one bed and exactly one work block: goods that double as
+     *  another trade's (a barrel, a composter) would hand its villager the wrong job. */
     @GameTest(template = BIG_REGION)
     public static void rebuiltBuildingsHoldTogether(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var wrong = new java.util.ArrayList<String>();
-        for (final String name : REBUILT_BUILDINGS) {
+        final var names = new java.util.ArrayList<>(REBUILT_BUILDINGS);
+        level.getStructureManager().listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
+                && t.getPath().matches("(trade_post|village)[a-z_]*/shop_[a-z]+")).map(t -> t.getPath()).sorted().forEach(names::add);
+        helper.assertTrue(names.size() == REBUILT_BUILDINGS.size() + 120, "expected 12 shops in 10 skins (got " + (names.size() - REBUILT_BUILDINGS.size()) + ")");
+        for (final String name : names) {
+            // Without Biomes We've Gone its blocks load as air, so what hangs on them hangs on nothing.
+            final boolean partial = name.startsWith("village_") && !ModList.get().isLoaded("biomeswevegone");
+            int workBlocks = 0;
+            int beds = 0;
             final StructureTemplate template = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
             final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, 4));
             final var size = template.getSize();
@@ -5123,8 +5134,16 @@ public final class SkyseedGameTests {
             for (final BlockPos p : cells) {
                 final BlockState state = level.getBlockState(p);
                 final String where = name + " " + p.subtract(corner).toShortString() + " " + state.getBlock();
-                if (!state.canSurvive(level, p)) {
+                if (!partial && !state.canSurvive(level, p)) {
                     wrong.add(where + " has nothing to hold it");
+                }
+                if (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state)
+                        .filter(poi -> poi.is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE)).isPresent()) {
+                    workBlocks++;
+                }
+                if (state.is(Blocks.RED_BED) && state.getValue(net.minecraft.world.level.block.BedBlock.PART)
+                        == net.minecraft.world.level.block.state.properties.BedPart.FOOT) {
+                    beds++;
                 }
                 if (state.is(Blocks.CHEST)) {
                     final BlockPos front = p.relative(state.getValue(net.minecraft.world.level.block.ChestBlock.FACING));
@@ -5132,6 +5151,9 @@ public final class SkyseedGameTests {
                         wrong.add(where + " is blocked");
                     }
                 }
+            }
+            if (name.contains("/shop_") && (workBlocks != 1 || beds != 1)) {
+                wrong.add(name + " has " + workBlocks + " work blocks and " + beds + " beds");
             }
             for (final BlockPos p : cells) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

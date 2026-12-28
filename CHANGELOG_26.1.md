@@ -12,8 +12,8 @@ the version-number sequence, so a version can appear in one changelog and not th
 ## [Unreleased]
 
 ### Changed
-- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut and
-  the outside of the Wither Arena are rebuilt, mob entries get an optional `height`, and the gametest
+- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut, the
+  outside of the Wither Arena and all village shops are rebuilt, mob entries get an optional `height`, and the gametest
   `witchSpawnsOnTheHutFloor` is new.
 
 ## [0.231.0] - 2026-12-28
