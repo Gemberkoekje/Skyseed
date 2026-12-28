@@ -69,6 +69,15 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   roof came down, where it used to be two posts and a slit. Same chest-minecart.
 - **The Farmstead is a farm.** The fence runs all the way round, with a few gaps and an open gate. Wheat of all ages grows
   along a ditch with water, the scarecrow has a body, and a lean-to shelters the chest. Same loot.
+- **The Hunter's Blind hides in the leaves.** A little hide with a steep roof on four thin legs, with branches over it and a
+  slit to look out of, where it used to be a platform on thick logs. A cold camp lies below. Same loot.
+- **The Igloo is rounder and has a way in.** Snow layers smooth its steps, you enter through a low tunnel, and inside are a
+  bed, a rug and two ice windows. Same loot; the levelled ground is one block wider (pad 5, was 4).
+- **The Pasture and the Wool Farm are farmyards.** Log posts and a lit gate for both. The pasture gets a shelter with hay and a
+  trough, the wool farm a shearing shed with a loom, dyed cloth on a line and dye barrels. Same animals. The wool farm's
+  second gate is on the east side now; the shed stands where it was.
+- **The Impaled Boat is a ship.** A hull with sloped sides, a mast with a torn sail, and an ice spike that comes up through its
+  side and leans over it. Same loot.
 - **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
   free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
   out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
@@ -81,10 +90,12 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **Gametests `chickensStayInTheCoop`, `aquariumKeepsItsAnimals` and `buildingsLeaveRoomForTheirMobs`, on both nodes.** The
   first walks the coop the way a chicken can and fails if one could get over the fence; the second keeps the aquarium's rim
   out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
+- **Gametest `animalsStayInTheirPens`, on both nodes:** walks the Pasture and the Wool Farm as their smallest animal can, and
+  fails if it could climb over the fence.
 - **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
   Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium, the graveyard, and the rooms
-  of the Cobblestone Dungeon and the Mineshaft up to their chests, the cabin, the shed, the mine and the farmstead. The second grows twelve End Cities and wants exactly one
-  ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
+  of the Cobblestone Dungeon and the Mineshaft up to their chests, the cabin, the shed, the mine, the
+  farmstead, the igloo and the impaled boat. The second grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
   beyond the hub.

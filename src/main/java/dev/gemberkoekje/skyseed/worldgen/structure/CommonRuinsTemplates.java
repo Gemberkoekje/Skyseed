@@ -104,7 +104,7 @@ public final class CommonRuinsTemplates {
 
         // Out front: a tool hook by the door, a rain barrel under the eave, a worn step.
         put(m, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3, 2, -1);
-        put(m, water(2), 1, 1, -1);
+        put(m, waterCauldron(2), 1, 1, -1);
         put(m, cobble, 2, 0, -1);
         put(m, dirt, 1, 0, -1, 5, 0, 0, 6, 0, 0);
 
@@ -143,31 +143,6 @@ public final class CommonRuinsTemplates {
             final int y = eaveY + mid - x0 - Math.abs(x - mid);
             fill(m, x, x, y, y, z0, z1, x == mid ? ridge : stair(stairs, x < mid ? Direction.EAST : Direction.WEST, Half.BOTTOM));
         }
-    }
-
-    /** Take away what stands at every x, y, z triple in {@code cells}. */
-    private static void clear(Map<BlockPos, BlockState> m, int... cells) {
-        for (int i = 0; i < cells.length; i += 3) {
-            m.remove(new BlockPos(cells[i], cells[i + 1], cells[i + 2]));
-        }
-    }
-
-    /** An open trapdoor against the wall it faces away from. */
-    private static BlockState shutter(Block trapdoor, Direction facing) {
-        return trapdoor.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.OPEN, true);
-    }
-
-    private static BlockState topSlab(Block slab) {
-        return slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
-    }
-
-    private static BlockState standingBarrel() {
-        return Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
-    }
-
-    /** A cauldron with {@code level} of 3 parts water: a rain barrel, a trough. */
-    private static BlockState water(int level) {
-        return Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, level);
     }
 
     /**
@@ -242,13 +217,6 @@ public final class CommonRuinsTemplates {
             for (int z = -1; z <= 1; z++) {
                 m.put(new BlockPos(x, 0, z), mix(x + 3, 0, z + 3, mossy, Blocks.COBBLESTONE.defaultBlockState(), mossy));
             }
-        }
-    }
-
-    /** Put {@code state} at every x, y, z triple in {@code cells}. */
-    private static void put(Map<BlockPos, BlockState> m, BlockState state, int... cells) {
-        for (int i = 0; i < cells.length; i += 3) {
-            m.put(new BlockPos(cells[i], cells[i + 1], cells[i + 2]), state);
         }
     }
 
@@ -496,11 +464,6 @@ public final class CommonRuinsTemplates {
         return shifted(new Built(m, bes), 1, 1);
     }
 
-    /** Snow {@code layers} of 8 deep at every x, y, z triple in {@code cells}. */
-    private static void drift(Map<BlockPos, BlockState> m, int layers, int... cells) {
-        put(m, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, layers), cells);
-    }
-
     /**
      * The <b>Fossil Dig</b> (B12) — a half-excavated paleontology site, <em>not a box</em>: a sandy patch (with exposed
      * sandstone bedrock) where a fossil skeleton lies part-unearthed — a broken spine with ribs arcing up and a skull —
@@ -741,7 +704,7 @@ public final class CommonRuinsTemplates {
         put(m, standingBarrel(), -2, 1, 2);
         put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), -1, 1, 3);
         put(m, along(Blocks.HAY_BLOCK, Direction.Axis.Z), -1, 2, 3);
-        put(m, water(3), -4, 1, 0);
+        put(m, waterCauldron(3), -4, 1, 0);
         put(m, Blocks.COMPOSTER.defaultBlockState().setValue(BlockStateProperties.LEVEL_COMPOSTER, 4), -3, 1, -2);
         put(m, Blocks.SHORT_GRASS.defaultBlockState(), 3, 1, -4);
 
@@ -751,50 +714,60 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Hunter's Blind</b> (B4) — an abandoned hunting stand, <em>not a box</em>: a raised plank platform up on
-     * four oak-log legs (the whole thing elevated is the anti-box), reached by a ladder up one leg, ringed by a fence
-     * railing with an open access gap, part-shaded by a slab lean-to canopy. A fletcher's chest sits on the deck; a
-     * cold campfire and a barrel wait on the ground below. All vanilla. Fits Forest; the theme's {@code mobs} pack (a
-     * skeleton) keeps the stand.
+     * The <b>Hunter's Blind</b> (B4) — an abandoned hunting stand, <em>not a box</em>: a little hide with a steep roof, up on
+     * four thin legs. A ladder on the climbing pole leads to its open side; the other sides are a breastwork of leaves, a
+     * fletching table and the fletcher's chest, with a slit to look out over, and branches lie over the roof. Below it the
+     * camp has gone cold: a dead campfire with a log to sit on, a barrel, and a rack with a hide on it. All vanilla. Fits
+     * Forest; the theme's {@code mobs} pack (a skeleton) keeps the camp. Laid out round its anchor at (0, 0).
      */
     private static Built huntersBlind() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
         final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        final BlockState plank = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        final BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
 
-        // Four log legs (3 tall) + a 3×3 plank deck at y4.
-        for (final int[] leg : new int[][]{{1, 1}, {3, 1}, {1, 3}, {3, 3}}) {
-            for (int y = 1; y <= 3; y++) {
-                m.put(new BlockPos(leg[0], y, leg[1]), log);
+        // Thin legs, the climbing pole with its ladder, the deck, and posts that carry the roof.
+        for (final int x : new int[]{-1, 1}) {
+            for (final int z : new int[]{-1, 1}) {
+                fill(m, x, x, 1, 3, z, z, fence);
+                fill(m, x, x, 5, 6, z, z, fence);
             }
         }
-        for (int x = 1; x <= 3; x++) {
-            for (int z = 1; z <= 3; z++) {
-                m.put(new BlockPos(x, 4, z), Blocks.OAK_PLANKS.defaultBlockState());
-            }
+        fill(m, -1, -1, 1, 3, 0, 0, Blocks.OAK_LOG.defaultBlockState());
+        fill(m, -1, 1, 4, 4, -1, 1, plank);
+        fill(m, -2, -2, 1, 4, 0, 0, Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        fill(m, 0, 1, 4, 4, -2, -2, topSlab(Blocks.SPRUCE_SLAB));
+
+        // The roof, its ridge along X; one end of the ridge has dropped off.
+        for (int x = -2; x <= 2; x++) {
+            put(m, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM), x, 6, -2, x, 7, -1);
+            put(m, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), x, 6, 2, x, 7, 1);
         }
-        // Fence railing around the deck (y5), with the front-left corner left open for the ladder access.
-        for (final int[] r : new int[][]{{2, 1}, {3, 1}, {1, 2}, {3, 2}, {1, 3}, {2, 3}, {3, 3}}) {
-            m.put(new BlockPos(r[0], 5, r[1]), fence);
-        }
-        // A ladder up the west face of the front-left leg.
-        for (int y = 1; y <= 4; y++) {
-            m.put(new BlockPos(0, y, 1), Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        }
-        // A slab lean-to canopy shading the back of the deck (held on the back railing).
-        for (int x = 1; x <= 3; x++) {
-            m.put(new BlockPos(x, 6, 3), Blocks.OAK_SLAB.defaultBlockState());
-        }
-        // The fletcher's chest on the deck; a cold campfire + a barrel on the ground below.
-        m.put(new BlockPos(2, 5, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-        bes.put(new BlockPos(2, 5, 2), StructureParts.lootChest("minecraft:chests/village/village_fletcher"));
-        m.put(new BlockPos(2, 1, 2), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
-        m.put(new BlockPos(1, 1, 2), Blocks.BARREL.defaultBlockState());
+        fill(m, -2, 1, 8, 8, 0, 0, Blocks.SPRUCE_SLAB.defaultBlockState());
+        put(m, plank, 1, 7, 0);
+
+        // Leaves: the breastwork, some that hang over the edge, and branches thrown over the roof.
+        put(m, leaves, 0, 5, -1, -1, 5, -2, 0, 5, -2, 1, 5, -2, 2, 5, -1, 2, 4, -1, 2, 5, 1, -2, 5, 1, -1, 4, 2);
+        put(m, leaves, 2, 7, -1, 1, 8, -1, 2, 6, -2, 2, 7, -2, -1, 8, 1, -2, 7, 1, -2, 7, 2, -1, 7, 2, -2, 6, 2, 2, 6, 2);
+        put(m, Blocks.FLETCHING_TABLE.defaultBlockState(), 1, 5, 0);
+        m.put(new BlockPos(0, 5, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        bes.put(new BlockPos(0, 5, 1), StructureParts.lootChest("minecraft:chests/village/village_fletcher"));
+
+        // The camp below.
+        put(m, Blocks.COARSE_DIRT.defaultBlockState(), 2, 0, -2, 1, 0, -2, 2, 0, -1, 1, 0, -3, 0, 0, -1, -3, 0, 0, -2, 0, 0);
+        put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false), 2, 1, -2);
+        put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z), 3, 1, -1);
+        put(m, standingBarrel(), 1, 1, 0);
+        put(m, fence, -1, 1, 3, -1, 2, 3, 1, 1, 3, 1, 2, 3, -1, 3, 3, 0, 3, 3, 1, 3, 3);
+        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH), 0, 2, 3); // the hide on the rack
+        put(m, leaves, 1, 1, 2, 2, 1, 1, -1, 1, -2);
+        put(m, Blocks.FERN.defaultBlockState(), -2, 1, -1, -2, 1, 2);
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), 3, 1, 1, 0, 1, -3);
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:grass_block");
-        return new Built(m, bes);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:grass_block");
+        return shifted(new Built(m, bes), 3, 3);
     }
 
     /**

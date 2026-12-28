@@ -292,6 +292,7 @@ public final class SkyseedTests {
         reg(event, "witch_spawns_on_the_hut_floor", BIG_REGION, SkyseedTests::witchSpawnsOnTheHutFloor);
         reg(event, "buildings_leave_room_for_their_mobs", BIG_REGION, SkyseedTests::buildingsLeaveRoomForTheirMobs);
         reg(event, "chickens_stay_in_the_coop", BIG_REGION, SkyseedTests::chickensStayInTheCoop);
+        reg(event, "animals_stay_in_their_pens", BIG_REGION, SkyseedTests::animalsStayInTheirPens);
         reg(event, "aquarium_keeps_its_animals", BIG_REGION, SkyseedTests::aquariumKeepsItsAnimals);
         reg(event, "rebuilt_buildings_can_be_walked_into", BIG_REGION, SkyseedTests::rebuiltBuildingsCanBeWalkedInto);
         reg(event, "mobs_never_start_inside_a_block", BIG_REGION, SkyseedTests::mobsNeverStartInsideABlock);
@@ -4789,7 +4790,8 @@ public final class SkyseedTests {
             "mineshaft/cross", "mineshaft/room", "mineshaft/dead_end",
             "mineshaft_mesa/start", "mineshaft_mesa/corridor", "mineshaft_mesa/corridor_loot", "mineshaft_mesa/corridor_spawner",
             "mineshaft_mesa/cross", "mineshaft_mesa/room", "mineshaft_mesa/dead_end",
-            "collapsed_cabin/cabin", "tool_shed/shed", "mine_head/adit", "farmstead/plot");
+            "collapsed_cabin/cabin", "tool_shed/shed", "mine_head/adit", "farmstead/plot",
+            "hunters_blind/blind", "igloo/igloo", "animal/pasture_pen", "animal/wool_pen", "impaled_boat/wreck");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5032,11 +5034,31 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
+    /** Walks both pens as their smallest animal can (see {@link #chickensStayInTheCoop}): a bale, a trough or a barrel beside
+     *  the fence is a step over it. */
+    static void animalsStayInTheirPens(GameTestHelper helper) {
+        final BlockPos corner = helper.absolutePos(new BlockPos(8, 4, 8));
+        for (final var pen : java.util.Map.of("animal/pasture_pen", 3, "animal/wool_pen", 4).entrySet()) {
+            final StructureTemplate piece = placeOnPad(helper, pen.getKey(), corner, 0);
+            final BlockPos ground = anchorOf(helper, piece, corner);
+            final var start = net.minecraft.world.phys.Vec3.atLowerCornerOf(ground.above());
+            for (final var at : walk(helper.getLevel(), corner, piece.getSize(), start, 0.7, 1.125)) {
+                final int away = Math.max(Math.abs((int) Math.floor(at.x) - ground.getX()), Math.abs((int) Math.floor(at.z) - ground.getZ()));
+                helper.assertTrue(away < pen.getValue(), "an animal can get out of " + pen.getKey() + " at " + at.subtract(start));
+            }
+            for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(piece.getSize()))) {
+                helper.getLevel().setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.succeed();
+    }
+
     /** You must be able to walk in: down the lair's stair to its door, through the End City's front door to the treasure
      *  and out along the arm, over the End ship's deck into the cabin with the elytra, through the gate of the fortress
      *  keep and of the blaze room, up the steps of the aquarium onto its rim, through the
      *  graveyard to the crypt, from the doorway of every dungeon and mineshaft room to its
-     *  chest, into the cabin and the shed, down the mine and to the farmstead's stores. */
+     *  chest, into the cabin and the shed, down the mine, to the farmstead's stores, through the
+     *  igloo's tunnel and over the rail of the impaled boat to its chest. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5070,7 +5092,9 @@ public final class SkyseedTests {
                 new Way("collapsed_cabin/cabin", 0, 4, 1, -1, 5, 1, 2),
                 new Way("tool_shed/shed", 0, 3, 1, -1, 3, 1, 2),
                 new Way("mine_head/adit", 0, 5, 1, 1, 5, 1, 6),
-                new Way("farmstead/plot", 0, 3, 1, -1, 2, 1, 5));
+                new Way("farmstead/plot", 0, 3, 1, -1, 2, 1, 5),
+                new Way("igloo/igloo", 0, 4, 1, -1, 5, 1, 5),
+                new Way("impaled_boat/wreck", 0, 3, 1, 2, 7, 2, 5));
         final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();

@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 
 import java.io.IOException;
@@ -86,6 +87,45 @@ public final class StructureParts {
                 }
             }
         }
+    }
+
+    /** Put {@code state} at every x, y, z triple in {@code cells}. */
+    static void put(Map<BlockPos, BlockState> m, BlockState state, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            m.put(new BlockPos(cells[i], cells[i + 1], cells[i + 2]), state);
+        }
+    }
+
+    /** Take away what stands at every x, y, z triple in {@code cells}. */
+    static void clear(Map<BlockPos, BlockState> m, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            m.remove(new BlockPos(cells[i], cells[i + 1], cells[i + 2]));
+        }
+    }
+
+    /** The slab in the upper half of its cell. */
+    static BlockState topSlab(Block slab) {
+        return slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
+    }
+
+    /** An open trapdoor against the wall it faces away from. */
+    static BlockState shutter(Block trapdoor, Direction facing) {
+        return trapdoor.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.OPEN, true);
+    }
+
+    /** A barrel with its lid up. */
+    static BlockState standingBarrel() {
+        return Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
+    }
+
+    /** A cauldron with {@code level} of 3 parts water: a rain barrel, a trough. */
+    static BlockState waterCauldron(int level) {
+        return Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, level);
+    }
+
+    /** Snow {@code layers} of 8 deep at every x, y, z triple in {@code cells}. */
+    static void drift(Map<BlockPos, BlockState> m, int layers, int... cells) {
+        put(m, Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, layers), cells);
     }
 
     /**
