@@ -9,7 +9,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
-## [0.231.0] - 2026-07-08
+## [0.231.0] - 2026-12-28
 
 ### Fixed
 - **Players could be disconnected while joining a world**
