@@ -292,13 +292,18 @@ public final class CitadelTemplates {
         }
     }
 
-    /** A bookshelf on an interior-edge cell (some chiseled), keeping the front-gate approach clear. */
+    /** A bookshelf on an interior-edge cell (some chiseled, their one open side to the room), keeping the front-gate
+     *  approach clear. */
     private static void shelf(Map<BlockPos, BlockState> m, int x, int y, int z) {
         if (z == ILO && x >= MID - 1 && x <= MID + 1) {
             return; // clear the path in from the front gate
         }
-        m.put(new BlockPos(x, y, z), Math.floorMod(x * 7 + y * 13 + z * 5, 4) == 0
-                ? Blocks.CHISELED_BOOKSHELF.defaultBlockState() : Blocks.BOOKSHELF.defaultBlockState());
+        final boolean corner = (x == ILO || x == IHI) && (z == ILO || z == IHI); // no side of a corner shelf can be seen
+        final Direction toRoom = x == ILO ? Direction.EAST : x == IHI ? Direction.WEST
+                : z == ILO ? Direction.SOUTH : Direction.NORTH;
+        m.put(new BlockPos(x, y, z), !corner && Math.floorMod(x * 7 + y * 13 + z * 5, 4) == 0
+                ? Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, toRoom)
+                : Blocks.BOOKSHELF.defaultBlockState());
     }
 
     /** A hanging chandelier: two chains from {@code ceilY}, a hanging lantern, ringed by four more. */

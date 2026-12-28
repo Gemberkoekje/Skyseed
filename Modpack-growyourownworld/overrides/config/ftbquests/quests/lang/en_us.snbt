@@ -378,13 +378,6 @@
 	]
 	quest.5C0000000000B418.quest_subtitle: "Two networks, one system"
 	quest.5C0000000000B418.title: "Create Meets AE"
-	quest.5C0000000000B419.quest_desc: [
-		"The §eKinetic Acceptor§r turns Create rotation §edirectly§r into AE power — skipping the Forge-Energy step entirely."
-		""
-		"A neat alternative if you'd rather spin your network than wire it."
-	]
-	quest.5C0000000000B419.quest_subtitle: "Rotation, straight to AE"
-	quest.5C0000000000B419.title: "Kinetic Power"
 	quest.5C0000000000B501.quest_desc: [
 		"With islands scattered across the void, walking gets old fast. §eWaystones§r fix that."
 		""
@@ -710,13 +703,6 @@
 	]
 	quest.5C0000000000BA07.quest_subtitle: "FE feeds it all"
 	quest.5C0000000000BA07.title: "One Grid, Every Machine"
-	quest.5C0000000000BA08.quest_desc: [
-		"Prefer to skip FE entirely? The §eKinetic Acceptor§r feeds Create rotation §edirectly§r into an AE2 network's power."
-		""
-		"A neat shortcut if you'd rather run a shaft to your ME system than wire it."
-	]
-	quest.5C0000000000BA08.quest_subtitle: "Rotation, straight to AE"
-	quest.5C0000000000BA08.title: "Kinetic Shortcut"
 	quest.5C0000000000BB01.quest_desc: [
 		"Ring a structure seed with four base biome seeds to craft an Explore Seed."
 		""

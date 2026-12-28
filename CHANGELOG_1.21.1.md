@@ -7,15 +7,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 
 ## [Unreleased]
 
-Building looks, the first batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
+Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
 
 ### Changed
-- **The Stable is a timber-framed barn** instead of a flat-roofed plank box: overhanging spruce gable, cobblestone foot,
-  two double-gated bays, and a hay loft you can climb to. Its loot chest now faces the room instead of the wall.
-- **The Abandoned Cottage looks abandoned.** Its gable roof has fallen in over one corner, with the bare ridge pole, the
-  rubble, a dead hearth and a broken chimney still there, where it used to be a plank cube with holes in a flat lid.
-- **The Wizard's Tower wears a witch's hat:** a tall, bent dark-oak roof on a stone cornice, with buttresses, a hood over
-  the door and a balcony that is attached to the wall.
 - **The Witch Hut stands on stilts.** It is a crooked swamp hut with a steep patched roof, a porch you climb to by ladder,
   a mossy chimney and vines, where it used to be a small plank box on the ground. The witch and her cat spawn on the
   raised floor. Its seed's smallest island is one block wider (radius 6–7, was 5–7).
@@ -24,13 +18,12 @@ Building looks, the first batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
   island is a little larger to carry them (radius 11–12, was 9–11).
 
 ### Added
-- **Gametest `rebuiltBuildingsHoldTogether`, on both nodes.** It places every rebuilt piece in a world and requires each
-  block to be able to stay where it is, and each chest to have its front and the block above it clear.
+- **Gametest `rebuiltBuildingsHoldTogether` covers both buildings.**
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.
 
-## [0.231.0] - 2026-07-08
+## [0.231.0] - 2026-12-28
 
 Code-review + documentation pass. Four worldgen/structure correctness fixes (surfaced by an adversarial review of the
 whole codebase, then re-verified), a set of behaviour-neutral cleanups, and a documentation sweep. The meteor / pond /
@@ -38,7 +31,9 @@ Dragon-Monument / War-Barrow / Cairn fixes **change generated output**; the comm
 have been regenerated to match. The golden master covers only the `gametest/*` themes, so it is unaffected. The
 `theme_override` debug-index fix, the code cleanups, and all the documentation changes leave generation byte-identical.
 
-A follow-up pass then checked every shipped structure for **blocks facing the wrong way** (see *Fixed*).
+A follow-up pass then checked which way the **stairs, dragon heads, furnaces, chests and chiseled bookshelves** of the
+shipped structures face (see *Fixed*). Three buildings are rebuilt as well, the first batch of
+[BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) (see *Changed*). Only newly grown islands change.
 
 ### Fixed
 - **Meteor crater no longer leaves an uncarved mound without AE2.** `MeteorPlacer` preserved the sky-stone-globe region
@@ -56,22 +51,38 @@ A follow-up pass then checked every shipped structure for **blocks facing the wr
   north — half a turn off a standing sign's.) The End City ship's **dragon-head bowsprit** had the same mix-up and looked
   back at its own mast; it now looks out off the bow.
 - **Three roofs were built with every stair backwards.** The Evoker Cell, the Wizard's Hut and the Wizard's Tower faced
-  their hip-roof stairs at the rim, so each course read as a raised lip instead of a slope. They now climb toward the
-  centre with proper corner stairs, through one shared `StructureParts.hipRoofStair`.
+  their hip-roof stairs at the rim, so each course read as a raised lip instead of a slope. The first two now climb
+  toward the centre with proper corner stairs, through one shared `StructureParts.hipRoofStair`; the tower has a whole
+  new roof (see *Changed*).
 - **The Trade Post great hall's benches face the aisle**, not the wall (all four biome styles).
 - **Furnaces show their front to the room.** The village forge (all ten styles), the Trade Post armourer's shop (all four
   styles) and the igloo had theirs turned to the wall.
+- **Eleven loot chests show their front too**, instead of pressing it into a wall, pillar or barrel: the bastion bridge
+  and treasure room, the cursed obelisk, the dungeon's treasure vault (three), the farmstead plot, the fishing camp, the
+  fossil dig, the impaled boat and the overgrown well.
+- **The trial chambers' ceiling trim sits against the wall.** In nine rooms every trim stair was back to front, leaving a
+  gap behind it; the corners now join up as well.
+- **The Citadel library's chiseled bookshelves face the room.** All of them faced north, so most showed a blank side.
 - **A second `theme_override` adding `rare_structures` gets the right debug seed.** `ThemeScanner` offset an override's
   forced-rare index by only the base theme's rare count, so a second override on the same theme mis-targeted an earlier
   override's structure. It now threads a per-theme running offset. Creative debug-tab only; no shipped data triggered
   it, so generation is unchanged.
 
 ### Added
-- **Gametests for the above, on both nodes.** `roofStairsClimbTowardTheRidge` and `furnacesFaceOpenSpace` check the stair
-  and furnace direction of every shipped template, `skyseedRecipesSyncToClients` sends every Skyseed recipe through the
-  network codec, and the Dragon Monument test now requires each head to face the pedestal.
+- **Gametests for the above, on both nodes.** `roofStairsClimbTowardTheRidge` checks the roof stairs of every shipped
+  template and `blockFrontsFaceOpenSpace` its furnaces, chests and chiseled bookshelves;
+  `trialChamberTrimBacksOntoTheWall` covers the ceiling trim, `skyseedRecipesSyncToClients` sends every Skyseed recipe
+  through the network codec, and the Dragon Monument test now requires each head to face the pedestal.
+- **Gametest `rebuiltBuildingsHoldTogether`, on both nodes.** It places every rebuilt piece in a world and requires each
+  block to be able to stay where it is, and each chest to have its front and the block above it clear.
 
 ### Changed
+- **The Stable is a timber-framed barn** instead of a flat-roofed plank box: overhanging spruce gable, cobblestone foot,
+  two double-gated bays, and a hay loft you can climb to. Its loot chest now faces the room instead of the wall.
+- **The Abandoned Cottage looks abandoned.** Its gable roof has fallen in over one corner, with the bare ridge pole, the
+  rubble, a dead hearth and a broken chimney still there, where it used to be a plank cube with holes in a flat lid.
+- **The Wizard's Tower wears a witch's hat:** a tall, bent dark-oak roof on a stone cornice, with buttresses, a hood over
+  the door and a balcony that is attached to the wall.
 - **Code-review cleanups (behaviour-neutral).** `GenerationJob` resolves the jigsaw filler pool only in the branch that
   uses it and no longer filters the centerpiece `Optional` twice; `WoodlandMansionTemplates.window()` drops an unused
   parameter. Two cosmetic structure-template coordinate nudges: a `WarBarrow` gravestone that sat inside a tent's
