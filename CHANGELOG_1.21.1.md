@@ -29,12 +29,26 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **The Desert Temple shows above the ground.** Two pylon stumps, broken walls and a paved way in stand round the hole
   that used to be the only sign of it, and the chamber has a painted band. Loot and trap are unchanged. The hole is now
   the exact middle of the island (it was one block off), and the pad is 6 (was 4).
+- **The End City's base, wing and ship tower match the tiers above them.** They get the same pillars, end-stone-brick
+  bands and tall windows, a hood over the front door, and a cornice and corner lights inside. Their treasure chests stand
+  on a stepped plinth; they used to float one block above the floor.
+- **The End ship looks like a ship.** It has a keel, sloped sides, a bow that narrows to the dragon head, a cabin and a
+  mast with a full sail. The brewing stand and the elytra chest are in the cabin. Same loot.
+- **The Dungeon has a cellar mouth.** An arch and a low mound of old masonry mark the way down, and the stair runs between
+  walls, where it used to be a hole with loose cobbles round it.
+- **Dungeon rooms show who lives there.** They are built of mixed old masonry, with a vault on corner piers and a paved
+  floor under the spawner: bones for skeletons, webs for spiders, a slab bed and a cauldron for zombies. The room buried
+  under the ancient, lush and rocky islands now has a sunken patch and an old marker above it, as a hint. Spawners and loot
+  are unchanged.
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops with one bed and
   exactly one villager work block each.
 - **Gametests `chickensStayInTheCoop` and `coopAndCampsLeaveRoomForTheirMobs`, on both nodes.** The first walks the coop
   the way a chicken can and fails if one could get over the fence; the second keeps the spawn cells of the three clear.
+- **Gametests `lairAndEndCityCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks down the
+  Dungeon's stair to its door, into the End City's base and out along the arm, and over the ship's deck to the elytra chest.
+  The second grows twelve End Cities and wants exactly one ship each.
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.
