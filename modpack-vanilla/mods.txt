@@ -1,4 +1,4 @@
-# mods (21)
+# mods (22)
 appleskin-neoforge-mc1.21-3.0.9.jar
 catalogue-neoforge-1.21.1-1.11.2.jar
 Clumps-neoforge-1.21.1-19.0.0.1.jar
@@ -17,10 +17,11 @@ modernfix-neoforge-5.27.15+mc1.21.1.jar
 MouseTweaks-neoforge-mc1.21-2.26.1.jar
 Patchouli-1.21.1-93-NEOFORGE.jar
 Searchables-neoforge-1.21.1-1.0.2.jar
+skyseed-1.21.1_0.229.0.jar
 veinmining-neoforge-5.0.0-beta.2+1.21.jar
 xaerominimap-neoforge-1.21.1-26.1.0.jar
 xaeroworldmap-neoforge-1.21.1-1.41.2.jar
 
-# shaderpacks (0)
-
 # resourcepacks (0)
+
+# shaderpacks (0)

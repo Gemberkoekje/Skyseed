@@ -1,6 +1,6 @@
 # Skyseed — curated mod list
 
-**Loader:** NeoForge **1.21.1** (pinned to `21.1.233`, matching the Skyseed build).
+**Loader:** NeoForge for **1.21.1**; `pack.lock.json` has the exact version.
 **Rule:** every mod here is quality-of-life only — **zero new blocks/items/mobs**. All must be the **NeoForge 1.21.1**
 build of the mod.
 
