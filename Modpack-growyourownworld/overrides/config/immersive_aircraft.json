@@ -22,6 +22,7 @@
   "collisionDamageMultiplier": 40.0,
   "burnFuelInCreative": false,
   "acceptVanillaFuel": true,
+  "autoRefuel": false,
   "useCustomKeybindSystem": true,
   "showHotbarEngineGauge": true,
   "weaponsAreDestructive": false,
@@ -30,6 +31,11 @@
   "dropUpgrades": false,
   "regenerateHealthEveryNTicks": 0,
   "requireShiftForRepair": false,
+  "defaultCanEnter": true,
+  "canEnter": {
+    "#immersive_aircraft:water_animals": false,
+    "minecraft:player": false
+  },
   "bombBayEntity": {
     "minecraft:egg": "minecraft:chicken"
   },
@@ -38,6 +44,7 @@
   "fuelList": {
     "minecraft:blaze_powder": 1200
   },
+  "fluidFuelList": {},
   "validDimensions": {
     "minecraft:the_end": true,
     "minecraft:the_nether": true,

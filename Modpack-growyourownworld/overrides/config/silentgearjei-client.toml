@@ -1,139 +1,166 @@
-#Silent Gear Jei -JEI Layout Configuration
-[jei_layout]
+#Size of the JEI page.
+[page]
+	#Width of the recipe page in pixels.
+	# Default: 196
+	# Range: 100 ~ 400
+	pageWidth = 196
+	#Height of the recipe page in pixels.
+	# Default: 192
+	# Range: 100 ~ 400
+	pageHeight = 192
 
-	#Icon Settings
-	[jei_layout.icon]
-		#Size of the icon in pixels
-		# Default: 18
-		# Range: 8 ~ 32
-		iconSize = 18
-		#X position of the icon
-		# Default: 1
-		# Range: -10 ~ 50
-		iconX = 1
-		#Y position of the icon
-		# Default: 1
-		# Range: -10 ~ 50
-		iconY = 1
-		#X position where text starts
-		# Default: 23
-		# Range: 0 ~ 100
-		textStartX = 23
+#Header panel with the icon, name and ID/type lines.
+[header]
+	#Horizontal position of the header panel.
+	# Default: 4
+	# Range: 0 ~ 200
+	headerX = 4
+	#Vertical position of the header panel.
+	# Default: 4
+	# Range: 0 ~ 200
+	headerY = 4
+	#Width of the header panel.
+	# Default: 188
+	# Range: 20 ~ 400
+	headerWidth = 188
+	#Height of the header panel.
+	# Default: 44
+	# Range: 16 ~ 200
+	headerHeight = 44
+	#Horizontal position of the icon slot.
+	# Default: 13
+	# Range: 0 ~ 200
+	headerSlotX = 13
+	#Vertical position of the icon slot.
+	# Default: 18
+	# Range: 0 ~ 200
+	headerSlotY = 18
+	#Horizontal position where the header text starts.
+	# Default: 36
+	# Range: 0 ~ 200
+	headerTextX = 36
+	#Maximum width of the name before it is shortened.
+	# Default: 150
+	# Range: 10 ~ 400
+	headerTitleWidth = 150
+	#Vertical position of the name line.
+	# Default: 9
+	# Range: 0 ~ 200
+	headerTitleY = 9
+	#Vertical position of the first info line (ID).
+	# Default: 21
+	# Range: 0 ~ 200
+	headerMeta1Y = 21
+	#Vertical position of the second info line (type or max level).
+	# Default: 33
+	# Range: 0 ~ 200
+	headerMeta2Y = 33
 
-	#Text Settings
-	[jei_layout.text]
-		#Top padding for text
-		# Default: 4
-		# Range: 0 ~ 50
-		topPadding = 4
-		#Height of each text line
-		# Default: 9
-		# Range: 5 ~ 30
-		lineHeight = 9
-		#Spacing between lines
-		# Default: 2
-		# Range: 0 ~ 20
-		lineSpacing = 2
-		#Indentation for nested text
-		# Default: 10
-		# Range: 0 ~ 50
-		indent = 10
-		#Height of title text
-		# Default: 12
-		# Range: 5 ~ 30
-		titleHeight = 12
-		#Spacing between sections
-		# Default: 4
-		# Range: 0 ~ 20
-		sectionSpacing = 4
+#Content panel that holds the scrollable text.
+[content]
+	#Horizontal position of the content panel.
+	# Default: 4
+	# Range: 0 ~ 200
+	contentX = 4
+	#Vertical position of the content panel.
+	# Default: 52
+	# Range: 0 ~ 300
+	contentY = 52
+	#Width of the content panel.
+	# Default: 188
+	# Range: 20 ~ 400
+	contentWidth = 188
+	#Height of the content panel.
+	# Default: 136
+	# Range: 20 ~ 400
+	contentHeight = 136
+	#Left inset of the trait description text.
+	# Default: 8
+	# Range: 0 ~ 100
+	textInset = 8
+	#Left padding of the scrolled material text.
+	# Default: 2
+	# Range: 0 ~ 100
+	scrollTextPad = 2
+	#Width used when wrapping long text lines.
+	# Default: 162
+	# Range: 20 ~ 400
+	wrapWidth = 162
+	#Height of each text line.
+	# Default: 10
+	# Range: 5 ~ 30
+	lineHeight = 10
+	#Extra space inserted before a section title.
+	# Default: 6
+	# Range: 0 ~ 40
+	sectionGap = 6
+	#Empty space kept at the bottom of the content panel.
+	# Default: 4
+	# Range: 0 ~ 40
+	bottomPadding = 4
 
-	#Scroll Area Settings
-	[jei_layout.scroll_area]
-		#X position of the scroll area
-		# Default: 0
-		# Range: -20 ~ 50
-		scrollAreaX = 0
-		#Y position of the scroll area
-		# Default: 3
-		# Range: -20 ~ 50
-		scrollAreaY = 3
-		#Width of the scroll area
-		# Default: 164
-		# Range: 50 ~ 500
-		scrollAreaWidth = 164
-		#Height of the scroll area
-		# Default: 180
-		# Range: 50 ~ 500
-		scrollAreaHeight = 180
+#Scrollbar on the right side of the content panel.
+[scrollbar]
+	#Width of the scrollbar.
+	# Default: 14
+	# Range: 6 ~ 40
+	scrollbarWidth = 14
+	#Height of the up and down arrow buttons.
+	# Default: 11
+	# Range: 0 ~ 40
+	arrowHeight = 11
+	#Minimum height of the draggable scrollbar marker.
+	# Default: 14
+	# Range: 4 ~ 100
+	minMarker = 14
+	#Pixels scrolled with one mouse wheel notch.
+	# Default: 24.0
+	# Range: 1.0 ~ 200.0
+	wheelStep = 24.0
+	#Pixels scrolled with one arrow button click.
+	# Default: 18.0
+	# Range: 1.0 ~ 200.0
+	arrowStep = 18.0
 
-	#Slot Layout Settings
-	[jei_layout.slots]
-		#X position of material area
-		# Default: 1
-		# Range: -50 ~ 100
-		materialAreaStartX = 1
-		#Y position of material area
-		# Default: 100
-		# Range: 0 ~ 200
-		materialAreaStartY = 100
-		#Size of slots in pixels
-		# Default: 18
-		# Range: 8 ~ 32
-		slotSize = 18
-		#Number of slots per row
-		# Default: 9
-		# Range: 1 ~ 18
-		slotsPerRow = 9
+#Colors used by the JEI pages. Format: 0xAARRGGBB or #RRGGBB.
+[colors]
+	#Background color of the whole page.
+	colorPageBackground = "0xFFB6B6B6"
+	#Outer border color of the panels.
+	colorPanelBorderDark = "0xFF373737"
+	#Inner highlight border color of the panels.
+	colorPanelBorderLight = "0xFFFFFFFF"
+	#Fill color of the panels.
+	colorPanelFill = "0xFFC6C6C6"
+	#Color of names and section titles.
+	colorTitle = "0xFF2B2B2B"
+	#Color of the small labels in the header.
+	colorMetaLabel = "0xFF6B6B6B"
+	#Color of the values next to the header labels.
+	colorMetaValue = "0xFF3F3F3F"
+	#Color of section titles in the content panel.
+	colorSection = "0xFF2B2B2B"
+	#Color of property labels.
+	colorLabel = "0xFF5E5E5E"
+	#Color of property values.
+	colorValue = "0xFF333333"
+	#Color of the bullet points.
+	colorBullet = "0xFF7A7A7A"
+	#Color of positive numbers.
+	colorPositive = "0xFF2E7D32"
+	#Color of negative numbers.
+	colorNegative = "0xFFA0392C"
+	#Color of placeholder text.
+	colorEmpty = "0xFF8A8A8A"
 
-	#Text Limits
-	[jei_layout.limits]
-		#Maximum number of parts per line
-		# Default: 3
-		# Range: 1 ~ 10
-		maxPartsPerLine = 3
-		#Maximum width of trait line before wrapping
-		# Default: 35
-		# Range: 10 ~ 100
-		maxTraitLineWidth = 35
-		#Maximum width of tooltip before wrapping
-		# Default: 35
-		# Range: 10 ~ 100
-		tooltipWidth = 35
-		#Maximum width of text before wrapping
-		# Default: 140
-		# Range: 50 ~ 300
-		textMaxWidth = 140
-
-	#Color Settings
-	[jei_layout.colors]
-		#Gray text color (hex format)
-		textColorGray = "0xFF888888"
-		#Purple text color (hex format)
-		textColorPurple = "0xFFAA00AA"
-		#Black text color (hex format)
-		textColorBlack = "0xFF000000"
-		#Dark gray text color (hex format)
-		textColorDarkGray = "0xFF555555"
-		#Label text color (Minecraft color code)
-		textColorLabel = "§3"
-		#Value text color (Minecraft color code)
-		textColorValue = "§f"
-		#Title text color (Minecraft color code)
-		textColorTitle = "§6§l"
-		#Subtitle text color (Minecraft color code)
-		textColorSubtitle = "§b§n"
-		#Property name text color (Minecraft color code)
-		textColorPropName = "§7"
-
-	#Row Limit Settings
-	[jei_layout.row_limits]
-		#Maximum number of material rows to display (if dynamic calculation is disabled)
-		# Default: 3
-		# Range: 1 ~ 10
-		maxMaterialRows = 3
-		#Fixed maximum number of rows (used when dynamic calculation is disabled)
-		# Default: 3
-		# Range: 1 ~ 10
-		fixedMaxRows = 3
-		#Enable dynamic calculation of rows based on available space (if false, uses fixedMaxRows)
-		enableDynamicRowCalculation = true
+#Adds trait and part type names to the JEI search index.
+[search_terms]
+	#Adds trait and part type names as search terms to JEI.
+	#Disabled by default, because enabling it may crash when another mod uses Fabric API.
+	enableSearchTerms = false
+	#Only adds search terms while advanced tooltips are shown (F3+H).
+	requireAdvancedTooltips = true
+	#Adds trait names as search terms.
+	enableTraitSearch = true
+	#Adds part type names as search terms.
+	enablePartTypeSearch = true
