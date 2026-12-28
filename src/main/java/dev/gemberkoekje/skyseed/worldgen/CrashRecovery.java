@@ -83,7 +83,7 @@ public final class CrashRecovery {
                 } else {
                     data.removePendingIsland(p.key());
                 }
-            } catch (Exception e) {
+            } catch (Exception | LinkageError | StackOverflowError e) {
                 Skyseed.LOGGER.warn("[skyseed] could not resume a crashed island grow at {} — dropping it", p.key(), e);
                 data.removePendingIsland(p.key());
             }

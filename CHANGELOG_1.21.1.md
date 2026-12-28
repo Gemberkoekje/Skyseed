@@ -93,6 +93,14 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   five themes that grow it in step.
 
 ### Fixed
+- **One broken island no longer crashes the server.** An error while an island grew, such as another mod's block or feature
+  throwing, stopped the server, and again at every restart, because the unfinished island is saved. The part that fails is
+  now skipped and logged, and the rest of the island grows. The same goes for a seed that runs into an error while it picks
+  its spot: it is given back. Three new gametests, `anErrorWhileGrowingStaysWithItsIsland`,
+  `aBrokenStructureLeavesTheRestOfTheIsland` and `aSeedThatCannotPlanIsGivenBack`, cover this.
+- **Growing an island no longer cancels a `/forceload`.** An island keeps its chunks loaded while it grows and released all of
+  them afterwards, also the ones an admin had force-loaded. It now releases only its own. Gametest
+  `growingLeavesOtherForcedChunksAlone` covers this.
 - **The chest in the Mineshaft's big room opens.** A log lay on top of it. It stands against the wall now.
 - **Sugar cane no longer pops off a new island's shore.** The banks are planted together with the pond, and later steps
   could take a cane's soil or water away: the crater of a wild meteor, the levelled ground of a structure, the roots of a

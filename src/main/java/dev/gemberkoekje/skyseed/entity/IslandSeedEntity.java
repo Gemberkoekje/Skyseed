@@ -92,6 +92,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     private static final int[] V_FALLBACK = { 8, -8 };
 
     private int armTicks = 0;
+    /** Whether this seed's island has been handed to the scheduler — from then on the seed is spent. */
+    private boolean planted = false;
 
     // Precise mode: fly through everything and germinate at this exact point (see IslandSeedItem).
     private boolean precise = false;
@@ -250,8 +252,27 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
                         this.getX(), this.getY() + 0.1, this.getZ(), 2, 0.15, 0.15, 0.15, 0.0);
             }
             if (this.armTicks >= ARM_DURATION) {
-                germinate(serverLevel);
+                tryGerminate(serverLevel);
             }
+        }
+    }
+
+    /**
+     * Germinate, without letting an error escape: that would crash the server, and again after every restart, because the
+     * seed is saved with the world and would simply try again. Gives the seed back if its island never started growing.
+     */
+    private void tryGerminate(ServerLevel level) {
+        try {
+            germinate(level);
+        } catch (Exception | LinkageError | StackOverflowError e) {
+            Skyseed.LOGGER.error("[skyseed] seed '{}' ran into an error at {} in {} — {}",
+                    this.entityData.get(DATA_THEME), this.blockPosition().toShortString(),
+                    Lookup.dimensionId(level.dimension()),
+                    planted ? "its island grows, but without its twin in the other dimension" : "giving the seed back", e);
+            if (!planted) {
+                fizzle(level);
+            }
+            this.discard();
         }
     }
 
@@ -356,6 +377,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
                 getForcedBiome() == null ? "" : getForcedBiome().value(),
                 force.rareIndex(), force.waterfall());
         IslandGrowth.enqueue(new GenerationJob(level, plan, descriptor));
+        planted = true;
 
         // Cross-dimension twin (the Ruined Portal): grow the plan's twin theme at the vanilla-linked coordinate in
         // the other dimension. The plan carries it whether it came from the seed's own theme (the dedicated portal

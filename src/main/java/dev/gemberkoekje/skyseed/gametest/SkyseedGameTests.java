@@ -16,6 +16,7 @@ import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
+import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
@@ -6751,6 +6752,119 @@ public final class SkyseedGameTests {
         helper.assertTrue(data.pendingIslands().stream().noneMatch(pi -> pi.key().equals(desc.key())),
                 "the pending-island record should be removed once the island completes");
         helper.succeed();
+    }
+
+    @GameTest(template = REGION, timeoutTicks = 200)
+    public static void anErrorWhileGrowingStaysWithItsIsland(GameTestHelper helper) {
+        // Some mods' blocks and features throw. On the server's own scheduler that used to take the whole server down, and
+        // the island's saved record brought the error back at every restart. A placement without a block state stands in for
+        // it: the server must live, the rest of the island must land, and the record must be cleaned up.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = helper.absolutePos(new BlockPos(8, 8, 8));
+        final IslandPlan good = IslandGenerator.planIsland(level, center, theme(level, "gametest/island"),
+                level.getBiome(center), RandomSource.create(7L));
+        final var blocks = new java.util.ArrayList<>(good.blocks());
+        final int[] broken = {0, blocks.size() / 2, blocks.size() - 1};
+        for (final int i : broken) {
+            blocks.add(i, new IslandPlan.BlockPlacement(blocks.get(i).pos(), null));
+        }
+        final PendingIsland desc =
+                PendingIsland.fresh(Lookup.dimensionId(level.dimension()), "skyseed:gametest/island", center, "", -1, false);
+        final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
+        IslandGrowth.enqueue(new GenerationJob(level, withParts(good, blocks, good.jigsaws()), desc));
+        helper.succeedWhen(() -> {
+            for (final IslandPlan.BlockPlacement bp : good.blocks()) {
+                helper.assertTrue(bp.state().isAir() || !level.getBlockState(bp.pos()).isAir(),
+                        "the island is missing a block that had nothing wrong with it");
+            }
+            helper.assertTrue(data.pendingIslands().stream().noneMatch(p -> p.key().equals(desc.key())),
+                    "the island is still saved as unfinished, so its error would come back at every restart");
+        });
+    }
+
+    @GameTest(template = REGION, timeoutTicks = 200)
+    public static void aBrokenStructureLeavesTheRestOfTheIsland(GameTestHelper helper) {
+        // A structure that throws (its cap prefix is missing here) is skipped; the steps after it still run.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = helper.absolutePos(new BlockPos(8, 12, 8));
+        final IslandPlan good = IslandGenerator.planIsland(level, center, theme(level, "gametest/structure"),
+                level.getBiome(center), RandomSource.create(11L));
+        final var broken = good.jigsaws().stream().map(js -> new IslandPlan.JigsawSite(js.pool(), js.target(), js.depth(),
+                js.pad(), js.ironGolems(), js.origin(), js.reach(), null, 1, "", js.centerpiece(), js.trestles(),
+                js.stiltHeight(), js.traps(), js.rotation())).toList();
+        helper.assertTrue(!broken.isEmpty(), "the test theme should have a structure");
+        final GenerationJob job = new GenerationJob(level, withParts(good, good.blocks(), broken));
+        int guard = 0;
+        while (!job.tick() && guard++ < 2000) {
+            // drain the whole job synchronously
+        }
+        helper.assertTrue(guard < 2000, "the job kept retrying the broken structure");
+        helper.assertTrue(near(level, center, Cow.class), "the animals did not spawn after the structure failed");
+        helper.succeed();
+    }
+
+    @GameTest(template = REGION, timeoutTicks = 200)
+    public static void growingLeavesOtherForcedChunksAlone(GameTestHelper helper) {
+        // An island force-loads its chunks while it grows and releases them afterwards, also when a part of it throws. A
+        // chunk that was force-loaded before (an admin's /forceload) must stay that way. Grown far from the other tests,
+        // whose chunks the test framework force-loads, on a corner of four chunks. setChunkForced tells whether it changed
+        // anything, so it doubles as the question "was this chunk force-loaded?".
+        final ServerLevel level = helper.getLevel();
+        final BlockPos here = helper.absolutePos(new BlockPos(8, 8, 8));
+        final int cx = (here.getX() >> 4) + 200;
+        final int cz = (here.getZ() >> 4) + 200;
+        final BlockPos center = new BlockPos(cx << 4, here.getY() + 100, cz << 4);
+        final IslandPlan good = IslandGenerator.planIsland(level, center, theme(level, "gametest/island"),
+                level.getBiome(center), RandomSource.create(7L));
+        final var blocks = new java.util.ArrayList<>(good.blocks());
+        blocks.add(blocks.size() / 2, new IslandPlan.BlockPlacement(center, null));
+        helper.assertTrue(level.setChunkForced(cx, cz, true), "the test needs a chunk that is not force-loaded yet");
+        final GenerationJob job = new GenerationJob(level, withParts(good, blocks, good.jigsaws()));
+        int guard = 0;
+        while (!job.tick() && guard++ < 2000) {
+            // drain the whole job synchronously
+        }
+        final boolean kept = !level.setChunkForced(cx, cz, true);
+        final boolean released = !level.setChunkForced(cx - 1, cz, false) & !level.setChunkForced(cx, cz - 1, false)
+                & !level.setChunkForced(cx - 1, cz - 1, false);
+        level.setChunkForced(cx, cz, false);
+        helper.assertTrue(guard < 2000, "the job never finished");
+        helper.assertTrue(kept, "growing an island cancelled a /forceload that was already there");
+        helper.assertTrue(released, "the island left its own chunks force-loaded");
+        helper.succeed();
+    }
+
+    /** A copy of {@code plan} with other blocks and structures. */
+    private static IslandPlan withParts(IslandPlan plan, java.util.List<IslandPlan.BlockPlacement> blocks,
+                                        java.util.List<IslandPlan.JigsawSite> jigsaws) {
+        return new IslandPlan(blocks, plan.trees(), plan.mobs(), plan.hives(), jigsaws, plan.animals(), plan.random(),
+                plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots());
+    }
+
+    @GameTest(template = REGION, timeoutTicks = 200)
+    public static void aSeedThatCannotPlanIsGivenBack(GameTestHelper helper) {
+        // An error while a seed plans its island (a theme with impossible values, a mod that throws) used to crash the
+        // server too, again after every restart: the seed is an entity, so it was saved mid-flight.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = helper.absolutePos(new BlockPos(8, 12, 8));
+        final IslandSeedEntity seed = new IslandSeedEntity(ModEntities.ISLAND_SEED.get(), level) {
+            @Override
+            public int getForcedRare() {
+                if (tickCount >= ARM_DURATION) {
+                    throw new IllegalStateException("a deliberate error from a gametest");
+                }
+                return super.getForcedRare();
+            }
+        };
+        seed.setPos(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5);
+        seed.setTheme(Id.of("skyseed:gametest/island"));
+        seed.setNoGravity(true);
+        level.addFreshEntity(seed);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seed.isRemoved(), "the seed is still there, so it would try again");
+            helper.assertTrue(near(level, center, net.minecraft.world.entity.item.ItemEntity.class),
+                    "the seed was not given back");
+        });
     }
 
     @GameTest(template = REGION)
