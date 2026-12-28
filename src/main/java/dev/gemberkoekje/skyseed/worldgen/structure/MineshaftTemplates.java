@@ -110,13 +110,6 @@ public final class MineshaftTemplates {
         m.put(new BlockPos(x, 2, z), stair(v.stairs(), post, Half.TOP));
     }
 
-    /** Set {@code state} at every x, y, z triple in {@code cells}. */
-    private static void put(Map<BlockPos, BlockState> m, BlockState state, int... cells) {
-        for (int i = 0; i < cells.length; i += 3) {
-            m.put(new BlockPos(cells[i], cells[i + 1], cells[i + 2]), state);
-        }
-    }
-
     /** Tracks both ways over a floor of {@code max}+1 square, crossing at {@code mid}. */
     private static void crossingTracks(Map<BlockPos, BlockState> m, int max, int mid) {
         fill(m, 0, max, 1, 1, mid, mid, RAIL_EW);
