@@ -205,8 +205,11 @@ public final class BwgVillageTemplates {
         }
         streetConn(m, bes, new BlockPos(0, 0, 1), FrontAndTop.WEST_UP, streetsPool, "minecraft:air");
         streetConn(m, bes, new BlockPos(6, 0, 1), FrontAndTop.EAST_UP, streetsPool, "minecraft:air");
-        lotConn(m, bes, s, new BlockPos(3, 0, 0), FrontAndTop.NORTH_UP, "minecraft:air");
-        lotConn(m, bes, s, new BlockPos(3, 0, 2), FrontAndTop.SOUTH_UP, "minecraft:air");
+        // The street's side of a lot, not the building's (lotConn): that one draws from no pool, so nothing would stand here.
+        conn(m, bes, new BlockPos(3, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot", "skyseed:lot_door",
+                s.pool() + "/lots", "minecraft:air");
+        conn(m, bes, new BlockPos(3, 0, 2), FrontAndTop.SOUTH_UP, "skyseed:lot", "skyseed:lot_door",
+                s.pool() + "/lots", "minecraft:air");
         return new Built(m, bes);
     }
 

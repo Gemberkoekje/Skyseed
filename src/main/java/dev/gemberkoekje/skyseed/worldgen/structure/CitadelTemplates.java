@@ -325,6 +325,7 @@ public final class CitadelTemplates {
             hipRoofCourse(m, Blocks.DEEPSLATE_TILE_STAIRS, MID - r, MID + r, y++, Half.BOTTOM);
         }
         put(m, Blocks.DEEPSLATE_TILES.defaultBlockState(), MID, y - 1, MID);
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState(), MID, 25, MID); // in the closed loft, so no monster appears there
         put(m, Blocks.DEEPSLATE_TILE_WALL.defaultBlockState(), MID, y, MID);
         put(m, Blocks.SOUL_LANTERN.defaultBlockState(), MID, y + 1, MID); // the beacon finial
     }

@@ -83,11 +83,12 @@ public final class JungleTempleTemplates {
         final BlockState chiseled = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
         final BlockState post = Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState();
 
-        // The platform, the chamber, a smaller tier with a hollow in it, and the cap. Every tier has a sloped edge.
+        // The platform, the chamber, a smaller solid tier (a hollow would be a dark room nobody can get into), and the cap.
+        // Every tier has a sloped edge.
         rubble(m, -4, 4, 0, 0, -4, 4);
         walls(m, 3, 1, 3);
         rubble(m, -3, 3, 4, 4, -3, 3);
-        walls(m, 2, 5, 6);
+        rubble(m, -2, 2, 5, 6, -2, 2);
         rubble(m, -2, 2, 7, 7, -2, 2);
         rubble(m, -1, 1, 8, 8, -1, 1);
         slope(m, 4, 1);

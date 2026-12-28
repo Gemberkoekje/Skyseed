@@ -49,7 +49,8 @@ public final class NetherFortressTemplates {
 
     /**
      * The start: the blaze {@link #chamber} on a short arch base, with its gate on the {@code bridge} connector out the +X
-     * side. The island anchor ({@code bottom}) sits at its base.
+     * side. The bridges end over the void, so steps on the other side lead up from the ground to a second gate. The island
+     * anchor ({@code bottom}) sits at its base.
      */
     private static Built keep() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
@@ -70,20 +71,27 @@ public final class NetherFortressTemplates {
             }
         }
         m.put(new BlockPos(MID, 1, MID), Blocks.MAGMA_BLOCK.defaultBlockState());
+        for (int z = MID - 1; z <= MID + 1; z++) { // the way up from the ground
+            m.put(new BlockPos(-2, 0, z), BRICK);
+            m.put(new BlockPos(-2, 1, z), stair(Direction.EAST));
+            StructureParts.fill(m, -1, -1, 0, 1, z, z, BRICK);
+            m.put(new BlockPos(-1, DECK, z), stair(Direction.EAST));
+        }
         lamp(m, 7, DECK + 1, 1);
         lamp(m, 1, DECK + 1, 7);
 
         bridgeConn(m, bes, new BlockPos(MAX, DECK, MID), FrontAndTop.EAST_UP, SPANS); // the bridge out
         StructureParts.linkFences(m);
         StructureParts.anchor(m, bes, new BlockPos(MID, 0, MID), "minecraft:nether_bricks");
-        return StructureParts.shifted(new Built(m, bes), 1, 1); // room for the buttresses
+        return StructureParts.shifted(new Built(m, bes), 2, 1); // room for the steps and the buttresses
     }
 
     /**
      * The 9×9 open-top blaze chamber on a floor at height {@code floor}, shared by the keep and the standalone
      * {@code blaze_room}: arched fence windows under a red-brick band, battlements, corner turrets, buttresses, and the
      * caged spawner on a stepped plinth. The gate is in the +X wall. On the keep a bridge docks there
-     * ({@code bridgeSide}), so nothing may reach past that wall: the jigsaw would drop the bridge.
+     * ({@code bridgeSide}), so nothing may reach past that wall: the jigsaw would drop the bridge. The keep has another
+     * gate in the −X wall.
      */
     private static void chamber(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int floor, boolean bridgeSide) {
         final BlockState fence = Blocks.NETHER_BRICK_FENCE.defaultBlockState();
@@ -91,6 +99,7 @@ public final class NetherFortressTemplates {
         final BlockState chiseled = Blocks.CHISELED_NETHER_BRICKS.defaultBlockState();
         StructureParts.fill(m, 0, MAX, floor, floor, 0, MAX, BRICK);
         for (final Direction side : Direction.Plane.HORIZONTAL) {
+            final boolean gate = side == Direction.EAST || bridgeSide && side == Direction.WEST;
             for (int i = 0; i <= MAX; i++) { // the wall, its red band, and a merlon on every other block
                 for (int y = 1; y <= 3; y++) {
                     m.put(along(side, i, 0, floor + y), BRICK);
@@ -100,7 +109,7 @@ public final class NetherFortressTemplates {
                     m.put(along(side, i, 0, floor + 5), BRICK);
                 }
             }
-            if (side == Direction.EAST) { // the gate, in red brick, between two slit windows
+            if (gate) { // in red brick, between two slit windows
                 for (final int i : new int[]{2, 6}) {
                     m.put(along(side, i, 0, floor + 2), fence);
                     m.put(along(side, i, 0, floor + 3), fence);
@@ -125,7 +134,7 @@ public final class NetherFortressTemplates {
                 }
             }
             for (int i = 0; i <= MAX; i += MID) { // buttresses, down to the ground
-                if (side == Direction.EAST && (bridgeSide || i == MID)) {
+                if (gate && i == MID || bridgeSide && side == Direction.EAST) {
                     continue;
                 }
                 for (int y = 0; y <= floor + 2; y++) {
