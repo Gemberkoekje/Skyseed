@@ -16,7 +16,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 1 | Stable (2), abandoned cottage (3), wizard tower (4) | built, [pull request 72](https://github.com/Gemberkoekje/Skyseed/pull/72) |
 | 2 | Witch hut (6), wither arena (7) | built, [pull request 74](https://github.com/Gemberkoekje/Skyseed/pull/74) |
 | 3 | Village shops (1), 12 trades in 10 skins | built, [pull request 75](https://github.com/Gemberkoekje/Skyseed/pull/75) |
-| 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, in the fourth pull request |
+| 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, [pull request 76](https://github.com/Gemberkoekje/Skyseed/pull/76) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
