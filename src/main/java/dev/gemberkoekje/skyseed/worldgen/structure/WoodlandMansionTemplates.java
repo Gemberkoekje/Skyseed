@@ -6,35 +6,40 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
- * The grand <b>Woodland Mansion</b>, assembled by the jigsaw from a two-storey dark-oak <b>core</b> (the start
- * piece — the carpeted entrance hall + the illager garrison) plus up to three single-storey <b>wing</b> rooms drawn
- * from a pool (library / prison / storeroom), one off each of the core's west, east and back walls.
+ * The grand <b>Woodland Mansion</b>, assembled by the jigsaw from a two-storey <b>core</b> (the start piece, three
+ * footprints) and a 7×7 <b>wing</b> on every doorway: a library, a prison or a storeroom. The core is a timber-framed
+ * house: a stone foot, dark oak posts and beams with light birch panels between them, a porch that carries a balcony, a
+ * chimney through both floors and dormers in the roof. Each wing has its own look: the library matches the house, the
+ * prison is a stone block with battlements, the storeroom a barn with a hoist over its doors.
  *
- * <p>Styled from the real vanilla mansion's block data (its {@code data/minecraft/structure/woodland_mansion}
- * templates): <b>birch-plank floors</b> with red/white carpet runners, <b>dark-oak-plank walls</b> on a
- * <b>cobblestone base course</b> with a <b>cobblestone cornice</b> (a wall band + an inward stair eave) under the
- * roofline, <b>dark-oak-log</b> corner posts and window frames, and <b>glass-pane windows with dark-oak-fence bars</b>.
+ * <p><b>Flush connections.</b> The jigsaw drops a wing whose box touches another piece's, so on every side that takes a
+ * wing the core's wall IS the edge of its box, and nothing reaches past it; only the front (−Z) has a porch and an
+ * eave. A wing may reach out at its far end alone (the barn doors do). Two wings on one side need their doorways eight
+ * blocks apart. A wing connector is a floor-level jigsaw block ON the wall edge, with a doorway carved through the wall
+ * just above it; the wing keeps its own matching −Z wall with a doorway that lines up with the core's.
  *
- * <p><b>Flush connections (the overlap fix).</b> The walls sit AT the template's bounding-box edges and the roof does
- * not overhang, so each box edge IS the wall. A wing connector is a floor-level jigsaw block ON that wall edge, with a
- * doorway carved through the wall just above it; the wing keeps its own matching -Z wall with a doorway carved to line
- * up with the core's, and the jigsaw seats the wing's connector against the core so the two walls sit flush edge-to-edge
- * with aligned openings — no jamb, no stray block on the floor. The illager garrison (a guaranteed evoker → Totem of
- * Undying + vindicators) spawns in the open hall via the theme's {@code animals} pack.
+ * <p>The illager garrison (a guaranteed evoker → Totem of Undying + vindicators) spawns in the open hall via the theme's
+ * {@code animals} pack, so the middle of the hall stays clear.
  */
 public final class WoodlandMansionTemplates {
     private WoodlandMansionTemplates() {}
@@ -42,95 +47,319 @@ public final class WoodlandMansionTemplates {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState PLANKS = Blocks.DARK_OAK_PLANKS.defaultBlockState();
     private static final BlockState BIRCH = Blocks.BIRCH_PLANKS.defaultBlockState();
-    private static final BlockState LOG = Blocks.DARK_OAK_LOG.defaultBlockState();
+    private static final BlockState SPRUCE = Blocks.SPRUCE_PLANKS.defaultBlockState();
+    private static final BlockState POST = Blocks.DARK_OAK_LOG.defaultBlockState();
+    private static final BlockState BEAM_X = along(Blocks.DARK_OAK_LOG, Direction.Axis.X);
+    private static final BlockState BEAM_Z = along(Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+    private static final BlockState FENCE = Blocks.DARK_OAK_FENCE.defaultBlockState();
     private static final BlockState COBBLE = Blocks.COBBLESTONE.defaultBlockState();
-    private static final BlockState COBBLE_WALL = Blocks.COBBLESTONE_WALL.defaultBlockState();
+    private static final BlockState MOSSY = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+    private static final BlockState BRICK = Blocks.STONE_BRICKS.defaultBlockState();
+    private static final BlockState CRACKED = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
     private static final BlockState GLASS = Blocks.GLASS_PANE.defaultBlockState();
+    private static final BlockState BARS = Blocks.IRON_BARS.defaultBlockState();
     private static final BlockState BOOKSHELF = Blocks.BOOKSHELF.defaultBlockState();
     private static final BlockState RED_CARPET = Blocks.RED_CARPET.defaultBlockState();
     private static final BlockState WHITE_CARPET = Blocks.WHITE_CARPET.defaultBlockState();
-    private static final BlockState LANTERN = Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true);
+    private static final int STOREY = 4;     // wall height of one storey
+    private static final int UPPER = 6;      // where you stand on the upper floor
+    private static final int TOP = 10;       // the lowest roof course of the core
     private static final String BIRCH_ID = "minecraft:birch_planks";
 
-    private static final int STOREY = 4;  // wall height per floor (floors at y = 0 and y = STOREY+1)
-
     public static void generateInto(Path dir) throws IOException {
-        // Three core start variants → real footprint variety (different hall shapes + wing counts each throw).
-        writeIfAbsent(dir.resolve("core_square.nbt"), buildCore(10, 10, new int[][]{{0, 5}, {10, 5}, {5, 10}}));
-        writeIfAbsent(dir.resolve("core_long.nbt"), buildCore(10, 16, new int[][]{{0, 5}, {0, 11}, {10, 5}, {10, 11}}));
-        writeIfAbsent(dir.resolve("core_wide.nbt"), buildCore(16, 10, new int[][]{{0, 5}, {16, 5}, {4, 10}, {12, 10}}));
-        writeIfAbsent(dir.resolve("wing_library.nbt"), wing("library"));
-        writeIfAbsent(dir.resolve("wing_prison.nbt"), wing("prison"));
-        writeIfAbsent(dir.resolve("wing_storeroom.nbt"), wing("storeroom"));
+        // Each {x,z} is a wing doorway at the middle of a 7-wide wing; the jigsaw facing follows from the edge it is on.
+        writeIfAbsent(dir.resolve("core_square.nbt"), core(10, 10, 2, new int[][]{{0, 5}, {10, 5}, {5, 10}}));
+        writeIfAbsent(dir.resolve("core_long.nbt"), core(10, 16, 5, new int[][]{{0, 4}, {0, 12}, {10, 4}, {10, 12}}));
+        writeIfAbsent(dir.resolve("core_wide.nbt"), core(16, 10, 8, new int[][]{{0, 5}, {16, 5}, {4, 10}, {12, 10}}));
+        writeIfAbsent(dir.resolve("wing_library.nbt"), library());
+        writeIfAbsent(dir.resolve("wing_prison.nbt"), prison());
+        writeIfAbsent(dir.resolve("wing_storeroom.nbt"), storeroom());
+    }
+
+    // ------------------------------------------------------------------------------------------------------- the core
+
+    /** The house over the walls {@code [0..w]×[0..d]}, with a doorway for each of {@code wings} and a chimney against the
+     *  back wall at {@code hearthX}. */
+    private static Built core(int w, int d, int hearthX, int[][] wings) {
+        final Map<BlockPos, BlockState> m = new HashMap<>();
+        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
+        final int cx = w / 2;
+        final int cz = d / 2;
+
+        fill(m, 0, w, 0, 0, 0, d, BIRCH);
+        fill(m, 1, w - 1, UPPER - 1, UPPER - 1, 1, d - 1, BIRCH);   // inset, so no floor edge shows in the wall
+        carpetRunner(m, w, d, 1);
+        carpetRunner(m, w, d, UPPER);
+        coreWalls(m, w, d, wings);
+        porch(m, cx);
+        staircase(m, w, cz);
+        chimney(m, hearthX, d - 1, TOP + cx);
+        coreRoof(m, w, d, hearthX);
+        for (final int z : d > 12 ? new int[]{4, 12} : new int[]{cz}) {
+            dormer(m, w, z, true);
+            dormer(m, w, z, false);
+        }
+        for (final int z : d > 12 ? new int[]{3, cz, d - 3} : new int[]{3, d - 3}) {   // tie beams under the rafters
+            fill(m, 1, w - 1, TOP, TOP, z, z, BEAM_X);
+            put(m, hangingLantern(), cx - 2, TOP - 1, z, cx + 2, TOP - 1, z);
+        }
+        furnish(m, bes, w, d, hearthX);
+        linkFences(m);
+
+        for (final int[] wing : wings) {
+            wingConnector(m, bes, wing[0], wing[1], wing[0] == 0 ? FrontAndTop.WEST_UP
+                    : wing[0] == w ? FrontAndTop.EAST_UP : FrontAndTop.SOUTH_UP);
+        }
+        anchor(m, bes, new BlockPos(cx, 0, cz), BIRCH_ID);
+        return shifted(new Built(m, bes), 0, 2);   // the porch reaches two blocks past the front wall
+    }
+
+    /** Both storeys: posts either side of every door and wing, windows in the panels between them. */
+    private static void coreWalls(Map<BlockPos, BlockState> m, int w, int d, int[][] wings) {
+        final int cx = w / 2;
+        final TreeSet<Integer> front = new TreeSet<>(Set.of(0, w, cx - 1, cx + 1));
+        final TreeSet<Integer> back = new TreeSet<>(Set.of(0, w));
+        final TreeSet<Integer> sides = new TreeSet<>(Set.of(0, d));
+        boolean wingsBehind = false;
+        for (final int[] wing : wings) {
+            final boolean behind = wing[1] == d;
+            wingsBehind |= behind;
+            (behind ? back : sides).addAll(Set.of((behind ? wing[0] : wing[1]) - 1, (behind ? wing[0] : wing[1]) + 1));
+        }
+        if (!wingsBehind) {
+            back.addAll(Set.of(cx - 1, cx + 1));
+        }
+        if (w > 12) {
+            front.addAll(Set.of(4, w - 4));
+            back.add(cx);
+        }
+        if (d > 12) {
+            sides.add(d / 2);
+        }
+        for (final int y : new int[]{1, UPPER}) {
+            timberWalls(m, w, d, y, BIRCH, front, back, sides);
+        }
+        for (int x = 0; x <= w; x++) {                                       // the beam between the storeys
+            put(m, x == 0 || x == w ? POST : BEAM_X, x, UPPER - 1, 0, x, UPPER - 1, d);
+        }
+        for (int z = 1; z < d; z++) {
+            put(m, BEAM_Z, 0, UPPER - 1, z, w, UPPER - 1, z);
+        }
+        for (final int y : new int[]{2, UPPER + 1}) {
+            for (final int x : windowsBetween(front)) {
+                window(m, x, y, 0);
+            }
+            if (y > UPPER || !wingsBehind) {
+                for (final int x : windowsBetween(back)) {
+                    window(m, x, y, d);
+                }
+            }
+        }
+        for (final int z : windowsBetween(sides)) {                           // the wings stand against the ground floor
+            window(m, 0, UPPER + 1, z);
+            window(m, w, UPPER + 1, z);
+        }
     }
 
     /**
-     * A two-storey {@code W×D} manor start piece with a flush floor-level wing connector at each {@code (x,z)} in
-     * {@code wings} (the facing is derived from which box edge it sits on). Birch floor + carpet runner, vanilla walls
-     * with windows + a cornice, a dark-oak entrance, an open garrison hall, a corner staircase, loot, lanterns, a roof.
+     * One storey of wall round {@code [0..w]×[0..d]} from {@code y0} up: a stone foot (on the ground floor) or a beam,
+     * two courses of {@code panel}, and a beam on top, with posts at the given places along the front, back and sides.
      */
-    private static Built buildCore(int W, int D, int[][] wings) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int cx = W / 2, cz = D / 2, top = STOREY * 2 + 2;
-
-        birchFloor(m, 0, W, 0, D, 0);
-        birchFloor(m, 1, W - 1, 1, D - 1, STOREY + 1);   // upper floor inset 1 block: no exposed birch ledge on the wall
-        carpetRunner(m, W, D, 0);
-        carpetRunner(m, W, D, STOREY + 1);
-        vanillaWalls(m, W, D, 1, true);
-        vanillaWalls(m, W, D, STOREY + 2, true);
-        midFloorBand(m, W, D, STOREY + 1);               // run the wall flush across the mid-floor line (was the ledge)
-
-        // Entrance: a dark-oak door on the front (−Z) wall, a torch either side.
-        door(m, cx, 1, 0, Direction.NORTH);
-        m.put(new BlockPos(cx - 1, 3, 0), Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        m.put(new BlockPos(cx + 1, 3, 0), Blocks.WALL_TORCH.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-
-        // Flush wing doorways, facing derived from the wall the connector sits on.
-        for (final int[] w : wings) {
-            final FrontAndTop f = w[0] == 0 ? FrontAndTop.WEST_UP : w[0] == W ? FrontAndTop.EAST_UP
-                    : w[1] == D ? FrontAndTop.SOUTH_UP : FrontAndTop.NORTH_UP;
-            wingConnector(m, bes, w[0], w[1], f);
+    private static void timberWalls(Map<BlockPos, BlockState> m, int w, int d, int y0, BlockState panel,
+                                    Set<Integer> front, Set<Integer> back, Set<Integer> sides) {
+        for (int x = 0; x <= w; x++) {
+            timberColumn(m, x, y0, 0, BEAM_X, panel, front.contains(x), x == 0 || x == w);
+            timberColumn(m, x, y0, d, BEAM_X, panel, back.contains(x), x == 0 || x == w);
         }
-
-        // Garrison hall (open) + a corner staircase up the back-right, with the upper floor opened above it.
-        chest(m, bes, 1, 1, 1, Direction.EAST);
-        for (int s = 0; s < STOREY; s++) {
-            m.put(new BlockPos(W - 3, 1 + s, cz + s), darkStair(Direction.SOUTH, Half.BOTTOM));
-            m.put(new BlockPos(W - 2, 1 + s, cz + s), darkStair(Direction.SOUTH, Half.BOTTOM));
+        for (int z = 1; z < d; z++) {
+            timberColumn(m, 0, y0, z, BEAM_Z, panel, sides.contains(z), false);
+            timberColumn(m, w, y0, z, BEAM_Z, panel, sides.contains(z), false);
         }
-        for (int x = W - 3; x <= W - 2; x++) {
-            for (int z = cz + 1; z <= cz + STOREY - 1; z++) {   // the stairwell shaft; z=cz+STOREY stays a solid landing
-                m.put(new BlockPos(x, STOREY + 1, z), AIR);
+    }
+
+    private static void timberColumn(Map<BlockPos, BlockState> m, int x, int y0, int z, BlockState beam, BlockState panel,
+                                     boolean post, boolean corner) {
+        final BlockState foot = y0 == 1 ? mix(x + 3, y0, z + 3, COBBLE, MOSSY, COBBLE, BRICK) : beam;
+        put(m, post ? POST : foot, x, y0, z);
+        put(m, post ? POST : panel, x, y0 + 1, z, x, y0 + 2, z);
+        put(m, corner ? POST : beam, x, y0 + 3, z);
+    }
+
+    /** Where the windows go: the middle of every panel three wide, both halves of one two wide. */
+    private static List<Integer> windowsBetween(TreeSet<Integer> posts) {
+        final List<Integer> at = new ArrayList<>();
+        int last = posts.first();
+        for (final int post : posts.tailSet(last, false)) {
+            if (post - last == 4) {
+                at.add(last + 2);
+            } else if (post - last == 3) {
+                at.addAll(List.of(last + 1, last + 2));
+            }
+            last = post;
+        }
+        return at;
+    }
+
+    private static void window(Map<BlockPos, BlockState> m, int x, int y, int z) {
+        put(m, GLASS, x, y, z, x, y + 1, z);
+    }
+
+    /** A porch on two posts, a balcony on the porch, and a door on each. */
+    private static void porch(Map<BlockPos, BlockState> m, int cx) {
+        final Block stairs = Blocks.DARK_OAK_STAIRS;
+        fill(m, cx - 2, cx + 2, 0, 0, -2, -1, BRICK);
+        for (final int x : new int[]{cx - 2, cx + 2}) {
+            fill(m, x, x, 1, STOREY, -2, -2, POST);
+            put(m, stair(stairs, Direction.SOUTH, Half.TOP), x, STOREY, -1);
+            put(m, FENCE, x, UPPER, -1);
+        }
+        fill(m, cx - 1, cx + 1, STOREY, STOREY, -2, -2, BEAM_X);
+        put(m, stair(stairs, Direction.WEST, Half.TOP), cx - 1, STOREY - 1, -2);
+        put(m, stair(stairs, Direction.EAST, Half.TOP), cx + 1, STOREY - 1, -2);
+        put(m, hangingLantern(), cx, STOREY - 1, -2);
+        fill(m, cx - 2, cx + 2, UPPER - 1, UPPER - 1, -2, -1, topSlab(Blocks.DARK_OAK_SLAB));
+        fill(m, cx - 2, cx + 2, UPPER, UPPER, -2, -2, FENCE);
+        for (final int y : new int[]{1, UPPER}) {
+            door(m, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false, cx, y, 0);
+            put(m, BEAM_X, cx, y + 2, 0);
+        }
+    }
+
+    /** Two wide up the right-hand side to a landing at the back, the floor above it open and railed off. */
+    private static void staircase(Map<BlockPos, BlockState> m, int w, int cz) {
+        for (int x = w - 3; x <= w - 2; x++) {
+            for (int s = 0; s < STOREY; s++) {
+                put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.BOTTOM), x, 1 + s, cz + s);
+                clear(m, x, UPPER, cz + s);
+                if (s > 0) {
+                    clear(m, x, 1, cz + s, x, UPPER - 1, cz + s);
+                    put(m, PLANKS, x, s, cz + s);
+                }
+            }
+            put(m, FENCE, x, UPPER, cz);
+        }
+        for (int z = cz + 1; z < cz + STOREY; z++) {
+            put(m, FENCE, w - 4, UPPER, z, w - 1, UPPER, z);
+        }
+    }
+
+    /** Three wide with a hearth on both floors, one wide through the roof at {@code ridge}; the fire burns downstairs. */
+    private static void chimney(Map<BlockPos, BlockState> m, int hx, int z, int ridge) {
+        for (int y = 1; y <= ridge + 1; y++) {
+            for (int x = hx - 1; x <= hx + 1; x++) {
+                if (y < TOP) {
+                    put(m, mix(x, y, z, COBBLE, BRICK, MOSSY, COBBLE), x, y, z);
+                } else if (x == hx) {
+                    put(m, mix(x, y, z, BRICK, COBBLE, CRACKED), x, y, z);
+                }
             }
         }
-        // A fence railing around the open stairwell on the upper floor (open only on the stair side) so the top
-        // landing isn't a fall hazard. Placed before the bookshelves, which solidly cap the one shared corner.
-        final BlockState rail = Blocks.DARK_OAK_FENCE.defaultBlockState();
-        m.put(new BlockPos(W - 3, STOREY + 2, cz), rail);              // the far (north) edge of the shaft
-        m.put(new BlockPos(W - 2, STOREY + 2, cz), rail);
-        for (int z = cz + 1; z <= cz + STOREY - 1; z++) {
-            m.put(new BlockPos(W - 4, STOREY + 2, z), rail);          // the two long sides
-            m.put(new BlockPos(W - 1, STOREY + 2, z), rail);
+        for (final int y : new int[]{1, UPPER}) {
+            put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, y == 1), hx, y, z);
+            clear(m, hx, y + 1, z);
+            put(m, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), hx - 1, y + 2, z, hx + 1, y + 2, z);
+            put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.TOP), hx, y + 2, z);
         }
+        put(m, Blocks.COBBLESTONE_WALL.defaultBlockState(), hx, ridge + 2, z);
+    }
 
-        // Upper floor: two loot chests + a small library along the back wall.
-        chest(m, bes, 1, STOREY + 2, 1, Direction.EAST);
-        chest(m, bes, W - 1, STOREY + 2, 1, Direction.WEST);
-        for (int z = D - 2; z <= D - 1; z++) {
-            m.put(new BlockPos(W - 1, STOREY + 2, z), BOOKSHELF);
-            m.put(new BlockPos(W - 1, STOREY + 3, z), BOOKSHELF);
+    /** The gable roof: flush with the walls on the sides and the back, where wings stand, one block out over the front. */
+    private static void coreRoof(Map<BlockPos, BlockState> m, int w, int d, int hearthX) {
+        final int mid = w / 2;
+        final int ridge = TOP + mid;
+        for (int x = 0; x <= w; x++) {
+            final int y = ridge - Math.abs(x - mid);
+            for (int z = -1; z <= d; z++) {
+                if (x != hearthX || z != d - 1) {   // the chimney goes through
+                    put(m, roof(x, mid), x, y, z);
+                }
+            }
+            for (final int z : new int[]{0, d}) {
+                for (int gable = TOP; gable < y; gable++) {
+                    put(m, gable == TOP ? BEAM_X : BIRCH, x, gable, z);
+                }
+            }
+            if (x != mid) {
+                put(m, stair(Blocks.DARK_OAK_STAIRS, x < mid ? Direction.WEST : Direction.EAST, Half.TOP), x, y - 1, -1);
+            }
         }
-
-        for (final int[] l : new int[][]{{2, 2}, {W - 2, 2}, {2, D - 2}}) {   // corner lanterns (skip the stairwell)
-            m.put(new BlockPos(l[0], STOREY, l[1]), LANTERN);
-            m.put(new BlockPos(l[0], top - 1, l[1]), LANTERN);
+        put(m, PLANKS, mid, ridge - 1, -1);
+        for (final int z : new int[]{0, d}) {
+            fill(m, mid, mid, TOP + 1, ridge - 1, z, z, POST);
+            window(m, mid - 1, TOP + 1, z);
+            window(m, mid + 1, TOP + 1, z);
+            if (w > 12) {
+                fill(m, mid - 4, mid - 4, TOP + 1, TOP + 3, z, z, POST);
+                fill(m, mid + 4, mid + 4, TOP + 1, TOP + 3, z, z, POST);
+            }
         }
+    }
 
-        StructureParts.gableRoof(m, 0, W, 0, D, top, PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, 0);
-        StructureParts.anchor(m, bes, new BlockPos(cx, 0, cz), BIRCH_ID);
-        return new Built(m, bes);
+    /** One roof block of a gable with its ridge at {@code mid}: a stair facing uphill, a slab on the ridge. */
+    private static BlockState roof(int x, int mid) {
+        return x == mid ? Blocks.DARK_OAK_SLAB.defaultBlockState()
+                : stair(Blocks.DARK_OAK_STAIRS, x < mid ? Direction.EAST : Direction.WEST, Half.BOTTOM);
+    }
+
+    /** A small gabled window in the west or east slope of the roof, its middle at {@code z}. */
+    private static void dormer(Map<BlockPos, BlockState> m, int w, int z, boolean west) {
+        final int out = w > 12 ? 2 : 1;                  // how far in from the eave its front stands
+        final int step = west ? 1 : -1;
+        final int front = west ? out : w - out;
+        final int y = TOP + out + 1;
+        for (final int side : new int[]{-1, 1}) {
+            put(m, POST, front, y - 1, z + side, front, y, z + side);
+            put(m, BIRCH, front + step, y, z + side);
+            for (int k = 0; k <= 2; k++) {
+                put(m, stair(Blocks.DARK_OAK_STAIRS, side < 0 ? Direction.SOUTH : Direction.NORTH, Half.BOTTOM),
+                        front + k * step, y + 1, z + side);
+            }
+        }
+        put(m, BEAM_Z, front, y - 1, z);
+        put(m, GLASS, front, y, z);
+        put(m, BIRCH, front, y + 1, z);
+        for (int k = 0; k <= 3; k++) {
+            put(m, Blocks.DARK_OAK_SLAB.defaultBlockState(), front + k * step, y + 2, z);
+        }
+        clear(m, front + step, y, z, front + 2 * step, y, z);
+    }
+
+    /** The garrison's hall downstairs; upstairs a bedroom to the left, a study to the right and seats at the hearth. */
+    private static void furnish(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int w, int d, int hearthX) {
+        final int cz = d / 2;
+        chest(m, bes, 1, 1, 1, Direction.EAST);
+        chest(m, bes, 1, UPPER, 1, Direction.EAST);
+        chest(m, bes, w - 1, UPPER, 1, Direction.WEST);
+        put(m, hangingLantern(), 2, STOREY, 2, w - 2, STOREY, 2, 2, STOREY, d - 3);
+        put(m, Blocks.BLACK_WALL_BANNER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH),
+                2, 3, 1, w - 2, 3, 1);
+        for (final int y : new int[]{1, UPPER}) {
+            put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM), hearthX - 1, y, d - 3, hearthX + 1, y, d - 3);
+        }
+        // Not a red bed: that one would get a villager.
+        final BlockState bed = Blocks.BLACK_BED.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST);
+        put(m, bed.setValue(BedBlock.PART, BedPart.HEAD), 1, UPPER, cz - 2);
+        put(m, bed.setValue(BedBlock.PART, BedPart.FOOT), 2, UPPER, cz - 2);
+        put(m, standingBarrel(), 1, UPPER, cz - 3);
+        put(m, candles(Blocks.CANDLE, 2), 1, UPPER + 1, cz - 3);
+        fill(m, w - 1, w - 1, UPPER, UPPER + 2, d - 2, d - 1, BOOKSHELF);
+        fill(m, w - 3, w - 3, UPPER, UPPER + 1, 1, 1, BOOKSHELF);
+        put(m, BOOKSHELF, w - 1, UPPER, cz - 3);
+        put(m, candles(Blocks.CANDLE, 1), w - 1, UPPER + 1, cz - 3);
+        put(m, Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), w - 1, UPPER, cz - 2);
+        put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM), w - 2, UPPER, cz - 2);
+    }
+
+    /** The vanilla hall runner: a red-carpet cross down the middle of the floor at {@code y}, with a white border. */
+    private static void carpetRunner(Map<BlockPos, BlockState> m, int w, int d, int y) {
+        for (int z = 1; z < d; z++) {
+            put(m, RED_CARPET, w / 2, y, z);
+            put(m, WHITE_CARPET, w / 2 - 1, y, z, w / 2 + 1, y, z);
+        }
+        for (int x = 1; x < w; x++) {
+            put(m, RED_CARPET, x, y, d / 2);
+            put(m, WHITE_CARPET, x, y, d / 2 - 1, x, y, d / 2 + 1);
+        }
     }
 
     /**
@@ -139,181 +368,149 @@ public final class WoodlandMansionTemplates {
      */
     private static void wingConnector(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes,
                                       int connX, int connZ, FrontAndTop facing) {
-        m.put(new BlockPos(connX, 1, connZ), AIR);   // carve the 1×2 doorway through the wall
-        m.put(new BlockPos(connX, 2, connZ), AIR);
+        put(m, AIR, connX, 1, connZ, connX, 2, connZ);
         m.put(new BlockPos(connX, 0, connZ), Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, facing));
         bes.put(new BlockPos(connX, 0, connZ), jig("skyseed:mansion_wall", "skyseed:wing_door", "skyseed:woodland_mansion/wings", BIRCH_ID));
     }
 
-    /** A 7×7 single-storey wing room; its −Z wall butts flush onto the core (a doorway carved through it), styled + themed. */
-    private static Built wing(String kind) {
+    // ------------------------------------------------------------------------------------------------------- the wings
+
+    /** The house in small: bookshelves along both sides, a wide window over the reading desks. */
+    private static Built library() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
+        fill(m, 0, 6, 0, 0, 0, 6, BIRCH);
+        timberWalls(m, 6, 6, 1, BIRCH, Set.of(0, 2, 4, 6), Set.of(0, 6), Set.of(0, 6));
+        fill(m, 2, 4, 2, 3, 6, 6, GLASS);
+        fill(m, 1, 1, 2, 3, 6, 6, POST);
+        fill(m, 5, 5, 2, 3, 6, 6, POST);
+        for (final int z : new int[]{1, 2, 4, 5}) {
+            for (int y = 1; y <= 3; y++) {
+                put(m, shelf((z + y) % 4 == 0, Direction.EAST), 1, y, z);
+                put(m, shelf((z * 2 + y) % 5 == 0, Direction.WEST), 5, y, z);
+            }
+        }
+        window(m, 0, 2, 3);
+        window(m, 6, 2, 3);
+        put(m, Blocks.LECTERN.defaultBlockState(), 2, 1, 5);
+        put(m, PLANKS, 4, 1, 5);
+        put(m, candles(Blocks.CANDLE, 3), 4, 2, 5);
+        fill(m, 3, 3, 1, 1, 1, 4, RED_CARPET);
+        wingRoof(m, BIRCH);
+        put(m, GLASS, 3, 6, 6);
+        return wing(m);
+    }
+
+    private static BlockState shelf(boolean chiseled, Direction toRoom) {
+        return chiseled ? Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, toRoom)
+                : BOOKSHELF;
+    }
+
+    /** A stone block with battlements and barred slits, two cells either side of a passage. */
+    private static Built prison() {
+        final Map<BlockPos, BlockState> m = new HashMap<>();
+        final BlockState[] stone = {BRICK, BRICK, COBBLE, CRACKED, MOSSY, BRICK, COBBLE};
+        fill(m, 0, 6, 0, 0, 0, 6, BIRCH);
+        fill(m, 1, 5, 5, 5, 1, 5, PLANKS);
+        for (int x = 0; x <= 6; x++) {
+            for (int z = 0; z <= 6; z++) {
+                if (x != 0 && x != 6 && z != 0 && z != 6) {
+                    continue;
+                }
+                final boolean corner = (x == 0 || x == 6) && (z == 0 || z == 6);
+                for (int y = 1; y <= 4; y++) {
+                    put(m, stone[scatter(x, y, z, stone.length)], x, y, z);
+                }
+                put(m, BRICK, x, 5, z);
+                if (corner) {
+                    put(m, BRICK, x, 6, z);
+                    put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), x, 7, z);
+                } else if ((x + z) % 2 == 0) {
+                    put(m, Blocks.STONE_BRICK_WALL.defaultBlockState(), x, 6, z);
+                }
+            }
+        }
+        put(m, BARS, 0, 3, 2, 0, 3, 4, 6, 3, 2, 6, 3, 4, 2, 3, 6, 4, 3, 6);
+        for (int y = 1; y <= 3; y++) {
+            for (final int x : new int[]{1, 5}) {
+                put(m, new BlockState[]{BRICK, COBBLE, CRACKED}[scatter(x, y, 2, 3)], x, y, 2);
+            }
+            for (final int x : new int[]{2, 4}) {
+                fill(m, x, x, y, y, 2, 5, BARS);
+            }
+        }
+        door(m, Blocks.IRON_DOOR, Direction.WEST, true, 2, 1, 3);
+        door(m, Blocks.IRON_DOOR, Direction.EAST, true, 4, 1, 3);
+        put(m, Blocks.CAULDRON.defaultBlockState(), 1, 1, 5);
+        put(m, Blocks.LIGHT_GRAY_CARPET.defaultBlockState(), 1, 1, 4);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), 5, 1, 5);
+        put(m, Blocks.SKELETON_SKULL.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 6), 5, 1, 4);
+        put(m, chain(), 5, 3, 4, 5, 4, 4, 1, 4, 4);
+        put(m, hangingLantern(), 3, 4, 2);
+        return wing(m);
+    }
+
+    /** A barn: spruce boards, big doors at the far end with a hoist over them, and goods along the walls. */
+    private static Built storeroom() {
+        final Map<BlockPos, BlockState> m = new HashMap<>();
+        fill(m, 0, 6, 0, 0, 0, 6, BIRCH);
+        timberWalls(m, 6, 6, 1, SPRUCE, Set.of(0, 2, 4, 6), Set.of(0, 6), Set.of(0, 6));
+        fill(m, 1, 5, 1, 3, 6, 6, POST);
+        fill(m, 2, 4, 1, 3, 6, 6, PLANKS);
+        fill(m, 2, 4, 1, 3, 7, 7, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH));
+        window(m, 0, 2, 3);
+        window(m, 6, 2, 3);
+        put(m, standingBarrel(), 1, 1, 1, 1, 1, 5, 5, 1, 5);
+        final BlockState barrel = Blocks.BARREL.defaultBlockState();
+        put(m, barrel.setValue(BlockStateProperties.FACING, Direction.EAST), 1, 2, 5, 1, 1, 4);
+        put(m, barrel, 4, 1, 5);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.Z), 5, 1, 4);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), 5, 2, 5);
+        put(m, Blocks.HAY_BLOCK.defaultBlockState(), 5, 1, 2);
+        put(m, Blocks.CRAFTING_TABLE.defaultBlockState(), 5, 1, 1);
+        wingRoof(m, SPRUCE);
+        put(m, GLASS, 3, 6, 6);
+        put(m, BEAM_Z, 3, 7, 6, 3, 7, 7);
+        put(m, chain(), 3, 6, 7, 3, 5, 7);
+        return wing(m);
+    }
+
+    /** A gable roof flush with the walls, a beam across the room and a lantern under it. */
+    private static void wingRoof(Map<BlockPos, BlockState> m, BlockState gable) {
+        for (int x = 0; x <= 6; x++) {
+            final int y = STOREY + 4 - Math.abs(x - 3);
+            for (int z = 0; z <= 6; z++) {
+                put(m, roof(x, 3), x, y, z);
+            }
+            for (int course = STOREY + 1; course < y; course++) {
+                put(m, x == 3 ? POST : gable, x, course, 0, x, course, 6);
+            }
+        }
+        fill(m, 1, 5, STOREY, STOREY, 3, 3, BEAM_X);
+        put(m, hangingLantern(), 3, STOREY - 1, 3);
+    }
+
+    /** What every wing has: the doorway to the core with its connector in the −Z wall, and a chest opposite it. */
+    private static Built wing(Map<BlockPos, BlockState> m) {
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int mx = 6, mid = 3;       // 7×7 footprint (0..6); −Z (z=0) is the wall that butts onto the core
-
-        birchFloor(m, 0, mx, 0, mx, 0);
-        for (int y = 1; y <= STOREY; y++) {
-            for (int x = 0; x <= mx; x++) {
-                for (int z = 0; z <= mx; z++) {                 // FULL perimeter, incl. the −Z side that meets the core
-                    if (x != 0 && x != mx && z != 0 && z != mx) {
-                        continue;                                // interior stays clear
-                    }
-                    final boolean corner = (x == 0 || x == mx) && (z == 0 || z == mx);
-                    final BlockState s = corner ? LOG : (y == 1 ? COBBLE : PLANKS);  // cobblestone base course
-                    m.put(new BlockPos(x, y, z), s);
-                }
-            }
-        }
-        wallCornice(m, 0, mx, 0, mx, STOREY);                   // cobblestone cornice around all four walls
-        // The −Z wall sits flush against the core (no corner gap, no overhanging eave); carve a doorway through it,
-        // aligned with the core's, with the connector at the floor edge so the jigsaw seats it against the wall.
-        m.put(new BlockPos(mid, 1, 0), AIR);
-        m.put(new BlockPos(mid, 2, 0), AIR);
-        m.put(new BlockPos(mid, 0, 0), Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.NORTH_UP));
-        bes.put(new BlockPos(mid, 0, 0), jig("skyseed:wing_door", "skyseed:mansion_wall", "minecraft:empty", BIRCH_ID));
-        // Glass-pane windows with fence bars on the two side walls.
-        window(m, 0, 2, mid);
-        window(m, mx, 2, mid);
-
-        switch (kind) {
-            case "library" -> {
-                for (int x = 1; x <= mx - 1; x++) {
-                    m.put(new BlockPos(x, 1, mx - 1), BOOKSHELF);
-                    m.put(new BlockPos(x, 2, mx - 1), BOOKSHELF);
-                }
-                m.put(new BlockPos(mid, 1, mid), Blocks.LECTERN.defaultBlockState());
-            }
-            case "prison" -> {                                  // vanilla's 2×2 cells: iron bars + cauldrons
-                for (int z = 2; z <= 4; z++) {
-                    m.put(new BlockPos(mid, 1, z), Blocks.IRON_BARS.defaultBlockState());
-                    m.put(new BlockPos(mid, 2, z), Blocks.IRON_BARS.defaultBlockState());
-                }
-                m.put(new BlockPos(1, 1, mx - 1), Blocks.CAULDRON.defaultBlockState());
-                m.put(new BlockPos(mx - 1, 1, mx - 1), Blocks.CAULDRON.defaultBlockState());
-            }
-            default -> {                                        // storeroom
-                m.put(new BlockPos(1, 1, mx - 1), Blocks.BARREL.defaultBlockState());
-                m.put(new BlockPos(mx - 1, 1, mx - 1), Blocks.BARREL.defaultBlockState());
-                m.put(new BlockPos(1, 2, mx - 1), Blocks.BARREL.defaultBlockState());
-            }
-        }
-        chest(m, bes, mid, 1, mx - 1, Direction.NORTH);
-        m.put(new BlockPos(mid, STOREY, mid), LANTERN);
-        StructureParts.gableRoof(m, 0, mx, 0, mx, STOREY + 1, PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, 0);
+        put(m, AIR, 3, 1, 0, 3, 2, 0);
+        m.put(new BlockPos(3, 0, 0), Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.NORTH_UP));
+        bes.put(new BlockPos(3, 0, 0), jig("skyseed:wing_door", "skyseed:mansion_wall", "minecraft:empty", BIRCH_ID));
+        chest(m, bes, 3, 1, 5, Direction.NORTH);
         return new Built(m, bes);
     }
 
-    /** A storey of the core's 11×11 wall ring at base {@code y0}: cobblestone base course, dark-oak field + log posts,
-     *  glass-pane windows mid-wall, and a cobblestone cornice band on top. */
-    private static void vanillaWalls(Map<BlockPos, BlockState> m, int maxX, int maxZ, int y0, boolean windows) {
-        for (int y = y0; y < y0 + STOREY; y++) {
-            for (int x = 0; x <= maxX; x++) {
-                place(m, x, y, 0, wallBlock(y - y0));
-                place(m, x, y, maxZ, wallBlock(y - y0));
-            }
-            for (int z = 1; z < maxZ; z++) {
-                place(m, 0, y, z, wallBlock(y - y0));
-                place(m, maxX, y, z, wallBlock(y - y0));
-            }
-        }
-        // Log corner posts.
-        for (final int[] c : new int[][]{{0, 0}, {maxX, 0}, {0, maxZ}, {maxX, maxZ}}) {
-            for (int y = y0; y < y0 + STOREY; y++) {
-                m.put(new BlockPos(c[0], y, c[1]), LOG);
-            }
-        }
-        if (windows) {
-            for (final int wx : new int[]{3, maxX - 3}) {       // windows on the front + back walls
-                window(m, wx, y0 + 1, 0);
-                window(m, wx, y0 + 1, maxZ);
-            }
-            for (final int wz : new int[]{3, maxZ - 3}) {       // and the side walls
-                window(m, 0, y0 + 1, wz);
-                window(m, maxX, y0 + 1, wz);
-            }
-        }
-        wallCornice(m, 0, maxX, 0, maxZ, y0 + STOREY - 1);
-    }
+    // --------------------------------------------------------------------------------------------------------- helpers
 
-    /** Field block for a wall column: cobblestone on the base course (relative y 0), dark-oak planks above. */
-    private static BlockState wallBlock(int relY) {
-        return relY == 0 ? COBBLE : PLANKS;
-    }
-
-    /** A cobblestone-wall + inward dark-oak-stair cornice band around a wall ring at height {@code y}. */
-    private static void wallCornice(Map<BlockPos, BlockState> m, int x0, int x1, int z0, int z1, int y) {
-        for (int x = x0; x <= x1; x++) {
-            m.put(new BlockPos(x, y, z0), COBBLE_WALL);
-            m.put(new BlockPos(x, y, z1), COBBLE_WALL);
-        }
-        for (int z = z0; z <= z1; z++) {
-            m.put(new BlockPos(x0, y, z), COBBLE_WALL);
-            m.put(new BlockPos(x1, y, z), COBBLE_WALL);
-        }
-    }
-
-    /** A 1×2 glass-pane window with a dark-oak-fence bar below it, in the wall at {@code (x,baseY,z)}. */
-    private static void window(Map<BlockPos, BlockState> m, int x, int baseY, int z) {
-        m.put(new BlockPos(x, baseY, z), Blocks.DARK_OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(x, baseY + 1, z), GLASS);
-    }
-
-    private static void birchFloor(Map<BlockPos, BlockState> m, int x0, int x1, int z0, int z1, int y) {
-        for (int x = x0; x <= x1; x++) {
-            for (int z = z0; z <= z1; z++) {
-                m.put(new BlockPos(x, y, z), BIRCH);
-            }
-        }
-    }
-
-    /** Fill the perimeter at the mid-floor {@code y} with wall (log corners, plank field) so the upper floor sits flush
-     *  in the wall instead of showing as an exposed birch ledge between the two storeys. */
-    private static void midFloorBand(Map<BlockPos, BlockState> m, int maxX, int maxZ, int y) {
-        for (int x = 0; x <= maxX; x++) {
-            for (int z = 0; z <= maxZ; z++) {
-                if (x == 0 || x == maxX || z == 0 || z == maxZ) {
-                    final boolean corner = (x == 0 || x == maxX) && (z == 0 || z == maxZ);
-                    m.put(new BlockPos(x, y, z), corner ? LOG : PLANKS);
-                }
-            }
-        }
-    }
-
-    /** The vanilla hall runner: a red-carpet cross down the middle of an {@code maxX×maxZ} floor, white border. */
-    private static void carpetRunner(Map<BlockPos, BlockState> m, int maxX, int maxZ, int y) {
-        final int cx = maxX / 2, cz = maxZ / 2;
-        for (int t = 1; t < maxZ; t++) {
-            m.put(new BlockPos(cx, y + 1, t), RED_CARPET);
-            m.put(new BlockPos(cx - 1, y + 1, t), WHITE_CARPET);
-            m.put(new BlockPos(cx + 1, y + 1, t), WHITE_CARPET);
-        }
-        for (int t = 1; t < maxX; t++) {
-            m.put(new BlockPos(t, y + 1, cz), RED_CARPET);
-            m.put(new BlockPos(t, y + 1, cz - 1), WHITE_CARPET);
-            m.put(new BlockPos(t, y + 1, cz + 1), WHITE_CARPET);
-        }
-    }
-
-    private static void place(Map<BlockPos, BlockState> m, int x, int y, int z, BlockState s) {
-        m.put(new BlockPos(x, y, z), s);
-    }
-
-    private static BlockState darkStair(Direction facing, Half half) {
-        return Blocks.DARK_OAK_STAIRS.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
-                .setValue(BlockStateProperties.HALF, half);
-    }
-
-    private static void door(Map<BlockPos, BlockState> m, int x, int y, int z, Direction facing) {
-        final BlockState base = Blocks.DARK_OAK_DOOR.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
-                .setValue(BlockStateProperties.DOOR_HINGE, DoorHingeSide.LEFT);
-        m.put(new BlockPos(x, y, z), base.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));
-        m.put(new BlockPos(x, y + 1, z), base.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+    /** A door whose closed panel is on the side it faces away from: south for one in the front wall. */
+    private static void door(Map<BlockPos, BlockState> m, Block door, Direction facing, boolean open, int x, int y, int z) {
+        final BlockState base = door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+                .setValue(BlockStateProperties.OPEN, open);
+        put(m, base.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER), x, y, z);
+        put(m, base.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), x, y + 1, z);
     }
 
     private static void chest(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int x, int y, int z, Direction facing) {
-        m.put(new BlockPos(x, y, z), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
-        bes.put(new BlockPos(x, y, z), StructureParts.lootChest("minecraft:chests/woodland_mansion"));
+        put(m, Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing), x, y, z);
+        bes.put(new BlockPos(x, y, z), lootChest("minecraft:chests/woodland_mansion"));
     }
 }

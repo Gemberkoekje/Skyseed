@@ -23,6 +23,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 8 | Collapsed cabin (20), tool shed (21), mine head (22), farmstead (23) | built, [pull request 81](https://github.com/Gemberkoekje/Skyseed/pull/81) |
 | 9 | Hunter's blind (24), igloo (25), pasture and wool pens (26), impaled boat (27) | built, [pull request 83](https://github.com/Gemberkoekje/Skyseed/pull/83) |
 | 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
+| 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, pull request pending |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -114,6 +115,15 @@ _To understand this, start by reading "The ten best quick wins" below, then
   The jungle temple's threshold is full blocks.
 - The jungle temple's dispenser, hooks, string and chests have not moved. Its trap works in one line across the room (`Traps`).
 - The fishing camp has water of its own, enclosed by its beach, so it does not need to stand at the island's pond.
+
+**Decided while building batch 11**
+- The jigsaw drops a piece whose box touches another one, without a word. The mansion's long hall had its doorways six blocks
+  apart, too close for two wings of seven, so it always got two wings instead of four. They are eight apart now, and
+  `mansionHasAWingAtEveryDoorway` counts the wings of every hall.
+- The mansion's porch and eave may only stand at the front, the one side without wings.
+- The ruined portal's frame, and its place over the anchor, are the same as before on both sides: that is where the two sides
+  are lined up. `Jigsaw.ANCHOR_LOCAL` has to follow when the anchor moves inside the template.
+- The weathering of large walls uses `StructureParts.scatter`. `mix` makes stripes on a wall wider than a few blocks.
 
 ## The verdict
 
@@ -382,7 +392,8 @@ chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 
 with batch 3, the End City's chests (6) with batch 5, and the canopy at the end of a fortress bridge (11) with batch 6.
 Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the treasure vault. Batch 8 took the mine head's
 lantern (12). Batch 9 took the impaled boat's chest (2),
-and batch 10 those of the cursed obelisk and the fishing camp (2).
+and batch 10 those of the cursed obelisk and the fishing camp (2). Batch 11 took the library wing's chest (4), the citadel's
+chandeliers and loose pane (8), the mansion's lanterns and carpets (10), its front torches and the citadel's upper banners.
 The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**

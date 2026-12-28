@@ -35,7 +35,7 @@ public final class Jigsaw {
 
     /** Local position of the {@code minecraft:bottom} anchor jigsaw in the Ruined-Portal templates
      *  ({@code RuinedPortalTemplates.anchor}) — the block {@link #placeSinglePiece} seats at {@code origin}. */
-    private static final BlockPos ANCHOR_LOCAL = new BlockPos(1, 0, 1);
+    private static final BlockPos ANCHOR_LOCAL = new BlockPos(3, 0, 4);
 
     private Jigsaw() {
     }
