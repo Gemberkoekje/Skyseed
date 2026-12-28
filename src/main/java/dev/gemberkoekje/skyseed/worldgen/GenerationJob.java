@@ -55,9 +55,12 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -116,8 +119,13 @@ public final class GenerationJob {
     /** Where the structures go, and which blocks the island has planned. Worked out when first needed. */
     private Footprint footprint;
     private LongSet plannedBlocks;
+    /** Where trees were planted: not always where they were planned (see {@link BuildingSites#clearOfBuildings}). */
+    private final List<BlockPos> planted = new ArrayList<>();
     /** Planned blocks that were left out, because something else stood there already. */
     private final LongSet spared = new LongOpenHashSet();
+    /** The planned structures, one for each of the plan's jigsaws, put together but not placed (see {@link #buildings}). */
+    private List<Jigsaw.Assembly> buildings = List.of();
+    private Optional<BuildingSites> sites = Optional.empty();
 
     /** A one-off grow with no crash-resume tracking (gametests, and any caller that doesn't need resume). */
     public GenerationJob(ServerLevel level, IslandPlan plan) {
@@ -271,9 +279,10 @@ public final class GenerationJob {
             final ChunkGenerator generator = level.getChunkSource().getGenerator();
             int treeBudget = TREES_PER_TICK;
             while (treeBudget-- > 0 && treeIndex < treeCount) {
-                IslandPlan.TreeSite ts = plan.trees().get(treeIndex++);
-                if (placeFeatureSafely(generator, ts)) {
+                final Optional<IslandPlan.TreeSite> ts = sites().clearOfBuildings(plan.trees().get(treeIndex++));
+                if (ts.isPresent() && placeFeatureSafely(generator, ts.get())) {
                     treesPlaced++;
+                    planted.add(ts.get().pos());
                 }
             }
             if (treeIndex < treeCount) {
@@ -442,10 +451,15 @@ public final class GenerationJob {
      * already failed ({@code treesPlaced == 0}), so a healthy island is untouched.
      */
     private void forceOneTree(ChunkGenerator generator) {
-        for (IslandPlan.TreeSite ts : plan.trees()) {
-            clearPlantingSpot(ts.pos());
-            if (placeFeatureSafely(generator, ts)) {
+        for (IslandPlan.TreeSite planned : plan.trees()) {
+            final Optional<IslandPlan.TreeSite> ts = sites().clearOfBuildings(planned);
+            if (ts.isEmpty()) {
+                continue; // no room beside the buildings
+            }
+            clearPlantingSpot(ts.get().pos());
+            if (placeFeatureSafely(generator, ts.get())) {
                 treesPlaced++;
+                planted.add(ts.get().pos());
                 return;
             }
         }
@@ -643,38 +657,76 @@ public final class GenerationJob {
     }
 
     /**
-     * Assemble the planned jigsaw structures, then spawn a villager at every bed they placed.
+     * The planned structures, put together on first use: before the trees are planted, so they can keep clear of them.
+     * The same world, origin and terrain always give the same layout, so a job that resumes after a crash gets the one
+     * its trees made room for. A structure that can't be put together is reported once and has no pieces.
+     */
+    private List<Jigsaw.Assembly> buildings() {
+        if (buildings.size() != plan.jigsaws().size()) {
+            final List<Jigsaw.Assembly> assembled = new ArrayList<>();
+            for (final IslandPlan.JigsawSite js : plan.jigsaws()) {
+                try {
+                    assembled.add(assemble(js));
+                } catch (Exception | LinkageError | StackOverflowError e) {
+                    reportError("putting together its structures", e);
+                    assembled.add(Jigsaw.Assembly.NOTHING);
+                }
+            }
+            buildings = assembled;
+        }
+        return buildings;
+    }
+
+    private BuildingSites sites() {
+        if (sites.isEmpty()) {
+            sites = Optional.of(new BuildingSites(level, plan, buildings()));
+        }
+        return sites.get();
+    }
+
+    private Jigsaw.Assembly assemble(IslandPlan.JigsawSite js) {
+        // Gate the data-driven pool id before Lookup.templatePool (which getOrThrows) so a theme referencing a pool
+        // from an uninstalled structure mod — or a typo'd id — skips this structure instead of crashing the whole
+        // grow job mid-island. Matches the hasTemplatePool gating every other resolve path already uses.
+        if (!Lookup.hasTemplatePool(level.registryAccess(), js.pool())) {
+            Skyseed.LOGGER.warn("[skyseed] jigsaw pool '{}' is not registered — skipping this structure", js.pool().value());
+            return Jigsaw.Assembly.NOTHING;
+        }
+        final Holder<StructureTemplatePool> pool = Lookup.templatePool(level.registryAccess(), js.pool());
+        if (js.rotation().isPresent()) {
+            // A Ruined-Portal frame: a single fixed piece at its forced rotation so it faces the same axis
+            // as its cross-dimension twin and the two frames link (PORTALTWINPLAN option B). No cap/child assembly.
+            return Jigsaw.assembleSinglePiece(level, pool, js.origin(), js.rotation().get());
+        }
+        // Only the capped assembly uses the filler pool; a forced-rotation single piece never does, so resolve it here.
+        final Holder<StructureTemplatePool> fillerPool = (js.capFiller().isEmpty()
+                || !Lookup.hasTemplatePool(level.registryAccess(), js.capFiller())) ? null
+                : Lookup.templatePool(level.registryAccess(), js.capFiller());
+        return Jigsaw.assembleCapped(level, pool, js.target(), js.depth(), js.origin(), js.capPrefix(), js.capCount(),
+                fillerPool, level.getSeed());
+    }
+
+    /**
+     * Place the planned jigsaw structures, then spawn a villager at every bed they placed.
      *
-     * <p>Trade-off: unlike the per-block fill, {@link Jigsaw#place} (vanilla {@code JigsawPlacement.generateJigsaw})
-     * runs the whole structure
+     * <p>Trade-off: unlike the per-block fill, {@link Jigsaw.Assembly#place} runs the whole structure
      * in one tick, un-budgeted — a possible frame spike for the big assemblies (Woodland Mansion + wings,
      * Village Center). It's a single vanilla call so it can't be chunked across ticks without reimplementing
      * jigsaw placement; in practice it fires once per island and the spike is acceptable. If it ever becomes a
      * problem, defer large structures by a tick (place them on a later {@link #tick()} than the blocks/trees).
      */
     private void placeStructures() {
-        for (IslandPlan.JigsawSite js : plan.jigsaws()) {
-            // Gate the data-driven pool id before Lookup.templatePool (which getOrThrows) so a theme referencing a pool
-            // from an uninstalled structure mod — or a typo'd id — skips this structure instead of crashing the whole
-            // grow job mid-island. Matches the hasTemplatePool gating every other resolve path already uses.
-            if (!Lookup.hasTemplatePool(level.registryAccess(), js.pool())) {
-                Skyseed.LOGGER.warn("[skyseed] jigsaw pool '{}' is not registered — skipping this structure", js.pool().value());
+        final BuildingSites sites = sites();
+        for (int site = 0; site < plan.jigsaws().size(); site++) {
+            final IslandPlan.JigsawSite js = plan.jigsaws().get(site);
+            final Jigsaw.Assembly building = buildings().get(site);
+            if (building == Jigsaw.Assembly.NOTHING) {
                 continue;
             }
-            final Holder<StructureTemplatePool> pool = Lookup.templatePool(level.registryAccess(), js.pool());
             final Footprint area = Footprint.of(level, js); // everything below stays inside this
-            if (js.rotation().isPresent()) {
-                // A Ruined-Portal frame: place the single fixed piece at its forced rotation so it faces the same axis
-                // as its cross-dimension twin and the two frames link (PORTALTWINPLAN option B). No cap/child assembly.
-                Jigsaw.placeSinglePiece(level, pool, js.origin(), js.rotation().get());
-            } else {
-                // Only placeCapped uses the filler pool; a forced-rotation single piece never does, so resolve it here.
-                final Holder<StructureTemplatePool> fillerPool = (js.capFiller().isEmpty()
-                        || !Lookup.hasTemplatePool(level.registryAccess(), js.capFiller())) ? null
-                        : Lookup.templatePool(level.registryAccess(), js.capFiller());
-                Jigsaw.placeCapped(level, pool, js.target(), js.depth(), js.origin(), false,
-                        js.capPrefix(), js.capCount(), fillerPool);
-            }
+            final List<BuildingSites.Cover> cover = sites.takeUpCover(building);
+            final Map<BlockPos, BlockState> growth = sites.growthInside(building);
+            building.place(level, false);
             // Re-add any support-dependent trap blocks the jigsaw path would have popped (plate / tripwire) — but ONLY
             // for a structure that opted in (js.traps()). The markers are plain vanilla wool, so running this on every
             // structure would clobber decorative red/lime/yellow wool (a bandit-camp bedroll, a village bed) near the
@@ -703,6 +755,8 @@ public final class GenerationJob {
                     PathSurfacer.resolve(level, js.origin(), area);
                 }
             }
+            sites.clearIndoors(building, growth);
+            sites.putBackCover(cover);
             // Link up any fences / panes / walls (incl. the bridge railings just placed) in their default state.
             linkConnections(level, js.origin(), area);
             spawnVillagersAtBeds(js.origin(), area);
@@ -757,10 +811,10 @@ public final class GenerationJob {
         for (IslandPlan.BlockPlacement bp : plan.blocks()) {
             own.add(BlockPos.asLong(bp.pos().getX(), 0, bp.pos().getZ()));
         }
-        for (IslandPlan.TreeSite tree : plan.trees()) {
+        for (BlockPos tree : planted) {
             for (int dx = -CANOPY_RADIUS; dx <= CANOPY_RADIUS; dx++) {
                 for (int dz = -CANOPY_RADIUS; dz <= CANOPY_RADIUS; dz++) {
-                    own.add(BlockPos.asLong(tree.pos().getX() + dx, 0, tree.pos().getZ() + dz));
+                    own.add(BlockPos.asLong(tree.getX() + dx, 0, tree.getZ() + dz));
                 }
             }
         }

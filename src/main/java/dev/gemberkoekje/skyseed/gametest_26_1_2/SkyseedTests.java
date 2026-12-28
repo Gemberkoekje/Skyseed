@@ -305,6 +305,10 @@ public final class SkyseedTests {
         reg(event, "block_fronts_face_open_space", REGION, SkyseedTests::blockFrontsFaceOpenSpace);
         reg(event, "trial_chamber_trim_backs_onto_the_wall", REGION, SkyseedTests::trialChamberTrimBacksOntoTheWall);
         reg(event, "rebuilt_buildings_hold_together", BIG_REGION, SkyseedTests::rebuiltBuildingsHoldTogether);
+        reg(event, "straight_streets_have_lots", BIG_REGION, SkyseedTests::straightStreetsHaveLots);
+        reg(event, "closed_rooms_are_lit", BIG_REGION, SkyseedTests::closedRoomsAreLit);
+        reg(event, "trees_keep_clear_of_buildings", BIG_REGION, SkyseedTests::treesKeepClearOfBuildings);
+        reg(event, "the_ground_slopes_down_from_a_building", BIG_REGION, SkyseedTests::theGroundSlopesDownFromABuilding);
         reg(event, "witch_spawns_on_the_hut_floor", BIG_REGION, SkyseedTests::witchSpawnsOnTheHutFloor);
         reg(event, "buildings_leave_room_for_their_mobs", BIG_REGION, SkyseedTests::buildingsLeaveRoomForTheirMobs);
         reg(event, "chickens_stay_in_the_coop", BIG_REGION, SkyseedTests::chickensStayInTheCoop);
@@ -5019,6 +5023,211 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
+    /** Every straight street, in every village, must offer a building on both sides: the street's side of a lot connector,
+     *  drawing from the village's own lots. The modded villages had the building's side there, which draws nothing, so
+     *  their shops never appeared. Reads the files, so it needs none of the mods. */
+    static void straightStreetsHaveLots(GameTestHelper helper) {
+        final var templates = helper.getLevel().getStructureManager();
+        final var streets = templates.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
+                && t.getPath().matches("(trade_post|village)[a-z_]*/street_straight(_dense)?")).map(t -> t.getPath()).sorted().toList();
+        helper.assertTrue(streets.size() == 20, "expected 2 straight streets in 10 villages (got " + streets.size() + ")");
+        final var wrong = new java.util.ArrayList<String>();
+        for (final String street : streets) {
+            final String lots = "skyseed:" + street.substring(0, street.indexOf('/')) + "/lots";
+            final long sides = templates.get(Ids.mod(street)).orElseThrow()
+                    .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW).stream()
+                    .filter(j -> j.nbt() != null && j.nbt().getStringOr("name", "").equals("skyseed:lot")
+                            && j.nbt().getStringOr("target", "").equals("skyseed:lot_door") && j.nbt().getStringOr("pool", "").equals(lots)).count();
+            if (sides != 2) {
+                wrong.add(street + " has a lot on " + sides + " sides");
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** A closed space you could stand in, such as a loft, needs a light in it: nobody can get in to light it, and monsters
+     *  appear there. Dungeons, mines and vaults are dark on purpose. */
+    static void closedRoomsAreLit(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var names = new java.util.ArrayList<>(REBUILT_BUILDINGS);
+        names.removeIf(name -> name.matches("(dungeon|dungeon_complex|mineshaft|mineshaft_mesa|trial_chamber|desert_temple)/.*"));
+        level.getStructureManager().listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
+                && t.getPath().matches("trade_post[a-z_]*/shop_[a-z]+")).map(t -> t.getPath()).sorted().forEach(names::add);
+        final var wrong = new java.util.ArrayList<String>();
+        for (final String name : names) {
+            final StructureTemplate piece = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
+            final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, 4));
+            final var size = piece.getSize();
+            piece.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            final BlockPos from = corner.offset(-1, 0, -1);
+            final BlockPos to = corner.offset(size.getX(), size.getY(), size.getZ());
+            final var seen = new java.util.HashSet<BlockPos>();
+            openSpace(level, to, from, to, seen); // outdoors, and every room with a way in
+            for (final BlockPos cell : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+                final BlockPos p = cell.immutable();
+                if (!isOpen(level, p) || seen.contains(p)) {
+                    continue;
+                }
+                final var room = new java.util.HashSet<BlockPos>();
+                openSpace(level, p, from, to, room);
+                seen.addAll(room);
+                final boolean standing = room.stream().anyMatch(c -> room.contains(c.above()) && !isOpen(level, c.below()));
+                final boolean lit = room.stream().anyMatch(c -> java.util.Arrays.stream(Direction.values())
+                        .anyMatch(d -> level.getBlockState(c.relative(d)).getLightEmission(level, c.relative(d)) > 0));
+                if (standing && !lit) {
+                    wrong.add(name + " has a dark closed room of " + room.size() + " at " + p.subtract(corner).toShortString());
+                }
+            }
+            for (final BlockPos p : BlockPos.betweenClosed(from, to)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** Room to move through: nothing solid, or a door. */
+    private static boolean isOpen(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        return state.getCollisionShape(level, p).isEmpty() || state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+                || state.is(Blocks.LADDER);
+    }
+
+    /** Collects every open cell between {@code from} and {@code to} that is connected to {@code start}. */
+    private static void openSpace(ServerLevel level, BlockPos start, BlockPos from, BlockPos to, java.util.Set<BlockPos> found) {
+        final var box = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(from, to);
+        final var todo = new java.util.ArrayDeque<BlockPos>();
+        todo.add(start.immutable());
+        while (!todo.isEmpty()) {
+            final BlockPos p = todo.poll();
+            if (!box.isInside(p) || !isOpen(level, p) || !found.add(p)) {
+                continue;
+            }
+            for (final Direction d : Direction.values()) {
+                todo.add(p.relative(d));
+            }
+        }
+    }
+
+    /** Trees keep clear of buildings: the same cottage is grown on bare grass and in a dense wood with tall grass, and
+     *  whatever has a roof over it must be the same. Nothing may lie around as an item, and the wood must still be there. */
+    static void treesKeepClearOfBuildings(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos middle = helper.absolutePos(new BlockPos(16, 6, 16)); // the ground under the cottage's anchor
+        final int reach = 11;
+        final var oak = Lookup.configuredFeature(level.registryAccess(), Id.of("minecraft:oak")).orElseThrow();
+        final var like = IslandGenerator.planIsland(level, middle, theme(level, "gametest/structure"), level.getBiome(middle), RandomSource.create(11L));
+        final var site = like.jigsaws().get(0);
+        final var cottage = new IslandPlan.JigsawSite(site.pool(), site.target(), site.depth(), site.pad(), 0, middle.above(),
+                site.reach(), site.capPrefix(), site.capCount(), site.capFiller(), site.centerpiece(), site.trestles(),
+                site.stiltHeight(), site.traps(), site.rotation());
+        final var box = Jigsaw.assembleCapped(level, Lookup.templatePool(level.registryAccess(), site.pool()), site.target(), site.depth(),
+                middle.above(), site.capPrefix(), site.capCount(), null, level.getSeed()).pieces().get(0).getBoundingBox();
+        final var bare = new java.util.HashMap<BlockPos, BlockState>();
+        for (final boolean wood : new boolean[]{false, true}) {
+            final var blocks = new java.util.ArrayList<IslandPlan.BlockPlacement>();
+            final var trees = new java.util.ArrayList<IslandPlan.TreeSite>();
+            final var grass = new java.util.HashSet<BlockPos>();
+            for (final BlockPos p : BlockPos.betweenClosed(middle.offset(-reach, 0, -reach), middle.offset(reach, 0, reach))) {
+                final BlockPos root = p.above();
+                blocks.add(new IslandPlan.BlockPlacement(p.below(), Blocks.DIRT.defaultBlockState()));
+                blocks.add(new IslandPlan.BlockPlacement(p.immutable(), Blocks.GRASS_BLOCK.defaultBlockState()));
+                if (wood && Math.floorMod(p.getX() - middle.getX(), 3) == 0 && Math.floorMod(p.getZ() - middle.getZ(), 3) == 0) {
+                    trees.add(new IslandPlan.TreeSite(oak, root));
+                } else if (wood) {
+                    blocks.add(new IslandPlan.BlockPlacement(root, Blocks.SHORT_GRASS.defaultBlockState()));
+                    grass.add(root);
+                }
+            }
+            final GenerationJob job = new GenerationJob(level, new IslandPlan(blocks, trees, java.util.List.of(), java.util.List.of(),
+                    java.util.List.of(cottage), java.util.List.of(), RandomSource.create(5L), java.util.Optional.empty(),
+                    java.util.List.of(), grass, 0.0f, java.util.List.of()));
+            int guard = 0;
+            while (!job.tick() && guard++ < 2000) {
+                // drain the whole job synchronously
+            }
+            int logs = 0;
+            for (final BlockPos p : BlockPos.betweenClosed(middle.offset(-reach, 1, -reach), middle.offset(reach, 12, reach))) {
+                final BlockState state = level.getBlockState(p);
+                if (!box.isInside(p)) {
+                    logs += state.is(Blocks.OAK_LOG) ? 1 : 0;
+                } else if (!wood) {
+                    bare.put(p.immutable(), state);
+                } else {
+                    boolean roofed = false;
+                    for (BlockPos above = p.above(); box.isInside(above); above = above.above()) {
+                        roofed |= !bare.get(above).isAir();
+                    }
+                    final boolean outside = state.is(Blocks.SHORT_GRASS) && level.getBlockState(p.below()).is(Blocks.GRASS_BLOCK); // under the eaves
+                    helper.assertTrue(!roofed || outside || state.getBlock() == bare.get(p).getBlock(), "there is " + state.getBlock()
+                            + " in the cottage at " + p.subtract(middle).toShortString());
+                }
+            }
+            helper.assertTrue(!wood || logs > 20, "the wood round the cottage is gone (" + logs + " logs)");
+            helper.assertTrue(!near(level, middle, net.minecraft.world.entity.item.ItemEntity.class), "something popped off");
+            for (final BlockPos p : BlockPos.betweenClosed(middle.offset(-reach - 3, -1, -reach - 3), middle.offset(reach + 3, 14, reach + 3))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        helper.succeed();
+    }
+
+    /** A building's levelled ground must not end in a ledge: next to it the island may lie one block lower, a block
+     *  further out two, and so on. On a domed island it used to drop three to five blocks at once. */
+    static void theGroundSlopesDownFromABuilding(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = helper.absolutePos(new BlockPos(8, 40, 8));
+        final var wrong = new java.util.ArrayList<String>();
+        for (final String[] host : new String[][]{{"huge_rocky", "citadel/keep"}, {"rocky_large", "mine_head/adit"},
+                {"rocky_large", "wizard_tower/tower"}, {"frozen_large", "igloo/igloo"}, {"stable", ""}, {"jungle_temple", ""}}) {
+            final IslandTheme theme = theme(level, host[0]);
+            for (long seed = 1; seed <= 3; seed++) {
+                final IslandPlan plan = host[1].isEmpty()
+                        ? IslandGenerator.planIsland(level, center, theme, level.getBiome(center), RandomSource.create(seed))
+                        : IslandGenerator.planIsland(level, center, theme, level.getBiome(center), RandomSource.create(seed),
+                                DebugForce.rare(rareIndex(theme, host[1])));
+                if (plan.jigsaws().isEmpty()) {
+                    continue; // this one came up without a building
+                }
+                final var tops = new java.util.HashMap<BlockPos, Integer>();
+                for (final var placed : plan.blocks()) {
+                    if (!plan.scatterPositions().contains(placed.pos()) && placed.state().isCollisionShapeFullBlock(level, placed.pos())) {
+                        tops.merge(placed.pos().atY(0), placed.pos().getY(), Math::max);
+                    }
+                }
+                final var site = plan.jigsaws().get(0);
+                final int pad = site.pad();
+                final int level0 = tops.get(site.origin().atY(0));
+                final var ground = new java.util.HashSet<BlockPos>();
+                plan.blocks().forEach(placed -> ground.add(placed.pos()));
+                int hollow = 0;
+                int ledges = 0;
+                int edge = 0;
+                for (final var column : tops.entrySet()) {
+                    final double out = Math.sqrt(column.getKey().distSqr(site.origin().atY(0))) - pad;
+                    if (out <= 0 && !ground.contains(column.getKey().atY(level0 - 3))
+                            && java.util.stream.IntStream.range(level0 - 12, level0 - 3)
+                                    .anyMatch(y -> ground.contains(column.getKey().atY(y)))) {
+                        hollow++;
+                    }
+                    if (out > 0 && out <= 2) {
+                        edge++;
+                        ledges += column.getValue() < level0 - Math.ceil(out) ? 1 : 0;
+                    }
+                }
+                if (hollow * 20 > Math.PI * pad * pad) { // a cave may run right under it
+                    wrong.add(String.join(" ", host) + " seed " + seed + ": " + hollow + " cells of the levelled ground have a gap under them");
+                }
+                if (ledges * 20 > edge) { // a cave mouth or a pond may cut into it
+                    wrong.add(String.join(" ", host) + " seed " + seed + ": " + ledges + " of " + edge + " cells beside the levelled ground lie too low");
+                }
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
     /** The Witch Hut stands on stilts, so every theme that grows one must lift its witch (and cat) to the hut's floor:
      *  the {@code height} in the theme, the floor in the template and the free room above it have to agree. */
     static void witchSpawnsOnTheHutFloor(GameTestHelper helper) {
@@ -5235,7 +5444,8 @@ public final class SkyseedTests {
                 new Way("end_city/start", 0, 5, 1, -1, 5, 2, 4),
                 new Way("end_city/start", 0, 5, 1, -1, 10, 1, 5),
                 new Way("end_city/ship", 0, 1, 3, 2, 7, 3, 2),
-                new Way("nether_fortress/keep", 0, 9, 3, 5, 7, 3, 5),
+                new Way("nether_fortress/keep", 0, 10, 3, 5, 8, 3, 5),
+                new Way("nether_fortress/keep", 0, -1, 1, 5, 4, 3, 7),
                 new Way("nether_fortress/blaze_room", 0, 10, 1, 5, 7, 1, 5),
                 new Way("animal/aquarium", 0, 2, 1, -1, 6, 5, 0),
                 new Way("graveyard/plot", 0, 5, 1, 11, 6, 1, 4),

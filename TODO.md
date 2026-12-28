@@ -55,6 +55,8 @@ Since 0.231.0, on 28 December 2026:
 - Test runs no longer fail at random on the farmstead's wheat ([#91](https://github.com/Gemberkoekje/Skyseed/pull/91)).
 - An error while an island grows no longer crashes the server, and growing an island leaves an admin's `/forceload` alone ([#82](https://github.com/Gemberkoekje/Skyseed/pull/82)).
 - The Mansion library's chest opens, and its carpets no longer pop off ([#87](https://github.com/Gemberkoekje/Skyseed/pull/87)).
+- What the island check showed in the rebuilt buildings is repaired: Biomes We've Gone villages have their shops, trees stay out of
+  buildings, and you can walk up to the Citadel ([#92](https://github.com/Gemberkoekje/Skyseed/pull/92)).
 - Buildings: batches 2 to 11 ([#74](https://github.com/Gemberkoekje/Skyseed/pull/74) to [#87](https://github.com/Gemberkoekje/Skyseed/pull/87)).
 - Sugar cane no longer grows where it would pop off ([#78](https://github.com/Gemberkoekje/Skyseed/pull/78)).
 - Both modpacks are uploaded to CurseForge with Skyseed 0.231.0, and are now released from the repo ([#85](https://github.com/Gemberkoekje/Skyseed/pull/85), [#89](https://github.com/Gemberkoekje/Skyseed/pull/89)).

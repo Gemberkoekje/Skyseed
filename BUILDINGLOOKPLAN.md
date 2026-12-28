@@ -125,6 +125,30 @@ _To understand this, start by reading "The ten best quick wins" below, then
   are lined up. `Jigsaw.ANCHOR_LOCAL` has to follow when the anchor moves inside the template.
 - The weathering of large walls uses `StructureParts.scatter`. `mix` makes stripes on a wall wider than a few blocks.
 
+**A look at batches 1 to 11 on grown islands** ([pull request 92](https://github.com/Gemberkoekje/Skyseed/pull/92))
+
+All rebuilt buildings were grown on real islands with the island check (`island-check/check.py`, three seeds for the small
+ones) and looked at from outside, per floor and at night.
+
+_To understand this, start by reading
+[BuildingSites.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/BuildingSites.java), then `placeStructures` in
+[GenerationJob.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/GenerationJob.java) and `bankPad` in
+[IslandGenerator.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/IslandGenerator.java)._
+
+- The island grows its trees before its buildings, and a building's file has no air in it. So a trunk or a leaf that is in
+  the way stays inside. The jigsaw now puts a building together first (`Jigsaw.Assembly`) and places it later; in between,
+  `BuildingSites` moves the trees. A buried building is no obstacle for a tree.
+- A pad is a flat disc, three blocks thick, at the height of the island's top. On a domed island its edge was a cliff with
+  a gap under it, which no picture on flat ground showed. `levelStructurePad` fills the gap and `bankPad` slopes the edge.
+  A pad that reaches the rim cannot slope, so an entrance needs its own free block: that is why the graveyard and the mine
+  head have pad 7.
+- The straight Biomes We've Gone streets had the building's side of the connector where the street's side belongs. That side
+  draws from the pool `minecraft:empty`, so nothing stood there, without a word. `straightStreetsHaveLots` checks them.
+- A closed loft is a dark room, also when nobody can get in. `closedRoomsAreLit` finds them in every rebuilt building.
+- A structure file made in 1.21.1 shows a changed floor or lantern only on the second game-test run (see batch 1).
+- Left as it is: the aquarium's axolotls hunt the fish they live with, as they do everywhere in the game.
+- Test servers and island checks go through GPU Stick with a share of 45, so that no more than two run at once.
+
 ## The verdict
 
 You are right: most of them can look better cheaply. The same five weaknesses come back almost everywhere.

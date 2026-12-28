@@ -138,6 +138,7 @@ public final class WitchHutTemplates {
         // The witch's kit, round the walls; the middle of the floor is hers and the cat's.
         fill(m, 2, 4, wallTop + 1, wallTop + 1, 2, 4, worn);
         m.put(new BlockPos(mid, wallTop + 1, mid), plank); // a lantern can't hang off a slab
+        m.put(new BlockPos(mid, wallTop + 2, mid), Blocks.SOUL_LANTERN.defaultBlockState()); // and one in the closed loft
         m.put(new BlockPos(mid, wallTop, mid), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         m.put(new BlockPos(2, floor + 1, 2), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
         m.put(new BlockPos(4, floor + 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState());

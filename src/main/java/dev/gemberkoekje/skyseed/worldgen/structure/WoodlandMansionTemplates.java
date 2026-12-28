@@ -86,7 +86,7 @@ public final class WoodlandMansionTemplates {
         final int cx = w / 2;
         final int cz = d / 2;
 
-        fill(m, 0, w, 0, 0, 0, d, BIRCH);
+        floor(m, w, d);
         fill(m, 1, w - 1, UPPER - 1, UPPER - 1, 1, d - 1, BIRCH);   // inset, so no floor edge shows in the wall
         carpetRunner(m, w, d, 1);
         carpetRunner(m, w, d, UPPER);
@@ -324,6 +324,16 @@ public final class WoodlandMansionTemplates {
         clear(m, front + step, y, z, front + 2 * step, y, z);
     }
 
+    /** The ground floor of the walls {@code [0..w]×[0..d]}: birch inside, stone under the walls themselves. Where the ground
+     *  falls away you see that edge, and in birch it was a pale stripe round the foot of the house. */
+    private static void floor(Map<BlockPos, BlockState> m, int w, int d) {
+        for (int x = 0; x <= w; x++) {
+            for (int z = 0; z <= d; z++) {
+                put(m, x == 0 || x == w || z == 0 || z == d ? mix(x + 3, 0, z + 3, COBBLE, MOSSY, COBBLE, BRICK) : BIRCH, x, 0, z);
+            }
+        }
+    }
+
     /** The garrison's hall downstairs; upstairs a bedroom to the left, a study to the right and seats at the hearth. */
     private static void furnish(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int w, int d, int hearthX) {
         final int cz = d / 2;
@@ -378,7 +388,7 @@ public final class WoodlandMansionTemplates {
     /** The house in small: bookshelves along both sides, a wide window over the reading desks. */
     private static Built library() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
-        fill(m, 0, 6, 0, 0, 0, 6, BIRCH);
+        floor(m, 6, 6);
         timberWalls(m, 6, 6, 1, BIRCH, Set.of(0, 2, 4, 6), Set.of(0, 6), Set.of(0, 6));
         fill(m, 2, 4, 2, 3, 6, 6, GLASS);
         fill(m, 1, 1, 2, 3, 6, 6, POST);
@@ -409,7 +419,7 @@ public final class WoodlandMansionTemplates {
     private static Built prison() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final BlockState[] stone = {BRICK, BRICK, COBBLE, CRACKED, MOSSY, BRICK, COBBLE};
-        fill(m, 0, 6, 0, 0, 0, 6, BIRCH);
+        floor(m, 6, 6);
         fill(m, 1, 5, 5, 5, 1, 5, PLANKS);
         for (int x = 0; x <= 6; x++) {
             for (int z = 0; z <= 6; z++) {
@@ -452,7 +462,7 @@ public final class WoodlandMansionTemplates {
     /** A barn: spruce boards, big doors at the far end with a hoist over them, and goods along the walls. */
     private static Built storeroom() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
-        fill(m, 0, 6, 0, 0, 0, 6, BIRCH);
+        floor(m, 6, 6);
         timberWalls(m, 6, 6, 1, SPRUCE, Set.of(0, 2, 4, 6), Set.of(0, 6), Set.of(0, 6));
         fill(m, 1, 5, 1, 3, 6, 6, POST);
         fill(m, 2, 4, 1, 3, 6, 6, PLANKS);

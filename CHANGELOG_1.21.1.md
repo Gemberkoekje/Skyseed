@@ -156,6 +156,22 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   a ceiling of two, walked into the wall from there and broke its way out. A mob taller than two blocks now needs that extra
   height, and goes up to six blocks aside for it.
 - **The chest in the Mineshaft's big room opens.** A log lay on top of it. It stands against the wall now.
+- **Biomes We've Gone villages get their shops.** The lots along their straight streets drew from an empty
+  list, so a village never had a shop or a trader there. All six village styles have them now.
+  Gametest `straightStreetsHaveLots` covers this.
+- **Island trees no longer grow through buildings.** A tree planned where a building comes, or right against it, now stands
+  on the nearest free ground of the same kind. Leaves that reach in from a tree next door are cut away under the roof, and
+  grass no longer pops off a building's floor as an item. Gametest `treesKeepClearOfBuildings` covers this.
+- **You can walk up to a building on a domed island.** The levelled ground under a building ended in a ledge, three to five
+  blocks high under the Citadel. The ground now slopes down from it, one block down for every block out. Gametest
+  `theGroundSlopesDownFromABuilding` covers this.
+- **The Nether Fortress keep can be entered from its island.** Its only gates opened onto bridges high above the ground, and
+  some of those end in the void. It has a second gate now, with steps up from the ground.
+- **The Graveyard's gate and the Mine Head's mouth no longer open onto the island's rim** (pad 7; was 6 and 5).
+- **No monsters in closed lofts.** The closed lofts of the village shops and the Witch Hut and the closed top of the
+  Citadel's spire were dark, so monsters could spawn there; each has a lantern now. The hollow in the Jungle Temple's
+  second tier is filled in. Gametest `closedRoomsAreLit` checks every rebuilt building.
+- **The Woodland Mansion stands on stone.** A strip of pale birch floor showed round the foot of its walls.
 - **Sugar cane no longer pops off a new island's shore.** The banks are planted together with the pond, and later steps
   could take a cane's soil or water away: the crater of a wild meteor, the levelled ground of a structure, the roots of a
   mangrove. A crater now takes the plants that stood on it, and cane that lost its footing is left out of the island.
