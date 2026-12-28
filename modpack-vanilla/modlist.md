@@ -1,6 +1,6 @@
 # Skyseed — curated mod list
 
-**Loader:** NeoForge **1.21.1** (pinned to `21.1.233`, matching the Skyseed build).
+**Loader:** NeoForge for **1.21.1**; `pack.lock.json` has the exact version.
 **Rule:** every mod here is quality-of-life only — **zero new blocks/items/mobs**. All must be the **NeoForge 1.21.1**
 build of the mod.
 
@@ -56,6 +56,7 @@ Slugs are a guide for finding each on CurseForge; the CurseForge app resolves th
 ## Dependencies (CurseForge resolves these automatically)
 
 - **Configured** → **Framework** + **Catalogue** (both listed above).
+- **Just Enough Items** → **MezzConfig**.
 - **Vein Mining** is self-contained (no Architectury/Cloth needed).
 
 ## Deliberately excluded (popular but break the "no content" rule)

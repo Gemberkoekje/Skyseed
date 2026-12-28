@@ -1,16 +1,17 @@
 name: Modpack
 
-# Checks and builds the CurseForge modpack, and uploads it when a pack version tag is pushed.
+# Checks and builds the CurseForge modpacks, and uploads one when its version tag is pushed.
 # The work is done by modpack-tools/pack.py; modpack-tools/README.md explains the whole release.
 # The mod itself is built and published by build.yml (tags v*), which this workflow never triggers.
 
 on:
   push:
-    tags: ['growyourownworld-v*']   # keep in step with tagPrefix in the pack's pack.json
+    tags: ['growyourownworld-v*', 'skyseed-vanilla-v*']   # the tagPrefix in each pack.json; never start one with "v"
   pull_request:
     branches: [main]
     paths:
       - 'Modpack-growyourownworld/**'
+      - 'modpack-vanilla/**'
       - 'modpack-tools/**'
       - '.github/workflows/modpack.yml'
   workflow_dispatch:
@@ -22,16 +23,13 @@ concurrency:
   group: modpack-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never stop an upload halfway
 
-env:
-  PACK: Modpack-growyourownworld
-  TAG_PREFIX: growyourownworld-v
-
 jobs:
   build:
     name: Check and build
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      packs: ${{ steps.target.outputs.packs }}   # one name for a tag
+      version: ${{ steps.target.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,25 +39,33 @@ jobs:
       - name: Test the pack tools
         run: python3 -m unittest discover -s modpack-tools
 
-      - name: Check the pack
-        run: python3 modpack-tools/pack.py check --pack "$PACK"
+      # A tag is about one pack. Otherwise every pack is checked and gets a trial zip, version 0.0.0.
+      - name: Which pack and version
+        id: target
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python3 modpack-tools/pack.py target --tag "$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Read the version from the tag
-        id: version
+      - name: Check
+        env:
+          PACKS: ${{ steps.target.outputs.packs }}
         run: |
-          version=0.0.0   # a trial build; only a tag has a version
-          case "$GITHUB_REF" in "refs/tags/$TAG_PREFIX"*) version="${GITHUB_REF_NAME#"$TAG_PREFIX"}" ;; esac
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          failed=0
+          for pack in $PACKS; do python3 modpack-tools/pack.py check --pack "$pack" || failed=1; done
+          exit $failed
 
       - name: Build the zip
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: python3 modpack-tools/pack.py build --pack "$PACK" --version "$VERSION" --out dist
+          PACKS: ${{ steps.target.outputs.packs }}
+          VERSION: ${{ steps.target.outputs.version }}
+        run: |
+          for pack in $PACKS; do python3 modpack-tools/pack.py build --pack "$pack" --version "$VERSION" --out dist; done
 
       - name: Write the changelog
         if: startsWith(github.ref, 'refs/tags/')
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          PACK: ${{ steps.target.outputs.packs }}
+          VERSION: ${{ steps.target.outputs.version }}
         run: |
           # As HTML, because CurseForge escapes markdown (see build.yml). The venv keeps the runner's Python untouched.
           python3 modpack-tools/pack.py notes --pack "$PACK" --version "$VERSION" > notes.md
@@ -71,7 +77,7 @@ jobs:
       - name: Keep the zip
         uses: actions/upload-artifact@v7
         with:
-          name: modpack-${{ steps.version.outputs.version }}
+          name: modpack-${{ steps.target.outputs.version }}
           path: dist/*
           if-no-files-found: error
 
@@ -94,5 +100,6 @@ jobs:
       - name: Upload
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          PACK: ${{ needs.build.outputs.packs }}
           VERSION: ${{ needs.build.outputs.version }}
         run: python3 modpack-tools/pack.py publish --pack "$PACK" --version "$VERSION" --zip dist/*.zip --changelog dist/changelog.html

@@ -231,12 +231,12 @@ The plan's former open questions, settled by the build:
 
 Two CurseForge packs, both on NeoForge 1.21.1:
 
-- **Vanilla-like** — Skyseed plus a curated quality-of-life set, **no content mods** (nothing beyond vanilla blocks). Scaffolded in `modpack-vanilla/`.
+- **Vanilla-like** — Skyseed plus a curated quality-of-life set, **no content mods** (nothing beyond vanilla blocks). In `modpack-vanilla/`.
 - **"Grow your own world"** (`Modpack-growyourownworld/`) — the full pack: 141 mods (`mods.txt`) built around **Create** (+ addons + the Crafts & Additions FE bridge + Flux Networks), **Oh The Biomes We've Gone**, **Mystical Agriculture / Botany Pots**, **Quark**, the **Farmer's Delight** family (base + End's / My Nether's / Ocean's / Autochef's / Chef's / Chopper's / FD Extended), **Immersive Engineering** (+ Petroleum + flight — the tech backbone), **Applied Energistics 2** (+ the meteorite island), Silent Gear, Sophisticated storage, a nine-chapter FTB quest spine, and a full shader/visual stack — each content mod wired into island generation via `theme_override` so its blocks have somewhere to grow. The whole content-mod wave (IE, AE2, Farmer's Delight, Quark) has shipped; remaining work is tracked in [PLANOFPLANS.md](PLANOFPLANS.md) and its plan docs (`Modpack-growyourownworld/*PLAN.md`).
 
 Skyseed itself optionally integrates with Modonomicon and Patchouli (guide backends) and ships first-party, inert-without-the-mod compat content for Oh The Biomes We've Gone, Mystical Agriculture, Create, Immersive Engineering, Applied Energistics 2, Quark, and the Farmer's Delight family — so it drops cleanly into either pack (or a vanilla install).
 
-"Grow your own world" is checked, built and uploaded from this repo: `modpack-tools/pack.py sync` copies the tested CurseForge profile in, and a `growyourownworld-v*` tag releases it. See [modpack-tools/README.md](modpack-tools/README.md). The repo holds no mod jars; the pack lists CurseForge file numbers.
+Both packs are checked, built and uploaded from this repo: `modpack-tools/pack.py sync` copies the tested CurseForge profile in, and a `growyourownworld-v*` or `skyseed-vanilla-v*` tag releases that pack. See [modpack-tools/README.md](modpack-tools/README.md). The repo holds no mod jars; the pack lists CurseForge file numbers.
 
 ---
 

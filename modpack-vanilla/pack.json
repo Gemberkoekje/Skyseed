@@ -1,0 +1,13 @@
+{
+  "name": "SkySeed Vanilla",
+  "author": "",
+  "curseforgeProject": 1583055,
+  "tagPrefix": "skyseed-vanilla-v",
+  "flagship": {
+    "name": "Skyseed",
+    "project": 1583029,
+    "mod": "skyseed",
+    "changelog": "CHANGELOG_1.21.1.md",
+    "link": "https://github.com/Gemberkoekje/Skyseed/blob/v{version}/CHANGELOG_1.21.1.md"
+  }
+}
