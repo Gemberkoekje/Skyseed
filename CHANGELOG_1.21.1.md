@@ -40,15 +40,26 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   floor under the spawner: bones for skeletons, webs for spiders, a slab bed and a cauldron for zombies. The room buried
   under the ancient, lush and rocky islands now has a sunken patch and an old marker above it, as a hint. Spawners and loot
   are unchanged.
+- **The Nether Fortress keep and the Blaze Room are fortified.** They get battlements, corner turrets, buttresses, a red
+  brick band and arched windows, and the spawner stands on a stepped plinth. The roof at the end of a bridge has posts; it
+  used to float. Same spawners and loot. The levelled ground is wider (pad 7, was 5 and 4).
+- **The Aquarium is a proper tank.** A prismarine frame with lit corners, steps up to a landing on the rim, and a rock arch,
+  a coral reef, kelp and seagrass inside, where it used to be bare glass. Same animals, pad 7 (was 6).
+- **The Graveyard has a crypt you can walk into.** Rows of graves, one of them dug open, a broken fence with a gate and a
+  proper dead tree stand round it. Same loot and zombies, pad 6 (was 5).
+- **Six Trial Chamber rooms get a look of their own:** graves for the zombies, a shooting range for the skeletons, a nest
+  for the spiders, grates and louvres for the breeze, a treasury for the two vaults, and an altar in the end room.
+  Spawners, vaults and the size of the rooms are unchanged.
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops with one bed and
   exactly one villager work block each.
-- **Gametests `chickensStayInTheCoop` and `coopAndCampsLeaveRoomForTheirMobs`, on both nodes.** The first walks the coop
-  the way a chicken can and fails if one could get over the fence; the second keeps the spawn cells of the three clear.
-- **Gametests `lairAndEndCityCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks down the
-  Dungeon's stair to its door, into the End City's base and out along the arm, and over the ship's deck to the elytra chest.
-  The second grows twelve End Cities and wants exactly one ship each.
+- **Gametests `chickensStayInTheCoop`, `aquariumKeepsItsAnimals` and `buildingsLeaveRoomForTheirMobs`, on both nodes.** The
+  first walks the coop the way a chicken can and fails if one could get over the fence; the second keeps the aquarium's rim
+  out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
+- **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
+  Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium and the graveyard. The second
+  grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now also wants a bridge.
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.

@@ -18,6 +18,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 3 | Village shops (1), 12 trades in 10 skins | built, [pull request 75](https://github.com/Gemberkoekje/Skyseed/pull/75) |
 | 4 | Poultry coop (5), bandit camp and prospectors' camp (8), desert temple (10) | built, [pull request 76](https://github.com/Gemberkoekje/Skyseed/pull/76) |
 | 5 | End City base, wing, ship tower and ship (9), buried dungeon and lair (11) | built, [pull request 77](https://github.com/Gemberkoekje/Skyseed/pull/77) |
+| 6 | Trial chamber mob rooms (12), nether fortress (13), aquarium (14), graveyard (15) | built, pull request pending |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -64,6 +65,17 @@ _To understand this, start by reading "The ten best quick wins" below, then
 - There is no gravel in the dungeon's floor, where the mock had some: with nothing below it, gravel falls when a neighbour
   is broken. The sunken patch above the buried room does have gravel, because it lies on the vault.
 - The spawner's room keeps its middle 3×3 open and gets no light.
+
+**Decided while building batch 6**
+- A theme's `pad` is the radius of a **disc**. A square building needs a pad that reaches its corners, or they can hang over
+  the edge of a small island. The graveyard's plot has its corners cut and its crypt in the middle of the back, where the mock
+  had it in a corner. The aquarium's footing stops short of the corners.
+- Turtles and axolotls step up a whole block. The top of the aquarium's arch is level with the water, so the rim has a coping
+  of slabs that the mock did not have.
+- Zombies rise within one block of the graveyard's anchor, so the crypt is one block shallower than in the mock and stays out
+  of that 3×3.
+- The keep reaches out on three sides only. The fourth is the bridge's: one block further and the jigsaw drops the bridge.
+- The suspicious gravel in the zombies' room is the head of a grave, so that grave's lid covers only its foot.
 
 ## The verdict
 
@@ -329,7 +341,8 @@ These are not matters of taste. New ones first, wrong-way blocks at the top.
 
 **State on 2026-12-28:** defects 1 to 3 are fixed ([pull request 73](https://github.com/Gemberkoekje/Skyseed/pull/73)). The stable's
 chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The village forge's torch (7) went
-with batch 3 and the End City's chests (6) with batch 5. The rest is open, and gets fixed when its building is rebuilt.
+with batch 3, the End City's chests (6) with batch 5, and the canopy at the end of a fortress bridge (11) with batch 6.
+The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**
 1. **Trial chamber ceiling cornice, 9 pieces** (`crossing`, `end`, `room_small`, `room_breeze`, `room_skeleton`,

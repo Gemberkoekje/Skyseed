@@ -227,9 +227,4 @@ public final class DungeonTemplates {
         m.put(new BlockPos(6, up, 11), MOSSY_SLAB);
         m.put(new BlockPos(1, up, 11), GRAVEL);
     }
-
-    /** One of {@code options}, scattered by position: the same cell always gets the same block. */
-    private static BlockState mix(int x, int y, int z, BlockState... options) {
-        return options[(x * 7 + y * 5 + z * 3 + x * z) % options.length];
-    }
 }

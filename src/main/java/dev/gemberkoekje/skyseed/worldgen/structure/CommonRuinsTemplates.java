@@ -10,6 +10,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -166,55 +169,147 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Graveyard Corner</b> (B10) — a small overgrown boneyard, <em>not a box</em>: a scatter of leaning
-     * headstones (cobblestone/andesite wall posts) over podzol grave-mounds, a broken oak-fence rail with a gap, a
-     * bare dead tree in the corner, a wither rose and cobwebs — and, at the back, a little stone-brick crypt with a
-     * slab lid hiding the coffin chest. Nothing lines up; the silhouette is all irregular. Vanilla. Fits any spooky
-     * theme (wired to Forest); the theme's {@code mobs} pack (a zombie or two) rises from the graves.
+     * The <b>Graveyard Corner</b> (B10) — a small overgrown boneyard, <em>not a box</em>: two rows of leaning headstones
+     * over podzol mounds, one grave dug open from below, a bare dead tree, a wither rose, and at the back a stone-brick
+     * crypt with a fallen roof corner and its iron door standing open on the coffin chest. A broken fence with a gate
+     * that hangs open runs round it, corners cut to fit the round pad. Vanilla. Fits any spooky theme (wired to Forest);
+     * the theme's {@code mobs} pack (a zombie or two) rises from the open middle 3×3, so nothing solid stands there.
+     * Laid out round its anchor at (0, 0).
      */
     private static Built graveyard() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
+        final BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
+        final BlockState chiseled = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+        final BlockState slab = Blocks.STONE_BRICK_SLAB.defaultBlockState();
+        final BlockState mossySlab = Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState();
+        final BlockState fence = Blocks.SPRUCE_FENCE.defaultBlockState();
+        final BlockState coarse = Blocks.COARSE_DIRT.defaultBlockState();
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        final BlockState cobbleSlab = Blocks.COBBLESTONE_SLAB.defaultBlockState();
+        final BlockState web = Blocks.COBWEB.defaultBlockState();
 
-        // Grave mounds: scattered podzol/coarse-dirt patches (not a solid floor — bare island grass shows between).
-        for (final BlockPos mound : new BlockPos[]{
-                new BlockPos(1, 0, 1), new BlockPos(1, 0, 2), new BlockPos(3, 0, 1), new BlockPos(3, 0, 2),
-                new BlockPos(5, 0, 1), new BlockPos(2, 0, 3), new BlockPos(4, 0, 3)}) {
-            m.put(mound, ((mound.getX() + mound.getZ()) % 2 == 0 ? Blocks.PODZOL : Blocks.COARSE_DIRT).defaultBlockState());
+        // The crypt, in the middle of the back, its door to the graves.
+        final int x0 = -1, x1 = 3, back = -5, front = -2, mid = 1;
+        for (int z = back; z <= front; z++) {
+            final boolean gable = z == back || z == front;
+            for (int x = x0; x <= x1; x++) {
+                m.put(new BlockPos(x, 0, z), graveBrick(x, 0, z));
+                for (int y = 1; y <= 3; y++) {
+                    if (x == x0 || x == x1 || gable) {
+                        m.put(new BlockPos(x, y, z), (x == x0 || x == x1) && gable ? brick : graveBrick(x, y, z));
+                    }
+                }
+            }
+            for (int course = 0; course < 3; course++) { // the stair roof, a third of it mossy
+                m.put(new BlockPos(x0 - 1 + course, 3 + course, z), cryptRoof(x0 - 1 + course, z, Direction.EAST));
+                m.put(new BlockPos(x1 + 1 - course, 3 + course, z), cryptRoof(x1 + 1 - course, z, Direction.WEST));
+            }
+            m.put(new BlockPos(mid, 6, z), slab);
+            if (gable) {
+                for (int x = x0 + 1; x < x1; x++) {
+                    m.put(new BlockPos(x, 4, z), graveBrick(x, 4, z));
+                }
+                m.put(new BlockPos(mid, 5, z), chiseled);
+            }
         }
-        // Leaning headstones — wall posts of varied stone, each over its mound; one is a knocked-over slab.
-        m.put(new BlockPos(1, 1, 1), Blocks.COBBLESTONE_WALL.defaultBlockState());
-        m.put(new BlockPos(3, 1, 1), Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
-        m.put(new BlockPos(5, 1, 1), Blocks.ANDESITE_WALL.defaultBlockState());
-        m.put(new BlockPos(2, 0, 3), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()); // a fallen headstone slab
-        m.put(new BlockPos(3, 1, 2), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(1, 1, 2), Blocks.WITHER_ROSE.defaultBlockState());
+        m.put(new BlockPos(mid, 6, front), stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
+        m.remove(new BlockPos(4, 3, back)); // the back corner of the roof has come down
+        m.remove(new BlockPos(4, 3, back + 1));
+        m.remove(new BlockPos(3, 4, back));
+        m.put(new BlockPos(3, 4, back + 1), slab);
+        m.put(new BlockPos(4, 1, -4), cobbleSlab);
+        m.put(new BlockPos(4, 1, -3), stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM));
+        final BlockState door = Blocks.IRON_DOOR.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(BlockStateProperties.OPEN, true);
+        m.put(new BlockPos(mid, 1, front), door);
+        m.put(new BlockPos(mid, 2, front), door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        m.put(new BlockPos(mid, 3, front), chiseled);
+        // Inside: the coffin chest between two shoved-aside lids.
+        m.put(new BlockPos(mid, 1, -4), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        bes.put(new BlockPos(mid, 1, -4), StructureParts.lootChest("minecraft:chests/village/village_temple"));
+        m.put(new BlockPos(0, 1, -4), slab);
+        m.put(new BlockPos(2, 1, -4), mossySlab.setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP)); // carries the candles
+        m.put(new BlockPos(2, 2, -4), Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 2));
+        m.put(new BlockPos(0, 1, -3), web);
+        m.put(new BlockPos(2, 3, -3), web);
+        // Its doorstep, between two posts with one lantern still lit.
+        m.put(new BlockPos(mid, 0, -1), cobble);
+        m.put(new BlockPos(0, 1, -1), Blocks.STONE_BRICK_WALL.defaultBlockState());
+        m.put(new BlockPos(2, 1, -1), Blocks.STONE_BRICK_WALL.defaultBlockState());
+        m.put(new BlockPos(2, 2, -1), Blocks.SOUL_LANTERN.defaultBlockState());
 
-        // A broken oak-fence rail with a gap (the graveyard gate long gone), along the front (z=0).
-        for (final int fx : new int[]{0, 1, 3, 4, 6}) { // note: x=2 and x=5 left open — the broken gaps
-            m.put(new BlockPos(fx, 1, 0), Blocks.OAK_FENCE.defaultBlockState());
-        }
-        // A bare dead tree leaning in the corner — a stripped trunk with a couple of snag branches, no leaves.
-        m.put(new BlockPos(0, 1, 4), Blocks.OAK_LOG.defaultBlockState());
-        m.put(new BlockPos(0, 2, 4), Blocks.OAK_LOG.defaultBlockState());
-        m.put(new BlockPos(0, 3, 4), Blocks.OAK_LOG.defaultBlockState());
-        m.put(new BlockPos(1, 3, 4), Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        m.put(new BlockPos(0, 3, 3), Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        // The graves: a headstone, no two alike, and a mound in front of it.
+        grave(m, -3, -1, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
+        grave(m, 4, -1, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+        grave(m, -3, 2, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState());
+        grave(m, -1, 2, Blocks.STONE_BRICK_WALL.defaultBlockState());
+        grave(m, 2, 2, stair(Blocks.MOSSY_COBBLESTONE_STAIRS, Direction.NORTH, Half.BOTTOM));
+        m.put(new BlockPos(4, 2, -1), mossySlab);
+        m.put(new BlockPos(-3, 1, 0), Blocks.WITHER_ROSE.defaultBlockState());
+        m.put(new BlockPos(-1, 1, 3), Blocks.DEAD_BUSH.defaultBlockState());
+        m.put(new BlockPos(2, 0, 3), Blocks.SKELETON_SKULL.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 1)); // dug open
+        m.put(new BlockPos(2, 0, 4), Blocks.AIR.defaultBlockState());
+        m.put(new BlockPos(3, 1, 3), coarse);
+        m.put(new BlockPos(3, 1, 4), cobbleSlab);
 
-        // The crypt (back-right): a small stone-brick tomb with a slab lid over the coffin chest.
-        for (final int[] c : new int[][]{{5, 0, 3}, {6, 0, 3}, {5, 0, 4}, {6, 0, 4}}) {
-            m.put(new BlockPos(c[0], c[1], c[2]), weatheredBrick(c[0], c[2]));
+        // The fence: brick posts with wood between them, broken here and there, and a gate at the front.
+        gravePost(m, -4, -4, 1);
+        gravePost(m, -5, 0, 1);
+        gravePost(m, 5, 1, 1);
+        for (final int[] p : new int[][]{{-4, 4}, {4, 4}, {-1, 5}, {1, 5}}) {
+            gravePost(m, p[0], p[1], 2);
         }
-        m.put(new BlockPos(6, 1, 4), weatheredBrick(6, 4));
-        m.put(new BlockPos(6, 1, 3), weatheredBrick(3, 6));
-        m.put(new BlockPos(5, 1, 4), weatheredBrick(5, 4));
-        m.put(new BlockPos(5, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(5, 1, 3), StructureParts.lootChest("minecraft:chests/village/village_temple"));
-        m.put(new BlockPos(5, 2, 3), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()); // the shoved-aside lid
+        for (final int[] f : new int[][]{{-3, -5}, {-2, -5}, {-5, -3}, {-5, -2}, {-5, -1}, {-5, 1}, {-5, 3}, {-3, 5}, {-2, 5},
+                {2, 5}, {5, 3}, {5, 2}, {5, 0}, {5, -2}, {5, -3}}) {
+            m.put(new BlockPos(f[0], 1, f[1]), fence);
+        }
+        m.put(new BlockPos(-5, 1, 2), Blocks.COBBLESTONE_WALL.defaultBlockState());
+        m.put(new BlockPos(3, 1, 5), Blocks.SPRUCE_SLAB.defaultBlockState());
+        m.put(new BlockPos(0, 1, 5), Blocks.SPRUCE_FENCE_GATE.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(BlockStateProperties.OPEN, true));
+
+        // The dead tree: a straight trunk with one arm per level, bare twigs at the ends.
+        final BlockState twig = Blocks.DARK_OAK_FENCE.defaultBlockState();
+        fill(m, -3, -3, 1, 5, -4, -4, along(Blocks.DARK_OAK_LOG, Direction.Axis.Y));
+        fill(m, -3, -3, 6, 7, -4, -4, twig);
+        m.put(new BlockPos(-3, 3, -3), along(Blocks.DARK_OAK_LOG, Direction.Axis.Z));
+        fill(m, -3, -3, 3, 4, -2, -2, twig);
+        m.put(new BlockPos(-4, 4, -4), along(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+        fill(m, -5, -5, 4, 5, -4, -4, twig);
+        m.put(new BlockPos(-2, 5, -4), along(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+        m.put(new BlockPos(-2, 6, -4), twig);
+        m.put(new BlockPos(-3, 1, -3), stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM)); // roots
+        m.put(new BlockPos(-2, 1, -4), stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM));
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:coarse_dirt");
-        return new Built(m, bes);
+        StructureParts.anchor(m, bes, new BlockPos(0, 0, 0), "minecraft:coarse_dirt");
+        return shifted(new Built(m, bes), 5, 5);
+    }
+
+    /** The graveyard's masonry: stone brick, some of it mossy or cracked. */
+    private static BlockState graveBrick(int x, int y, int z) {
+        final BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
+        return mix(x + 9, y, z + 9, brick, Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), brick, Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+    }
+
+    private static BlockState cryptRoof(int x, int z, Direction uphill) {
+        return stair(Math.floorMod(x + z, 3) == 0 ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS, uphill, Half.BOTTOM);
+    }
+
+    /** A grave: {@code headstone} at {@code (x, z)} on a cobble foot, and a two-long mound south of it. */
+    private static void grave(Map<BlockPos, BlockState> m, int x, int z, BlockState headstone) {
+        m.put(new BlockPos(x, 1, z), headstone);
+        m.put(new BlockPos(x, 0, z), Blocks.COBBLESTONE.defaultBlockState());
+        m.put(new BlockPos(x, 0, z + 1), Blocks.PODZOL.defaultBlockState());
+        m.put(new BlockPos(x, 0, z + 2), Blocks.COARSE_DIRT.defaultBlockState());
+    }
+
+    private static void gravePost(Map<BlockPos, BlockState> m, int x, int z, int height) {
+        for (int y = 1; y <= height; y++) {
+            m.put(new BlockPos(x, y, z), graveBrick(x, y, z));
+        }
+        m.put(new BlockPos(x, height + 1, z), Blocks.STONE_BRICK_SLAB.defaultBlockState());
     }
 
     /**

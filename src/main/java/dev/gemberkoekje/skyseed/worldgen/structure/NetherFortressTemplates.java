@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -31,6 +32,9 @@ public final class NetherFortressTemplates {
 
     private static final int DECK = 2;   // walkway deck height — connectors sit here so pieces tile
     private static final int BAY = 4;    // one arcade bay: a span is x = 0..3, the next pillar lands at x = 4
+    private static final int MAX = 8;    // the 9×9 blaze chamber's far wall, and its middle
+    private static final int MID = 4;
+    private static final BlockState BRICK = Blocks.NETHER_BRICKS.defaultBlockState();
     private static final String SPANS = "skyseed:nether_fortress/spans";
 
     public static void generateInto(Path dir) throws IOException {
@@ -44,58 +48,126 @@ public final class NetherFortressTemplates {
     }
 
     /**
-     * The start: a 9×9 open-top keep on a short arch base — the same wider, sky-open chamber as the standalone
-     * {@code blaze_room} — with the caged blaze spawner, fence windows, and a doorway onto a {@code bridge} connector
-     * out the +X side. The island anchor ({@code bottom}) sits at its base.
+     * The start: the blaze {@link #chamber} on a short arch base, with its gate on the {@code bridge} connector out the +X
+     * side. The island anchor ({@code bottom}) sits at its base.
      */
     private static Built keep() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        final BlockState fence = Blocks.NETHER_BRICK_FENCE.defaultBlockState();
-        final int x0 = 0, x1 = 8, z0 = 0, z1 = 8, mid = 4, wallTop = DECK + 4;
-
-        // Arch base: four corner pillars carry the 9×9 deck over the void; a magma brazier glows under the centre.
-        for (final int[] c : new int[][] { {x0, z0}, {x1, z0}, {x0, z1}, {x1, z1} }) {
-            m.put(new BlockPos(c[0], 0, c[1]), nb);
-            m.put(new BlockPos(c[0], 1, c[1]), nb);
-        }
-        m.put(new BlockPos(mid, 1, mid), Blocks.MAGMA_BLOCK.defaultBlockState());
-        for (int x = x0; x <= x1; x++) {
-            for (int z = z0; z <= z1; z++) {
-                m.put(new BlockPos(x, DECK, z), nb);
+        chamber(m, bes, DECK, true);
+        // Arch base: a pillar at every corner and mid-side, arches between them; a magma brazier glows under the centre.
+        for (int i = 0; i <= MAX; i += MID) {
+            for (final int edge : new int[]{0, MAX}) {
+                StructureParts.fill(m, i, i, 0, 1, edge, edge, BRICK);
+                StructureParts.fill(m, edge, edge, 0, 1, i, i, BRICK);
             }
         }
-        // Open-top walls (perimeter only), with the doorway out onto the bridge on the +X wall.
-        for (int y = DECK + 1; y <= wallTop; y++) {
-            for (int x = x0; x <= x1; x++) {
-                for (int z = z0; z <= z1; z++) {
-                    if (x != x0 && x != x1 && z != z0 && z != z1) {
-                        continue;
-                    }
-                    if (x == x1 && z == mid && (y == DECK + 1 || y == DECK + 2)) {
-                        continue; // doorway
-                    }
-                    m.put(new BlockPos(x, y, z), nb);
+        for (int i = 1; i < MAX; i += 2) {
+            final boolean springs = i % MID == 1; // rises off the pillar before it, else comes down on the one after it
+            for (final int edge : new int[]{0, MAX}) {
+                m.put(new BlockPos(i, 1, edge), corbel(springs ? Direction.WEST : Direction.EAST));
+                m.put(new BlockPos(edge, 1, i), corbel(springs ? Direction.NORTH : Direction.SOUTH));
+            }
+        }
+        m.put(new BlockPos(MID, 1, MID), Blocks.MAGMA_BLOCK.defaultBlockState());
+        lamp(m, 7, DECK + 1, 1);
+        lamp(m, 1, DECK + 1, 7);
+
+        bridgeConn(m, bes, new BlockPos(MAX, DECK, MID), FrontAndTop.EAST_UP, SPANS); // the bridge out
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, new BlockPos(MID, 0, MID), "minecraft:nether_bricks");
+        return StructureParts.shifted(new Built(m, bes), 1, 1); // room for the buttresses
+    }
+
+    /**
+     * The 9×9 open-top blaze chamber on a floor at height {@code floor}, shared by the keep and the standalone
+     * {@code blaze_room}: arched fence windows under a red-brick band, battlements, corner turrets, buttresses, and the
+     * caged spawner on a stepped plinth. The gate is in the +X wall. On the keep a bridge docks there
+     * ({@code bridgeSide}), so nothing may reach past that wall: the jigsaw would drop the bridge.
+     */
+    private static void chamber(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int floor, boolean bridgeSide) {
+        final BlockState fence = Blocks.NETHER_BRICK_FENCE.defaultBlockState();
+        final BlockState red = Blocks.RED_NETHER_BRICKS.defaultBlockState();
+        final BlockState chiseled = Blocks.CHISELED_NETHER_BRICKS.defaultBlockState();
+        StructureParts.fill(m, 0, MAX, floor, floor, 0, MAX, BRICK);
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            for (int i = 0; i <= MAX; i++) { // the wall, its red band, and a merlon on every other block
+                for (int y = 1; y <= 3; y++) {
+                    m.put(along(side, i, 0, floor + y), BRICK);
+                }
+                m.put(along(side, i, 0, floor + 4), i % MAX == 0 ? chiseled : red);
+                if (i % 2 == 0) {
+                    m.put(along(side, i, 0, floor + 5), BRICK);
                 }
             }
+            if (side == Direction.EAST) { // the gate, in red brick, between two slit windows
+                for (final int i : new int[]{2, 6}) {
+                    m.put(along(side, i, 0, floor + 2), fence);
+                    m.put(along(side, i, 0, floor + 3), fence);
+                }
+                for (int y = 1; y <= 3; y++) {
+                    m.put(along(side, 3, 0, floor + y), red);
+                    m.put(along(side, 5, 0, floor + y), red);
+                }
+                m.remove(along(side, MID, 0, floor + 1));
+                m.remove(along(side, MID, 0, floor + 2));
+                m.put(along(side, MID, 0, floor + 3), chiseled);
+                m.put(along(side, MID, 0, floor + 6), Blocks.RED_NETHER_BRICK_SLAB.defaultBlockState());
+            } else {
+                final Direction low = side.getAxis() == Direction.Axis.Z ? Direction.WEST : Direction.NORTH;
+                for (final int i : new int[]{1, 5}) { // two arched windows, three wide
+                    for (int j = 0; j < 3; j++) {
+                        m.put(along(side, i + j, 0, floor + 2), fence);
+                    }
+                    m.put(along(side, i, 0, floor + 3), corbel(low));
+                    m.put(along(side, i + 1, 0, floor + 3), fence);
+                    m.put(along(side, i + 2, 0, floor + 3), corbel(low.getOpposite()));
+                }
+            }
+            for (int i = 0; i <= MAX; i += MID) { // buttresses, down to the ground
+                if (side == Direction.EAST && (bridgeSide || i == MID)) {
+                    continue;
+                }
+                for (int y = 0; y <= floor + 2; y++) {
+                    m.put(along(side, i, 1, y), BRICK);
+                }
+                m.put(along(side, i, 1, floor + 3), stair(side.getOpposite()));
+            }
         }
-        for (final int[] w : new int[][] { {2, z0}, {6, z0}, {2, z1}, {6, z1}, {x0, 2}, {x0, 6}, {x1, 2}, {x1, 6} }) {
-            m.put(new BlockPos(w[0], DECK + 3, w[1]), fence); // fence-grate windows
+        for (final int x : new int[]{0, MAX}) { // corner turrets
+            for (final int z : new int[]{0, MAX}) {
+                StructureParts.fill(m, x, x, floor + 5, floor + 6, z, z, BRICK);
+                m.put(new BlockPos(x, floor + 7, z), fence);
+            }
         }
-        // Caged blaze spawner on a plinth, dead centre, open to the sky above; soul-sand/wart braziers in two corners.
-        m.put(new BlockPos(mid, DECK + 1, mid), nb);
-        m.put(new BlockPos(mid, DECK + 2, mid), Blocks.SPAWNER.defaultBlockState());
-        bes.put(new BlockPos(mid, DECK + 2, mid), StructureParts.mobSpawner("minecraft:blaze"));
-        for (final int[] c : new int[][] { {1, 1}, {7, 7} }) {
-            m.put(new BlockPos(c[0], DECK + 1, c[1]), Blocks.SOUL_SAND.defaultBlockState());
-            m.put(new BlockPos(c[0], DECK + 2, c[1]), grownWart());
+        // Caged blaze spawner on a stepped plinth, dead centre, open to the sky above; wart braziers in two corners.
+        final BlockPos plinth = new BlockPos(MID, floor + 1, MID);
+        m.put(plinth, chiseled);
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            m.put(plinth.relative(side), stair(side.getOpposite()));
         }
+        m.put(plinth.above(), Blocks.SPAWNER.defaultBlockState());
+        bes.put(plinth.above(), StructureParts.mobSpawner("minecraft:blaze"));
+        for (final int c : new int[]{1, 7}) {
+            m.put(new BlockPos(c, floor + 1, c), Blocks.SOUL_SAND.defaultBlockState());
+            m.put(new BlockPos(c, floor + 2, c), grownWart());
+        }
+    }
 
-        bridgeConn(m, bes, new BlockPos(x1, DECK, mid), FrontAndTop.EAST_UP, SPANS); // the bridge out
-        StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:nether_bricks");
-        return new Built(m, bes);
+    /** The cell {@code i} along the chamber's {@code side} wall, {@code out} blocks out from it, at height {@code y}. */
+    private static BlockPos along(Direction side, int i, int out, int y) {
+        return switch (side) {
+            case NORTH -> new BlockPos(i, y, -out);
+            case SOUTH -> new BlockPos(i, y, MAX + out);
+            case WEST -> new BlockPos(-out, y, i);
+            default -> new BlockPos(MAX + out, y, i);
+        };
+    }
+
+    /** A soul lantern on a red-brick post. */
+    private static void lamp(Map<BlockPos, BlockState> m, int x, int y, int z) {
+        m.put(new BlockPos(x, y, z), Blocks.RED_NETHER_BRICK_WALL.defaultBlockState());
+        m.put(new BlockPos(x, y + 1, z), Blocks.SOUL_LANTERN.defaultBlockState());
     }
 
     /** One arcaded bridge bay (x = 0..3): a 5-wide deck on an arch springing off a pillar, over a magma channel. */
@@ -268,9 +340,13 @@ public final class NetherFortressTemplates {
         }
         m.put(new BlockPos(2, DECK + 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
         bes.put(new BlockPos(2, DECK + 1, 3), StructureParts.lootChest("minecraft:chests/nether_bridge"));
-        for (int z = 2; z <= 4; z++) {
-            m.put(new BlockPos(2, DECK + 3, z), stair(Direction.WEST));
-        }
+        m.put(new BlockPos(2, DECK + 2, 2), fence); // the canopy stands on two posts
+        m.put(new BlockPos(2, DECK + 2, 4), fence);
+        m.put(new BlockPos(2, DECK + 3, 2), stair(Direction.SOUTH));
+        m.put(new BlockPos(2, DECK + 3, 3), Blocks.RED_NETHER_BRICKS.defaultBlockState());
+        m.put(new BlockPos(2, DECK + 3, 4), stair(Direction.NORTH));
+        m.put(new BlockPos(1, DECK + 3, 3), corbel(Direction.EAST));
+        m.put(new BlockPos(2, DECK + 4, 3), Blocks.NETHER_BRICK_SLAB.defaultBlockState());
 
         // Receive-only connector (pool empty), name "bridge" so it mates with a span's onward connector.
         m.put(new BlockPos(0, DECK, 3), Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.WEST_UP));
@@ -287,58 +363,30 @@ public final class NetherFortressTemplates {
     }
 
     /**
-     * The standalone surprise: a 9×9 open-top nether-brick room — fence-grate windows, a doorway, a caged
-     * <b>blaze spawner</b> on a plinth, soul-sand/wart braziers and a bridge-loot chest. The 5% rare roll on Large
-     * Nether seeds, and the debug seed. The keep's design pulled out of the fortress to stand on its own.
+     * The standalone surprise: the keep's blaze {@link #chamber} pulled out of the fortress and set on the ground, with a
+     * bridge-loot chest. The 5% rare roll on Large Nether seeds, and the debug seed.
      */
     private static Built blazeRoom() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        final BlockState fence = Blocks.NETHER_BRICK_FENCE.defaultBlockState();
-        final int x0 = 0, x1 = 8, z0 = 0, z1 = 8, wallTop = 4, mid = 4;
-
-        for (int x = x0; x <= x1; x++) {
-            for (int z = z0; z <= z1; z++) {
-                m.put(new BlockPos(x, 0, z), nb);     // floor
-            }
-        }
-        for (int y = 1; y <= wallTop; y++) {           // walls, with a doorway on the +X wall
-            for (int x = x0; x <= x1; x++) {
-                for (int z = z0; z <= z1; z++) {
-                    if (x != x0 && x != x1 && z != z0 && z != z1) {
-                        continue;
-                    }
-                    if (x == x1 && z == mid && (y == 1 || y == 2)) {
-                        continue; // doorway
-                    }
-                    m.put(new BlockPos(x, y, z), nb);
-                }
-            }
-        }
-        for (int[] w : new int[][] { {2, z0}, {6, z0}, {2, z1}, {6, z1}, {x0, 2}, {x0, 6}, {x1, 2}, {x1, 6} }) {
-            m.put(new BlockPos(w[0], 3, w[1]), fence); // fence-grate windows
-        }
-        // Caged blaze spawner on a plinth, dead centre.
-        m.put(new BlockPos(mid, 1, mid), nb);
-        m.put(new BlockPos(mid, 2, mid), Blocks.SPAWNER.defaultBlockState());
-        bes.put(new BlockPos(mid, 2, mid), StructureParts.mobSpawner("minecraft:blaze"));
-        // Soul-sand braziers with grown wart in two corners.
-        for (int[] c : new int[][] { {1, 1}, {7, 7} }) {
-            m.put(new BlockPos(c[0], 1, c[1]), Blocks.SOUL_SAND.defaultBlockState());
-            m.put(new BlockPos(c[0], 2, c[1]), grownWart());
-        }
+        chamber(m, bes, 0, false);
+        lamp(m, 1, 1, 7);
         // A bridge-loot chest in a corner.
         m.put(new BlockPos(7, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
         bes.put(new BlockPos(7, 1, 1), StructureParts.lootChest("minecraft:chests/nether_bridge"));
 
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:nether_bricks");
-        return new Built(m, bes);
+        StructureParts.anchor(m, bes, new BlockPos(MID, 0, MID), "minecraft:nether_bricks");
+        return StructureParts.shifted(new Built(m, bes), 1, 1); // room for the buttresses
     }
 
     private static BlockState stair(Direction facing) {
         return Blocks.NETHER_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
+    }
+
+    /** An upside-down stair with its full side toward {@code wall}: half of an arch. */
+    private static BlockState corbel(Direction wall) {
+        return StructureParts.stair(Blocks.NETHER_BRICK_STAIRS, wall, Half.TOP);
     }
 
     private static BlockState grownWart() {

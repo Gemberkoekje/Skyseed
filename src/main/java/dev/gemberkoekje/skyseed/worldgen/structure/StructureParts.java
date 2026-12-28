@@ -72,6 +72,11 @@ public final class StructureParts {
         return Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(wall), true);
     }
 
+    /** One of {@code options}, scattered by position: the same cell always gets the same block. */
+    static BlockState mix(int x, int y, int z, BlockState... options) {
+        return options[Math.floorMod(x * 7 + y * 5 + z * 3 + x * z, options.length)];
+    }
+
     /** Fill the box {@code [x0..x1]×[y0..y1]×[z0..z1]} with one state. */
     static void fill(Map<BlockPos, BlockState> m, int x0, int x1, int y0, int y1, int z0, int z1, BlockState state) {
         for (int x = x0; x <= x1; x++) {

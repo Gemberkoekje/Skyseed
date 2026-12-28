@@ -2750,17 +2750,21 @@ public final class SkyseedGameTests {
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("nether_fortress/start"));
         final var ends = Lookup.templatePool(level.registryAccess(), Ids.mod("nether_fortress/ends"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 5, origin, false, "span_", 8, ends, 1L);
-        int spawners = 0, netherBrick = 0;
+        int spawners = 0, netherBrick = 0, magma = 0;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 for (int y = 1; y <= 16; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.SPAWNER)) spawners++;
                     else if (s.is(Blocks.NETHER_BRICKS)) netherBrick++;
+                    else if (s.is(Blocks.MAGMA_BLOCK)) magma++;
                 }
             }
         }
         helper.assertTrue(spawners == 1, "the keep must place exactly one blaze spawner (got " + spawners + ")");
+        // The keep has one magma block and every span has more. A keep that reached past its gate would lose its bridge
+        // without an error, because the jigsaw drops a piece that touches another one.
+        helper.assertTrue(magma > 1, "the keep must open onto a bridge (got " + magma + " magma blocks)");
         helper.assertTrue(netherBrick > 60, "the keep + bridge should lay nether brick (got " + netherBrick + ")");
         helper.assertTrue(netherBrick < 1400, "the span_ cap should keep it bounded, not sprawling (got " + netherBrick + ")");
         helper.succeed();
@@ -3874,7 +3878,7 @@ public final class SkyseedGameTests {
                 for (int y = 1; y <= 12; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.COBBLESTONE_WALL) || s.is(Blocks.ANDESITE_WALL)) headstone = true;
-                    else if (s.is(Blocks.OAK_FENCE)) fence = true;
+                    else if (s.is(Blocks.SPRUCE_FENCE)) fence = true;
                     else if (s.is(Blocks.WITHER_ROSE)) rose = true;
                     else if (s.is(Blocks.CHEST)) chest = true;
                 }
@@ -5108,7 +5112,10 @@ public final class SkyseedGameTests {
             "animal/poultry_coop", "bandit_camp/camp", "prospectors_camp/camp", "desert_temple/chamber",
             "end_city/start", "end_city/wing", "end_city/fat_tower", "end_city/ship",
             "dungeon/lair_zombie", "dungeon/lair_skeleton", "dungeon/lair_spider",
-            "dungeon/buried_zombie", "dungeon/buried_skeleton", "dungeon/buried_spider");
+            "dungeon/buried_zombie", "dungeon/buried_skeleton", "dungeon/buried_spider",
+            "nether_fortress/keep", "nether_fortress/blaze_room", "nether_fortress/end", "animal/aquarium", "graveyard/plot",
+            "trial_chamber/room_zombie", "trial_chamber/room_skeleton", "trial_chamber/room_spider",
+            "trial_chamber/room_breeze", "trial_chamber/room_treasure", "trial_chamber/end");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5278,14 +5285,15 @@ public final class SkyseedGameTests {
 
     /** A pack spawns within one block of its building's anchor (see MobPlanner), so nothing there may smother it. */
     @GameTest(template = BIG_REGION)
-    public static void coopAndCampsLeaveRoomForTheirMobs(GameTestHelper helper) {
+    public static void buildingsLeaveRoomForTheirMobs(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final var tall = java.util.Map.of("animal/poultry_coop", 1, "bandit_camp/camp", 2, "prospectors_camp/camp", 2);
-        int z = 4;
+        final var tall = java.util.Map.of("animal/poultry_coop", 1, "bandit_camp/camp", 2, "prospectors_camp/camp", 2,
+                "animal/aquarium", 2, "graveyard/plot", 2);
+        int spot = 0;
         for (final var entry : tall.entrySet()) {
-            final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, z));
+            final BlockPos corner = helper.absolutePos(new BlockPos(4 + spot % 3 * 15, 4, 4 + spot / 3 * 20));
             final BlockPos ground = anchorOf(helper, placeOnPad(helper, entry.getKey(), corner, 0), corner);
-            z += 14;
+            spot++;
             int free = 0;
             for (final BlockPos feet : BlockPos.betweenClosed(ground.offset(-1, 1, -1), ground.offset(1, 1, 1))) {
                 boolean open = true;
@@ -5299,6 +5307,36 @@ public final class SkyseedGameTests {
             }
             helper.assertTrue(free >= 6, entry.getKey() + ": only " + free + " of 9 spawn cells are free");
         }
+        helper.succeed();
+    }
+
+    /** Turtles and axolotls step up a whole block. Nothing they can stand on in the tank may be within a jump of its rim,
+     *  or they get out and walk off the island. */
+    @GameTest(template = BIG_REGION)
+    public static void aquariumKeepsItsAnimals(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(4, 4, 4));
+        final var size = placeOnPad(helper, "animal/aquarium", corner, 0).getSize();
+        final int rim = size.getX() - 2; // the footing takes the outermost row on every side
+        double inside = 0;
+        double lowestRim = 99;
+        for (int x = 1; x <= rim; x++) {
+            for (int z = 1; z <= rim; z++) {
+                double top = 0;
+                for (int y = 0; y < size.getY(); y++) {
+                    final BlockPos p = corner.offset(x, y, z);
+                    final var shape = level.getBlockState(p).getCollisionShape(level, p);
+                    top = shape.isEmpty() ? top : y + shape.max(Direction.Axis.Y);
+                }
+                if (x == 1 || x == rim || z == 1 || z == rim) {
+                    lowestRim = Math.min(lowestRim, top);
+                } else {
+                    inside = Math.max(inside, top);
+                }
+            }
+        }
+        helper.assertTrue(lowestRim - inside > 1.25, "an animal can climb out of the tank: it can stand at " + inside
+                + " and the rim is at " + lowestRim);
         helper.succeed();
     }
 
@@ -5323,9 +5361,10 @@ public final class SkyseedGameTests {
     }
 
     /** You must be able to walk in: down the lair's stair to its door, through the End City's front door to the treasure
-     *  and out along the arm, and over the End ship's deck into the cabin with the elytra. */
+     *  and out along the arm, over the End ship's deck into the cabin with the elytra, through the gate of the fortress
+     *  keep and of the blaze room, up the steps of the aquarium onto its rim, and through the graveyard to the crypt. */
     @GameTest(template = BIG_REGION)
-    public static void lairAndEndCityCanBeWalkedInto(GameTestHelper helper) {
+    public static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
         record Way(String piece, int ground, int x, int y, int z, int toX, int toY, int toZ) {}
@@ -5335,15 +5374,20 @@ public final class SkyseedGameTests {
                 new Way("dungeon/lair_spider", 5, 3, 6, 13, 3, 1, 7),
                 new Way("end_city/start", 0, 5, 1, -1, 5, 2, 4),
                 new Way("end_city/start", 0, 5, 1, -1, 10, 1, 5),
-                new Way("end_city/ship", 0, 1, 3, 2, 7, 3, 2));
-        int spot = 0;
+                new Way("end_city/ship", 0, 1, 3, 2, 7, 3, 2),
+                new Way("nether_fortress/keep", 0, 9, 3, 5, 7, 3, 5),
+                new Way("nether_fortress/blaze_room", 0, 10, 1, 5, 7, 1, 5),
+                new Way("animal/aquarium", 0, 2, 1, -1, 6, 5, 0),
+                new Way("graveyard/plot", 0, 5, 1, 11, 6, 1, 4));
+        final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
-            final BlockPos corner = helper.absolutePos(new BlockPos(2 + spot % 3 * 15, 3, 2 + spot / 3 * 17));
-            spot++;
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
             final var there = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.toX(), way.toY(), way.toZ()));
             final var from = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.x(), way.y(), way.z()));
             helper.assertTrue(walk(level, corner, size, from, 1.8, 1.25).contains(there), "no way in: " + way);
+            for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size.getX(), size.getY(), size.getZ()))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
         }
         helper.succeed();
     }

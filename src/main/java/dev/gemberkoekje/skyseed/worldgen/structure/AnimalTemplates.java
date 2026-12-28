@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
@@ -286,40 +287,101 @@ public final class AnimalTemplates {
         return shifted(new Built(m, bes), 1, 1);
     }
 
-    /** 🌊 Aquarium: a 9×9 glass tank of water over a sea-lantern-lit sand floor with coral and lily pads. */
+    /**
+     * The Aquarium: a 9×9 tank of water three deep in a prismarine frame, lit at the corners, with steps up to a landing on
+     * the rim. Inside a rock arch and a reef along the back, kelp and seagrass, all clear of the middle 3×3 where the animals
+     * arrive. Turtles and axolotls step up a whole block, so the rim's coping has to stay out of reach of the highest thing
+     * they can stand on in there (the top of the arch).
+     */
     private static Built aquarium() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState sand = Blocks.SAND.defaultBlockState();
-        final BlockState glass = Blocks.GLASS.defaultBlockState();
-        final BlockState water = Blocks.WATER.defaultBlockState();
+        final BlockState brick = Blocks.PRISMARINE_BRICKS.defaultBlockState();
+        final BlockState dark = Blocks.DARK_PRISMARINE.defaultBlockState();
+        final BlockState coping = Blocks.DARK_PRISMARINE_SLAB.defaultBlockState();
+        final BlockState rock = Blocks.PRISMARINE.defaultBlockState();
+        final BlockState lamp = Blocks.SEA_LANTERN.defaultBlockState();
         final int max = 8;
-        for (int x = 0; x <= max; x++) {
-            for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 0, z), sand); // floor
-                final boolean perim = x == 0 || x == max || z == 0 || z == max;
-                if (perim) {
-                    for (int y = 1; y <= 4; y++) {
-                        m.put(new BlockPos(x, y, z), glass); // tank walls
-                    }
-                } else {
-                    for (int y = 1; y <= 3; y++) {
-                        m.put(new BlockPos(x, y, z), water); // the water body
-                    }
+        final int mid = 4;
+
+        // The tank: dark corner posts, a brick post mid-side and a brick rim, glass between, coping on top.
+        fill(m, 0, max, 0, 0, 0, max, dark);
+        fill(m, 1, max - 1, 0, 0, 1, max - 1, Blocks.SAND.defaultBlockState());
+        fill(m, 1, max - 1, 1, 3, 1, max - 1, Blocks.WATER.defaultBlockState());
+        for (int i = 0; i <= max; i++) {
+            for (int y = 1; y <= 5; y++) {
+                final BlockState b = i % max == 0 ? (y < 5 ? dark : lamp) : y == 5 ? coping : y == 4 || i == mid ? brick : Blocks.GLASS.defaultBlockState();
+                for (final int edge : new int[]{0, max}) {
+                    m.put(new BlockPos(i, y, edge), b);
+                    m.put(new BlockPos(edge, y, i), b);
                 }
             }
+            // A footing round it. Not at the corners: the levelled ground is round.
+            m.put(new BlockPos(i, 1, -1), stair(Blocks.PRISMARINE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM));
+            m.put(new BlockPos(i, 1, max + 1), stair(Blocks.PRISMARINE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM));
+            m.put(new BlockPos(-1, 1, i), stair(Blocks.PRISMARINE_BRICK_STAIRS, Direction.EAST, Half.BOTTOM));
+            m.put(new BlockPos(max + 1, 1, i), stair(Blocks.PRISMARINE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM));
         }
-        // Sea lanterns underfoot, coral, and lily pads on the surface.
-        for (int[] c : new int[][]{{2, 2}, {6, 6}, {2, 6}, {6, 2}}) {
-            m.put(new BlockPos(c[0], 0, c[1]), Blocks.SEA_LANTERN.defaultBlockState());
+        for (final int x : new int[]{0, max}) {
+            for (final int z : new int[]{0, max}) {
+                m.put(new BlockPos(x, 6, z), coping);
+            }
         }
-        m.put(new BlockPos(3, 0, 3), Blocks.TUBE_CORAL_BLOCK.defaultBlockState());
-        m.put(new BlockPos(5, 0, 5), Blocks.BRAIN_CORAL_BLOCK.defaultBlockState());
-        m.put(new BlockPos(5, 0, 3), Blocks.HORN_CORAL_BLOCK.defaultBlockState());
-        m.put(new BlockPos(2, 4, 2), Blocks.LILY_PAD.defaultBlockState());
-        m.put(new BlockPos(6, 4, 6), Blocks.LILY_PAD.defaultBlockState());
-        // Anchor last, so the sand-floor loop above doesn't overwrite the jigsaw block.
-        anchor(m, bes, new BlockPos(4, 0, 4), "minecraft:sand");
-        return new Built(m, bes);
+        // Steps along the front, up to a landing level with the rim.
+        for (int step = 1; step <= 3; step++) {
+            fill(m, step, step, 1, step - 1, -1, -1, dark);
+            m.put(new BlockPos(step, step, -1), stair(Blocks.DARK_PRISMARINE_STAIRS, Direction.EAST, Half.BOTTOM));
+        }
+        fill(m, 4, 5, 1, 3, -1, -1, dark);
+        fill(m, 4, 5, 4, 4, -1, -1, coping.setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
+
+        // The bottom: lanterns let into the sand, gravel patches.
+        for (final int[] c : new int[][]{{2, 2}, {6, 6}, {2, 6}, {6, 2}}) {
+            m.put(new BlockPos(c[0], 0, c[1]), lamp);
+        }
+        for (final int[] c : new int[][]{{3, 3}, {5, 4}, {4, 6}, {1, 5}, {7, 3}}) {
+            m.put(new BlockPos(c[0], 0, c[1]), Blocks.GRAVEL.defaultBlockState());
+        }
+        // A rock arch along the back, a reef in its corner and a smaller one across from it.
+        fill(m, 1, 2, 1, 1, 7, 7, rock);
+        m.put(new BlockPos(2, 2, 7), rock);
+        m.put(new BlockPos(2, 3, 7), wet(stair(Blocks.PRISMARINE_STAIRS, Direction.EAST, Half.BOTTOM)));
+        fill(m, 3, 5, 3, 3, 7, 7, rock);
+        fill(m, 6, 6, 1, 3, 7, 7, rock);
+        m.put(new BlockPos(1, 2, 7), wet(Blocks.HORN_CORAL.defaultBlockState()));
+        m.put(new BlockPos(7, 1, 7), Blocks.BRAIN_CORAL_BLOCK.defaultBlockState());
+        m.put(new BlockPos(7, 2, 7), Blocks.FIRE_CORAL_BLOCK.defaultBlockState());
+        m.put(new BlockPos(7, 3, 7), wet(Blocks.FIRE_CORAL.defaultBlockState()));
+        m.put(new BlockPos(7, 1, 6), Blocks.TUBE_CORAL_BLOCK.defaultBlockState());
+        m.put(new BlockPos(7, 2, 6), wet(Blocks.TUBE_CORAL_FAN.defaultBlockState()));
+        m.put(new BlockPos(6, 1, 6), wet(Blocks.BRAIN_CORAL_FAN.defaultBlockState()));
+        m.put(new BlockPos(7, 1, 5), wet(Blocks.SEA_PICKLE.defaultBlockState().setValue(BlockStateProperties.PICKLES, 3)));
+        m.put(new BlockPos(1, 1, 1), Blocks.HORN_CORAL_BLOCK.defaultBlockState());
+        m.put(new BlockPos(1, 2, 1), wet(Blocks.BUBBLE_CORAL.defaultBlockState()));
+        m.put(new BlockPos(2, 1, 1), wet(Blocks.FIRE_CORAL_FAN.defaultBlockState()));
+        m.put(new BlockPos(1, 1, 2), wet(Blocks.SEA_PICKLE.defaultBlockState().setValue(BlockStateProperties.PICKLES, 2)));
+        // Kelp (fully grown, so it stays below the surface), seagrass, and lily pads on top.
+        for (final int[] k : new int[][]{{7, 1, 3}, {6, 1, 2}, {7, 2, 2}, {1, 5, 3}, {1, 4, 2}}) {
+            fill(m, k[0], k[0], 1, k[2] - 1, k[1], k[1], Blocks.KELP_PLANT.defaultBlockState());
+            m.put(new BlockPos(k[0], k[2], k[1]), Blocks.KELP.defaultBlockState().setValue(BlockStateProperties.AGE_25, 25));
+        }
+        for (final int[] c : new int[][]{{2, 5}, {5, 1}, {3, 6}, {4, 1}, {6, 3}, {2, 4}}) {
+            m.put(new BlockPos(c[0], 1, c[1]), Blocks.SEAGRASS.defaultBlockState());
+        }
+        for (final int[] c : new int[][]{{3, 1}, {6, 5}, {1, 6}}) {
+            m.put(new BlockPos(c[0], 1, c[1]), Blocks.TALL_SEAGRASS.defaultBlockState());
+            m.put(new BlockPos(c[0], 2, c[1]), Blocks.TALL_SEAGRASS.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        }
+        for (final int[] c : new int[][]{{2, 2}, {6, 6}, {5, 2}}) {
+            m.put(new BlockPos(c[0], 4, c[1]), Blocks.LILY_PAD.defaultBlockState());
+        }
+        // Anchor last, so the floor above doesn't overwrite the jigsaw block.
+        anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:sand");
+        return shifted(new Built(m, bes), 1, 1); // room for the footing and the steps
+    }
+
+    /** {@code state} standing in water. */
+    private static BlockState wet(BlockState state) {
+        return state.setValue(BlockStateProperties.WATERLOGGED, true);
     }
 }
