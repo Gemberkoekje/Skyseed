@@ -4955,31 +4955,18 @@ public final class SkyseedTests {
         return seen;
     }
 
-    /** The curb of the overgrown well: what haunts it spawns on top, two blocks up. */
-    private static final int CURB = 2;
-
-    private static int up(String building) {
-        return building.equals("overgrown_well/well") ? CURB : 0;
-    }
-
     /** A pack spawns within one block of its building's anchor (see MobPlanner), so nothing there may smother it. */
     static void buildingsLeaveRoomForTheirMobs(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var tall = java.util.Map.of("animal/poultry_coop", 1, "bandit_camp/camp", 2, "prospectors_camp/camp", 2,
-                "animal/aquarium", 2, "graveyard/plot", 2, "overgrown_well/well", 2);
-        for (final String name : java.util.List.of("lush", "lush_large", "mushroom", "mushroom_large")) {
-            final var packs = theme(level, name).rareStructures().stream().filter(r -> r.jigsaw().pool().path().equals("overgrown_well/well"))
-                    .flatMap(r -> r.mobs().stream()).flatMap(pack -> pack.entries().stream()).toList();
-            helper.assertTrue(!packs.isEmpty() && packs.stream().allMatch(e -> e.height() == CURB), name + ": the well's mobs must stand on its curb");
-        }
+                "animal/aquarium", 2, "graveyard/plot", 2);
         int spot = 0;
         for (final var entry : tall.entrySet()) {
             final BlockPos corner = helper.absolutePos(new BlockPos(4 + spot % 3 * 15, 4, 4 + spot / 3 * 20));
             final BlockPos ground = anchorOf(helper, placeOnPad(helper, entry.getKey(), corner, 0), corner);
             spot++;
             int free = 0;
-            for (final BlockPos feet : BlockPos.betweenClosed(ground.offset(-1, 1 + up(entry.getKey()), -1),
-                    ground.offset(1, 1 + up(entry.getKey()), 1))) {
+            for (final BlockPos feet : BlockPos.betweenClosed(ground.offset(-1, 1, -1), ground.offset(1, 1, 1))) {
                 boolean open = true;
                 for (int up = 0; up < entry.getValue(); up++) {
                     final BlockPos p = feet.above(up);

@@ -18,7 +18,7 @@ the version-number sequence, so a version can appear in one changelog and not th
   the Graveyard, six Trial Chamber rooms, the Overgrown Well, the Cairn, the Cobblestone Dungeon and both Mineshafts are
   rebuilt. Mob entries get an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`,
   `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`, `rebuiltBuildingsCanBeWalkedInto`,
-  `endCityAlwaysHasItsShip` and `dungeonStairsNeedNoJump` are new.
+  `endCityAlwaysHasItsShip`, and `dungeonStairsNeedNoJump` are new.
 
 ### Fixed
 - **Shared structure fix:** the chest in the Mineshaft's big room opens; a log lay on top of it.

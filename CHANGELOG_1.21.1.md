@@ -51,7 +51,7 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   for the spiders, grates and louvres for the breeze, a treasury for the two vaults, and an altar in the end room.
   Spawners, vaults and the size of the rooms are unchanged.
 - **The Overgrown Well is overgrown.** Half of its roof has come down over a taller curb, and azalea, vines and moss have
-  taken the rest. Its drowned now stand on the curb; they used to appear inside the stone. Same loot.
+  taken the rest. Same loot and drowned.
 - **The Cairn is a shrine in a ring of stones.** One stack of old stone draws in towards a lantern on top, with an offering
   at its foot, where it used to be a small platform with posts. Same loot.
 - **The Cobblestone Dungeon has better masonry.** Every doorway gets a brick surround with a keystone, brick paths run
@@ -67,7 +67,7 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   exactly one villager work block each.
 - **Gametests `chickensStayInTheCoop`, `aquariumKeepsItsAnimals` and `buildingsLeaveRoomForTheirMobs`, on both nodes.** The
   first walks the coop the way a chicken can and fails if one could get over the fence; the second keeps the aquarium's rim
-  out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium, the graveyard and the well clear.
+  out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
 - **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
   Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium, the graveyard, and the rooms
   of the Cobblestone Dungeon and the Mineshaft up to their chests. The second grows twelve End Cities and wants exactly one

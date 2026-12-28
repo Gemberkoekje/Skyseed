@@ -80,7 +80,8 @@ _To understand this, start by reading "The ten best quick wins" below, then
 
 **Decided while building batch 7**
 - The cairn's islands are bare stone, so its fern and grass stand on moss of its own. The well's outer plants do the same.
-- The well's drowned spawn at `height` 2, on the curb. Before, they appeared inside its stone.
+- The well's drowned need no `height`. `GenerationJob.freeStandSpot` moves a mob to a free column, here the water shaft or the
+  ground beside the curb.
 - The lower door of the dungeon stairs is three blocks high. Under a lower lintel you would bump your head on the last step.
 - Spawner rooms get no light, because monsters need it dark. Lanterns hang only in the hub, the crossing and the vault.
 - The mock had torches in the mineshaft's hub. They are left out: tunnels as old as these are dark.

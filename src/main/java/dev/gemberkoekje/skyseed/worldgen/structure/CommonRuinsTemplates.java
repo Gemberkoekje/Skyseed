@@ -486,8 +486,8 @@ public final class CommonRuinsTemplates {
      * what is left of the beam, with the winch lantern over the shaft; the other has snapped and its part of the roof lies
      * on the curb and in the grass. Azalea leaves sit on the roof with vines hanging off them. A traveller's chest stands on
      * a worn cobble step. Self-contained (it brings its own walled water). All vanilla. Fits the damp themes (Lush /
-     * Mushroom); the theme's {@code mobs} pack (a drowned or two, at {@code height} 2) climbs out onto the curb, so the
-     * space over the curb stays open. Laid out round its anchor at (0, 0).
+     * Mushroom); the theme's {@code mobs} pack (a drowned or two) haunts the shaft and the ground round it. Laid out round its
+     * anchor at (0, 0).
      */
     private static Built overgrownWell() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
