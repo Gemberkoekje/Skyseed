@@ -7,7 +7,9 @@
     python modpack-tools/pack.py build     make the zip that CurseForge accepts
     python modpack-tools/pack.py notes     the changelog of a version
     python modpack-tools/pack.py publish   upload a built zip (GitHub does this for a version tag)
+    python modpack-tools/pack.py target    which pack and version a tag stands for (for GitHub)
 
+All but target take --pack <a part of the pack's folder name>.
 Standard library only. sync, apply and quests need the profile; everything else also runs on GitHub.
 """
 import argparse
@@ -278,8 +280,15 @@ def apply(pack, profile):
     print(f'the old files are in {backup}')
 
 
+def has_quests(pack):
+    return any(p.startswith('config/ftbquests/quests/') for p in tracked(pack))
+
+
 def check_quests(pack, profile, read=None):
     """Runs the quest check with the profile's jars and records the result in the lock, for GitHub to look at."""
+    if not has_quests(pack):
+        print('\nthis pack has no quests to check')
+        return
     lock = pack.lock()
     if not lock:
         raise PackError('run sync first')
@@ -347,7 +356,9 @@ def check(pack):
             errors.append(f'overrides/{path} can\'t be read: {e}')
     errors += look_problems(pack, files)
     result = lock.get('questCheck')
-    if not result or result['inputs'] != quest_inputs(pack, lock):
+    if not has_quests(pack):
+        pass
+    elif not result or result['inputs'] != quest_inputs(pack, lock):
         errors.append('the quests, scripts or mods changed after the last quest check; '
                       'run "python modpack-tools/pack.py quests" on the PC with the profile')
     else:
@@ -392,8 +403,8 @@ def build(pack, version, out):
     if not lock:
         raise PackError('run sync first')
     manifest = {
-        'minecraft': {'version': lock['minecraft'], 'modLoaders': [{'id': lock['loader'], 'primary': True}],
-                      'recommendedRam': pack.settings['recommendedRam']},
+        'minecraft': {'version': lock['minecraft'], 'modLoaders': [{'id': lock['loader'], 'primary': True}]}
+                     | {k: pack.settings[k] for k in ('recommendedRam',) if k in pack.settings},
         'manifestType': 'minecraftModpack', 'manifestVersion': 1, 'name': pack.settings['name'],
         'version': f'{lock["minecraft"]}_{version}', 'author': pack.settings['author'],
         'files': [{'projectID': f['project'], 'fileID': f['id'], 'required': True} for f in lock['files']],
@@ -544,12 +555,24 @@ def publish(pack, version, archive, changelog, api=CURSEFORGE, pause=10):
 
 # ---------- command line ----------
 def find_pack(name):
+    """The pack with this folder name, or with this in its name when that fits one pack only."""
     packs = sorted(p.parent.name for p in ROOT.glob('*/pack.json'))
-    if name and name not in packs:
-        raise PackError(f'there is no pack "{name}"; choose from {", ".join(packs)}')
-    if not name and len(packs) != 1:
-        raise PackError(f'say which pack with --pack: {", ".join(packs)}')
-    return Pack(name or packs[0])
+    fits = [p for p in packs if p == name] or [p for p in packs if (name or '').lower() in p.lower()]
+    if len(fits) != 1:
+        raise PackError((f'"{name}" fits {len(fits)} packs' if name else 'say which pack') + f'; use --pack with one of: {", ".join(packs)}')
+    return Pack(fits[0])
+
+
+def target(tag):
+    """(packs, version) for the workflow: the one pack that a tag releases, or every pack for a trial build."""
+    prefixes = {p.parent.name: json.loads(p.read_text('utf-8'))['tagPrefix'] for p in sorted(ROOT.glob('*/pack.json'))}
+    if not tag:
+        return list(prefixes), '0.0.0'
+    found = [(name, tag[len(prefix):]) for name, prefix in prefixes.items() if tag.startswith(prefix)]
+    if len(found) != 1:
+        raise PackError(f'the tag "{tag}" fits {len(found)} packs; the prefixes are {", ".join(prefixes.values())}')
+    release_type(found[0][1])
+    return [found[0][0]], found[0][1]
 
 
 def report(pack):
@@ -567,16 +590,21 @@ def report(pack):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['sync', 'apply', 'quests', 'check', 'build', 'notes', 'publish'])
-    parser.add_argument('--pack', help='the pack\'s folder; not needed while there is one pack with a pack.json')
+    parser.add_argument('command', choices=['sync', 'apply', 'quests', 'check', 'build', 'notes', 'publish', 'target'])
+    parser.add_argument('--pack', help='the pack\'s folder, or a part of its name such as vanilla')
     parser.add_argument('--profile', help='the CurseForge profile folder; remembered on this PC')
     parser.add_argument('--prefer', choices=['repo', 'profile'], help='sync: which side wins when both changed a file')
     parser.add_argument('--version', help='build, notes, publish: the pack version, such as 0.231.0 or 0.231.0-beta.1')
+    parser.add_argument('--tag', default='', help='target: the tag that was pushed')
     parser.add_argument('--out', type=Path, default=ROOT / 'build/modpack', help='build: where to put the zip')
     parser.add_argument('--zip', type=Path, help='publish: the zip to upload')
     parser.add_argument('--changelog', type=Path, help='publish: the changelog as HTML')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'target':
+            packs, version = target(args.tag)
+            print(f'packs={" ".join(packs)}\nversion={version}')
+            return 0
         pack = find_pack(args.pack)
         if args.command in ('build', 'notes', 'publish') and not args.version:
             raise PackError(f'{args.command} needs --version')

@@ -6,21 +6,31 @@ downloads the mods for the player.
 
 _To understand this, start by reading `pack.py` (the commands), then `../.github/workflows/modpack.yml` (what GitHub does)._
 
+## The packs
+
+| Pack | Folder | Use `--pack` with | Tags |
+| --- | --- | --- | --- |
+| Skyseed - Grow your own world | `Modpack-growyourownworld/` | `grow` | `growyourownworld-v…` |
+| SkySeed Vanilla | `modpack-vanilla/` | `vanilla` | `skyseed-vanilla-v…` |
+
+`--pack` takes any part of the folder name that fits one pack. The steps below are for "Grow your own world"; for the other
+pack, use its own `--pack` and tag. The vanilla pack has no quests, so the quest check skips it.
+
 ## Releasing a new version
 
 1. Update the mods in the CurseForge app, start the game and test it, as always. Close the game.
 2. Copy the pack from your profile to the repo. This also checks the mods and the quests:
 
    ```powershell
-   python modpack-tools/pack.py sync
+   python modpack-tools/pack.py sync --pack grow
    ```
 
    The first time, add `--profile "<profile folder>"`. It is remembered in this PC's git config.
-3. Describe what changed in the pack itself in its `CHANGELOG.md`, under `## [<version>]`. Skyseed's own changes and the
+3. Describe what changed in the pack itself in the pack's `CHANGELOG.md`, under `## [<version>]`. Skyseed's own changes and the
    list of changed mods are added by themselves. To see the whole text:
 
    ```powershell
-   python modpack-tools/pack.py notes --version 0.231.0
+   python modpack-tools/pack.py notes --version 0.231.0 --pack grow
    ```
 4. Commit, open a pull request and merge it. GitHub repeats the checks and keeps a trial zip on the run's page.
 5. Tag the merged commit on `main` and push the tag. GitHub builds the zip and uploads it to CurseForge:
@@ -51,13 +61,13 @@ file looked last time, so it keeps such a fix and tells you about it. With the g
 profile, after saving the old files in the profile's `pack-backups` folder:
 
 ```powershell
-python modpack-tools/pack.py apply
+python modpack-tools/pack.py apply --pack grow
 ```
 
 If a file changed on both sides, `sync` stops before writing anything. Compare the two, then choose with
 `--prefer repo` or `--prefer profile`.
 
-After changing quests or KubeJS scripts in the repo, run `python modpack-tools/pack.py quests`. The quest check needs the
+After changing quests or KubeJS scripts in the repo, run `python modpack-tools/pack.py quests --pack grow`. The quest check needs the
 mod jars, so it runs on the PC. Its result goes into `pack.lock.json` with a fingerprint of what was checked, and GitHub
 refuses a pack whose quests, scripts or mods changed after that.
 
@@ -91,6 +101,7 @@ Not checked: whether the game starts. Only step 1 shows that.
 - The zip holds what git tracks under `overrides/`. To keep a generated file out of the pack, add it to `.gitignore`.
 - KubeJS keeps a private login token in `kubejs/config/web_server.json`. It is ignored and must stay that way. An export
   made with the CurseForge app does include it.
-- `sync` replaces `gen-mods-txt.ps1` for this pack. That script reads `overrides/mods`, which is empty now.
-- Adding the vanilla-like pack: give it a `pack.json` with its own `tagPrefix`, run `sync --pack modpack-vanilla`, and give
-  the workflow that tag and folder too. `check` wants a quest check, so that pack needs that step made optional first.
+- `sync` replaces the `gen-mods-txt.ps1` in the pack folders. That script reads `overrides/mods`, which is empty now.
+- Adding a pack: give its folder a `pack.json` with a `tagPrefix` of its own, add that tag and folder to
+  `.github/workflows/modpack.yml`, and run `sync` with `--profile`. **A `tagPrefix` must never start with `v`:** every tag
+  that does releases the mod. A test checks this.

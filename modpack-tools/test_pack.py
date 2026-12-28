@@ -48,6 +48,19 @@ class VersionTest(unittest.TestCase):
                 self.assertEqual(jars.in_range(version, wanted), fits)
 
 
+class RepoTest(unittest.TestCase):
+    def test_every_pack_has_a_safe_tag_that_starts_the_workflow(self):
+        repo = Path(__file__).resolve().parent.parent
+        workflow = (repo / '.github/workflows/modpack.yml').read_text('utf-8')
+        prefixes = {p.parent.name: json.loads(p.read_text('utf-8'))['tagPrefix'] for p in repo.glob('*/pack.json')}
+        for name, prefix in prefixes.items():
+            with self.subTest(pack=name):
+                self.assertFalse(prefix.startswith('v'), 'a tag that starts with v releases the mod (build.yml)')
+                self.assertIn(f"'{prefix}*'", workflow)
+                self.assertIn(f"'{name}/**'", workflow)
+                self.assertFalse([p for p in prefixes.values() if p != prefix and p.startswith(prefix)])
+
+
 class SnbtTest(unittest.TestCase):
     def test_reads(self):
         self.assertEqual(snbt.loads('{\n a: 1b\n "b c": ["x", "\\"y"]\n d: [I; 1, 2]\n}\n'),
@@ -313,6 +326,36 @@ class PackTest(unittest.TestCase):
     def test_build_refuses_a_strange_version(self):
         for version in ('1', 'v1.0.0', '1.0.0-rc1', '1.0.0;x'):
             self.fails('is not a version', 'build', '--version', version)
+
+    def test_a_pack_without_quests_needs_no_quest_check(self):
+        shutil.rmtree(self.folder / 'overrides/config/ftbquests')
+        shutil.rmtree(self.profile / 'config/ftbquests')
+        settings = json.loads((self.folder / 'pack.json').read_bytes())
+        del settings['recommendedRam']
+        self.write(self.folder / 'pack.json', json.dumps(settings))
+        with mock.patch.object(pack.Profile, 'game_jars', side_effect=AssertionError('not needed')):
+            self.assertEqual(self.run_pack('sync'), 0, self.output)
+        self.assertIn('no quests to check', self.output)
+        self.install('gears', jar('gears', '2.0', dep('gears', 'cogs')))
+        self.assertEqual(self.run_pack('sync'), 1, self.output)     # the other checks still count
+        self.assertIn('needs cogs', self.output)
+        self.run_pack('build', '--version', '1.0.0', '--out', str(self.root / 'out'))
+        with zipfile.ZipFile(next((self.root / 'out').glob('*.zip'))) as z:
+            self.assertNotIn('recommendedRam', json.loads(z.read('manifest.json'))['minecraft'])
+
+    def test_two_packs(self):
+        other = json.loads((self.folder / 'pack.json').read_bytes()) | {'tagPrefix': 'other-v'}
+        self.write(self.root / 'Other-one/pack.json', json.dumps(other))
+        self.fails('say which pack; use --pack with one of: Other-one, Pack', 'check')
+        self.fails('"nope" fits 0 packs', 'check', '--pack', 'nope')
+        self.assertEqual(self.run_pack('check', '--pack', 'pac'), 0, self.output)
+        self.fails('Other-one: 1 problems', 'check', '--pack', 'other')
+        for tag, says in [('', 'packs=Other-one Pack\nversion=0.0.0\n'), ('test-v1.0.0-beta.2', 'packs=Pack\nversion=1.0.0-beta.2\n'),
+                          ('other-v1.0.0', 'packs=Other-one\nversion=1.0.0\n')]:
+            self.assertEqual(self.run_pack('target', '--tag', tag), 0, self.output)
+            self.assertEqual(self.output, says)
+        self.fails('fits 0 packs', 'target', '--tag', 'v1.0.0')
+        self.fails('is not a version', 'target', '--tag', 'test-vx')
 
     def test_notes(self):
         self.assertEqual(self.run_pack('notes', '--version', '1.0.0-beta.1'), 0, self.output)

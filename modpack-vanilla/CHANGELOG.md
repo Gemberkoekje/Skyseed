@@ -1,0 +1,12 @@
+# Changelog — SkySeed Vanilla
+
+What players see on CurseForge. Each heading is a pack version; the pack follows Skyseed's version number.
+Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
+changed mods below it from the second version on.
+
+## [0.231.0]
+
+### Mods
+- Updated Just Enough Items, Just Enough Resources, Jade, Controlling, Entity Culling, ModernFix, Xaero's Minimap and
+  Xaero's World Map, and NeoForge to 21.1.269.
+- Added MezzConfig, a library that Just Enough Items now needs.
