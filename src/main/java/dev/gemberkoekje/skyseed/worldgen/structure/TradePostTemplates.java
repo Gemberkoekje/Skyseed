@@ -4,20 +4,14 @@ import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 
 import dev.gemberkoekje.skyseed.worldgen.structure.BwgVillageTemplates.Mat;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.JigsawBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -36,37 +30,41 @@ import java.util.Map;
  * for now, but generating a distinct set per biome — rather than recolouring one — is what lets the building
  * <em>details</em> (flat sandstone roofs, snow caps, …) diverge per biome later. {@link #PLAINS} is the
  * original oak/cobblestone set; {@link #DESERT} is the first variant (sand/sandstone). The shops themselves are built by
- * {@link VillageShop}, shared with the Biomes We've Gone villages.
+ * {@link VillageShop} and the forge and great hall by {@link VillageLandmarks}, shared with the Biomes We've Gone villages.
  */
 public final class TradePostTemplates {
     private TradePostTemplates() {}
 
     /** The pool namespace prefix + the material set a trade-post piece set is built from. {@code roof}/{@code ridge} are
      *  the shops' roof stairs and slab, in another material than the walls so the roof stands out; {@code chimney} is
-     *  theirs too. */
+     *  theirs too. {@code banner} (a wall banner) and {@code carpet} are the village's colour, shown in the great hall. */
     public record Palette(String pool, Block wall, Block post, Block stairs, Block slab, Block door,
                           Block foundation, Block glass, Block fence, Block fieldBorder, Block accent,
-                          Block roof, Block ridge, Block chimney) {}
+                          Block roof, Block ridge, Block chimney, Block banner, Block carpet) {}
 
     // Materials mirror the vanilla village houses: a cobblestone foundation, plank walls with a contrasting
     // plaster/accent upper course (the plains white-terracotta look), STRIPPED-log corner posts, glass-PANE windows.
     public static final Palette PLAINS = new Palette("skyseed:trade_post", Blocks.OAK_PLANKS, Blocks.STRIPPED_OAK_LOG,
             Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_DOOR, Blocks.COBBLESTONE, Blocks.GLASS_PANE,
             Blocks.OAK_FENCE, Blocks.DIRT, Blocks.WHITE_TERRACOTTA,
-            Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.BRICKS);
+            Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.BRICKS,
+            Blocks.RED_WALL_BANNER, Blocks.RED_CARPET);
     public static final Palette DESERT = new Palette("skyseed:trade_post_desert", Blocks.SMOOTH_SANDSTONE,
             Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB, Blocks.OAK_DOOR,
             Blocks.SANDSTONE, Blocks.GLASS_PANE, Blocks.OAK_FENCE, Blocks.SAND, Blocks.CUT_SANDSTONE,
-            Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE);
+            Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE,
+            Blocks.ORANGE_WALL_BANNER, Blocks.ORANGE_CARPET);
     public static final Palette SAVANNA = new Palette("skyseed:trade_post_savanna", Blocks.ACACIA_PLANKS,
             Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_DOOR,
             Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.ACACIA_FENCE, Blocks.DIRT, Blocks.ACACIA_PLANKS,
-            Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.BRICKS);
+            Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.BRICKS,
+            Blocks.YELLOW_WALL_BANNER, Blocks.YELLOW_CARPET);
     /** Spruce set shared by the taiga and snowy overrides (they currently diverge only by island surface). */
     public static final Palette SPRUCE = new Palette("skyseed:trade_post_spruce", Blocks.SPRUCE_PLANKS,
             Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_DOOR,
             Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.SPRUCE_FENCE, Blocks.DIRT, Blocks.SPRUCE_PLANKS,
-            Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.COBBLESTONE);
+            Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.COBBLESTONE,
+            Blocks.BLUE_WALL_BANNER, Blocks.BLUE_CARPET);
 
     /** The materials {@link VillageShop} builds this palette's shops from. */
     private static VillageShop.Skin shopSkin(Palette p) {
@@ -88,9 +86,10 @@ public final class TradePostTemplates {
         VillageShop.generateInto(dir, shopSkin(p));
         // The blacksmith is named "forge" (not "shop_") so the shop cap leaves it alone — it's a feature building
         // that a large section hosts, not one of the capped 2–4 small shops.
-        writeIfAbsent(dir.resolve("forge.nbt"), blacksmith(p));
-        // A second large-section landmark alongside the forge: a tall open meeting hall with a bell.
-        writeIfAbsent(dir.resolve("great_hall.nbt"), greatHall(p));
+        writeIfAbsent(dir.resolve("forge.nbt"), VillageLandmarks.forge(shopSkin(p), Mat.v(p.fence())));
+        // A second large-section landmark alongside the forge: a tall meeting hall with a bell, in the village's colour.
+        writeIfAbsent(dir.resolve("great_hall.nbt"),
+                VillageLandmarks.greatHall(shopSkin(p), Mat.v(p.fence()), p.banner(), p.carpet()));
         // Three crop fields for variety (wheat / potato / carrot), all the same fenced, water-hydrated 5×5 plot.
         writeIfAbsent(dir.resolve("wheat_field.nbt"),
                 field(p, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7)));
@@ -195,8 +194,8 @@ public final class TradePostTemplates {
     /**
      * A 3×7 "large" street section: the lane runs through its two ends, and a single lot connector sits at the
      * isolated middle of its long side, drawing from the {@code large_lots} pool. Because the section is 7 long, its
-     * lot is well clear of the neighbouring sections' lots, so a bigger building (the L-shaped forge) has room to
-     * spread along the lane without overlapping anything.
+     * lot is well clear of the neighbouring sections' lots, so a bigger building (the forge, the great hall) has room
+     * to stand 7 wide and 9 deep without overlapping anything.
      */
     private static Built largeStreet(Palette p, String streetsPool) {
         final Map<BlockPos, BlockState> m = new HashMap<>();
@@ -235,138 +234,6 @@ public final class TradePostTemplates {
                 p.pool() + "/lots", "minecraft:air");
         conn(m, bes, new BlockPos(3, 0, 2), FrontAndTop.SOUTH_UP, "skyseed:lot", "skyseed:lot_door",
                 p.pool() + "/lots", "minecraft:air");
-        return new Built(m, bes);
-    }
-
-    /**
-     * A great hall — a tall, open meeting house (5 wide × 9 deep) for the large sections: higher walls than a shop, a
-     * steep gable, benches down both sides of a central aisle and a bell at the head. A second big-building option
-     * alongside the forge, so a large lot reads as a real landmark. Stays 5 wide (the large section's clear span, same
-     * as the forge); the extra size is depth + height.
-     */
-    private static Built greatHall(Palette p) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState wall = p.wall().defaultBlockState();
-        final BlockState post = p.post().defaultBlockState();
-        final BlockState stone = p.foundation().defaultBlockState();
-        final BlockState glass = p.glass().defaultBlockState();
-        final int mx = 4, mz = 8, mid = 2; // 5 wide (X 0-4) × 9 deep (Z 0-8)
-        for (int x = 0; x <= mx; x++) {
-            for (int z = 0; z <= mz; z++) {
-                m.put(new BlockPos(x, 0, z), stone); // a stone footing
-                final boolean perim = x == 0 || x == mx || z == 0 || z == mz;
-                final boolean corner = (x == 0 || x == mx) && (z == 0 || z == mz);
-                if (perim) {
-                    for (int h = 1; h <= 5; h++) { // tall walls: stone foundation course, planks above, log corners
-                        m.put(new BlockPos(x, h, z), corner ? post : (h == 1 ? stone : wall));
-                    }
-                }
-                m.put(new BlockPos(x, 6, z), wall); // ceiling
-            }
-        }
-        StructureParts.gableRoof(m, 0, mx, 0, mz, 6, wall, p.stairs(), p.slab(), 0); // a steep gable over the tall walls
-        // Door + lot connector on the −Z wall (faces the lane once rotated into place).
-        // FACING=SOUTH sits the closed door flush with the −Z (lane) face; FACING=NORTH recessed it inward (#72).
-        m.put(new BlockPos(mid, 1, 0), p.door().defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(mid, 2, 0), p.door().defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        conn(m, bes, new BlockPos(mid, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot_door", "skyseed:lot",
-                "minecraft:empty", id(p.wall()));
-        // tall windows down both long walls
-        for (int z = 2; z <= mz - 2; z += 2) {
-            m.put(new BlockPos(0, 2, z), glass);
-            m.put(new BlockPos(0, 3, z), glass);
-            m.put(new BlockPos(mx, 2, z), glass);
-            m.put(new BlockPos(mx, 3, z), glass);
-        }
-        // Benches down each side, facing the central aisle. A stair's FACING is its high side (the backrest), so each
-        // row's backrest goes to its own wall and the seats open onto the aisle.
-        for (int z = 2; z <= mz - 2; z++) {
-            m.put(new BlockPos(1, 1, z), p.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
-            m.put(new BlockPos(mx - 1, 1, z), p.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.EAST));
-        }
-        // a bell at the head of the hall, flanked by lanterns
-        m.put(new BlockPos(mid, 1, mz - 1), Blocks.BELL.defaultBlockState());
-        m.put(new BlockPos(1, 1, mz - 1), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(mx - 1, 1, mz - 1), Blocks.LANTERN.defaultBlockState());
-        return new Built(m, bes);
-    }
-
-    /** The forge's footprint: an L (a 5-wide × 3-deep front wing + a 3-wide × 7-deep left wing); the back-right
-     *  notch (x≥3, z≥3) is left open as the patio. {@code false} for anything outside the 5×7 footprint. */
-    private static boolean forgeRoom(int x, int z) {
-        return x >= 0 && x <= 4 && z >= 0 && z <= 6 && (x <= 2 || z <= 2);
-    }
-
-    /**
-     * The blacksmith — a deliberately bigger, L-shaped building (5 wide × 7 deep) to test the jigsaw with larger
-     * footprints. The roofed forge is an L with a stone-faced base, a furnace and a chimney; the back-right notch is
-     * an open cobblestone patio with an anvil and a fence railing. Stays 5 wide (so it fits between lots ~6 apart on a
-     * street) but runs deeper, into the open space away from the lane. Built from the palette like the other shops.
-     */
-    private static Built blacksmith(Palette p) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState wall = p.wall().defaultBlockState();
-        final BlockState stone = p.foundation().defaultBlockState();
-        final BlockState slab = p.slab().defaultBlockState();
-        final BlockState glass = p.glass().defaultBlockState();
-        for (int x = 0; x <= 4; x++) {
-            for (int z = 0; z <= 6; z++) {
-                if (!forgeRoom(x, z)) {
-                    m.put(new BlockPos(x, 0, z), stone); // the open cobblestone patio in the notch
-                    continue;
-                }
-                m.put(new BlockPos(x, 0, z), wall);  // room floor
-                m.put(new BlockPos(x, 4, z), wall);  // flat ceiling; the roof sits on it
-                boolean edge = false;
-                for (final Direction d : Direction.Plane.HORIZONTAL) {
-                    if (!forgeRoom(x + d.getStepX(), z + d.getStepZ())) {
-                        edge = true;
-                        break;
-                    }
-                }
-                if (edge) {
-                    m.put(new BlockPos(x, 1, z), stone); // a stone base course — a smithy look
-                    m.put(new BlockPos(x, 2, z), wall);
-                    m.put(new BlockPos(x, 3, z), wall);
-                    m.put(new BlockPos(x, 5, z), slab);  // a low parapet around the flat roof
-                }
-            }
-        }
-        // Door + lot connector on the front-centre wall (faces the street once the jigsaw rotates the piece).
-        // FACING=SOUTH sits the closed door flush with the −Z (street) face; FACING=NORTH recessed it inward (#72).
-        m.put(new BlockPos(2, 1, 0), p.door().defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(2, 2, 0), p.door().defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        conn(m, bes, new BlockPos(2, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot_door", "skyseed:lot",
-                "minecraft:empty", id(p.wall()));
-        m.put(new BlockPos(0, 2, 1), glass);
-        m.put(new BlockPos(0, 2, 4), glass);
-        // The forge: a furnace with a stone chimney up through the roof.
-        m.put(new BlockPos(3, 1, 1), Blocks.FURNACE.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)); // into the room: the only side without a wall
-        m.put(new BlockPos(3, 4, 1), stone);
-        m.put(new BlockPos(3, 5, 1), stone);
-        m.put(new BlockPos(3, 6, 1), stone);
-        m.put(new BlockPos(1, 2, 1), Blocks.TORCH.defaultBlockState());
-        // A bed in the left wing and the smithing table.
-        m.put(new BlockPos(1, 1, 4), Blocks.RED_BED.defaultBlockState()
-                .setValue(BedBlock.PART, BedPart.FOOT).setValue(BedBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(1, 1, 5), Blocks.RED_BED.defaultBlockState()
-                .setValue(BedBlock.PART, BedPart.HEAD).setValue(BedBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(2, 1, 2), Blocks.SMITHING_TABLE.defaultBlockState()); // x=2 column, clear of the x=1 bed
-        // The patio: an anvil and a fence railing along its open (right + back) edges.
-        m.put(new BlockPos(3, 1, 4), Blocks.ANVIL.defaultBlockState());
-        m.put(new BlockPos(4, 1, 4), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(4, 1, 5), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(4, 1, 6), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(3, 1, 6), Blocks.OAK_FENCE.defaultBlockState());
-        m.put(new BlockPos(3, 2, 6), Blocks.LANTERN.defaultBlockState());
-        StructureParts.linkFences(m);
         return new Built(m, bes);
     }
 

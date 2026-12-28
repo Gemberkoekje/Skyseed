@@ -24,6 +24,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 9 | Hunter's blind (24), igloo (25), pasture and wool pens (26), impaled boat (27) | built, [pull request 83](https://github.com/Gemberkoekje/Skyseed/pull/83) |
 | 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
 | 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
+| 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -147,7 +148,26 @@ _To understand this, start by reading
 - A closed loft is a dark room, also when nobody can get in. `closedRoomsAreLit` finds them in every rebuilt building.
 - A structure file made in 1.21.1 shows a changed floor or lantern only on the second game-test run (see batch 1).
 - Left as it is: the aquarium's axolotls hunt the fish they live with, as they do everywhere in the game.
-- Test servers and island checks go through GPU Stick with a share of 45, so that no more than two run at once.
+- Test servers and island checks go through GPU Stick with `--share 0` and the memory they need, as they use no GPU.
+
+**Decided while building batch 12**
+
+_To understand this, start by reading
+[VillageLandmarks.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/VillageLandmarks.java) and
+[BastionTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/BastionTemplates.java)._
+
+- The forge and the great hall are in one class, `VillageLandmarks`, and use the shops' `Skin`. That replaces two copies of
+  the forge. The Biomes We've Gone villages have a shrine hall instead of the great hall.
+- Both are 7 wide, as wide as the shops that share their lots, and 9 deep. The connector moved from x = 2 to x = 3.
+- A forge has one work block, the smithing table. The mock left out the cauldron, the grindstone and the barrels on purpose:
+  each belongs to another trade. The great hall has none and no bed, so no villager appears there.
+- The forge has a lantern in its closed loft, which the mock did not show. Otherwise monsters appear there.
+- Nothing sticks out of a bastion piece on the side where a courtyard can join, or the jigsaw drops the courtyard.
+- `rebuiltBuildingsCanBeWalkedInto` takes the doors out of a piece before it walks, because it sees a shut door as a wall.
+- Every test run is at another place in the world, and an island depends on its place: cave cells are dressed in an order that
+  follows from it, so the same seed gets a hidden cave in one run and a ravine in the next. `theGroundSlopesDownFromABuilding`
+  failed on GitHub over a ravine beside the Citadel. It plans its islands without caves, water and lava now, and allows no
+  ledge at all. A test that plans an island from its own place has to cope with whatever comes up, a rare building included.
 
 ## The verdict
 
@@ -418,6 +438,7 @@ Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the
 lantern (12). Batch 9 took the impaled boat's chest (2),
 and batch 10 those of the cursed obelisk and the fishing camp (2). Batch 11 took the library wing's chest (4), the citadel's
 chandeliers and loose pane (8), the mansion's lanterns and carpets (10), its front torches and the citadel's upper banners.
+Batch 12 took the chests of the bastion's bridge and treasure ruin (2) and the forge's railing.
 The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**

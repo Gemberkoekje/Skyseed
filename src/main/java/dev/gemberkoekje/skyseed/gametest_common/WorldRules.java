@@ -67,6 +67,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * Tests of what an island may do to the world around it, and of rules that hold for every theme and structure. Written
@@ -201,7 +202,9 @@ public final class WorldRules {
     public static void anIslandGrowsAroundWhatItTouches(GameTestHelper helper) {
         // Up to eight blocks may be in the way of an island's ground, and those used to be replaced by it.
         final ServerLevel level = helper.getLevel();
-        final BlockPos center = farAway(helper, 5);
+        // One forest in twenty has a building, and the floor further down would be in its way.
+        final BlockPos center = IntStream.range(0, 10).mapToObj(n -> farAway(helper, 5).offset(0, 0, -200 * n))
+                .filter(at -> plan(level, "forest", "minecraft:plains", at).jigsaws().isEmpty()).findFirst().orElseThrow();
         final IslandPlan plan = plan(level, "forest", "minecraft:plains", center);
         final List<BlockPos> terrain = plan.blocks().stream().map(IslandPlan.BlockPlacement::pos)
                 .filter(p -> !plan.scatterPositions().contains(p)).toList();
