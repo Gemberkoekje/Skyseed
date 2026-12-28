@@ -2740,33 +2740,43 @@ public final class SkyseedGameTests {
 
     @GameTest(template = BIG_REGION)
     public static void netherFortressAssemblesABoundedBridge(GameTestHelper helper) {
-        // Assemble the fortress jigsaw with the production span_ cap and confirm the pieces actually chain AND stay
-        // bounded: the keep places exactly one (blaze) spawner, the self-connecting arcaded spans (incl. branching
-        // crossings) lay a run of nether brick out from it, and the cap (≤ 8 span_ pieces, surplus re-stamped as
-        // wart-garden ends) keeps it a compact fortress — not a runaway sprawl that fills the 48² template. (Loads
-        // dev-generated .nbt; syncDevStructures keeps the node copy current.)
+        // Assemble the fortress jigsaw with the production span_ cap, in a dozen layouts, and confirm the pieces chain AND
+        // stay bounded: the keep places exactly one (blaze) spawner, something is docked at its gate, and the cap (≤ 8
+        // span_ pieces, surplus re-stamped as wart-garden ends) keeps it a compact fortress — not a runaway sprawl that
+        // fills the 48² template. (Loads dev-generated .nbt; syncDevStructures keeps the node copy current.)
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 3, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("nether_fortress/start"));
         final var ends = Lookup.templatePool(level.registryAccess(), Ids.mod("nether_fortress/ends"));
-        Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 5, origin, false, "span_", 8, ends, 1L);
-        int spawners = 0, netherBrick = 0, magma = 0;
-        for (int x = 0; x < 48; x++) {
-            for (int z = 0; z < 48; z++) {
-                for (int y = 1; y <= 16; y++) {
-                    final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
-                    if (s.is(Blocks.SPAWNER)) spawners++;
-                    else if (s.is(Blocks.NETHER_BRICKS)) netherBrick++;
-                    else if (s.is(Blocks.MAGMA_BLOCK)) magma++;
+        int longest = 0;
+        for (long seed = 1; seed <= 12; seed++) {
+            for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 5, origin, false, "span_", 8, ends, seed);
+            int spawners = 0, netherBrick = 0, beyondTheKeep = 0;
+            for (int x = 0; x < 48; x++) {
+                for (int z = 0; z < 48; z++) {
+                    for (int y = 1; y <= 16; y++) {
+                        final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
+                        if (s.is(Blocks.SPAWNER)) {
+                            spawners++;
+                        } else if (s.is(Blocks.NETHER_BRICKS)) {
+                            netherBrick++;
+                            beyondTheKeep += Math.max(Math.abs(x - 24), Math.abs(z - 24)) > 5 ? 1 : 0; // the keep reaches 5 out
+                        }
+                    }
                 }
             }
+            final String where = "seed " + seed + " at " + origin.toShortString() + ": ";
+            helper.assertTrue(spawners == 1, where + "the keep must place exactly one blaze spawner (got " + spawners + ")");
+            // A short bridge end docks straight onto the keep in 2 layouts out of 11, so this counts any piece. A keep that
+            // reached past its gate would have none, without an error: the jigsaw drops a piece that touches another one.
+            helper.assertTrue(beyondTheKeep > 0, where + "the keep must have a bridge at its gate");
+            helper.assertTrue(netherBrick < 1400, where + "the span_ cap should keep it bounded, not sprawling (got " + netherBrick + ")");
+            longest = Math.max(longest, beyondTheKeep);
         }
-        helper.assertTrue(spawners == 1, "the keep must place exactly one blaze spawner (got " + spawners + ")");
-        // The keep has one magma block and every span has more. A keep that reached past its gate would lose its bridge
-        // without an error, because the jigsaw drops a piece that touches another one.
-        helper.assertTrue(magma > 1, "the keep must open onto a bridge (got " + magma + " magma blocks)");
-        helper.assertTrue(netherBrick > 60, "the keep + bridge should lay nether brick (got " + netherBrick + ")");
-        helper.assertTrue(netherBrick < 1400, "the span_ cap should keep it bounded, not sprawling (got " + netherBrick + ")");
+        helper.assertTrue(longest > 60, "no layout grew a real bridge (most nether brick beyond the keep: " + longest + ")");
         helper.succeed();
     }
 

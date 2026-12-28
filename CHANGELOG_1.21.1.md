@@ -59,7 +59,8 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
 - **Gametests `rebuiltBuildingsCanBeWalkedInto` and `endCityAlwaysHasItsShip`, on both nodes.** The first walks into the
   Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium and the graveyard. The second
-  grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now also wants a bridge.
+  grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now
+  checks twelve layouts and wants a bridge in each.
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.
