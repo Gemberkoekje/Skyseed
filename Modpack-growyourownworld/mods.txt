@@ -138,6 +138,9 @@ xaeroworldmap-neoforge-1.21.1-1.41.2.jar
 yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar
 Zeta-1.1-40.jar
 
-# shaderpacks (0)
+# shaderpacks (1)
+ComplementaryReimagined_r5.8.1.zip
 
-# resourcepacks (0)
+# resourcepacks (2)
+FreshAnimations_v1.10.4.zip
+Midnighttiggers-FCT-Default_1.20_V8.zip

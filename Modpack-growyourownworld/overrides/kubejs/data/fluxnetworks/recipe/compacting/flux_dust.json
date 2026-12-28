@@ -1,0 +1,18 @@
+{
+  "_comment": "Flux Networks makes flux dust only in-world, by left-clicking obsidian above BEDROCK (or a flux block, which itself needs flux dust). Skyseed's void Overworld and Nether have no bedrock, so without this recipe the whole mod is locked until the End, while the Power chapter offers it right after the first alternator. Mechanical Press + Basin: 8 redstone + 1 obsidian -> 8 flux dust, 1 dust per redstone like the in-world method. Stays at 8 redstone on purpose: 9 would let the press pack them into a redstone block instead.",
+  "type": "create:compacting",
+  "ingredients": [
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:obsidian" }
+  ],
+  "results": [
+    { "id": "fluxnetworks:flux_dust", "count": 8 }
+  ]
+}
