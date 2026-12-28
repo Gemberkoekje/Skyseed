@@ -51,7 +51,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Drains an {@link IslandPlan} into the world a bounded number of blocks per tick, so an island never
@@ -71,6 +73,8 @@ public final class GenerationJob {
     // packed island. Radius 2 = a 5x5 pad.
     private static final int FORCE_TREE_PAD_RADIUS = 2;
     private static final int FORCE_TREE_CLEAR_HEIGHT = 24;
+    /** How many errors of one island are logged; a mod that throws on every block would otherwise flood the log. */
+    private static final int MAX_LOGGED_ERRORS = 5;
 
     /**
      * Ref-count of how many concurrently-growing jobs currently force-load each chunk, per dimension. A chunk is only
@@ -80,6 +84,9 @@ public final class GenerationJob {
      * dimension, where no other ticket masks the gap). Server-thread-only (island ticks run on the server thread).
      */
     private static final Map<ResourceKey<Level>, Map<Long, Integer>> FORCED_REFS = new HashMap<>();
+    /** The chunks in {@link #FORCED_REFS} that we force-loaded ourselves. One that already was (an admin's
+     *  {@code /forceload}) is not in here, and stays loaded when the island is done. */
+    private static final Map<ResourceKey<Level>, Set<Long>> OWN_FORCED = new HashMap<>();
 
     private final ServerLevel level;
     private final IslandPlan plan;
@@ -94,6 +101,8 @@ public final class GenerationJob {
     private int finalizeStep = 0;
     /** Whether this job has force-loaded its region (released again on completion). */
     private boolean chunksForced = false;
+    /** How many errors this island has run into so far (see {@link #reportError}). */
+    private int errors = 0;
 
     /** A one-off grow with no crash-resume tracking (gametests, and any caller that doesn't need resume). */
     public GenerationJob(ServerLevel level, IslandPlan plan) {
@@ -123,9 +132,24 @@ public final class GenerationJob {
      * crash-resume descriptor in sync every tick: the persisted progress and the placed blocks are BOTH captured at the
      * next world-save, so they stay a consistent snapshot — a hard crash resumes from matching (progress, chunk) state
      * with no lost or doubled content. The descriptor is removed once the island completes.
+     *
+     * <p>Never throws for a broken block, feature or structure: an error escaping from here would take the server down,
+     * and the descriptor would bring it back at every restart. Whatever threw is skipped and the island grows on.
      */
     public boolean tick() {
-        final boolean done = tickInternal();
+        final long before = progress();
+        boolean done;
+        try {
+            done = tickInternal();
+        } catch (Exception | LinkageError | StackOverflowError e) {
+            reportError("placing its blocks", e);
+            // The indices move on before each placement, so the next tick continues after the one that threw. If nothing
+            // moved, the next tick would only hit the same error: stop here and let the island be.
+            done = progress() == before;
+            if (done && chunksForced) {
+                setRegionForced(false);
+            }
+        }
         if (descriptor != null) {
             final SkyseedWorldData data = worldData();
             if (done) {
@@ -135,6 +159,32 @@ public final class GenerationJob {
             }
         }
         return done;
+    }
+
+    /** How far this island has grown. Only ever goes up, by at least one for every placement or step that is tried. */
+    private long progress() {
+        return (long) blockIndex + treeIndex + scatterIndex + finalizeStep;
+    }
+
+    /** Run one finishing step; if it throws, log it and carry on with the next step. */
+    private void attempt(String step, Runnable action) {
+        try {
+            action.run();
+        } catch (Exception | LinkageError | StackOverflowError e) {
+            reportError(step, e);
+        }
+    }
+
+    private void reportError(String step, Throwable e) {
+        errors++;
+        if (errors > MAX_LOGGED_ERRORS) {
+            return;
+        }
+        final Object where = descriptor != null ? descriptor.themeId() + " at " + descriptor.center().toShortString()
+                : plan.blocks().isEmpty() ? "?" : plan.blocks().get(0).pos().toShortString();
+        Skyseed.LOGGER.error("[skyseed] error while growing an island ({} in {}), {} — skipping that part{}", where,
+                Lookup.dimensionId(level.dimension()), step,
+                errors == MAX_LOGGED_ERRORS ? "; further errors on this island are not logged" : "", e);
     }
 
     /** @return the overworld-scoped SavedData holding this job's pending-island + forced-chunk records (5.2 / 5.3). */
@@ -211,22 +261,23 @@ public final class GenerationJob {
         // server tick — a multi-hundred-ms spike. One step per tick keeps each finalize tick bounded.
         switch (finalizeStep) {
             case 0 -> {
-                placeStructures();
+                attempt("placing its structures", this::placeStructures);
                 finalizeStep++;
                 return false;
             }
             case 1 -> {
-                spawnMobs();
-                spawnEnclosureAnimals();
-                populateHives();
-                growCrops();
-                kickFluids();
+                attempt("spawning its mobs", this::spawnMobs);
+                attempt("spawning its animals", this::spawnEnclosureAnimals);
+                attempt("filling its bee nests", this::populateHives);
+                attempt("growing its crops", this::growCrops);
+                attempt("starting its water", this::kickFluids);
                 finalizeStep++;
                 return false;
             }
             default -> {
                 if (plan.snow() > 0.0f) {
-                    snowIsland(); // final step: snow-cap the whole island — ground, roofs and tree tops
+                    // final step: snow-cap the whole island — ground, roofs and tree tops
+                    attempt("covering it in snow", this::snowIsland);
                 }
                 setRegionForced(false); // island complete — release the chunk-load tickets taken on the first tick
                 return true;
@@ -291,8 +342,10 @@ public final class GenerationJob {
     /** Force-load chunk {@code (cx,cz)}, ref-counted: only the first holder calls {@code setChunkForced} (and persists). */
     private static void acquireChunk(ServerLevel level, int cx, int cz, SkyseedWorldData data, String dimId) {
         final Map<Long, Integer> counts = FORCED_REFS.computeIfAbsent(level.dimension(), k -> new HashMap<>());
-        if (counts.merge(chunkKey(cx, cz), 1, Integer::sum) == 1) {
-            level.setChunkForced(cx, cz, true);
+        final long key = chunkKey(cx, cz);
+        // setChunkForced returns false if the chunk was force-loaded already: then it is not ours to release or record.
+        if (counts.merge(key, 1, Integer::sum) == 1 && level.setChunkForced(cx, cz, true)) {
+            OWN_FORCED.computeIfAbsent(level.dimension(), k -> new HashSet<>()).add(key);
             if (data != null) {
                 data.addForcedChunk(dimId, cx, cz);
             }
@@ -312,6 +365,10 @@ public final class GenerationJob {
         }
         if (c <= 1) {
             counts.remove(key);
+            final Set<Long> own = OWN_FORCED.get(level.dimension());
+            if (own == null || !own.remove(key)) {
+                return; // somebody else force-loaded it first — leave it as we found it
+            }
             level.setChunkForced(cx, cz, false);
             if (data != null) {
                 data.removeForcedChunk(dimId, cx, cz);
@@ -324,6 +381,7 @@ public final class GenerationJob {
     /** Drop all in-memory force-load refs on server stop, so counts never carry into a later world in the same JVM. */
     static void forgetForcedRegions() {
         FORCED_REFS.clear();
+        OWN_FORCED.clear();
     }
 
     /**

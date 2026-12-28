@@ -22,6 +22,9 @@ the version-number sequence, so a version can appear in one changelog and not th
   `endCityAlwaysHasItsShip`, `dungeonStairsNeedNoJump`, `mobsNeverStartInsideABlock` and `animalsStayInTheirPens` are new.
 
 ### Fixed
+- **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): an error in one growing
+  island or thrown seed no longer stops the server, now or at the next restart, and an island no longer cancels a
+  `/forceload` on its chunks. Four new gametests.
 - **Shared structure fix:** the chest in the Mineshaft's big room opens; a log lay on top of it.
 - **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): sugar cane no longer
   pops off a new island's shore beside a meteor crater, a structure or a mangrove. Three new gametests.
