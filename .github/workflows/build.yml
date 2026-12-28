@@ -65,7 +65,7 @@ jobs:
           # --no-renames: a file that moves out of src/ counts as a change there. Exit code 0 = no differences.
           if [ -n "$base" ] && git diff --quiet --no-renames "$base" HEAD -- . \
               ':(exclude)Modpack-growyourownworld' ':(exclude)modpack-vanilla' ':(exclude)modpack-tools' \
-              ':(exclude)graphify-out' ':(exclude)images' ':(exclude,glob)*.md' \
+              ':(exclude)island-check' ':(exclude)graphify-out' ':(exclude)images' ':(exclude,glob)*.md' \
               ':(exclude).github/workflows/modpack.yml' ':(exclude).github/dependabot.yml'; then
             mod=false
           fi
@@ -186,10 +186,9 @@ jobs:
           - { mod: applied-energistics-2, flag: withAe2 }
           - { mod: farmers-delight,       flag: withFarmersDelight }
           - { mod: quark,                 flag: withQuark }
-          # irons-spells and biomes-weve-gone are DEFERRED from CI: both resolve their coordinates but fail at mod LOAD
-          # (5-library dependency graphs — a lib version mismatch). Their -PwithIronsSpells / -PwithBwg profiles and
-          # placement tests are kept for LOCAL diagnosis (where the full FML error is visible; CI logs truncate it). See
-          # MODPLACEMENTTESTPLAN.md. Re-add the matrix rows here once their lib graphs are pinned locally.
+          # irons-spells and biomes-weve-gone are DEFERRED from CI: both load, but one or two tests still fail with them
+          # (MODPLACEMENTTESTPLAN.md, "Status"). Run them locally with -PwithIronsSpells / -PwithBwg and re-add their rows
+          # here once those pass.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -211,10 +210,13 @@ jobs:
       # -P${{ matrix.flag }} adds that one mod (+ its required runtime deps) to the 1.21.1 dev runtime, so its blocks are
       # registered. The mod's ...ActuallyPlaces gametest asserts a real block lands; every other one self-skips. If this
       # 404s on a coordinate, bump it in build.gradle (the versions drift with mod releases).
+      # Runs on the NeoForge version of our modpack, because that is where players have these mods. Skyseed itself is still
+      # built and tested on the older version in gradle.properties, by the `build` job.
       - name: Run the 1.21.1 gametests with ${{ matrix.mod }} loaded
         run: |
           chmod +x ./gradlew
-          ./gradlew :1.21.1:runGameTestServer -P${{ matrix.flag }} --stacktrace --no-daemon
+          neoforge=$(jq -er '.loader | ltrimstr("neoforge-")' Modpack-growyourownworld/pack.lock.json)
+          ./gradlew :1.21.1:runGameTestServer -P${{ matrix.flag }} "-Pneo_1.21.1=$neoforge" --stacktrace --no-daemon
 
   # On a version tag, publish each node's jar to CurseForge as a Release file — ONE upload per Minecraft
   # version (a node whose changelog has no entry for the tagged version didn't change this release and is

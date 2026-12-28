@@ -1,5 +1,13 @@
 # Skyseed
 
+## Looking at islands and buildings
+
+You can't open the game, but you can see what grows. After changing a structure or an island theme, run
+`python island-check/check.py <theme>` (about a minute). It grows the real island on the test server and gives a report (dark
+rooms, unreachable places, blocks that popped off, villagers without a bed) and pictures by day, by night and per floor.
+Look at the pictures too. `python island-check/render.py out.png <structure>.nbt` draws one structure file in a second.
+See `island-check/README.md` for biomes, seeds, rare structures, mods and 26.1.2.
+
 ## graphify
 
 Knowledge graph at graphify-out/ (god nodes, communities, cross-file

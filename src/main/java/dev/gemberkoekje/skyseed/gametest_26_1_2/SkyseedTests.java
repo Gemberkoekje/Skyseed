@@ -8,6 +8,7 @@ import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
+import dev.gemberkoekje.skyseed.islandcheck.IslandExport;
 import dev.gemberkoekje.skyseed.item.SkyseedGuide;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
 import dev.gemberkoekje.skyseed.registry.ModItems;
@@ -117,6 +118,11 @@ public final class SkyseedTests {
     @SubscribeEvent
     static void onRegisterGameTests(RegisterGameTestsEvent event) {
         env = event.registerEnvironment(Ids.mod("default")); // one empty AllOf() batch — no special setup
+
+        // Not a test: runIslandCheck selects only this one, and the normal run never has it (see IslandExport).
+        if (Boolean.getBoolean("skyseed.islandCheck")) {
+            reg(event, "island_check", REGION, IslandExport.TIMEOUT_TICKS, IslandExport::run);
+        }
 
         // --- generation invariants (guard the IslandGenerator split) ---
         reg(event, "island_generates_blocks", REGION, SkyseedTests::islandGeneratesBlocks);
