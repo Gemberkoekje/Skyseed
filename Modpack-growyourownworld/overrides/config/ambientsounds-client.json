@@ -70,6 +70,10 @@
       "cave-lush": 1,
       "frog": 1
     },
+    "cave_sulfur": {
+      "overall": 1,
+      "cave-sulfur": 1
+    },
     "cold_artic": {
       "overall": 1,
       "heavy-wind": 1
@@ -224,5 +228,8 @@
   },
   "fade-volume": 0.005,
   "fade-pitch": 0.005,
-  "silent-dimensions": []
+  "silent-dimensions": [],
+  "variables": {
+    "minimum-level-height": -64
+  }
 }

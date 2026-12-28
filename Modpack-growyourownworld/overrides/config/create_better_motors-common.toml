@@ -1,4 +1,3 @@
-#General configuration for Create: Better Motors
 #Messages
 [Messages]
 	#Enable or disable update messages.
@@ -49,9 +48,9 @@
 	# Range: > 0
 	capacity = 100000
 	#FE/t at 256 RPM
-	# Default: 960
+	# Default: 1040
 	# Range: > 0
-	fe_at_max_rpm = 960
+	fe_at_max_rpm = 1040
 	#Max stress in SU at 256 RPM
 	# Default: 35768
 	# Range: > 0
@@ -78,9 +77,9 @@
 	# Range: > 0
 	capacity = 100000
 	#FE/t at 256 RPM
-	# Default: 1920
+	# Default: 2176
 	# Range: > 0
-	fe_at_max_rpm = 1920
+	fe_at_max_rpm = 2176
 	#Max stress in SU at 256 RPM
 	# Default: 75768
 	# Range: > 0
@@ -107,9 +106,9 @@
 	# Range: > 0
 	capacity = 100000
 	#FE/t at 256 RPM
-	# Default: 3840
+	# Default: 4576
 	# Range: > 0
-	fe_at_max_rpm = 3840
+	fe_at_max_rpm = 4576
 	#Max stress in SU at 256 RPM
 	# Default: 161536
 	# Range: > 0
@@ -136,9 +135,9 @@
 	# Range: > 0
 	capacity = 500000
 	#FE/t at 256 RPM
-	# Default: 7680
+	# Default: 7104
 	# Range: > 0
-	fe_at_max_rpm = 7680
+	fe_at_max_rpm = 7104
 	#Max stress in SU at 256 RPM
 	# Default: 253072
 	# Range: > 0
@@ -165,9 +164,9 @@
 	# Range: > 0
 	capacity = 600000
 	#FE/t at 256 RPM
-	# Default: 19360
+	# Default: 19712
 	# Range: > 0
-	fe_at_max_rpm = 19360
+	fe_at_max_rpm = 19712
 	#Max stress in SU at 256 RPM
 	# Default: 710144
 	# Range: > 0
@@ -194,9 +193,9 @@
 	# Range: > 0
 	capacity = 700000
 	#FE/t at 256 RPM
-	# Default: 41720
+	# Default: 35648
 	# Range: > 0
-	fe_at_max_rpm = 41720
+	fe_at_max_rpm = 35648
 	#Max stress in SU at 256 RPM
 	# Default: 1298288
 	# Range: > 0
@@ -223,9 +222,9 @@
 	# Range: > 0
 	capacity = 800000
 	#FE/t at 256 RPM
-	# Default: 72440
+	# Default: 67840
 	# Range: > 0
-	fe_at_max_rpm = 72440
+	fe_at_max_rpm = 67840
 	#Max stress in SU at 256 RPM
 	# Default: 2499576
 	# Range: > 0
@@ -244,13 +243,13 @@
 	# Range: > 0
 	capacity = 5000
 	#Efficiency (0.0 - 1.0)
-	# Default: 0.85
+	# Default: 0.75
 	# Range: 0.01 ~ 1.0
-	efficiency = 0.85
+	efficiency = 0.75
 	#FE/t at 256 RPM
-	# Default: 1260
+	# Default: 1056
 	# Range: > 0
-	fe_at_max_rpm = 1260
+	fe_at_max_rpm = 1056
 	#Max stress at 256 RPM
 	# Default: 35768
 	# Range: > 0
@@ -269,13 +268,13 @@
 	# Range: > 0
 	capacity = 5000
 	#Efficiency (0.0 - 1.0)
-	# Default: 0.9
+	# Default: 0.8
 	# Range: 0.01 ~ 1.0
-	efficiency = 0.9
+	efficiency = 0.8
 	#FE/t at 256 RPM
-	# Default: 2400
+	# Default: 2160
 	# Range: > 0
-	fe_at_max_rpm = 2400
+	fe_at_max_rpm = 2160
 	#Max stress at 256 RPM
 	# Default: 75384
 	# Range: > 0
@@ -294,16 +293,24 @@
 	# Range: > 0
 	capacity = 10000
 	#Efficiency (0.0 - 1.0)
-	# Default: 0.9
+	# Default: 0.85
 	# Range: 0.01 ~ 1.0
-	efficiency = 0.9
+	efficiency = 0.85
 	#FE/t at 256 RPM
-	# Default: 4240
+	# Default: 4480
 	# Range: > 0
-	fe_at_max_rpm = 4240
+	fe_at_max_rpm = 4480
 	#Max stress at 256 RPM
 	# Default: 159708
 	# Range: > 0
 	max_stress = 159708
 	#Enable alternator audio
 	audio_enabled = true
+
+#General configuration for Create: Better Motors
+#General
+[general]
+	#Internal config version for balance migrations. Do not edit manually.
+	# Default: 1
+	# Range: > 1
+	config_version = 2

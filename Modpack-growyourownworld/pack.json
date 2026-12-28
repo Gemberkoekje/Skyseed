@@ -1,0 +1,10 @@
+{
+  "name": "Skyseed - Grow your own world",
+  "author": "",
+  "curseforgeProject": 1601299,
+  "tagPrefix": "growyourownworld-v",
+  "recommendedRam": 8192,
+  "madeCompatible": [
+    { "mod": "iris", "with": "embeddium", "by": "monocle" }
+  ]
+}

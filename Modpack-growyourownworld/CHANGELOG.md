@@ -1,0 +1,29 @@
+# Changelog — Skyseed: Grow your own world
+
+What players see on CurseForge. Each heading is a pack version; the pack follows Skyseed's version number.
+`modpack-tools/pack.py` adds the list of changed mods to every version after the first one below.
+
+## [0.231.0]
+
+### Fixed
+- **Quests that could not be finished.** Seven quests asked for a finished multiblock, such as the Coke Oven or the
+  Crusher, as an item. They now complete when you build it. That also opens the quests behind them, including most of the
+  Applied Energistics chapter.
+- **Flux Networks works before the End.** Flux dust needed bedrock, which only the End has. You can now press it: 8 redstone
+  and 1 obsidian in a basin under a mechanical press.
+- **Vein mining works without the enchantment**, as the quest book says: hold a tool and mine, up to 100 blocks.
+- **Excavators find mineral veins in more places.** The pack meant to set this, but the setting was not used.
+
+### Removed
+- The two Kinetic Acceptor quests, because that mod is no longer in the pack.
+
+### Mods
+- **Skyseed 0.231.0.**
+- Added Better Advanced Tooltips, and the libraries Advanced Core Info and MezzConfig.
+- Updated 86 other mods and packs, including Applied Energistics 2, Artifacts, Farmer's Delight, Iron's Spells 'n
+  Spellbooks, Mystical Agriculture, Oh The Biomes We've Gone, Quark, Relics, Sophisticated Storage, Waystones and the
+  Complementary Reimagined shader.
+- Create Better Motors changed its power numbers, so that turning power into rotation and back no longer makes free energy.
+- Relics no longer has upgrade points: a relic's abilities now grow with its level by themselves. Levels, ranks and
+  experience carry over. **Before you update,** take relics of the same kind out of your ME cells, because an Applied
+  Energistics bug can make copies disappear that only differed in their old upgrades. Copy your world to be safe.

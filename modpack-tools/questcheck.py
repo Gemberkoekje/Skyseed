@@ -1,0 +1,330 @@
+"""Checks that every quest can be finished with the mods in the pack.
+
+An item counts as obtainable when it is vanilla, Skyseed places it, a loot table gives it, or a recipe makes it from
+obtainable ingredients. A quest is blocked when one of its tasks can't be done, or a quest it depends on is blocked.
+Needs the mod jars, so it runs on the PC with the CurseForge profile and not on GitHub.
+"""
+import json
+import re
+from collections import defaultdict
+
+import snbt
+
+ID = re.compile(r'^#?[a-z0-9_.\-]+:[a-z0-9_./\-]+$')
+RESULT_KEY = re.compile(r'result|output|byproduct|secondar|slag', re.I)
+NOT_INGREDIENTS = {'type', 'category', 'group', 'conditions', 'neoforge:conditions', 'transitional_item', 'loops',
+                   'heat_requirement'}
+
+# Items that mod code makes, so no recipe or loot table shows them: (needs, gives, how).
+MADE_BY_CODE = [
+    ({'skyseed:meteorite_skyseed'}, {'ae2:sky_stone_block', 'ae2:mysterious_cube', '#ae2:inscriber_presses'},
+     'the meteorite island'),
+    ({'create:empty_blaze_burner'}, {'create:blaze_burner'}, 'catching a blaze'),
+    ({'irons_spellbooks:scroll_forge'}, {'irons_spellbooks:scroll'}, 'the scroll forge'),
+    ({'ae2:wireless_crafting_terminal', 'ae2wtlib:wireless_pattern_encoding_terminal'},
+     {'ae2wtlib:wireless_universal_terminal'}, 'combining wireless terminals'),
+    ({'ae2:condenser'}, {'ae2:singularity'}, 'the matter condenser'),
+    ({'create:brass_ingot'}, {'create_dragons_plus:blaze_upgrade_smithing_template'}, 'Nether chest loot'),
+    ({'fluxnetworks:flux_block', 'minecraft:redstone', 'minecraft:obsidian'}, {'fluxnetworks:flux_dust'},
+     'crushing redstone with a flux block'),
+]
+NOT_IN_SURVIVAL = {'minecraft:' + name for name in (
+    'bedrock', 'barrier', 'command_block', 'structure_block', 'jigsaw', 'light', 'spawner', 'trial_spawner', 'vault',
+    'end_portal_frame')}
+
+
+class PackData:
+    """Recipes, tags, loot and advancements as the game ends up with them."""
+
+    def __init__(self, overrides, jars, vanilla):
+        self.problems = []
+        self.recipes, self.advancements, self.block_loot, self.other_loot = {}, {}, {}, {}
+        self.tags, self.placed = defaultdict(set), set()
+        self.mods = {'minecraft', 'neoforge', 'c'}.union(*(j.mods for j in jars))
+        # create_better_motors loads after createaddition; both replace the same Create recipe.
+        ordered = [vanilla, *sorted(jars, key=lambda j: 'create_better_motors' in j.mods)]
+        for own in (True, False):   # a mod's own data first, then what other mods put over it
+            for jar in ordered:
+                for namespace, kind, path, content in jar.data:
+                    if (jar is vanilla or namespace in jar.mods) == own:
+                        self.add(namespace, kind, path, content)
+        self.add_kubejs(overrides / 'kubejs')
+
+    def add(self, namespace, kind, path, content):
+        key = f'{namespace}:{path}'
+        if kind == 'recipe':
+            self.recipes[key] = content
+        elif kind == 'advancement':
+            self.advancements[key] = content
+        elif kind == 'tags':
+            registry, _, tag = path.partition('/')
+            if registry in ('item', 'block', 'fluid'):
+                for v in content.get('values', []):
+                    self.tags[f'{namespace}:{tag}'].add(v if isinstance(v, str) else v.get('id', ''))
+        elif kind == 'loot_table':
+            (self.block_loot if path.startswith('blocks/') else self.other_loot)[key] = content
+        elif kind == 'loot_modifiers':
+            if namespace != 'minecraft':
+                self.other_loot[f'{namespace}:mod/{path}'] = content
+        elif kind in ('skyseed', 'nbt'):
+            self.placed.update(s for s in strings(content) if ID.match(s) and s[0] != '#')
+
+    def add_kubejs(self, folder):
+        for file in sorted(folder.glob('data/**/*.json')):
+            namespace, kind, *path = file.relative_to(folder / 'data').with_suffix('').parts
+            try:
+                self.add(namespace, kind, '/'.join(path), json.loads(file.read_text('utf-8')))
+            except ValueError as e:
+                self.problems.append(f'{file.relative_to(folder.parent).as_posix()} is not valid JSON: {e}')
+        for script in folder.glob('server_scripts/remove_ae2*.js'):
+            for name in re.findall(r"^\s+'(\w+)'", script.read_text('utf-8'), re.M):
+                if self.recipes.pop(f'mysticalagriculture:essence/appliedenergistics2/{name}', None) is None:
+                    self.problems.append(f'{script.name} removes the recipe {name}, which no longer exists')
+
+    def applies(self, condition):
+        kind = condition.get('type', '').split(':')[-1]
+        if kind == 'mod_loaded':
+            return condition.get('modid') in self.mods
+        if kind == 'not':
+            return not self.applies(condition.get('value', {}))
+        if kind in ('and', 'or'):
+            return (all if kind == 'and' else any)(map(self.applies, condition.get('values', [])))
+        return kind != 'false'
+
+    def in_tag(self, tag, seen=()):
+        out = set()
+        for v in self.tags.get(tag, ()):
+            if not v.startswith('#'):
+                out.add(v)
+            elif v[1:] not in seen:
+                out |= self.in_tag(v[1:], (*seen, tag))
+        return out
+
+
+def strings(o):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, (dict, list)):
+        for v in o.values() if isinstance(o, dict) else o:
+            yield from strings(v)
+
+
+def named(o):
+    """The one item, tag or fluid a dict names, or None."""
+    for key in ('item', 'id', 'fluid', 'tag', 'fluid_tag', 'fluidTag', 'name'):
+        v = o.get(key)
+        if isinstance(v, str) and ID.match(v):
+            return ('#' if 'tag' in key.lower() else '') + v.lstrip('#')
+
+
+def results(o):
+    if isinstance(o, str):
+        if ID.match(o):
+            yield o
+    elif isinstance(o, dict) and named(o):
+        yield named(o)
+    elif isinstance(o, (dict, list)):
+        for v in o.values() if isinstance(o, dict) else o:
+            yield from results(v)
+
+
+def ingredients(o):
+    """One set of alternatives per ingredient."""
+    if isinstance(o, str):
+        if ID.match(o):
+            yield {o}
+    elif isinstance(o, list):
+        for v in o:
+            yield from ingredients(v)
+    elif isinstance(o, dict):
+        if named(o):
+            yield {named(o)}
+        else:
+            for v in o.values():
+                if isinstance(v, (dict, list)):
+                    yield from ingredients(v)
+
+
+def loot_items(o):
+    if isinstance(o, dict):
+        kind, name = o.get('type', ''), o.get('name')
+        if isinstance(name, str) and kind.endswith((':item', ':tag')):
+            yield ('#' if kind.endswith(':tag') else '') + name
+        elif isinstance(o.get('item'), str) and ID.match(o['item']):    # global loot modifiers
+            yield o['item']
+    if isinstance(o, (dict, list)):
+        for v in o.values() if isinstance(o, dict) else o:
+            yield from loot_items(v)
+
+
+def parse_recipes(data):
+    """[(name, results, [alternatives per ingredient])] for every recipe that is switched on."""
+    any_of = lambda o: set().union(*ingredients(o))
+    out = []
+    for name, recipe in data.recipes.items():
+        if not isinstance(recipe, dict):
+            continue
+        if not all(data.applies(c) for c in recipe.get('neoforge:conditions', []) if isinstance(c, dict)):
+            continue
+        half_done = recipe.get('transitional_item')
+        half_done = named(half_done) if isinstance(half_done, dict) else None
+        gives, needs = set(), []
+        for key, v in recipe.items():
+            if key in NOT_INGREDIENTS:
+                continue
+            if RESULT_KEY.search(key):
+                gives.update(results(v))
+            elif key == 'key':
+                needs += map(any_of, v.values())
+            elif key == 'ingredient' and isinstance(v, list):
+                needs.append(any_of(v))
+            elif key == 'ingredients' and isinstance(v, list):
+                for part in v:
+                    needs += [any_of(part)] if isinstance(part, list) else ingredients(part)
+            elif isinstance(v, (dict, list)) or key in ('ingredient', 'input', 'base', 'addition', 'template'):
+                needs += ingredients(v)
+        needs = [n for n in needs if n and half_done not in n]
+        if 'sequence' in recipe:
+            needs = [n for n in needs if not n & gives]
+        if gives:
+            out.append((name, gives, needs))
+    return out
+
+
+class Obtainable:
+    """Every modded item a player can get."""
+
+    def __init__(self, data):
+        self.data, self.items = data, set()
+        self.drops = {key.replace(':blocks/', ':'): set(loot_items(t)) for key, t in data.block_loot.items()}
+        for item in data.placed:
+            if item.split(':')[0] in data.mods - {'minecraft'}:
+                self.add(item)
+        for table in data.other_loot.values():
+            for item in loot_items(table):
+                self.add(item)
+        waiting = parse_recipes(data) + [(how, gives, [{n} for n in needs]) for needs, gives, how in MADE_BY_CODE]
+        self.recipe_count, changed = len(waiting), True
+        while changed:
+            changed, rest = False, []
+            for recipe in waiting:
+                if all(any(item in self for item in alternatives) for alternatives in recipe[2]):
+                    for item in recipe[1]:
+                        changed |= self.add(item)
+                else:
+                    rest.append(recipe)
+            waiting = rest
+
+    def add(self, item):
+        if item[0] == '#':
+            return any([self.add(i) for i in self.data.in_tag(item[1:])])
+        if item in self.items or item in NOT_IN_SURVIVAL:
+            return False
+        self.items.add(item)
+        for drop in self.drops.get(item, ()):
+            self.add(drop)
+        if item.endswith('_fluid_block'):
+            self.add(item[:-12])
+        return True
+
+    def __contains__(self, item):
+        if item[0] == '#':
+            return any(i in self for i in self.data.in_tag(item[1:]))
+        if item.startswith('minecraft:'):
+            return item not in NOT_IN_SURVIVAL
+        fluid = item[:-7] if item.endswith('_bucket') else None
+        return item in self.items or bool(fluid) and (fluid in self.items or fluid + '_still' in self.items)
+
+
+def item_id(o):
+    """The id of a quest item. A missing mod's item is saved as ftbquests:missing_item with the real id beside it."""
+    if isinstance(o, str):
+        return o
+    return o.get('components', {}).get('ftbquests:missing_item') or o.get('id', '')
+
+
+def load_quests(folder):
+    """(chapters, lang, problems) from the quest files."""
+    chapters, lang, problems = {}, {}, []
+    for file in sorted(folder.glob('**/*.snbt')):
+        try:
+            content = snbt.loads(file.read_text('utf-8'))
+        except ValueError as e:
+            problems.append(f'quest file {file.relative_to(folder).as_posix()}: {e}')
+            continue
+        if file.parent.name == 'chapters':
+            chapters[file.stem] = content
+        elif 'lang' in file.relative_to(folder).parts:
+            lang.update(content)
+    return chapters, lang, problems
+
+
+def structure_problems(chapters, lang):
+    """What is wrong with the quest files themselves; needs no mod jars."""
+    problems, users = [], defaultdict(list)
+    quests = [q for c in chapters.values() for q in c.get('quests', [])]
+    for name, chapter in chapters.items():
+        users[chapter['id']].append(name)
+    for q in quests:
+        for o in [q, *q.get('tasks', []), *q.get('rewards', [])]:
+            users[o['id']].append(q['id'])
+        if not q.get('tasks'):
+            problems.append(f'quest {q["id"]} has no tasks')
+    problems += [f'id {i} is used more than once: {", ".join(u)}' for i, u in users.items() if len(u) > 1]
+    for q in quests:
+        problems += [f'quest {q["id"]} depends on {d}, which does not exist'
+                     for d in q.get('dependencies', []) if d not in users]
+    for key in lang:
+        match = re.match(r'(?:quest|chapter|task|reward)\.([0-9A-F]{16})\.', key)
+        if match and match[1] not in users:
+            problems.append(f'text for {key}, which does not exist')
+    return problems
+
+
+def task_problem(task, data, obtainable):
+    if task['type'] == 'checkmark':
+        return ''
+    if task['type'] == 'item':
+        item = item_id(task['item'])
+        if item.split(':')[0] not in data.mods:
+            return f'{item} is from a mod that is not in the pack'
+        return '' if item in obtainable else f'{item} can\'t be obtained'
+    if task['type'] == 'advancement':
+        advancement = data.advancements.get(task.get('advancement'))
+        if advancement is None:
+            return f'the advancement {task.get("advancement")} does not exist'
+        criterion = task.get('criterion', '')
+        missing = criterion and criterion not in advancement.get('criteria', {})
+        return f'{task["advancement"]} has no criterion {criterion}' if missing else ''
+    return f'the checker does not know the task type {task["type"]}'
+
+
+def check(overrides, jars, vanilla):
+    """Returns (problems, summary line)."""
+    chapters, lang, problems = load_quests(overrides / 'config/ftbquests/quests')
+    problems += structure_problems(chapters, lang)
+    data = PackData(overrides, jars, vanilla)
+    problems += data.problems
+    obtainable = Obtainable(data)
+    quests = {q['id']: q for c in chapters.values() for q in c.get('quests', [])}
+    title = lambda q: f'quest "{lang.get(f"quest.{q}.title", q)}"'
+    blocked = {}
+    for i, q in quests.items():
+        reasons = [r for r in (task_problem(t, data, obtainable) for t in q.get('tasks', [])) if r]
+        if reasons:
+            blocked[i] = '; '.join(reasons)
+        for reward in q.get('rewards', []):
+            if reward['type'] == 'item' and item_id(reward['item']).split(':')[0] not in data.mods:
+                problems.append(f'{title(i)}: the reward {item_id(reward["item"])} is from a mod that is not in the pack')
+    changed = True
+    while changed:
+        changed = False
+        for i, q in quests.items():
+            needs = next((d for d in q.get('dependencies', []) if d in blocked), None)
+            if i not in blocked and needs:
+                blocked[i], changed = f'comes after {title(needs)}', True
+    problems += [f'{title(i)} can\'t be finished: {why}' for i, why in blocked.items()]
+    if not quests:
+        problems.append('no quests found')
+    return problems, (f'{len(quests)} quests in {len(chapters)} chapters, {len(blocked)} blocked '
+                      f'({obtainable.recipe_count} recipes, {len(obtainable.items)} obtainable modded items)')

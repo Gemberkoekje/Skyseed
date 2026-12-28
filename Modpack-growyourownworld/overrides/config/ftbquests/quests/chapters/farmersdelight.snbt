@@ -7,6 +7,7 @@
 		id: "farmersdelight:cooking_pot"
 	}
 	id: "5C0000000000A008"
+	images: [ ]
 	order_index: 1
 	quest_links: [ ]
 	quests: [
