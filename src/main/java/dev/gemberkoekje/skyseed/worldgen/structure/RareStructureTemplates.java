@@ -10,10 +10,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -50,103 +50,96 @@ public final class RareStructureTemplates {
     /**
      * The <b>Impaled Boat</b> — our small, hand-built answer to Iron's Spells' oversized Impaled Icebreaker (which
      * clips smaller islands and now lives only on huge_aquatic). A wrecked spruce longboat sits <em>beset in a floe of
-     * sea ice</em> (a radius-5 disc of packed/blue ice with a few open water leads), a blue-ice spike punched up
-     * <em>through</em> its shattered hull (the "impaled" motif), a snapped mast with a tattered sail, a soul-lantern on
-     * the sternpost, and an underwater-ruin chest in the hold. Self-contained — it brings its own ice + water, so it
-     * reads as a frozen wreck on a cold Aquatic isle or a Frozen one alike, regardless of the theme's own pond. Built on
-     * an 11×11 footprint (anchor at the centre); all vanilla blocks, so it ships in the base mod. Iron's exploration
-     * loot reaches the chest through the {@code underwater_ruin_big} global loot modifier. See {@code IRONSPELLSPLAN.md}.
+     * sea ice</em> (a radius-5 disc of packed/blue ice with a few open water leads): sides that flare out under a dark top
+     * strake, a high stem and stern, a mast with a yard and what the wind left of the sail. A blue-ice spike has come up
+     * <em>through</em> its south side (the "impaled" motif) and leans over it; the topmast and torn-off planks lie on the ice.
+     * A soul-lantern burns on the sternpost, over an underwater-ruin chest in the hold. Self-contained — it brings its own
+     * ice + water, so it reads as a frozen wreck on a cold Aquatic isle or a Frozen one alike, regardless of the theme's own
+     * pond. All vanilla blocks, so it ships in the base mod. Iron's exploration loot reaches the chest through the
+     * {@code underwater_ruin_big} global loot modifier. See {@code IRONSPELLSPLAN.md}. Laid out round its anchor at (0, 0),
+     * the bow to the west.
      */
     private static Built impaledBoat() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState plank = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        final BlockState strake = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+        final BlockState strakeSlab = Blocks.DARK_OAK_SLAB.defaultBlockState();
         final BlockState log = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
         final BlockState blueIce = Blocks.BLUE_ICE.defaultBlockState();
         final BlockState packedIce = Blocks.PACKED_ICE.defaultBlockState();
-        final int mid = 5; // 11×11 disc; anchor at the centre
+        final BlockState sail = Blocks.WHITE_WOOL.defaultBlockState();
+        final BlockState wornSail = Blocks.LIGHT_GRAY_WOOL.defaultBlockState();
 
         // The sea-ice floe (y=0): an irregular radius-5 disc of packed/blue ice, snow and clear ice — the frozen sea
         // the boat is beset in. A handful of interior cells are open water "leads" (cracks in the ice); all leads sit
         // well inside the rim so the water is walled by ice and never spills into the void.
-        for (int x = 0; x <= 10; x++) {
-            for (int z = 0; z <= 10; z++) {
-                if (sq(x - mid) + sq(z - mid) <= 25) {
-                    m.put(new BlockPos(x, 0, z), seaIce(x, z));
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                if (sq(x) + sq(z) <= 25) {
+                    m.put(new BlockPos(x, 0, z), seaIce(x + 5, z + 5));
                 }
             }
         }
-        for (final BlockPos lead : new BlockPos[]{
-                new BlockPos(5, 0, 2), new BlockPos(4, 0, 2), new BlockPos(6, 0, 8),
-                new BlockPos(5, 0, 8), new BlockPos(3, 0, 3), new BlockPos(7, 0, 7)}) {
-            m.put(lead, Blocks.WATER.defaultBlockState());
-        }
-        // A couple of ridged ice hummocks shoved up against the hull, for silhouette.
-        for (final BlockPos berg : new BlockPos[]{new BlockPos(2, 1, 3), new BlockPos(8, 1, 7)}) {
-            m.put(berg, packedIce);
-        }
+        put(m, Blocks.WATER.defaultBlockState(), 0, 0, -3, -1, 0, -3, 1, 0, 3, 0, 0, 3, -2, 0, -2, 2, 0, 2);
+        // Ice shoved up against the hull.
+        put(m, packedIce, -3, 1, -3, -4, 1, -2, -3, 1, 2, -3, 1, 3, -3, 2, 2, 3, 1, -3, 4, 1, -2, 4, 1, 2);
+        put(m, blueIce, -4, 1, 2);
 
-        // The wrecked longboat: keel along X (bow at x=2, square stern at x=8), beam z=4..6. The keel (y=1) sits on the
-        // floe — a ship stuck ON the ice, not floating. Two planks are stove in (holes onto the ice below).
-        for (int x = 2; x <= 8; x++) {
-            for (int z = 4; z <= 6; z++) {
-                if (x == 2 && z != 5) {
-                    continue; // bow tapers to a point
-                }
-                m.put(new BlockPos(x, 1, z), plank);
-            }
-        }
-        m.remove(new BlockPos(7, 1, 4));  // a stove-in hull plank
-        m.remove(new BlockPos(3, 1, 6));
+        // The hull: a flat bottom, sides of upside-down stairs that flare out, and the top strake.
+        fill(m, -3, 3, 1, 1, -1, 1, plank);
+        fill(m, -2, 3, 1, 1, -2, -2, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.TOP));
+        fill(m, -2, 3, 1, 1, 2, 2, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.TOP));
+        fill(m, -2, 3, 2, 2, -2, -2, strake);
+        fill(m, -2, 3, 2, 2, 2, 2, strake);
+        // It narrows to the bow, where it rises to the stem.
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.TOP), -3, 1, -1);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.TOP), -3, 1, 1);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, Half.TOP), -4, 1, 0);
+        put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.TOP), -5, 3, 0);
+        put(m, strake, -3, 2, -1, -3, 2, 1);
+        put(m, log, -4, 2, 0, -4, 3, 0);
+        put(m, strakeSlab, -4, 4, 0, -3, 3, -1, -3, 3, 1, -2, 3, -2, -2, 3, 2);
+        // The stern, square, with a lantern on one of its posts.
+        fill(m, 4, 4, 1, 1, -1, 1, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.TOP));
+        fill(m, 4, 4, 2, 2, -1, 1, strake);
+        put(m, strakeSlab, 4, 3, -1, 4, 3, 1);
+        put(m, plank, 4, 3, 0);
+        put(m, log, 3, 3, -2, 3, 3, 2);
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState(), 3, 4, -2);
 
-        // Gunwales (y=2): spruce stairs raked inward (tumblehome) down each side; a square plank transom at the stern.
-        for (int x = 3; x <= 7; x++) {
-            m.put(new BlockPos(x, 2, 4), rakedStair(Direction.SOUTH)); // port rail, faces inward
-            m.put(new BlockPos(x, 2, 6), rakedStair(Direction.NORTH)); // starboard rail
-        }
-        for (int z = 4; z <= 6; z++) {
-            m.put(new BlockPos(8, 2, z), plank);                       // stern transom
-        }
-        m.remove(new BlockPos(5, 2, 4)); // a broken length of rail
-        // Prow: a raised stripped-log stem, with a stair stepping up to it.
-        m.put(new BlockPos(2, 1, 5), log);
-        m.put(new BlockPos(2, 2, 5), log);
-        m.put(new BlockPos(2, 3, 5), log);
-        m.put(new BlockPos(3, 2, 5), rakedStair(Direction.WEST));
-        // Sternposts + a soul-lantern (cold blue glow) sitting on the port sternpost.
-        m.put(new BlockPos(8, 3, 4), log);
-        m.put(new BlockPos(8, 3, 6), log);
-        m.put(new BlockPos(8, 4, 4), Blocks.SOUL_LANTERN.defaultBlockState());
+        // The hole in the south side, a gap in the rail across from it, and what came off.
+        clear(m, 0, 1, 2, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 2, -2);
+        put(m, strakeSlab, 1, 2, -2, 3, 1, 4);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.TOP), 2, 1, 1);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), -1, 1, 4);
+        // The spike: up out of the floe, through the side and over the boat.
+        put(m, blueIce, 1, 1, 3, 1, 1, 2, 2, 1, 2, 1, 1, 1, 1, 2, 2, 1, 2, 1, 1, 3, 1, 1, 4, 1, 1, 4, 0, 1, 5, 0);
+        put(m, packedIce, 0, 1, 3, 2, 1, 3, 1, 2, 3, 0, 2, 1, 1, 3, 2, 1, 3, 0, 1, 5, 1, 1, 6, 0, 1, 6, -1, 1, 7, -1);
 
-        // The blue-ice spike, punched up THROUGH the hull just aft of centre (x=6, z=5): it stoves the keel and rail,
-        // splays ice across the deck, and tapers to a packed-ice tip. This is the "impaled" motif.
-        m.put(new BlockPos(6, 1, 5), blueIce);   // through the keel
-        m.put(new BlockPos(6, 2, 5), blueIce);   // deck level — the hole
-        m.put(new BlockPos(6, 2, 4), packedIce);  // ice splayed where it broke through
-        m.put(new BlockPos(6, 2, 6), packedIce);
-        m.put(new BlockPos(6, 3, 5), blueIce);
-        m.put(new BlockPos(6, 4, 5), blueIce);
-        m.put(new BlockPos(6, 5, 5), packedIce);
-        m.put(new BlockPos(6, 6, 5), packedIce);  // tip
+        // The mast, its yard, the rags of the sail; the topmast lies on the ice.
+        fill(m, -1, -1, 1, 6, 0, 0, log);
+        fill(m, -2, -2, 6, 6, -2, 2, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
+        put(m, sail, -2, 5, -2, -2, 5, -1, -2, 5, 1, -2, 5, 2, -2, 4, -2, -2, 4, 0, -2, 3, -1);
+        put(m, wornSail, -2, 5, 0, -2, 4, -1, -2, 4, 2, -1, 1, -3);
+        fill(m, -2, 0, 1, 1, -4, -4, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
+        put(m, Blocks.SPRUCE_FENCE.defaultBlockState(), -1, 7, 0, 1, 1, -4);
 
-        // A snapped mast stub forward of the spike, with a tattered sail and a cobweb.
-        m.put(new BlockPos(4, 2, 5), log);
-        m.put(new BlockPos(4, 3, 5), log);
-        m.put(new BlockPos(4, 3, 4), Blocks.WHITE_WOOL.defaultBlockState()); // sail scrap
-        m.put(new BlockPos(4, 4, 5), Blocks.COBWEB.defaultBlockState());
+        // In the boat: a thwart, the hold with the ruin chest (Iron's loot reaches it via the GLM), a web, snow. Snow can't
+        // lie on packed ice, only on the wood.
+        fill(m, -2, -2, 2, 2, -1, 1, topSlab(Blocks.SPRUCE_SLAB));
+        m.put(new BlockPos(3, 2, 0), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        bes.put(new BlockPos(3, 2, 0), StructureParts.lootChest("minecraft:chests/underwater_ruin_big"));
+        put(m, standingBarrel(), 3, 2, -1, 3, 2, 1);
+        put(m, Blocks.COBWEB.defaultBlockState(), 0, 2, -1);
+        drift(m, 1, -1, 3, 2, 2, 2, -1);
+        drift(m, 2, -2, 3, 1, -1, 2, -1, -1, 3, -2, 2, 3, -2);
+        drift(m, 3, -1, 2, 1);
+        drift(m, 4, -3, 2, 0);
 
-        // The hold: a decorative supply barrel and the ruin chest (Iron's loot reaches it via the GLM).
-        m.put(new BlockPos(7, 2, 5), Blocks.BARREL.defaultBlockState());
-        m.put(new BlockPos(5, 2, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); // clear of the mast stub
-        bes.put(new BlockPos(5, 2, 5), StructureParts.lootChest("minecraft:chests/underwater_ruin_big"));
-
-        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:packed_ice");
-        return new Built(m, bes);
-    }
-
-    /** A spruce hull-rail stair raked inward (bottom half, straight) toward {@code facing}. */
-    private static BlockState rakedStair(Direction facing) {
-        return Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:packed_ice");
+        return shifted(new Built(m, bes), 5, 5);
     }
 
     /** A deterministic frozen-sea ice mix for the floe: mostly packed ice, some blue ice, a little clear ice / snow. */
@@ -160,57 +153,78 @@ public final class RareStructureTemplates {
     }
 
     /**
-     * A rounded snow-block igloo (not an ice box): an octagonal 7×7 footprint, two wall courses, then a shoulder
-     * that steps inward and a small cap — the silhouette curves in toward the top. A 1×2 doorway lets the player
-     * in (the shoulder arches over it as a lintel, so the interior — and the zombie villager spawned in from the
-     * mobs pack — still can't see the sky). A hearth, a workbench, the cleric's brewing stand + water cauldron, an
-     * igloo-loot chest, a dim redstone torch and red carpet furnish it.
+     * The <b>Igloo</b>: a snow dome (not an ice box) that snow layers round off at every step, with an ice window on both sides
+     * and a low tunnel for an entrance. The dome closes over the doorway, so the inside — and the zombie villager from the
+     * mobs pack — can't see the sky. Inside: a bed and a rug, a furnace and a workbench, the cleric's brewing stand with a
+     * cauldron of water, a barrel, an igloo-loot chest and a dim redstone torch. The bed is not red on purpose: every red bed
+     * in a structure gets a villager. Laid out round its anchor at (0, 0); the dome's centre is one block behind it.
      */
     private static Built igloo() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
         final BlockState snow = Blocks.SNOW_BLOCK.defaultBlockState();
-        final int mid = 3;
 
-        // Dome by squared horizontal distance from the centre: floor disc, wall ring, an inset shoulder, a cap.
-        for (int x = 0; x <= 6; x++) {
-            for (int z = 0; z <= 6; z++) {
-                final int d2 = sq(x - mid) + sq(z - mid);
-                if (d2 <= 13) {
-                    m.put(new BlockPos(x, 0, z), snow);                 // floor (octagonal disc, corners cut)
+        // The dome, by squared distance from its centre: a floor, a wall two high, a shoulder, a cap. Wherever a step shows,
+        // snow lies on it, thinner towards its edge.
+        for (int x = -3; x <= 3; x++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                final int z = dz + 1;
+                final int d2 = sq(x) + sq(dz);
+                if (d2 > 13) {
+                    continue;
                 }
-                if (d2 >= 9 && d2 <= 13) {
-                    m.put(new BlockPos(x, 1, z), snow);                 // wall ring
-                    m.put(new BlockPos(x, 2, z), snow);
+                put(m, snow, x, 0, z);
+                if (d2 >= 9) {
+                    put(m, snow, x, 1, z, x, 2, z);
                 }
-                if (d2 >= 2 && d2 <= 10) {
-                    m.put(new BlockPos(x, 3, z), snow);                 // shoulder (steps in, arches over the door)
+                if (d2 == 13) {
+                    drift(m, 5, x, 3, z);
+                } else if (d2 >= 2) {
+                    put(m, snow, x, 3, z);
                 }
                 if (d2 <= 5) {
-                    m.put(new BlockPos(x, 4, z), snow);                 // cap
+                    put(m, snow, x, 4, z);
+                    drift(m, d2 < 2 ? 5 : d2 == 2 ? 3 : d2 == 4 ? 2 : 1, x, 5, z);
+                } else if (d2 <= 10) {
+                    drift(m, d2 == 8 ? 5 : d2 == 9 ? 3 : 2, x, 4, z);
                 }
             }
         }
-        // Doorway through the front wall; the y=3 shoulder already covers it from above.
-        m.remove(new BlockPos(mid, 1, 0));
-        m.remove(new BlockPos(mid, 2, 0));
+        // The tunnel, the doorway and a step in front.
+        for (int z = -4; z <= -3; z++) {
+            fill(m, -1, 1, 0, 3, z, z, snow);
+            clear(m, 0, 1, z, 0, 2, z);
+            drift(m, 4, -1, 3, z, 1, 3, z);
+            drift(m, 2, 0, 4, z);
+        }
+        clear(m, 0, 1, -2, 0, 2, -2);
+        put(m, snow, 0, 0, -5);
+        put(m, Blocks.ICE.defaultBlockState(), -3, 2, 1, 3, 2, 1);
 
-        // The kit around the edges (centre kept clear for the zombie villager). Redstone torch = the dim igloo glow
-        // (light 7 won't melt the snow), and it's block-light only, so the sealed interior still burns no undead.
-        m.put(new BlockPos(1, 1, 1), Blocks.FURNACE.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)); // into the room, clear of the crafting table
-        m.put(new BlockPos(1, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState());
-        m.put(new BlockPos(5, 1, 1), Blocks.BREWING_STAND.defaultBlockState());
-        m.put(new BlockPos(5, 1, 2), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-        m.put(new BlockPos(5, 1, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(5, 1, 5), StructureParts.lootChest("minecraft:chests/igloo_chest"));
-        m.put(new BlockPos(1, 1, 5), Blocks.REDSTONE_TORCH.defaultBlockState());
-        m.put(new BlockPos(2, 1, 4), Blocks.RED_CARPET.defaultBlockState());
-        m.put(new BlockPos(3, 1, 4), Blocks.RED_CARPET.defaultBlockState());
-        m.put(new BlockPos(4, 1, 4), Blocks.RED_CARPET.defaultBlockState());
+        // Outside: drifts, a cut block that was never used, a log under the snow.
+        put(m, snow, 3, 1, -3);
+        put(m, along(Blocks.SPRUCE_LOG, Direction.Axis.X), -3, 1, -2);
+        drift(m, 1, -2, 1, -4, 3, 1, -2, -4, 1, 1);
+        drift(m, 2, -2, 1, -3, -4, 1, 0, 4, 1, 2, 3, 2, -3, -3, 2, -2);
+        drift(m, 3, 2, 1, -3);
 
-        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:snow_block");
-        return new Built(m, bes);
+        // The kit round the edge. The redstone torch gives light 7, too little to melt snow or ice.
+        final BlockState bed = Blocks.LIGHT_BLUE_BED.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        put(m, bed.setValue(BlockStateProperties.BED_PART, BedPart.FOOT), -2, 1, 2);
+        put(m, bed.setValue(BlockStateProperties.BED_PART, BedPart.HEAD), -2, 1, 3);
+        put(m, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), -2, 1, -1);
+        put(m, Blocks.CRAFTING_TABLE.defaultBlockState(), -2, 1, 0);
+        put(m, Blocks.BREWING_STAND.defaultBlockState(), 2, 1, -1);
+        put(m, waterCauldron(3), 2, 1, 0);
+        put(m, standingBarrel(), 2, 1, 2);
+        m.put(new BlockPos(2, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        bes.put(new BlockPos(2, 1, 3), StructureParts.lootChest("minecraft:chests/igloo_chest"));
+        put(m, Blocks.REDSTONE_TORCH.defaultBlockState(), -1, 1, 3);
+        fill(m, -1, 1, 1, 1, 1, 2, Blocks.RED_CARPET.defaultBlockState());
+        fill(m, 0, 0, 1, 1, 1, 2, Blocks.WHITE_CARPET.defaultBlockState());
+
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:snow_block");
+        return shifted(new Built(m, bes), 4, 5);
     }
 
     /**

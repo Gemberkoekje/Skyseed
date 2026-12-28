@@ -4,14 +4,12 @@ import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.FrontAndTop;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -44,20 +42,25 @@ public final class AnimalTemplates {
         writeIfAbsent(dir.resolve("aquarium.nbt"), aquarium());
     }
 
-    /** A square oak-fence ring at y=1 (perimeter of an {@code n}×{@code n} pad), with gates north and south. */
-    private static void fenceRing(Map<BlockPos, BlockState> m, int n) {
+    /** An oak fence at y=1 round the square {@code [-reach..reach]}. */
+    private static void fenceRing(Map<BlockPos, BlockState> m, int reach) {
         final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
-        final int max = n - 1, mid = n / 2;
-        for (int x = 0; x < n; x++) {
-            for (int z = 0; z < n; z++) {
-                if (x == 0 || x == max || z == 0 || z == max) {
-                    m.put(new BlockPos(x, 1, z), fence);
-                }
-            }
-        }
-        final BlockState gate = Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH);
-        m.put(new BlockPos(mid, 1, 0), gate);
-        m.put(new BlockPos(mid, 1, max), gate);
+        fill(m, -reach, reach, 1, 1, -reach, -reach, fence);
+        fill(m, -reach, reach, 1, 1, reach, reach, fence);
+        fill(m, -reach, -reach, 1, 1, -reach, reach, fence);
+        fill(m, reach, reach, 1, 1, -reach, reach, fence);
+    }
+
+    /** The front gate at {@code z}, between two log posts with a lantern on one. */
+    private static void gateway(Map<BlockPos, BlockState> m, int z) {
+        put(m, gate(Direction.NORTH), 0, 1, z);
+        put(m, Blocks.OAK_LOG.defaultBlockState(), -1, 1, z, 1, 1, z);
+        put(m, Blocks.OAK_SLAB.defaultBlockState(), -1, 2, z);
+        put(m, Blocks.LANTERN.defaultBlockState(), 1, 2, z);
+    }
+
+    private static BlockState gate(Direction facing) {
+        return Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, facing);
     }
 
     /**
@@ -86,16 +89,56 @@ public final class AnimalTemplates {
         return s != null && (s.is(Blocks.OAK_FENCE) || s.getBlock() instanceof FenceGateBlock);
     }
 
-    /** 🌾 Pasture: a 7×7 fenced field with a hay bale and a water trough. */
+    /**
+     * 🌾 <b>Pasture</b>: a fenced field between log posts, with a gate at the front and at the back and a worn path between
+     * them. A shelter stands in the south-west corner, boarded at the back, over the hay; there is a trough of water and a
+     * stack of hay. An animal can hop onto anything one block high, and from there over a fence beside it: so the hay by the
+     * fence is two high and the rail behind the trough is too. Laid out round its anchor at (0, 0).
+     */
     private static Built pasturePen() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        anchor(m, bes, new BlockPos(3, 0, 3), "minecraft:grass_block");
-        fenceRing(m, 7);
-        m.put(new BlockPos(2, 1, 2), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(4, 1, 4), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-        connectFences(m);
-        return new Built(m, bes);
+        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        final BlockState dirt = Blocks.COARSE_DIRT.defaultBlockState();
+
+        fenceRing(m, 3);
+        put(m, log, -3, 1, -3, 3, 1, -3, 3, 1, 3);
+        put(m, Blocks.OAK_SLAB.defaultBlockState(), -3, 2, -3, 3, 2, -3, 3, 2, 3);
+        gateway(m, -3);
+        put(m, gate(Direction.NORTH), 0, 1, 3);
+        put(m, Blocks.DIRT_PATH.defaultBlockState(), 0, 0, -4, 0, 0, -2, 0, 0, -1, 1, 0, -1, 1, 0, 1, 0, 0, 1, 0, 0, 2, 0, 0, 4);
+        put(m, dirt, 0, 0, -3, 1, 0, 0, 0, 0, 3);
+
+        // The shelter: posts and boards at the back, open at the front, a roof that drops half a block a step.
+        fill(m, -3, -1, 0, 0, 1, 2, dirt);
+        fill(m, -3, -3, 1, 2, 1, 1, log);
+        fill(m, -3, -3, 1, 2, 3, 3, log);
+        fill(m, -1, -1, 1, 3, 1, 1, fence);
+        fill(m, -1, -1, 1, 3, 3, 3, log);
+        put(m, Blocks.SPRUCE_PLANKS.defaultBlockState(), -3, 1, 2, -2, 1, 3);
+        put(m, Blocks.OAK_PLANKS.defaultBlockState(), -3, 2, 2, -2, 2, 3);
+        for (int x = -4; x <= 0; x++) {
+            final boolean upper = Math.floorMod(x, 2) == 0;
+            fill(m, x, x, Math.floorDiv(x, 2) + (upper ? 4 : 5), Math.floorDiv(x, 2) + (upper ? 4 : 5), 0, 4,
+                    upper ? topSlab(Blocks.SPRUCE_SLAB) : Blocks.SPRUCE_SLAB.defaultBlockState());
+        }
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), -2, 1, 2, -2, 2, -2);
+        put(m, Blocks.HAY_BLOCK.defaultBlockState(), -2, 1, -2);
+
+        // The trough.
+        put(m, dirt, 2, 0, 0, 2, 0, 1);
+        put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z), 2, 1, -1);
+        put(m, waterCauldron(3), 2, 1, 0);
+        put(m, waterCauldron(2), 2, 1, 1);
+        fill(m, 3, 3, 2, 2, -1, 1, fence);
+
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), 2, 1, -2, 4, 1, -2, -4, 1, -1, 1, 1, 2);
+        put(m, Blocks.DANDELION.defaultBlockState(), -2, 1, -1);
+        put(m, Blocks.OXEYE_DAISY.defaultBlockState(), 4, 1, 2);
+        linkFences(m);
+        anchor(m, bes, BlockPos.ZERO, "minecraft:dirt_path");
+        return shifted(new Built(m, bes), 4, 4);
     }
 
     /**
@@ -176,22 +219,81 @@ public final class AnimalTemplates {
         return new Built(m, bes);
     }
 
-    /** 🐑 Wool Farm: a roomy 9×9 fenced pen with a partial inner divider (color-sorting hint). */
+    /**
+     * 🐑 <b>Wool Farm</b>: a roomy fenced pen with a shearing shed along the back, two bays under one dark ridge: hay and a loom
+     * in one, the sheared wool in the other. Three dyed cloths hang on a line, and the barrels they were dyed in stand
+     * outside by the gate, where no sheep can climb over the fence off them. Laid out round its anchor at (0, 0).
+     */
     private static Built woolPen() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        anchor(m, bes, new BlockPos(4, 0, 4), "minecraft:grass_block");
-        fenceRing(m, 9);
+        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        final BlockState logX = along(Blocks.OAK_LOG, Direction.Axis.X);
+        final BlockState logZ = along(Blocks.OAK_LOG, Direction.Axis.Z);
         final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
-        for (int x = 1; x <= 7; x++) {
-            if (x != 4) { // leave a gap to pass through
-                m.put(new BlockPos(x, 1, 6), fence);
+        final BlockState plank = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        final BlockState dirt = Blocks.COARSE_DIRT.defaultBlockState();
+        final BlockState path = Blocks.DIRT_PATH.defaultBlockState();
+
+        fenceRing(m, 4);
+        put(m, log, -4, 1, -4, 4, 1, -4);
+        put(m, Blocks.OAK_SLAB.defaultBlockState(), -4, 2, -4, 4, 2, -4);
+        gateway(m, -4);
+        put(m, gate(Direction.EAST), 4, 1, -1);
+
+        // The shed: a log frame, a back wall on a stone foot, the ridge along X.
+        for (int x = -4; x <= 4; x++) {
+            if (x % 4 == 0) {
+                fill(m, x, x, 1, 3, 2, 2, log);
+                fill(m, x, x, 1, 3, 4, 4, log);
+                put(m, logZ, x, 3, 3);
+                continue;
+            }
+            put(m, mix(x + 9, 1, 4, Blocks.COBBLESTONE.defaultBlockState(), Blocks.MOSSY_COBBLESTONE.defaultBlockState(),
+                    Blocks.COBBLESTONE.defaultBlockState()), x, 1, 4);
+            put(m, mix(x + 9, 2, 4, plank, Blocks.OAK_PLANKS.defaultBlockState(), plank), x, 2, 4);
+            put(m, logX, x, 3, 2, x, 3, 4);
+        }
+        put(m, plank, -4, 1, 3, -4, 4, 3, 4, 1, 3, 4, 2, 3, 4, 4, 3);
+        put(m, Blocks.GLASS_PANE.defaultBlockState(), -4, 2, 3);
+        put(m, fence, 0, 1, 3);
+        for (int x = -5; x <= 5; x++) {
+            put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.BOTTOM), x, 3, 1, x, 4, 2);
+            put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM), x, 3, 5, x, 4, 4);
+            put(m, Blocks.DARK_OAK_SLAB.defaultBlockState(), x, 5, 3);
+        }
+        put(m, Blocks.WHITE_WOOL.defaultBlockState(), 3, 1, 3, 3, 2, 3);
+        put(m, Blocks.LIGHT_GRAY_WOOL.defaultBlockState(), 2, 1, 3);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), -3, 1, 3);
+        put(m, Blocks.LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), -1, 1, 3);
+        // Its trodden floor; under a block a path would turn to dirt.
+        for (int x = -4; x <= 4; x++) {
+            for (int z = 2; z <= 3; z++) {
+                put(m, m.containsKey(new BlockPos(x, 1, z)) ? dirt
+                        : mix(x + 9, 0, z, dirt, path, dirt, Blocks.GRASS_BLOCK.defaultBlockState()), x, 0, z);
             }
         }
-        m.put(new BlockPos(2, 1, 2), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(6, 1, 2), Blocks.HAY_BLOCK.defaultBlockState());
-        connectFences(m);
-        return new Built(m, bes);
+
+        // Three cloths on a line from the shed's eave, the barrels they were dyed in, and a trough.
+        put(m, fence, -3, 1, -3, -3, 2, -3, -3, 1, 1, -3, 2, 1, -3, 3, -3, -3, 3, -2, -3, 3, -1, -3, 3, 0);
+        put(m, Blocks.RED_WOOL.defaultBlockState(), -3, 2, -2);
+        put(m, Blocks.YELLOW_WOOL.defaultBlockState(), -3, 2, -1);
+        put(m, Blocks.LIGHT_BLUE_WOOL.defaultBlockState(), -3, 2, 0);
+        put(m, standingBarrel(), 1, 1, -5, 2, 1, -5, 3, 1, -5);
+        put(m, Blocks.RED_CARPET.defaultBlockState(), 1, 2, -5);
+        put(m, Blocks.YELLOW_CARPET.defaultBlockState(), 2, 2, -5);
+        put(m, Blocks.LIGHT_BLUE_CARPET.defaultBlockState(), 3, 2, -5);
+        put(m, waterCauldron(3), 2, 1, 0);
+        put(m, dirt, 1, 0, -5, 2, 0, -5, 3, 0, -5, 2, 0, 0);
+
+        // A worn path from the gate, and some green.
+        put(m, path, 0, 0, -5, 0, 0, -4, 1, 0, -2, 0, 0, -2, 0, 0, -1, 0, 0, 1, 1, 0, 1);
+        put(m, dirt, 0, 0, -3, 1, 0, -1, -1, 0, 1);
+        put(m, Blocks.SHORT_GRASS.defaultBlockState(), -2, 1, -3, 2, 1, 1, -5, 1, -2);
+        put(m, Blocks.OXEYE_DAISY.defaultBlockState(), 5, 1, -3);
+        linkFences(m);
+        anchor(m, bes, BlockPos.ZERO, "minecraft:coarse_dirt");
+        return shifted(new Built(m, bes), 5, 5);
     }
 
     /**
