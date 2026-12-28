@@ -2670,12 +2670,16 @@ public final class SkyseedGameTests {
         // resolve to AIR without BWG on the classpath, so we assert only the vanilla-surviving markers + the village
         // MECHANICS, and that it is NOT the plains set (no oak planks). This validates the pool refs + the mod-id .nbt
         // load cleanly. (Loads dev-generated .nbt; syncDevStructures keeps the node copy current.)
+        // The assembly is seeded from (featureSeed ^ ABSOLUTE origin), and the runner drops this test somewhere else
+        // whenever the suite's layout shifts, so a few fixed seeds sample DIFFERENT villages between runs and now and then
+        // none seats a house in the scan box. So sample until every positive marker has appeared (as on the 26.1.2 node);
+        // oak (the plains set) is checked on every seed we sample, so a wrong-style wiring still fails.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 3, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("village_skyris/start"));
         final var fillers = Lookup.templatePool(level.registryAccess(), Ids.mod("village_skyris/fillers"));
         int beds = 0, andesite = 0, blueGlass = 0, oak = 0;
-        for (long seed = 1; seed <= 4; seed++) {
+        for (long seed = 1; seed <= 16 && (beds == 0 || andesite == 0 || blueGlass == 0); seed++) {
             for (int x = 4; x <= 44; x++) {
                 for (int z = 4; z <= 44; z++) {
                     for (int y = 1; y <= 14; y++) {
@@ -2696,7 +2700,7 @@ public final class SkyseedGameTests {
                 }
             }
         }
-        helper.assertTrue(beds > 0, "skyris village placed no beds across 4 seeds (buildings/villagers missing)");
+        helper.assertTrue(beds > 0, "skyris village placed no beds across the sampled seeds (buildings/villagers missing)");
         helper.assertTrue(andesite > 0, "skyris village square/foundation (polished_andesite) missing");
         helper.assertTrue(blueGlass > 0, "skyris village windows (light_blue_stained_glass_pane) missing — wrong style assembled");
         helper.assertTrue(oak == 0, "skyris village must not use the plains oak set (oak_planks=" + oak + ")");
