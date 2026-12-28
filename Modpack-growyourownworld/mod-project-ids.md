@@ -1,5 +1,7 @@
 # CurseForge project IDs — Modpack-growyourownworld
 
+> A snapshot of July 2026. `pack.lock.json` has the current projects and files, straight from the CurseForge app.
+
 All **138** mods + **2** resource packs + **1** shader resolved to a CurseForge project id. Source: canonical slug lookup via cfwidget, with curse.tools (keyless CurseForge API proxy) for the rest. Confidence: ✓ = exact/canonical slug match, ~ = matched by name (single strong candidate, sanity-checked), ⚠ = please double-check.
 
 ## Mods

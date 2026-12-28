@@ -1,0 +1,98 @@
+name: Modpack
+
+# Checks and builds the CurseForge modpack, and uploads it when a pack version tag is pushed.
+# The work is done by modpack-tools/pack.py; modpack-tools/README.md explains the whole release.
+# The mod itself is built and published by build.yml (tags v*), which this workflow never triggers.
+
+on:
+  push:
+    tags: ['growyourownworld-v*']   # keep in step with tagPrefix in the pack's pack.json
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Modpack-growyourownworld/**'
+      - 'modpack-tools/**'
+      - '.github/workflows/modpack.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modpack-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never stop an upload halfway
+
+env:
+  PACK: Modpack-growyourownworld
+  TAG_PREFIX: growyourownworld-v
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the changelog compares the mod list with the previous pack tag
+
+      - name: Test the pack tools
+        run: python3 -m unittest discover -s modpack-tools
+
+      - name: Check the pack
+        run: python3 modpack-tools/pack.py check --pack "$PACK"
+
+      - name: Read the version from the tag
+        id: version
+        run: |
+          version=0.0.0   # a trial build; only a tag has a version
+          case "$GITHUB_REF" in "refs/tags/$TAG_PREFIX"*) version="${GITHUB_REF_NAME#"$TAG_PREFIX"}" ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 modpack-tools/pack.py build --pack "$PACK" --version "$VERSION" --out dist
+
+      - name: Write the changelog
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # As HTML, because CurseForge escapes markdown (see build.yml). The venv keeps the runner's Python untouched.
+          python3 modpack-tools/pack.py notes --pack "$PACK" --version "$VERSION" > notes.md
+          python3 -m venv .mdenv
+          .mdenv/bin/pip install --quiet markdown
+          .mdenv/bin/python -m markdown notes.md > dist/changelog.html
+          cat notes.md
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: modpack-${{ steps.version.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+
+  # Off until the repository variable PUBLISH_MODPACKS is "true". A tag then uploads the zip that the build job checked.
+  curseforge:
+    name: Publish to CurseForge
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/') && vars.PUBLISH_MODPACKS == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the zip
+        uses: actions/download-artifact@v8
+        with:
+          name: modpack-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Upload
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: python3 modpack-tools/pack.py publish --pack "$PACK" --version "$VERSION" --zip dist/*.zip --changelog dist/changelog.html
