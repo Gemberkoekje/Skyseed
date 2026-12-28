@@ -192,7 +192,8 @@ public final class RareStructureTemplates {
 
         // The kit around the edges (centre kept clear for the zombie villager). Redstone torch = the dim igloo glow
         // (light 7 won't melt the snow), and it's block-light only, so the sealed interior still burns no undead.
-        m.put(new BlockPos(1, 1, 1), Blocks.FURNACE.defaultBlockState());
+        m.put(new BlockPos(1, 1, 1), Blocks.FURNACE.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)); // into the room, clear of the crafting table
         m.put(new BlockPos(1, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState());
         m.put(new BlockPos(5, 1, 1), Blocks.BREWING_STAND.defaultBlockState());
         m.put(new BlockPos(5, 1, 2), Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
@@ -366,14 +367,14 @@ public final class RareStructureTemplates {
                 if (corner) {
                     // leave the cobblestone pillar top
                 } else if (edge) {
-                    m.put(new BlockPos(x, 4, z), roofStair(x, z, 0, max)); // eaves
+                    m.put(new BlockPos(x, 4, z), hipRoofStair(Blocks.DARK_OAK_STAIRS, x, z, 0, max)); // eaves
                 } else {
                     m.put(new BlockPos(x, 4, z), plank);                   // sealed ceiling
                 }
                 final boolean ring2 = (x == 1 || x == max - 1 || z == 1 || z == max - 1)
                         && (x >= 1 && x <= max - 1 && z >= 1 && z <= max - 1);
                 if (ring2) {
-                    m.put(new BlockPos(x, 5, z), roofStair(x, z, 1, max - 1)); // second step
+                    m.put(new BlockPos(x, 5, z), hipRoofStair(Blocks.DARK_OAK_STAIRS, x, z, 1, max - 1)); // second step
                 } else if (x >= 2 && x <= max - 2 && z >= 2 && z <= max - 2) {
                     m.put(new BlockPos(x, 5, z), plank);                       // ridge cap
                 }
@@ -523,21 +524,6 @@ public final class RareStructureTemplates {
             m.put(b.above(y), glass);
             m.put(c.above(y), frame);
         }
-    }
-
-    /** A dark-oak roof stair on a rim block, facing outward from the rim so the roof slopes up toward the centre. */
-    private static BlockState roofStair(int x, int z, int lo, int hi) {
-        final Direction facing;
-        if (z == lo) {
-            facing = Direction.NORTH;
-        } else if (z == hi) {
-            facing = Direction.SOUTH;
-        } else if (x == lo) {
-            facing = Direction.WEST;
-        } else {
-            facing = Direction.EAST;
-        }
-        return Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
     }
 
     /** Squared integer distance helper for the igloo dome. */

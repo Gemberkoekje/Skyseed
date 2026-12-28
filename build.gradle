@@ -345,9 +345,8 @@ repositories {
     if (anyContent) {
         maven { url = "https://maven.createmod.net" }                          // Create, Ponder, Flywheel
         maven { url = "https://maven.ithundxr.dev/snapshots" }                 // Registrate
-        maven { url = "https://maven.blakesmods.com" }                        // Mystical Agriculture + Cucumber
         maven { url = "https://modmaven.dev"; content { includeGroup "org.appliedenergistics" } } // AE2 + GuideME
-        maven { url = "https://cursemaven.com"; content { includeGroup "curse.maven" } } // FD, Quark/Zeta/Biolith, TerraBlender (by file id)
+        maven { url = "https://cursemaven.com"; content { includeGroup "curse.maven" } } // FD, Quark/Zeta/Biolith, Mystical Agriculture/Cucumber, TerraBlender (by file id)
         maven { url = "https://code.redspace.io/releases" }                   // Iron's Spells + irons_lib
         maven { url = "https://code.redspace.io/snapshots" }                  // irons_lib (SNAPSHOT)
         maven { url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"; content { includeGroup "software.bernie.geckolib" } } // GeckoLib
@@ -498,8 +497,9 @@ dependencies {
         localRuntime "blusunrize.immersiveengineering:ImmersiveEngineering:1.21.1-12.4.2-194"
     }
     if (wantContent('withMysticalAgriculture')) {
-        localRuntime "com.blakebr0.cucumber:Cucumber:1.21.1-8.0.16"                    // required library
-        localRuntime "com.blakebr0.mysticalagriculture:MysticalAgriculture:1.21.1-8.0.27"
+        // By CurseForge file id: the author's own maven (maven.blakesmods.com) stopped serving these (404, December 2026).
+        localRuntime "curse.maven:cucumber-272335:8035802"                             // Cucumber 1.21.1-8.0.16 (required library)
+        localRuntime "curse.maven:mystical-agriculture-246640:8344249"                 // Mystical Agriculture 1.21.1-8.0.27
     }
     if (wantContent('withAe2')) {
         localRuntime "org.appliedenergistics:appliedenergistics2:19.2.17"

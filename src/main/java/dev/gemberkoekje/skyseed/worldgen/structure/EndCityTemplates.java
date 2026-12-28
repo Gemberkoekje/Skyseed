@@ -254,7 +254,7 @@ public final class EndCityTemplates {
         for (int y = 1; y <= 5; y++) m.put(new BlockPos(2, y, 2), PILLAR);   // mast
         m.put(new BlockPos(2, 6, 2), ROD);                                  // masthead light
         m.put(new BlockPos(4, 1, 2), ROD);                                 // deck light
-        m.put(new BlockPos(6, 2, 2), Blocks.DRAGON_HEAD.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 12));  // bowsprit
+        m.put(new BlockPos(6, 2, 2), Blocks.DRAGON_HEAD.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 4));   // bowsprit, looking east off the bow (4 = E for a head)
         m.put(new BlockPos(1, 1, 2), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
         bes.put(new BlockPos(1, 1, 2), lootChest("skyseed:chests/end_ship"));
         m.put(new BlockPos(3, 1, 2), Blocks.BREWING_STAND.defaultBlockState());
