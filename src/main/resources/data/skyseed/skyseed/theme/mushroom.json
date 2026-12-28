@@ -13,8 +13,8 @@
       "jigsaw": { "pool": "skyseed:overgrown_well/well", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
     { "weight": 5,
-      "jigsaw": { "pool": "skyseed:witch_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
-      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1 } ] } ] }
+      "jigsaw": { "pool": "skyseed:witch_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1, "height": 3 } ] } ] }
   ],
   "mobs": [
     { "entity": "minecraft:mooshroom", "chance": 0.60, "count": { "min": 1, "max": 2 } }

@@ -23,6 +23,7 @@ import dev.gemberkoekje.skyseed.worldgen.SkyseedWorldData;
 import dev.gemberkoekje.skyseed.worldgen.StartIsland;
 import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
+import dev.gemberkoekje.skyseed.worldgen.theme.AnimalPack;
 import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.ThemeOverride;
@@ -5099,7 +5100,8 @@ public final class SkyseedGameTests {
 
     /** The pieces rebuilt from BUILDINGLOOKPLAN.md; add each one here as it is done. */
     private static final java.util.List<String> REBUILT_BUILDINGS = java.util.List.of(
-            "animal/stable", "abandoned/cottage", "wizard_tower/tower");
+            "animal/stable", "abandoned/cottage", "wizard_tower/tower",
+            "witch_hut/hut", "wither_arena/arena");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5136,6 +5138,47 @@ public final class SkyseedGameTests {
             }
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** The Witch Hut stands on stilts, so every theme that grows one must lift its witch (and cat) to the hut's floor:
+     *  the {@code height} in the theme, the floor in the template and the free room above it have to agree. */
+    @GameTest(template = BIG_REGION)
+    public static void witchSpawnsOnTheHutFloor(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final StructureTemplate hut = level.getStructureManager().get(Ids.mod("witch_hut/hut")).orElseThrow();
+        final BlockPos corner = helper.absolutePos(new BlockPos(2, 2, 2));
+        hut.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        final var anchors = hut.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW);
+        helper.assertTrue(anchors.size() == 1, "the hut should have one anchor (got " + anchors.size() + ")");
+        final BlockPos ground = corner.offset(anchors.get(0).pos()); // sits level with the pad, under the middle of the hut
+
+        int spawns = 0;
+        for (final String name : java.util.List.of("witch_hut", "aquatic_large", "forest_large", "mushroom", "mushroom_large")) {
+            final IslandTheme theme = theme(level, name);
+            final var packs = new java.util.ArrayList<AnimalPack>();
+            if (theme.jigsaw().isPresent() && theme.jigsaw().get().pool().path().equals("witch_hut/hut")) {
+                packs.addAll(theme.animals());
+            }
+            theme.rareStructures().stream().filter(r -> r.jigsaw().pool().path().equals("witch_hut/hut")).forEach(r -> packs.addAll(r.mobs()));
+            helper.assertTrue(!packs.isEmpty(), name + " no longer grows a witch hut");
+            for (final AnimalPack pack : packs) {
+                for (final AnimalPack.Entry entry : pack.entries()) {
+                    final BlockPos floor = ground.above(entry.height());
+                    int free = 0;
+                    for (final BlockPos p : BlockPos.betweenClosed(floor.offset(-1, 0, -1), floor.offset(1, 0, 1))) {
+                        helper.assertTrue(level.getBlockState(p).isSolidRender(level, p), name + ": " + entry.entity() + " would spawn off the hut floor");
+                        if (level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                                && level.getBlockState(p.above(2)).getCollisionShape(level, p.above(2)).isEmpty()) {
+                            free++;
+                        }
+                    }
+                    helper.assertTrue(free >= 3, name + ": only " + free + " free cells on the hut floor for " + entry.entity());
+                    spawns++;
+                }
+            }
+        }
+        helper.assertTrue(spawns >= 5, "expected a witch in every theme (got " + spawns + ")");
         helper.succeed();
     }
 

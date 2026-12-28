@@ -9,6 +9,13 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
+## [Unreleased]
+
+### Changed
+- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut and
+  the outside of the Wither Arena are rebuilt, mob entries get an optional `height`, and the gametest
+  `witchSpawnsOnTheHutFloor` is new.
+
 ## [0.231.0] - 2026-12-28
 
 ### Fixed

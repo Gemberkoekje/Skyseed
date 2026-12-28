@@ -17,11 +17,14 @@ public record AnimalPack(int weight, List<Entry> entries) {
             Entry.CODEC.listOf().fieldOf("entries").forGetter(AnimalPack::entries)
     ).apply(i, AnimalPack::new));
 
-    public record Entry(Id entity, int adults, int babies) {
+    /** {@code height} lifts the spawn that many blocks above the pad, for a building whose floor is raised (the Witch
+     *  Hut on its stilts); 0, the default, is the pad itself. */
+    public record Entry(Id entity, int adults, int babies, int height) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Id.CODEC.fieldOf("entity").forGetter(Entry::entity),
                 Codec.INT.optionalFieldOf("adults", 1).forGetter(Entry::adults),
-                Codec.INT.optionalFieldOf("babies", 0).forGetter(Entry::babies)
+                Codec.INT.optionalFieldOf("babies", 0).forGetter(Entry::babies),
+                Codec.INT.optionalFieldOf("height", 0).forGetter(Entry::height)
         ).apply(i, Entry::new));
     }
 }

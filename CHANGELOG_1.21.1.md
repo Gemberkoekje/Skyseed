@@ -5,6 +5,24 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
+## [Unreleased]
+
+Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
+
+### Changed
+- **The Witch Hut stands on stilts.** It is a crooked swamp hut with a steep patched roof, a porch you climb to by ladder,
+  a mossy chimney and vines, where it used to be a small plank box on the ground. The witch and her cat spawn on the
+  raised floor. Its seed's smallest island is one block wider (radius 6–7, was 5–7).
+- **The Wither Arena looks like a fortress.** Corner towers with soul lanterns, buttresses, battlements, crying-obsidian
+  veins and a gate with skulls now dress the outside. The room you fight in, the shelter and the loot are unchanged. Its
+  island is a little larger to carry them (radius 11–12, was 9–11).
+
+### Added
+- **Gametest `rebuiltBuildingsHoldTogether` covers both buildings.**
+- **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
+  blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
+  five themes that grow it in step.
+
 ## [0.231.0] - 2026-12-28
 
 Code-review + documentation pass. Four worldgen/structure correctness fixes (surfaced by an adversarial review of the

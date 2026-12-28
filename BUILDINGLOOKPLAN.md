@@ -13,9 +13,9 @@ _To understand this, start by reading "The ten best quick wins" below, then
 
 | Batch | Buildings | State |
 |---|---|---|
-| 1 | Stable (2), abandoned cottage (3), wizard tower (4) | built, in the first pull request |
-| 2 | Witch hut (6), wither arena (7) | mocks approved, next |
-| 3 | Village shops (1) | mock approved |
+| 1 | Stable (2), abandoned cottage (3), wizard tower (4) | built, [pull request 72](https://github.com/Gemberkoekje/Skyseed/pull/72) |
+| 2 | Witch hut (6), wither arena (7) | built, in the second pull request |
+| 3 | Village shops (1) | mock approved, next |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -29,6 +29,14 @@ _To understand this, start by reading "The ten best quick wins" below, then
 - A rebuilt `.nbt` needs **two** 1.21.1 game-test runs: the first one writes the file, the second one can see it. A piece
   that is not there yet loads as an empty template, so the gametest reports a size of 0 as missing.
 - The abandoned cottage has no bed on purpose: a bed in a structure spawns a villager.
+
+**Decided while building batch 2**
+- The witch hut's floor is three blocks up, so its mobs need `"height": 3` in the theme. The `witchSpawnsOnTheHutFloor`
+  gametest compares all five themes with the template.
+- The arena's gate has plain skeleton skulls where the mock had wither ones. Two free wither skulls per seed would be most of
+  a Wither.
+- Everything new on the arena stands outside the 13×13 obsidian shell. The crying obsidian in the walls has the same blast
+  resistance as the obsidian it replaces.
 
 ## The verdict
 
@@ -291,7 +299,7 @@ no theme). They are plain, but improving them changes nothing in the game.
 
 These are not matters of taste. New ones first, wrong-way blocks at the top.
 
-**State on 2026-12-28:** defects 1 to 3 are fixed on the separate branch `claude/fix-remaining-block-facing`. The stable's
+**State on 2026-12-28:** defects 1 to 3 are fixed ([pull request 73](https://github.com/Gemberkoekje/Skyseed/pull/73)). The stable's
 chest (2) and the wizard tower's balcony (13) went with their rebuilds in batch 1. The rest is open, and gets fixed when
 its building is rebuilt.
 
