@@ -24,7 +24,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 9 | Hunter's blind (24), igloo (25), pasture and wool pens (26), impaled boat (27) | built, [pull request 83](https://github.com/Gemberkoekje/Skyseed/pull/83) |
 | 10 | Fishing camp (28), cursed obelisk (29), wizard hut (30), jungle temple (31) | built, [pull request 84](https://github.com/Gemberkoekje/Skyseed/pull/84) |
 | 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
-| 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, pull request pending |
+| 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -433,8 +433,8 @@ with batch 3, the End City's chests (6) with batch 5, and the canopy at the end 
 Batch 7 took the mineshaft's chest (5) and, out of 2, the overgrown well and the treasure vault. Batch 8 took the mine head's
 lantern (12). Batch 9 took the impaled boat's chest (2),
 and batch 10 those of the cursed obelisk and the fishing camp (2). Batch 11 took the library wing's chest (4), the citadel's
-chandeliers and loose pane (8), the mansion's lanterns and carpets (10), its front torches and the citadel's upper banners. Batch 12 took the
-chests of the bastion's bridge and treasure ruin (2) and the forge's railing.
+chandeliers and loose pane (8), the mansion's lanterns and carpets (10), its front torches and the citadel's upper banners.
+Batch 12 took the chests of the bastion's bridge and treasure ruin (2) and the forge's railing.
 The rest is open, and gets fixed when its building is rebuilt.
 
 **Blocks facing the wrong way**
