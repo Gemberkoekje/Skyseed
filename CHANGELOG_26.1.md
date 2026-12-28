@@ -13,8 +13,8 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ### Changed
 - **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Stable, the
-  Abandoned Cottage, the Wizard's Tower, the Witch Hut and the outside of the Wither Arena are rebuilt, mob entries get an
-  optional `height`, and the gametests `rebuiltBuildingsHoldTogether` and `witchSpawnsOnTheHutFloor` are new.
+  Abandoned Cottage, the Wizard's Tower, the Witch Hut, the outside of the Wither Arena and all village shops are rebuilt,
+  mob entries get an optional `height`, and the gametests `rebuiltBuildingsHoldTogether` and `witchSpawnsOnTheHutFloor` are new.
 
 ## [0.231.0] - 2026-07-08
 

@@ -2,6 +2,7 @@ package dev.gemberkoekje.skyseed.worldgen.structure;
 
 import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 
+import dev.gemberkoekje.skyseed.worldgen.structure.BwgVillageTemplates.Mat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
@@ -33,37 +34,48 @@ import java.util.Map;
  *
  * <p>The piece set is built from a {@link Palette} so each biome gets its own. The shapes are shared (near-copies)
  * for now, but generating a distinct set per biome — rather than recolouring one — is what lets the building
- * <em>details</em> (flat sandstone roofs, snow caps, …) diverge per biome later. {@link #PLAINS} reproduces the
- * original oak/cobblestone pieces exactly; {@link #DESERT} is the first variant (sand/sandstone).
+ * <em>details</em> (flat sandstone roofs, snow caps, …) diverge per biome later. {@link #PLAINS} is the
+ * original oak/cobblestone set; {@link #DESERT} is the first variant (sand/sandstone). The shops themselves are built by
+ * {@link VillageShop}, shared with the Biomes We've Gone villages.
  */
 public final class TradePostTemplates {
     private TradePostTemplates() {}
 
-    /** A FLOOR-standing grindstone (the weaponsmith's job site). The default grindstone state is WALL-attached, which
-     *  pops free when placed free-standing with no wall behind it. */
-    private static final BlockState FLOOR_GRINDSTONE = Blocks.GRINDSTONE.defaultBlockState()
-            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ATTACH_FACE,
-                    net.minecraft.world.level.block.state.properties.AttachFace.FLOOR);
-
-    /** The pool namespace prefix + the material set a trade-post piece set is built from. */
+    /** The pool namespace prefix + the material set a trade-post piece set is built from. {@code roof}/{@code ridge} are
+     *  the shops' roof stairs and slab, in another material than the walls so the roof stands out; {@code chimney} is
+     *  theirs too. */
     public record Palette(String pool, Block wall, Block post, Block stairs, Block slab, Block door,
-                          Block foundation, Block glass, Block fence, Block fieldBorder, Block accent) {}
+                          Block foundation, Block glass, Block fence, Block fieldBorder, Block accent,
+                          Block roof, Block ridge, Block chimney) {}
 
     // Materials mirror the vanilla village houses: a cobblestone foundation, plank walls with a contrasting
     // plaster/accent upper course (the plains white-terracotta look), STRIPPED-log corner posts, glass-PANE windows.
     public static final Palette PLAINS = new Palette("skyseed:trade_post", Blocks.OAK_PLANKS, Blocks.STRIPPED_OAK_LOG,
             Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_DOOR, Blocks.COBBLESTONE, Blocks.GLASS_PANE,
-            Blocks.OAK_FENCE, Blocks.DIRT, Blocks.WHITE_TERRACOTTA);
+            Blocks.OAK_FENCE, Blocks.DIRT, Blocks.WHITE_TERRACOTTA,
+            Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.BRICKS);
     public static final Palette DESERT = new Palette("skyseed:trade_post_desert", Blocks.SMOOTH_SANDSTONE,
             Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB, Blocks.OAK_DOOR,
-            Blocks.SANDSTONE, Blocks.GLASS_PANE, Blocks.OAK_FENCE, Blocks.SAND, Blocks.CUT_SANDSTONE);
+            Blocks.SANDSTONE, Blocks.GLASS_PANE, Blocks.OAK_FENCE, Blocks.SAND, Blocks.CUT_SANDSTONE,
+            Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB, Blocks.CUT_RED_SANDSTONE);
     public static final Palette SAVANNA = new Palette("skyseed:trade_post_savanna", Blocks.ACACIA_PLANKS,
             Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_DOOR,
-            Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.ACACIA_FENCE, Blocks.DIRT, Blocks.ACACIA_PLANKS);
+            Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.ACACIA_FENCE, Blocks.DIRT, Blocks.ACACIA_PLANKS,
+            Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.BRICKS);
     /** Spruce set shared by the taiga and snowy overrides (they currently diverge only by island surface). */
     public static final Palette SPRUCE = new Palette("skyseed:trade_post_spruce", Blocks.SPRUCE_PLANKS,
             Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_DOOR,
-            Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.SPRUCE_FENCE, Blocks.DIRT, Blocks.SPRUCE_PLANKS);
+            Blocks.COBBLESTONE, Blocks.GLASS_PANE, Blocks.SPRUCE_FENCE, Blocks.DIRT, Blocks.SPRUCE_PLANKS,
+            Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.COBBLESTONE);
+
+    /** The materials {@link VillageShop} builds this palette's shops from. */
+    private static VillageShop.Skin shopSkin(Palette p) {
+        // The desert's posts and accent are both cut sandstone; plain walls keep its timbers visible.
+        final Mat panel = Mat.v(p.accent() == p.post() ? p.wall() : p.accent());
+        return new VillageShop.Skin(Mat.v(p.wall()), Mat.v(p.foundation()), panel, panel, Mat.v(p.post()), Mat.v(p.wall()),
+                Mat.v(p.roof()), Mat.v(p.ridge()), Mat.v(p.door()), Mat.v(p.glass()), Mat.v(p.chimney()),
+                Mat.v(Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN));
+    }
 
     public static void generateInto(Path dir, Palette p) throws IOException {
         // Two street skeletons sharing the same lot/building pools, differing only in which streets pool their lanes
@@ -72,34 +84,8 @@ public final class TradePostTemplates {
         // having more of the bigger buildings. See street_straight/large below for the lot spacing rationale.
         writeStreetSkeleton(dir, p, p.pool() + "/streets", "");
         writeStreetSkeleton(dir, p, p.pool() + "/streets_dense", "_dense");
-        // Each profession gets a distinct building: roof shape + a profession feature, the blacksmith set well apart.
-        writeIfAbsent(dir.resolve("shop_farmer.nbt"),
-                shop(p, new ShopDesign(Blocks.COMPOSTER.defaultBlockState(), Roof.GABLE, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_librarian.nbt"),
-                shop(p, new ShopDesign(Blocks.LECTERN.defaultBlockState(), Roof.STEPPED, Feature.BOOKS)));
-        writeIfAbsent(dir.resolve("shop_fisherman.nbt"),
-                shop(p, new ShopDesign(Blocks.BARREL.defaultBlockState(), Roof.GABLE, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_fletcher.nbt"),
-                shop(p, new ShopDesign(Blocks.FLETCHING_TABLE.defaultBlockState(), Roof.FLAT, Feature.HAY)));
-        // More professions for variety — each a distinct job-site + roof + feature on the shared 7×7 shell.
-        writeIfAbsent(dir.resolve("shop_butcher.nbt"),
-                shop(p, new ShopDesign(Blocks.SMOKER.defaultBlockState(), Roof.GABLE, Feature.HAY)));
-        writeIfAbsent(dir.resolve("shop_shepherd.nbt"),
-                shop(p, new ShopDesign(Blocks.LOOM.defaultBlockState(), Roof.FLAT, Feature.WOOL)));
-        writeIfAbsent(dir.resolve("shop_mason.nbt"),
-                shop(p, new ShopDesign(Blocks.STONECUTTER.defaultBlockState(), Roof.STEPPED, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_cartographer.nbt"),
-                shop(p, new ShopDesign(Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), Roof.GABLE, Feature.BOOKS)));
-        // The four professions the roster was missing — with these + the forge (toolsmith), every vanilla villager
-        // profession is available in principle. leatherworker=cauldron, freed by the animal pen's water-basin trough.
-        writeIfAbsent(dir.resolve("shop_armorer.nbt"),
-                shop(p, new ShopDesign(Blocks.BLAST_FURNACE.defaultBlockState(), Roof.STEPPED, Feature.FORGE)));
-        writeIfAbsent(dir.resolve("shop_cleric.nbt"),
-                shop(p, new ShopDesign(Blocks.BREWING_STAND.defaultBlockState(), Roof.STEPPED, Feature.BOOKS)));
-        writeIfAbsent(dir.resolve("shop_weaponsmith.nbt"),
-                shop(p, new ShopDesign(FLOOR_GRINDSTONE, Roof.FLAT, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_leatherworker.nbt"),
-                shop(p, new ShopDesign(Blocks.CAULDRON.defaultBlockState(), Roof.GABLE, Feature.NONE)));
+        // One shop per villager profession but the toolsmith, who has the forge below.
+        VillageShop.generateInto(dir, shopSkin(p));
         // The blacksmith is named "forge" (not "shop_") so the shop cap leaves it alone — it's a feature building
         // that a large section hosts, not one of the capped 2–4 small shops.
         writeIfAbsent(dir.resolve("forge.nbt"), blacksmith(p));
@@ -250,118 +236,6 @@ public final class TradePostTemplates {
         conn(m, bes, new BlockPos(3, 0, 2), FrontAndTop.SOUTH_UP, "skyseed:lot", "skyseed:lot_door",
                 p.pool() + "/lots", "minecraft:air");
         return new Built(m, bes);
-    }
-
-    /** A profession building's look on the shared 7×7 shell: a roof shape + a feature, so each shop reads differently. */
-    private enum Roof { GABLE, FLAT, STEPPED }
-    private enum Feature { NONE, FORGE, BOOKS, HAY, WOOL }
-    private record ShopDesign(BlockState jobSite, Roof roof, Feature feature) {}
-
-    /**
-     * A 5×5 shop: a bed and the job-site inside, a door + lot connector on the −Z wall facing the street, and a
-     * per-profession {@code roof} (gable cottage / flat / stepped) and {@code feature} (a forge with a stone front +
-     * chimney, a library of bookshelves, a hay store) so a farmer, a librarian and a blacksmith read differently.
-     */
-    private static Built shop(Palette p, ShopDesign d) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState wall = p.wall().defaultBlockState();
-        final BlockState post = p.post().defaultBlockState();
-        final BlockState stone = p.foundation().defaultBlockState();
-        final BlockState glass = p.glass().defaultBlockState();
-        final BlockState accent = p.accent().defaultBlockState();
-        // 7×7 shell (was 5×5): vanilla's smallest village house is ~7×7, and the wider streets now space lots far
-        // enough apart for it. max = the far wall index, mid = the centred door/window column.
-        final int n = 7, max = 6, mid = 3;
-        for (int x = 0; x < n; x++) {
-            for (int z = 0; z < n; z++) {
-                m.put(new BlockPos(x, 0, z), wall);
-                final boolean perim = x == 0 || x == max || z == 0 || z == max;
-                final boolean corner = (x == 0 || x == max) && (z == 0 || z == max);
-                if (perim) {
-                    for (int h = 1; h <= 3; h++) {
-                        // the vanilla village-house timber frame: a cobblestone foundation course (h1), a plank lower
-                        // wall (h2), a plaster/accent upper course (h3), and stripped-log corner posts the full height
-                        m.put(new BlockPos(x, h, z), corner ? post : (h == 1 ? stone : h == 3 ? accent : wall));
-                    }
-                }
-                m.put(new BlockPos(x, 4, z), wall); // a flat ceiling; the roof switch builds on top of it
-            }
-        }
-        // Door + lot connector on the −Z wall (faces the street once the jigsaw rotates the piece into place).
-        // FACING=SOUTH sits the closed door flush with the −Z (street) face; FACING=NORTH recessed it inward (#72).
-        m.put(new BlockPos(mid, 1, 0), p.door().defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(mid, 2, 0), p.door().defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        conn(m, bes, new BlockPos(mid, 0, 0), FrontAndTop.NORTH_UP, "skyseed:lot_door", "skyseed:lot",
-                "minecraft:empty", id(p.wall()));
-        m.put(new BlockPos(0, 2, mid), glass);       // a window centred on each of the three non-door walls
-        m.put(new BlockPos(max, 2, mid), glass);
-        m.put(new BlockPos(mid, 2, max), glass);
-        m.put(new BlockPos(1, 1, max - 2), Blocks.RED_BED.defaultBlockState()  // bed in the back-left corner
-                .setValue(BedBlock.PART, BedPart.FOOT).setValue(BedBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(1, 1, max - 1), Blocks.RED_BED.defaultBlockState()
-                .setValue(BedBlock.PART, BedPart.HEAD).setValue(BedBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(max - 1, 1, max - 1), d.jobSite()); // the job site in the back-right corner
-        m.put(new BlockPos(1, 1, 1), Blocks.TORCH.defaultBlockState());
-        roof(m, p, d.roof(), wall, max);
-        feature(m, d.feature(), stone, max);
-        return new Built(m, bes);
-    }
-
-    /** Build the per-design roof on top of the y4 ceiling of a {@code max+1}-wide shell. */
-    private static void roof(Map<BlockPos, BlockState> m, Palette p, Roof roof, BlockState wall, int max) {
-        switch (roof) {
-            case GABLE -> StructureParts.gableRoof(m, 0, max, 0, max, 4, wall, p.stairs(), p.slab(), 0);
-            case FLAT -> {
-                final BlockState slab = p.slab().defaultBlockState();
-                for (int x = 0; x <= max; x++) {
-                    for (int z = 0; z <= max; z++) {
-                        if (x == 0 || x == max || z == 0 || z == max) {
-                            m.put(new BlockPos(x, 5, z), slab); // a low parapet ringing the flat roof
-                        }
-                    }
-                }
-            }
-            case STEPPED -> { // a stepped ziggurat: filled layers shrinking by one ring each level up to the cap
-                for (int lo = 1, hi = max - 1, y = 5; lo <= hi; lo++, hi--, y++) {
-                    for (int x = lo; x <= hi; x++) {
-                        for (int z = lo; z <= hi; z++) {
-                            m.put(new BlockPos(x, y, z), wall);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Add a per-profession feature inside a {@code max+1}-wide shell, set against the back-right wall. */
-    private static void feature(Map<BlockPos, BlockState> m, Feature feature, BlockState stone, int max) {
-        switch (feature) {
-            case FORGE -> { // a furnace forge with a stone chimney up through the roof
-                m.put(new BlockPos(1, 1, 1), Blocks.FURNACE.defaultBlockState()
-                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)); // its front faces the room, not the wall
-                for (int y = 4; y <= max; y++) {
-                    m.put(new BlockPos(1, y, 1), stone);
-                }
-            }
-            case BOOKS -> { // a small library against the side wall
-                m.put(new BlockPos(max - 1, 1, 2), Blocks.BOOKSHELF.defaultBlockState());
-                m.put(new BlockPos(max - 1, 2, 2), Blocks.BOOKSHELF.defaultBlockState());
-                m.put(new BlockPos(max - 1, 1, 3), Blocks.BOOKSHELF.defaultBlockState());
-            }
-            case HAY -> { // a hay store
-                m.put(new BlockPos(max - 1, 1, 1), Blocks.HAY_BLOCK.defaultBlockState());
-                m.put(new BlockPos(max - 1, 1, 2), Blocks.HAY_BLOCK.defaultBlockState());
-            }
-            case WOOL -> { // a shepherd's wool store
-                m.put(new BlockPos(max - 1, 1, 1), Blocks.WHITE_WOOL.defaultBlockState());
-                m.put(new BlockPos(max - 1, 2, 1), Blocks.WHITE_WOOL.defaultBlockState());
-                m.put(new BlockPos(max - 1, 1, 2), Blocks.LIGHT_GRAY_WOOL.defaultBlockState());
-            }
-            case NONE -> { }
-        }
     }
 
     /**

@@ -22,10 +22,15 @@ Building looks, the first batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
 - **The Wither Arena looks like a fortress.** Corner towers with soul lanterns, buttresses, battlements, crying-obsidian
   veins and a gate with skulls now dress the outside. The room you fight in, the shelter and the loot are unchanged. Its
   island is a little larger to carry them (radius 11–12, was 9–11).
+- **Village shops no longer look alike.** All twelve trades, in all ten village styles, get a timber-framed house with a
+  porch, a roof in another material than the walls and goods that fit the trade, inside and out. Three roof shapes
+  alternate along the street: a gable, a gable turned sideways and a hipped roof. They replace the flat lids and the
+  stepped pyramids of planks. Each shop still has the same footprint, bed and work block.
 
 ### Added
 - **Gametest `rebuiltBuildingsHoldTogether`, on both nodes.** It places every rebuilt piece in a world and requires each
-  block to be able to stay where it is, and each chest to have its front and the block above it clear.
+  block to be able to stay where it is, and each chest to have its front and the block above it clear. All 120 village
+  shops are in it too, with one bed and exactly one villager work block each.
 - **Optional `height` on a mob entry** (theme `animals` and a rare structure's `mobs`), default 0: spawns the mob that many
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.

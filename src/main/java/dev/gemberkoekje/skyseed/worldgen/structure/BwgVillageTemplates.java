@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -42,11 +41,6 @@ import java.util.Map;
 public final class BwgVillageTemplates {
     private BwgVillageTemplates() {}
 
-    /** A FLOOR-standing grindstone (the weaponsmith's job site). The default grindstone state is WALL-attached, which
-     *  pops free when placed free-standing with no wall behind it. */
-    private static final BlockState FLOOR_GRINDSTONE =
-            Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR);
-
     /** A material: a vanilla analog state for shape/property work + an optional BWG id overriding the palette Name. */
     public record Mat(BlockState analog, String id) {
         public static Mat v(Block b) { return new Mat(b.defaultBlockState(), null); }
@@ -62,9 +56,11 @@ public final class BwgVillageTemplates {
      * {@code foundation}/floor, a {@code bookshelf} for the librarian, a themed {@code lantern}, and a signature
      * {@code flora} block for gardens/plots. Each {@link Mat} is either a vanilla block ({@code Mat.v}) or a BWG block
      * via a vanilla analog ({@code Mat.bwg}); a style is any mix. All ids are verified against the BWG 2.6.0 jar.
+     * {@code roof}/{@code ridge} (stairs and slab) and {@code chimney} belong to the shops: a roof that stands out from the walls.
      */
     public record Style(String pool, Mat wall, Mat post, Mat stairs, Mat slab, Mat door, Mat foundation, Mat glass,
-                        Mat fence, Mat accent, Mat base, Mat bookshelf, Mat lantern, Mat flora) {}
+                        Mat fence, Mat accent, Mat base, Mat bookshelf, Mat lantern, Mat flora,
+                        Mat roof, Mat ridge, Mat chimney) {}
 
     /** Skyris — an elegant elevated masonry town: skyris (teal) wood over white-dacite brick on polished andesite,
      *  dark-prismarine trim and light-blue glass. */
@@ -74,7 +70,8 @@ public final class BwgVillageTemplates {
             Mat.bwg("skyris_door", Blocks.OAK_DOOR), Mat.v(Blocks.POLISHED_ANDESITE),
             Mat.v(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE), Mat.bwg("skyris_fence", Blocks.OAK_FENCE),
             Mat.v(Blocks.DARK_PRISMARINE), Mat.bwg("white_dacite_bricks", Blocks.STONE),
-            Mat.bwg("skyris_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.v(Blocks.LILY_OF_THE_VALLEY));
+            Mat.bwg("skyris_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.v(Blocks.LILY_OF_THE_VALLEY),
+            Mat.v(Blocks.DARK_PRISMARINE_STAIRS), Mat.v(Blocks.DARK_PRISMARINE_SLAB), Mat.bwg("white_dacite_bricks", Blocks.STONE));
 
     /** Forgotten — an overgrown ruin reclaimed by nature: vanilla mossy-stone-brick masonry with florus (yellow-bloom)
      *  wood accents, moss and terracotta. Mostly vanilla + a few BWG florus pieces. */
@@ -84,7 +81,8 @@ public final class BwgVillageTemplates {
             Mat.bwg("florus_door", Blocks.OAK_DOOR), Mat.v(Blocks.GRAVEL),
             Mat.v(Blocks.WHITE_STAINED_GLASS_PANE), Mat.bwg("florus_fence", Blocks.OAK_FENCE),
             Mat.v(Blocks.LIME_TERRACOTTA), Mat.v(Blocks.COBBLESTONE),
-            Mat.bwg("florus_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.v(Blocks.MOSS_CARPET));
+            Mat.bwg("florus_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.v(Blocks.MOSS_CARPET),
+            Mat.v(Blocks.DARK_OAK_STAIRS), Mat.v(Blocks.DARK_OAK_SLAB), Mat.v(Blocks.MOSSY_COBBLESTONE));
 
     /** Pumpkin Patch — an autumnal dark-oak & dacite village. Vanilla dark oak + BWG dacite masonry; pumpkins are the
      *  signature flora. */
@@ -94,7 +92,8 @@ public final class BwgVillageTemplates {
             Mat.v(Blocks.DARK_OAK_DOOR), Mat.bwg("dacite_cobblestone", Blocks.STONE),
             Mat.v(Blocks.GLASS_PANE), Mat.v(Blocks.DARK_OAK_FENCE),
             Mat.v(Blocks.ORANGE_TERRACOTTA), Mat.bwg("dacite_bricks", Blocks.STONE),
-            Mat.v(Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.v(Blocks.PUMPKIN));
+            Mat.v(Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.v(Blocks.PUMPKIN),
+            Mat.v(Blocks.BRICK_STAIRS), Mat.v(Blocks.BRICK_SLAB), Mat.bwg("dacite_bricks", Blocks.STONE));
 
     /** Red Rock — a southwestern adobe pueblo: red-rock brick masonry, baobab timber, and a cattail-thatch roof. */
     public static final Style RED_ROCK = new Style("skyseed:village_red_rock",
@@ -103,7 +102,9 @@ public final class BwgVillageTemplates {
             Mat.bwg("baobab_door", Blocks.OAK_DOOR), Mat.v(Blocks.RED_SANDSTONE),
             Mat.v(Blocks.GLASS_PANE), Mat.bwg("baobab_fence", Blocks.OAK_FENCE),
             Mat.bwg("chiseled_red_rock_bricks", Blocks.STONE), Mat.bwg("red_rock", Blocks.STONE),
-            Mat.bwg("baobab_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.bwg("blooming_aloe_vera", Blocks.DEAD_BUSH));
+            Mat.bwg("baobab_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.bwg("blooming_aloe_vera", Blocks.DEAD_BUSH),
+            Mat.bwg("cattail_thatch_stairs", Blocks.OAK_STAIRS), Mat.bwg("cattail_thatch_slab", Blocks.OAK_SLAB),
+            Mat.bwg("red_rock", Blocks.STONE));
 
     /** Salem — a colonial / gothic New-England town: witch-hazel timber over stone, gray glass. */
     public static final Style SALEM = new Style("skyseed:village_salem",
@@ -112,7 +113,8 @@ public final class BwgVillageTemplates {
             Mat.bwg("witch_hazel_door", Blocks.OAK_DOOR), Mat.v(Blocks.STONE),
             Mat.v(Blocks.GRAY_STAINED_GLASS_PANE), Mat.bwg("witch_hazel_fence", Blocks.OAK_FENCE),
             Mat.v(Blocks.OAK_PLANKS), Mat.v(Blocks.COBBLESTONE),
-            Mat.bwg("witch_hazel_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.bwg("white_anemone", Blocks.AZURE_BLUET));
+            Mat.bwg("witch_hazel_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.bwg("white_anemone", Blocks.AZURE_BLUET),
+            Mat.v(Blocks.DEEPSLATE_TILE_STAIRS), Mat.v(Blocks.DEEPSLATE_TILE_SLAB), Mat.v(Blocks.COBBLESTONE));
 
     /** Swamp — a stilted bayou village on willow & cypress with a cattail-thatch roof and mushroom accents. */
     public static final Style SWAMP = new Style("skyseed:village_swamp",
@@ -121,29 +123,23 @@ public final class BwgVillageTemplates {
             Mat.bwg("willow_door", Blocks.OAK_DOOR), Mat.v(Blocks.TUFF),
             Mat.v(Blocks.GLASS_PANE), Mat.bwg("willow_fence", Blocks.OAK_FENCE),
             Mat.bwg("cypress_planks", Blocks.OAK_PLANKS), Mat.v(Blocks.MUD),
-            Mat.bwg("willow_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.bwg("green_mushroom_block", Blocks.MOSS_BLOCK));
+            Mat.bwg("willow_bookshelf", Blocks.BOOKSHELF), Mat.v(Blocks.LANTERN), Mat.bwg("green_mushroom_block", Blocks.MOSS_BLOCK),
+            Mat.bwg("cattail_thatch_stairs", Blocks.OAK_STAIRS), Mat.bwg("cattail_thatch_slab", Blocks.OAK_SLAB),
+            Mat.v(Blocks.MUD_BRICKS));
+
+    /** The materials {@link VillageShop} builds this style's shops from. */
+    private static VillageShop.Skin shopSkin(Style s) {
+        return new VillageShop.Skin(s.foundation(), s.base(), s.wall(), s.accent(), s.post(), s.wall(), s.roof(), s.ridge(),
+                s.door(), s.glass(), s.chimney(), s.bookshelf(), s.lantern());
+    }
 
     public static void generateInto(Path dir, Style s) throws IOException {
         // The two street skeletons (normal + a "_dense" set weighting the big-building section), exactly as the
         // trade post: the village_center tier points at start_dense for more landmarks.
         writeStreetSkeleton(dir, s, s.pool() + "/streets", "");
         writeStreetSkeleton(dir, s, s.pool() + "/streets_dense", "_dense");
-        // Profession shops — a distinct job-site + roof + feature on the shared shell so each reads differently.
-        writeIfAbsent(dir.resolve("shop_farmer.nbt"), shop(s, new ShopDesign(Blocks.COMPOSTER.defaultBlockState(), Roof.GABLE, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_librarian.nbt"), shop(s, new ShopDesign(Blocks.LECTERN.defaultBlockState(), Roof.GABLE, Feature.BOOKS)));
-        writeIfAbsent(dir.resolve("shop_fisherman.nbt"), shop(s, new ShopDesign(Blocks.BARREL.defaultBlockState(), Roof.HIP, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_fletcher.nbt"), shop(s, new ShopDesign(Blocks.FLETCHING_TABLE.defaultBlockState(), Roof.FLAT, Feature.WOOL)));
-        writeIfAbsent(dir.resolve("shop_mason.nbt"), shop(s, new ShopDesign(Blocks.STONECUTTER.defaultBlockState(), Roof.STEPPED, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_cartographer.nbt"), shop(s, new ShopDesign(Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), Roof.GABLE, Feature.BOOKS)));
-        writeIfAbsent(dir.resolve("shop_shepherd.nbt"), shop(s, new ShopDesign(Blocks.LOOM.defaultBlockState(), Roof.FLAT, Feature.WOOL)));
-        writeIfAbsent(dir.resolve("shop_butcher.nbt"), shop(s, new ShopDesign(Blocks.SMOKER.defaultBlockState(), Roof.HIP, Feature.NONE)));
-        // The four professions the shop roster was missing — with these + the forge (toolsmith) every vanilla villager
-        // profession is available in principle (armorer=blast_furnace, cleric=brewing_stand, weaponsmith=grindstone,
-        // leatherworker=cauldron — the cauldron is free now that the animal pen's trough is a water basin).
-        writeIfAbsent(dir.resolve("shop_armorer.nbt"), shop(s, new ShopDesign(Blocks.BLAST_FURNACE.defaultBlockState(), Roof.STEPPED, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_cleric.nbt"), shop(s, new ShopDesign(Blocks.BREWING_STAND.defaultBlockState(), Roof.STEPPED, Feature.BOOKS)));
-        writeIfAbsent(dir.resolve("shop_weaponsmith.nbt"), shop(s, new ShopDesign(FLOOR_GRINDSTONE, Roof.FLAT, Feature.NONE)));
-        writeIfAbsent(dir.resolve("shop_leatherworker.nbt"), shop(s, new ShopDesign(Blocks.CAULDRON.defaultBlockState(), Roof.GABLE, Feature.NONE)));
+        // One shop per villager profession but the toolsmith, who has the forge below.
+        VillageShop.generateInto(dir, shopSkin(s));
         // Plain homes with distinct footprints/roofs (no job site) — the "small_house" variety BWG leans on.
         writeIfAbsent(dir.resolve("house_cottage.nbt"), cottage(s));
         writeIfAbsent(dir.resolve("house_tower.nbt"), tower(s));
@@ -250,124 +246,6 @@ public final class BwgVillageTemplates {
     // ------------------------------------------------------------------------------------------------------------
     // Buildings.
     // ------------------------------------------------------------------------------------------------------------
-
-    private enum Roof { GABLE, FLAT, STEPPED, HIP }
-    private enum Feature { NONE, BOOKS, WOOL }
-    private record ShopDesign(BlockState jobSite, Roof roof, Feature feature) {}
-
-    /** A 7×7 profession house: a white-dacite base course, skyris-plank walls with a dark-prismarine upper course and
-     *  log corner posts, a per-design roof + feature, glass windows, a bed and the job site facing the street. */
-    private static Built shop(Style s, ShopDesign d) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, String> mods = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int n = 7, max = 6, mid = 3;
-        for (int x = 0; x < n; x++) {
-            for (int z = 0; z < n; z++) {
-                set(m, mods, new BlockPos(x, 0, z), s.foundation());
-                final boolean perim = x == 0 || x == max || z == 0 || z == max;
-                final boolean corner = (x == 0 || x == max) && (z == 0 || z == max);
-                if (perim) {
-                    for (int h = 1; h <= 3; h++) {
-                        set(m, mods, new BlockPos(x, h, z), corner ? s.post() : (h == 1 ? s.base() : h == 3 ? s.accent() : s.wall()));
-                    }
-                }
-                set(m, mods, new BlockPos(x, 4, z), s.wall()); // flat ceiling; the roof builds on top
-            }
-        }
-        door(m, mods, s, mid, 0);
-        lotConn(m, bes, s, new BlockPos(mid, 0, 0), FrontAndTop.NORTH_UP, finalState(s.foundation()));
-        set(m, mods, new BlockPos(0, 2, mid), s.glass());
-        set(m, mods, new BlockPos(max, 2, mid), s.glass());
-        set(m, mods, new BlockPos(mid, 2, max), s.glass());
-        bed(m, new BlockPos(1, 1, max - 2), Direction.SOUTH);
-        m.put(new BlockPos(max - 1, 1, max - 1), d.jobSite());
-        m.put(new BlockPos(1, 1, 1), Blocks.TORCH.defaultBlockState());
-        roof(m, mods, s, d.roof(), max);
-        feature(m, mods, s, d.feature(), max);
-        return built(m, bes, mods);
-    }
-
-    /** Build the per-design roof on top of the y4 ceiling of a {@code max+1}-wide shell. */
-    private static void roof(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, Style s, Roof roof, int max) {
-        switch (roof) {
-            case GABLE -> bwgGableRoof(m, mods, 0, max, 0, max, 4, s.wall(), s.stairs(), s.slab(), 0);
-            case FLAT -> {
-                for (int x = 0; x <= max; x++) {
-                    for (int z = 0; z <= max; z++) {
-                        if (x == 0 || x == max || z == 0 || z == max) {
-                            putSlab(m, mods, new BlockPos(x, 5, z), s.slab(), false); // a low parapet
-                        }
-                    }
-                }
-            }
-            case STEPPED -> {
-                for (int lo = 1, hi = max - 1, y = 5; lo <= hi; lo++, hi--, y++) {
-                    for (int x = lo; x <= hi; x++) {
-                        for (int z = lo; z <= hi; z++) {
-                            set(m, mods, new BlockPos(x, y, z), s.accent());
-                        }
-                    }
-                }
-            }
-            case HIP -> hipRoof(m, mods, s, max);
-        }
-    }
-
-    /** A four-sided (hip) roof of inward-facing stairs, ringing up to a peak — corners are solid, the apex a slab. */
-    private static void hipRoof(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, Style s, int max) {
-        final int mid = max / 2;
-        for (int i = 0, y = 5; i <= mid; i++, y++) {
-            final int lo = i, hi = max - i;
-            if (lo > hi) {
-                break;
-            }
-            for (int x = lo; x <= hi; x++) {
-                for (int z = lo; z <= hi; z++) {
-                    if (!(x == lo || x == hi || z == lo || z == hi)) {
-                        continue; // only the ring
-                    }
-                    if (lo == hi) { // the apex column
-                        putSlab(m, mods, new BlockPos(x, y, z), s.slab(), false);
-                        continue;
-                    }
-                    Direction face = null; // inward-facing stair on each edge; corners stay solid
-                    if (x == lo && z != lo && z != hi) {
-                        face = Direction.EAST;
-                    } else if (x == hi && z != lo && z != hi) {
-                        face = Direction.WEST;
-                    } else if (z == lo && x != lo && x != hi) {
-                        face = Direction.SOUTH;
-                    } else if (z == hi && x != lo && x != hi) {
-                        face = Direction.NORTH;
-                    }
-                    if (face != null) {
-                        set(m, mods, new BlockPos(x, y, z),
-                                s.stairs().block().defaultBlockState().setValue(StairBlock.FACING, face), s.stairs().id());
-                    } else {
-                        set(m, mods, new BlockPos(x, y, z), s.wall()); // corner
-                    }
-                }
-            }
-        }
-    }
-
-    /** A per-profession interior feature against the back-right wall. */
-    private static void feature(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, Style s, Feature feature, int max) {
-        switch (feature) {
-            case BOOKS -> {
-                set(m, mods, new BlockPos(max - 1, 1, 2), s.bookshelf());
-                set(m, mods, new BlockPos(max - 1, 2, 2), s.bookshelf());
-                set(m, mods, new BlockPos(max - 1, 1, 3), s.bookshelf());
-            }
-            case WOOL -> {
-                m.put(new BlockPos(max - 1, 1, 1), Blocks.WHITE_WOOL.defaultBlockState());
-                m.put(new BlockPos(max - 1, 2, 1), Blocks.WHITE_WOOL.defaultBlockState());
-                m.put(new BlockPos(max - 1, 1, 2), Blocks.LIGHT_GRAY_WOOL.defaultBlockState());
-            }
-            case NONE -> { }
-        }
-    }
 
     /** A small 5×5 gabled cottage (no job site) — a plain home for street variety. */
     private static Built cottage(Style s) {
@@ -890,11 +768,11 @@ public final class BwgVillageTemplates {
     // ------------------------------------------------------------------------------------------------------------
 
     /** Place a material at {@code p}: the analog state into {@code m}, and (if it's a BWG block) its id into {@code mods}. */
-    private static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, Mat mat) {
+    static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, Mat mat) {
         set(m, mods, p, mat.analog(), mat.id());
     }
 
-    private static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, BlockState analog, String id) {
+    static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, BlockState analog, String id) {
         m.put(p, analog);
         if (id != null) {
             mods.put(p, id);
@@ -997,11 +875,11 @@ public final class BwgVillageTemplates {
      * hidden thresholds/floor under the door, so the analog is a fine, log-clean choice on both the with- and
      * without-BWG paths.
      */
-    private static String finalState(Mat mat) {
+    static String finalState(Mat mat) {
         return BuiltInRegistries.BLOCK.getKey(mat.block()).toString();
     }
 
-    private static Built built(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, Map<BlockPos, String> mods) {
+    static Built built(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, Map<BlockPos, String> mods) {
         // A jigsaw block must never carry a mod name: connectors/anchors are placed with m.put over a cell the floor
         // loop may have given a BWG id (e.g. a dacite/white-dacite foundation), and a stale id there would rename the
         // jigsaw block's palette entry to that BWG block — so without BWG the cell isn't a jigsaw and assembly fails

@@ -14,8 +14,9 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | Batch | Buildings | State |
 |---|---|---|
 | 1 | Stable (2), abandoned cottage (3), wizard tower (4) | built, [pull request 72](https://github.com/Gemberkoekje/Skyseed/pull/72) |
-| 2 | Witch hut (6), wither arena (7) | built, in the second pull request |
-| 3 | Village shops (1) | mock approved, next |
+| 2 | Witch hut (6), wither arena (7) | built, [pull request 74](https://github.com/Gemberkoekje/Skyseed/pull/74) |
+| 3 | Village shops (1), 12 trades in 10 skins | built, in the third pull request |
+| 4 | Poultry coop (5), bandit camp and prospectors' camp (8) | mocks sent, waiting for approval |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -37,6 +38,14 @@ _To understand this, start by reading "The ten best quick wins" below, then
   a Wither.
 - Everything new on the arena stands outside the 13×13 obsidian shell. The crying obsidian in the walls has the same blast
   resistance as the obsidian it replaces.
+
+**Decided while building batch 3**
+- [VillageShop.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/VillageShop.java) builds the shops for the
+  trade posts and the Biomes We've Gone villages. It replaces two near-copies of the same builder.
+- Goods are never another trade's work block. The mock had barrels, a composter and a smithing table as decoration, and a
+  villager would have taken the wrong job from them. The gametest counts one work block per shop.
+- Every skin names its own roof material: spruce on oak, red sandstone in the desert, dark oak on acacia and spruce, slate in
+  Salem, and so on. Red Rock and Swamp keep their thatch.
 
 ## The verdict
 
