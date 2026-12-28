@@ -2065,7 +2065,7 @@ public final class SkyseedGameTests {
     @GameTest(template = REGION)
     public static void snowCoverCapsHighestBlock(GameTestHelper helper) {
         // The snow post-pass lays a layer on the HIGHEST block of every column — so it lands on a building roof and a
-        // tree canopy, not just the open ground beneath them. Full blocks / stairs / slabs / leaves receive it; a fence
+        // tree canopy, not just the open ground beneath them. Full blocks / stairs / leaves receive it; a fence
         // (thin) does not, and an open-void column gets nothing.
         final ServerLevel level = helper.getLevel();
         final BlockPos base = helper.absolutePos(new BlockPos(0, 0, 0)); // region is 16x24x16 — keep everything inside

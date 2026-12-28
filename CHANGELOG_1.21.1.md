@@ -142,6 +142,32 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **Growing an island no longer cancels a `/forceload`.** An island keeps its chunks loaded while it grows and released all of
   them afterwards, also the ones an admin had force-loaded. It now releases only its own. Gametest
   `growingLeavesOtherForcedChunksAlone` covers this.
+- **Villages no longer overwrite what stands beside them.** A seed only looked for room for its island, not for the shops and
+  lanes around it, which reach up to 64 blocks from its centre. It now makes room for everything it will build, moves up to 80 blocks
+  aside for a village (was 48), and comes back with a message if there is no room. The passes that finish a village stay
+  within its own lots and lanes, so they no longer put villagers at your beds, dirt under your floors or snow on your roofs.
+  A second seed can't take the place of an island that is still growing either.
+- **An island grows around what it touches.** Up to eight blocks of its ground may overlap something, so that islands can sit
+  side by side, but it replaced those eight. They stay now. An island without room for a single tree no longer cuts a shaft of
+  24 blocks high through whatever hangs over it either.
+- **A portal's twin no longer grows through a build in the other dimension.** It goes higher or lower on the same column, where
+  the game still links the two. If the whole column is taken no twin grows, the thrower is told, and the game makes its own
+  portal there when you go through.
+- **Seeds respect land you may not build on:** spawn protection, the world border, and any claim mod that cancels NeoForge's
+  event for placing a block. The land of a portal's twin is only checked for spawn protection and the border. Players in
+  adventure mode and spectators can't throw seeds.
+- **Snow stays on stair roofs.** Each new layer of snow made the one beside it check whether it may lie there, and on most
+  stairs it may not. Low slabs, such as the deck of a bridge, get none any more: it hung half a block above them.
+- **Suspicious gravel in the Trial Chamber holds something.** Its loot table, `minecraft:archaeology/trial_chambers`, didn't
+  exist. It does now, so gravel on islands you already have works too: a pottery sherd, an emerald, a wind charge, copper,
+  honeycomb or a trial key.
+- **Turning raids or patrols back on lasts.** They are switched off when a world is made, and were again at every server start.
+- **Mushrooms no longer pop off new Forest, Aquatic and Witch Hut islands.** In daylight they only stay on podzol or mycelium, so
+  that is what they get under them.
+- **Every villager has a bed.** A villager on a new island now owns the bed it appears at, instead of having to find one.
+- **Tall mobs get a spot where they fit.** The boss of the Pyromancer Tower (Iron's Spells) is 2.1 blocks tall and appeared under
+  a ceiling of two, walked into the wall from there and broke its way out. A mob taller than two blocks now needs that extra
+  height, and goes up to six blocks aside for it.
 - **The chest in the Mineshaft's big room opens.** A log lay on top of it. It stands against the wall now.
 - **Biomes We've Gone villages get their shops.** The lots along their straight streets drew from an empty
   list, so a village never had a shop or a trader there. All six village styles have them now.
@@ -164,6 +190,12 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   mangrove. A crater now takes the plants that stood on it, and cane that lost its footing is left out of the island.
   Nothing else about an island changes, and the golden master is unchanged. Three new gametests cover the three cases; the
   meteor also made `bankSugarCaneStandsInWater` fail in about 1 run in 100.
+
+The world fixes above (villages up to tall mobs) come with eleven gametests in `gametest_common/WorldRules.java`, written once and
+run on both Minecraft versions. _To understand them, start by reading `worldgen/Footprint.java` (where an island builds),
+`worldgen/IslandClearance.java` (whether it may) and `entity/IslandSeedEntity.findClearSpot`._ Two things to know when changing
+a village: a filler may not be larger than the shops it replaces, because room is checked before that swap, and a finishing pass
+must stay within the `Footprint` it is given.
 
 ## [0.231.0] - 2026-12-28
 

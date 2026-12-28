@@ -10,11 +10,14 @@ import dev.gemberkoekje.skyseed.worldgen.theme.TreeEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -33,6 +36,13 @@ import java.util.Set;
  * underside hangs. Also places short rim waterfalls. Carved pond columns are already out of {@code surfaceList}.
  */
 final class DecorationPlanner {
+    /** The ground mushrooms grow on in any light: podzol, mycelium and nylium. */
+    //? if >=26.1.2 {
+    /*private static final TagKey<Block> MUSHROOM_SOIL = BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT;*/
+    //?} else {
+    private static final TagKey<Block> MUSHROOM_SOIL = BlockTags.MUSHROOM_GROW_BLOCK;
+    //?}
+
     private DecorationPlanner() {}
 
     static void planDecoration(ServerLevel level, Map<BlockPos, BlockState> blockMap, List<TreeSite> trees,
@@ -139,6 +149,10 @@ final class DecorationPlanner {
             scatter.add(above);
             scatter.add(above.above());
         } else {
+            if (block instanceof MushroomBlock && !blockMap.get(above.below()).is(MUSHROOM_SOIL)) {
+                // In daylight a mushroom only stays on ground like this; on grass it pops off once something beside it changes.
+                blockMap.put(above.below(), Blocks.PODZOL.defaultBlockState());
+            }
             blockMap.put(above, block.defaultBlockState());
             scatter.add(above);
         }
