@@ -123,6 +123,19 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   sails: one arm lies in the grass and a corner of the tower has fallen in. A ladder leads to the millstone and the chest
   upstairs. It has 8 sails and 3 sail frames where it had 6 wool. Same loot and zombie, and more level ground round it (pad 5,
   was 4).
+- **The Derelict Watermill is a mill house with a wheel that turns.** Stone walls, timber gables and a steep roof with a fallen
+  corner, and Create's large water wheel at the front. The race has one spring at the sluice, so the water runs under the
+  wheel and turns it, and the wheel drives the press inside. It used to be a slab of planks with a small wheel in still
+  water. The chest stands free now. Same loot and drowned.
+- **The Ancient City is a ruined square.** Broken walls on the corners, a house with a piece of its roof, an arch and lantern
+  posts stand round a stepped dais, with a tall broken frame behind the soul fire. Sculk creeps in from two sides and the rim has
+  crumbled. Same three chests and catalyst. Two shriekers can still wake the Warden.
+- **The Frozen Warren is lived in.** Bent ice fangs close over the way in like jaws. In the cave are snow banks, icicles, nests,
+  bones and prey wrapped in silk, and the chest stands between two tusks of ice. The ladder reaches the surface.
+- **The Return Portal has spires.** Four obsidian spires of different height, one of them fallen, stand on a platform with steps on
+  all four sides, and the portal's ring has crying-obsidian corners.
+- **The Dragon Monument is an eight-sided dais.** Three rings of steps, a purpur inlay, a flared pedestal and purple banners on
+  the four obelisks. The egg's seat is still empty.
 - **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
   free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
   out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
@@ -143,7 +156,9 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   of the Cobblestone Dungeon and the Mineshaft up to their chests, the cabin, the shed, the mine, the
   farmstead, the igloo, the impaled boat, the fishing camp, the wizard's hut, the jungle temple, the
   ruined portal, the citadel, the mansion, the trading post, the bastion, the forge, the
-  great hall, the village homes, the square, the garden, the fossil dig and the windmill. The second grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
+  great hall, the village homes, the square, the garden, the fossil dig, both mills, the ancient city, the frozen
+  warren, the return portal and the dragon monument. The second grows twelve End Cities and wants exactly one ship each.
+  `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
   beyond the hub.

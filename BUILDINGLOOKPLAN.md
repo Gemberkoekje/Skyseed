@@ -26,6 +26,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
 | 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
+| 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, [pull request 96](https://github.com/Gemberkoekje/Skyseed/pull/96) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
@@ -194,6 +195,27 @@ _To understand this, start by reading
 - The middle of a home's front step is a joint block, and those turn into a vanilla block. So the step is always the home's
   stone floor: planks of the mod turned into one yellow oak plank in front of the porch.
 - The swamp's lots have their brown mushroom in a pot, which the mock did not show: a loose one pops off in daylight.
+
+**Decided while building batch 14**
+
+_To understand this, start by reading `watermill` in
+[CreateRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/CreateRuinsTemplates.java) and `steps` in
+[StructureParts.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/StructureParts.java), then
+[AncientCityTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/AncientCityTemplates.java),
+[FrozenWarrenTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/FrozenWarrenTemplates.java),
+[ReturnPortalTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/ReturnPortalTemplates.java) and
+[DragonTrophyTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/DragonTrophyTemplates.java)._
+
+- The watermill's race has one spring, at the sluice, and the template holds the flowing water behind it level by level. A race
+  full of springs, as in the old mill and in the mock, stands still and turns nothing. The mock's lily pad is left out: it only
+  floats on a spring.
+- Create fills the eight cells round the hub of a large water wheel itself, one tick after it is placed, and breaks the wheel
+  when something stands there. So the template leaves them empty, and `watermillWaterRuns` counts them with `-PwithCreate`.
+- `StructureParts.steps` turns the edge of a round platform into stairs with the right corner shapes.
+- Rim cells of the ancient city that have crumbled away are left out of the template, so the island's own ground shows there.
+- Snow layers pop off ice and packed ice, but not off blue ice or snow. `FrozenWarrenTemplates.bedSnow` puts snow under them.
+- A glass pane grows an arm toward anything solid beside it. The icicles only hang where all four sides are free.
+- Everything keeps its pad, so no island got larger.
 
 ## The verdict
 

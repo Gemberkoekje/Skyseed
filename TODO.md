@@ -7,7 +7,7 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 ## For Arie
 
-1. **Walk through the new buildings in the game** before 0.232.0. Batches 2 to 13 of
+1. **Walk through the new buildings in the game** before 0.232.0. Batches 2 to 14 of
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) have only been seen in pictures and tests. The stable, the abandoned cottage and
    the wizard tower (batch 1) are already in 0.231.0.
 2. **Join a 26.1.2 world with 0.231.0.** The login kick is fixed according to the tests. Skip this if you've already joined one.
@@ -15,8 +15,8 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 ## Before 0.232.0
 
-4. **Buildings:** decide how far to take it; the biggest improvements are done. Next in line are the watermill, the ancient
-   city plaza, the frozen warren and the return portal.
+4. **Buildings:** decide how far to take it; the biggest improvements are done. Next in line are the AE2 lab, the trail
+   ruins, the ocean monuments and the Immersive Engineering factory.
 
 ## Releases
 
@@ -57,8 +57,8 @@ Since 0.231.0, on 28 December 2026:
 - The Mansion library's chest opens, and its carpets no longer pop off ([#87](https://github.com/Gemberkoekje/Skyseed/pull/87)).
 - What the island check showed in the rebuilt buildings is repaired: Biomes We've Gone villages have their shops, trees stay out of
   buildings, and you can walk up to the Citadel ([#92](https://github.com/Gemberkoekje/Skyseed/pull/92)).
-- Buildings: batches 2 to 12 ([#74](https://github.com/Gemberkoekje/Skyseed/pull/74) to [#87](https://github.com/Gemberkoekje/Skyseed/pull/87), and
-  [#94](https://github.com/Gemberkoekje/Skyseed/pull/94)).
+- Buildings: batches 2 to 14 ([#74](https://github.com/Gemberkoekje/Skyseed/pull/74) to [#87](https://github.com/Gemberkoekje/Skyseed/pull/87),
+  and [#94](https://github.com/Gemberkoekje/Skyseed/pull/94) to [#96](https://github.com/Gemberkoekje/Skyseed/pull/96)).
 - Sugar cane no longer grows where it would pop off ([#78](https://github.com/Gemberkoekje/Skyseed/pull/78)).
 - Both modpacks are uploaded to CurseForge with Skyseed 0.231.0, and are now released from the repo ([#85](https://github.com/Gemberkoekje/Skyseed/pull/85), [#89](https://github.com/Gemberkoekje/Skyseed/pull/89)).
 - Impossible quests in Grow Your Own World are fixed ([#71](https://github.com/Gemberkoekje/Skyseed/pull/71)).

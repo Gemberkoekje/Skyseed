@@ -276,6 +276,7 @@ public final class SkyseedTests {
         // VARIETYSTRUCTUREPLAN Band 2 — Create-gated rare ruins (assert the vanilla shell; create: ids are AIR here):
         reg(event, "windmill_assembles", BIG_REGION, SkyseedTests::windmillAssembles);
         reg(event, "watermill_assembles", BIG_REGION, SkyseedTests::watermillAssembles);
+        reg(event, "watermill_water_runs", BIG_REGION, 200, SkyseedTests::watermillWaterRuns);
         reg(event, "train_shed_assembles", BIG_REGION, SkyseedTests::trainShedAssembles);
         reg(event, "drill_rig_assembles", BIG_REGION, SkyseedTests::drillRigAssembles);
         reg(event, "create_rare_gate_is_inert_without_mod", REGION, SkyseedTests::createRareGateIsInertWithoutMod);
@@ -4125,30 +4126,54 @@ public final class SkyseedTests {
     }
 
     static void watermillAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Create Derelict Watermill. Without Create the water_wheel/press/shaft/casing
-        // are AIR; assert the vanilla shell — the cobble channel walls, the ruined spruce mill housing + its slab roof,
-        // the scrap chest.
+        // VARIETYSTRUCTUREPLAN Band 2 — the Create Derelict Watermill. Without Create the wheel, shaft, press and casing
+        // are AIR; assert the vanilla shell: the stone walls, the plank gables, the steep roof, the scrap chest.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("watermill/mill"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        boolean cobble = false, plank = false, slab = false, chest = false;
+        boolean cobble = false, plank = false, chest = false;
+        int roof = 0;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 for (int y = 1; y <= 12; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.COBBLESTONE) || s.is(Blocks.MOSSY_COBBLESTONE)) cobble = true;
                     else if (s.is(Blocks.SPRUCE_PLANKS)) plank = true;
-                    else if (s.is(Blocks.SPRUCE_SLAB)) slab = true;
+                    else if (s.is(Blocks.DARK_OAK_STAIRS)) roof++;
                     else if (s.is(Blocks.CHEST)) chest = true;
                 }
             }
         }
-        helper.assertTrue(cobble, "watermill must have its cobblestone water channel");
-        helper.assertTrue(plank, "watermill must have its spruce mill housing");
-        helper.assertTrue(slab, "watermill must have its (broken) slab roof");
+        helper.assertTrue(cobble, "watermill must have its field-stone walls");
+        helper.assertTrue(plank, "watermill must have its plank gables");
+        helper.assertTrue(roof >= 40, "watermill must have its steep roof, holes and all (got " + roof + " stairs)");
         helper.assertTrue(chest, "watermill must place its scrap chest");
         helper.succeed();
+    }
+
+    /** The race under the mill's wheel has one spring, at the sluice, and must run from there to the far end, in its channel,
+     *  also after the water has had time to settle. With Create, which is not on this version, that turns the wheel. */
+    static void watermillWaterRuns(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(8, 4, 8));
+        final var size = placeOnPad(helper, "watermill/mill", corner, 0).getSize();
+        for (int x = 1; x <= 7; x++) { // the first tick a neighbour gives it, as when a player breaks something there
+            final BlockPos p = corner.offset(x, 0, 1);
+            level.scheduleTick(p, level.getFluidState(p).getType(), 1);
+        }
+        helper.startSequence().thenIdle(80).thenWaitUntil(() -> {
+            int wet = 0;
+            for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size))) {
+                wet += level.getFluidState(p).isEmpty() ? 0 : 1;
+            }
+            helper.assertTrue(wet == 7, "the water must stay in its channel of 7 cells (got " + wet + ")");
+            for (int x = 1; x <= 7; x++) {
+                final var water = level.getFluidState(corner.offset(x, 0, 1));
+                helper.assertTrue(water.isSource() == (x == 1) && water.getAmount() == 9 - x,
+                        "the water must run from the sluice to the far end (cell " + x + " is " + water + ")");
+            }
+        }).thenSucceed();
     }
 
     static void trainShedAssembles(GameTestHelper helper) {
@@ -4661,6 +4686,22 @@ public final class SkyseedTests {
             }
         }
         helper.assertTrue(portal == 9, "the return shrine should hold a 3x3 End exit portal (got " + portal + ")");
+        // Rods stand round the pool and on the three spires that are still up, each of another height. Nothing hangs over it.
+        final var rods = new java.util.TreeSet<Integer>();
+        for (int x = 0; x < 48; x++) {
+            for (int z = 0; z < 48; z++) {
+                boolean under = false;
+                for (int y = 1; y <= 16; y++) {
+                    final var st = helper.getBlockState(new BlockPos(x, y, z));
+                    helper.assertTrue(!under || st.isAir(), "nothing may hang over the pool (" + st.getBlock() + ")");
+                    under |= st.is(Blocks.END_PORTAL);
+                    if (st.is(Blocks.END_ROD)) {
+                        rods.add(y);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(rods.size() == 4, "the shrine should have three spires of different height (got end rods at " + rods + ")");
         helper.succeed();
     }
 
@@ -4869,8 +4910,8 @@ public final class SkyseedTests {
     /** Furnaces, chests and chiseled bookshelves must show their front, not press it into a full block. The default state
      *  faces north, which in a corner is often straight into the masonry (every village forge shipped that way). */
     static void blockFrontsFaceOpenSpace(GameTestHelper helper) {
-        // Wool in the desert temple is a stand-in for its pressure plate; the watermill's chest is walled in on all sides.
-        final var exempt = java.util.Set.of("desert_temple/chamber", "watermill/mill");
+        // Wool in the desert temple is a stand-in for its pressure plate.
+        final var exempt = java.util.Set.of("desert_temple/chamber");
         final var expected = java.util.Map.of(Blocks.FURNACE, 15, Blocks.CHEST, 60, Blocks.CHISELED_BOOKSHELF, 30);
         final var found = new java.util.HashMap<net.minecraft.world.level.block.Block, Integer>();
         final var blocked = new java.util.TreeSet<String>();
@@ -4975,7 +5016,8 @@ public final class SkyseedTests {
             "woodland_mansion/wing_library", "woodland_mansion/wing_prison", "woodland_mansion/wing_storeroom",
             "piglin_trading_post/trading_post",
             "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard",
-            "fossil_dig/dig", "windmill/mill");
+            "fossil_dig/dig", "windmill/mill",
+            "watermill/mill", "ancient_city/plaza", "frozen_warren/warren", "return_portal/shrine", "dragon_trophy/monument");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5005,7 +5047,7 @@ public final class SkyseedTests {
                 continue;
             }
             final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
-            final int ground = name.equals("fossil_dig/dig") ? 2 : 0; // a pit: its template starts below the surface
+            final int ground = name.equals("fossil_dig/dig") ? 2 : name.equals("frozen_warren/warren") ? 10 : 0; // starts below the surface
             for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, ground, size.getZ() - 1))) {
                 level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); // the island's pad
             }
@@ -5471,7 +5513,8 @@ public final class SkyseedTests {
      *  both gates of the citadel, up the mansion's stairs to its chests and into its wings, to the chests of the trading post
      *  and of every bastion, over the bridge, up to the housing's upper floor, through the courtyard, and past the hearth of
      *  the village forge and through the great hall, into the village homes, across the square and up to the garden's bench,
-     *  down into the fossil's pit and to the chest on its edge, and into the windmill. */
+     *  down into the fossil's pit and to the chest on its edge, into both mills, to the three chests of the ancient city, through
+     *  the jaws of the frozen warren and across its cave, and up to the End portal and the dragon's pedestal. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5523,6 +5566,15 @@ public final class SkyseedTests {
                 new Way("fossil_dig/dig", 2, 0, 3, 10, 6, 1, 6),
                 new Way("fossil_dig/dig", 2, 0, 3, 10, 8, 3, 1),
                 new Way("windmill/mill", 0, 4, 1, -1, 3, 1, 4),
+                new Way("watermill/mill", 0, -1, 1, 5, 2, 1, 4),
+                new Way("ancient_city/plaza", 0, 7, 1, -1, 7, 2, 8),
+                new Way("ancient_city/plaza", 0, 7, 1, -1, 2, 1, 11),
+                new Way("ancient_city/plaza", 0, 7, 1, -1, 12, 1, 3),
+                new Way("frozen_warren/warren", 10, 6, 11, 13, 6, 11, 8),
+                new Way("frozen_warren/warren", 10, 6, 1, 7, 8, 1, 6),
+                new Way("return_portal/shrine", 0, 5, 1, -1, 5, 2, 1),
+                new Way("return_portal/shrine", 0, 10, 1, 4, 8, 2, 4),
+                new Way("dragon_trophy/monument", 0, 5, 1, -1, 5, 4, 3),
                 new Way("citadel/keep", 5, 10, 6, -1, 9, 6, 10),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 2, 6, 3),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 8, 6, 3),
@@ -5553,7 +5605,8 @@ public final class SkyseedTests {
             }
             final var there = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.toX(), way.toY(), way.toZ()));
             final var from = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.x(), way.y(), way.z()));
-            helper.assertTrue(walk(level, corner, size, from, 1.8, 1.25).contains(there), "no way in: " + way);
+            helper.assertTrue(walk(level, corner, size, from, 1.8, 1.25).stream().anyMatch(at -> at.x == there.x && at.z == there.z
+                    && Math.abs(at.y - there.y) < 0.3), "no way in: " + way); // a carpet or a little snow lifts your feet
             for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size.getX(), size.getY(), size.getZ()))) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
@@ -5760,7 +5813,7 @@ public final class SkyseedTests {
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("ancient_city/plaza"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
         int deepslate = 0, chests = 0;
-        boolean canSummon = false, soulFire = false, catalyst = false;
+        boolean canSummon = false, soulFire = false, catalyst = false, soil = false;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 for (int y = 0; y < 24; y++) {
@@ -5775,6 +5828,7 @@ public final class SkyseedTests {
                         canSummon = true;
                     } else if (st.is(Blocks.SOUL_FIRE)) {
                         soulFire = true;
+                        soil = helper.getBlockState(new BlockPos(x, y - 1, z)).is(Blocks.SOUL_SOIL);
                     } else if (st.is(Blocks.SCULK_CATALYST)) {
                         catalyst = true;
                     }
@@ -5786,6 +5840,7 @@ public final class SkyseedTests {
         helper.assertTrue(canSummon, "the ancient city should have a can-summon sculk shrieker (the Warden danger)");
         helper.assertTrue(soulFire, "the ancient city should keep its blue soul fire");
         helper.assertTrue(catalyst, "the ancient city should have a sculk catalyst");
+        helper.assertTrue(soil, "the soul fire should burn on soul soil, or it goes out at the first update");
         helper.succeed();
     }
 

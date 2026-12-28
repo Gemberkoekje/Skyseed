@@ -33,8 +33,9 @@ import java.util.Map;
  *
  * <p><b>Verified Create ids (create 6.0.10).</b> Propertyless full cubes ({@code andesite_casing}, {@code brass_casing},
  * {@code copper_casing}, {@code millstone}) map to a {@code STONE} analog; the six-way {@code facing} of
- * {@code water_wheel} / {@code mechanical_drill} to {@code END_ROD}; the horizontal {@code facing} of
- * {@code mechanical_press} to {@code CARVED_PUMPKIN}; the {@code axis} of {@code shaft} / {@code cogwheel} to a log; the
+ * {@code mechanical_drill} to {@code END_ROD}; the horizontal {@code facing} of
+ * {@code mechanical_press} to {@code CARVED_PUMPKIN}; the {@code axis} of {@code shaft} / {@code cogwheel} /
+ * {@code large_water_wheel} to a log; the
  * six-way {@code facing} of {@code white_sail} / {@code sail_frame} to {@code END_ROD}. A subset of properties is fine — the drill omits {@code waterlogged}, which defaults to false on load.
  */
 public final class CreateRuinsTemplates {
@@ -194,75 +195,139 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Derelict Watermill</b> (B14) — a mill on a dead stream, <em>not a box</em>: a great {@code water_wheel}
-     * stands over a self-contained walled water channel (it brings its own water — set {@code suppress_pond}), an axle
-     * {@code shaft} runs into a ruined spruce mill housing where a {@code mechanical_press} "doohicky" hangs on the end
-     * over an {@code andesite_casing} block. The housing's front and part of its roof have fallen in; moss, cobwebs and a
-     * scrap chest sit within. Fits Aquatic; the theme's {@code mobs} pack (a drowned) washes about the channel.
+     * The <b>Derelict Watermill</b> (B14) — a mill house that has lost a corner while its wheel turns on, <em>not a box</em>:
+     * three courses of stone, timber gables and a steep roof that reaches over the great wheel at the front. The wheel dips
+     * into a race with one spring of water at the sluice, so the water runs under it and Create turns it; the mill brings its
+     * own water (set {@code suppress_pond}). Its axle goes through the wall to a {@code mechanical_press} on an
+     * {@code andesite_casing}. One corner and the roof over it have fallen in, and vines and moss take the shady side. In the
+     * room are sacks, a bench and the chest of scrap. Fits Aquatic; the theme's {@code mobs} pack (a drowned) starts in the
+     * room, out of the sun. Laid out round its anchor at (0, 0), its front to −Z.
      */
     private static Built watermill() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState plank = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        final int xMax = 6, zMax = 4;
+        waterMillWalls(m);
+        waterMillRoof(m);
+        waterMillRace(m, mods);
+        waterMillCollapse(m);
 
-        // A cobblestone apron (7×5).
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), (x + z) % 4 == 0
-                        ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
-            }
-        }
-        // A self-contained walled water channel running along X at z=2 (west end, x 1..3): a cobble tub holding water.
-        for (int x = 1; x <= 3; x++) {
-            m.put(new BlockPos(x, 1, 2), Blocks.WATER.defaultBlockState());
-            m.put(new BlockPos(x, 1, 1), Blocks.COBBLESTONE.defaultBlockState()); // north curb
-            m.put(new BlockPos(x, 1, 3), Blocks.COBBLESTONE.defaultBlockState()); // south curb
-        }
-        m.put(new BlockPos(0, 1, 2), Blocks.MOSSY_COBBLESTONE.defaultBlockState()); // west end wall of the tub
-        m.put(new BlockPos(0, 1, 1), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(0, 1, 3), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(4, 1, 2), Blocks.COBBLESTONE.defaultBlockState()); // east end wall — seals the tub so the water can't flow out under the wheel
-        m.put(new BlockPos(1, 2, 1), Blocks.COBWEB.defaultBlockState());
+        // The room: sacks in the corner, a bench, webs, and the chest of scrap behind the front wall.
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.X), 2, 1, -1);
+        put(m, along(Blocks.HAY_BLOCK, Direction.Axis.Z), 2, 1, 0, 2, 2, -1);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM), -2, 1, 2);
+        put(m, topSlab(Blocks.SPRUCE_SLAB), -1, 1, 2);
+        put(m, Blocks.COBWEB.defaultBlockState(), 2, 3, -1, -2, 3, 2, -1, 5, 2, 1, 3, -1);
+        final BlockPos chest = new BlockPos(-2, 1, -1);
+        m.put(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        bes.put(chest, StructureParts.lootChest(SCRAP));
 
-        // The water wheel standing over the channel (facing along Z), an axle shaft running east into the mill housing.
-        set(m, mods, new BlockPos(3, 2, 2), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.SOUTH), CREATE + "water_wheel");
-        set(m, mods, new BlockPos(4, 2, 2), shaft(Direction.Axis.X), CREATE + "shaft");
+        linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:cobblestone");
+        return shifted(built(m, bes, mods), 4, 4);
+    }
 
-        // The ruined spruce mill housing at the east end (x 5..6, z 1..3): spruce-plank walls with a caved-in front and
-        // a broken roof, an andesite-casing machine bed with a mechanical-press husk hung above it on the end.
-        for (int x = 5; x <= 6; x++) {
-            for (int z = 1; z <= 3; z++) {
-                final boolean perim = x == 6 || z == 1 || z == 3;
-                if (perim && !(x == 5 && z == 2)) { // leave the west face (x=5, z=2) open to the axle
-                    for (int y = 1; y <= 3; y++) {
-                        m.put(new BlockPos(x, y, z), plank);
-                    }
+    /** The mill house: stone walls round a room of five by four, with brick corners, a doorway to the west and timber gables. */
+    private static void waterMillWalls(Map<BlockPos, BlockState> m) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -2; z <= 3; z++) {
+                final boolean end = Math.abs(x) == 3;
+                final boolean side = z == -2 || z == 3;
+                if (!end && !side) {
+                    m.put(new BlockPos(x, 0, z), (scatter(x, 0, z, 4) == 0 ? Blocks.COBBLESTONE : Blocks.SPRUCE_PLANKS).defaultBlockState());
+                    continue;
+                }
+                m.put(new BlockPos(x, 0, z), rubble(x, 0, z));
+                for (int y = 1; y <= 3; y++) {
+                    m.put(new BlockPos(x, y, z), !end || !side ? rubble(x, y, z)
+                            : (scatter(x, y, z, 3) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
                 }
             }
         }
-        m.remove(new BlockPos(6, 3, 1)); // broken-in roofline corners (ruin)
-        m.remove(new BlockPos(5, 3, 3));
-        for (int x = 5; x <= 6; x++) {
-            for (int z = 1; z <= 3; z++) {
-                m.put(new BlockPos(x, 4, z), Blocks.SPRUCE_SLAB.defaultBlockState()); // a low flat roof
-            }
+        final BlockState window = Blocks.SPRUCE_FENCE.defaultBlockState();
+        final BlockState post = along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y);
+        clear(m, -3, 1, 1, -3, 2, 1);
+        put(m, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), -3, 3, 1);
+        put(m, Blocks.STONE_BRICKS.defaultBlockState(), -3, 0, 1);
+        put(m, window, 3, 2, 0, 0, 2, 3, -2, 2, -2, 2, 2, -2);
+        for (final int z : new int[]{-2, 3}) {
+            fill(m, -2, 2, 4, 4, z, z, z == -2 ? along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+            put(m, post, -1, 5, z, 1, 5, z, 0, 6, z);
+            put(m, window, 0, 5, z);
         }
-        m.remove(new BlockPos(6, 4, 2)); // ... with a hole caved through it
-        set(m, mods, new BlockPos(6, 1, 2), cube(), CREATE + "andesite_casing"); // the machine bed
-        set(m, mods, new BlockPos(6, 2, 2), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), CREATE + "mechanical_press"); // the press doohicky
-        // The scrap chest on the open west-face threshold (air above at (5,2,2), so it opens) — the plank wall cell
-        // (5,1,3) would have jammed it with the wall above.
-        m.put(new BlockPos(5, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(5, 1, 2), StructureParts.lootChest(SCRAP));
-        m.put(new BlockPos(6, 2, 1), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(0, 1, 0), Blocks.DEAD_BUSH.defaultBlockState());
+    }
 
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:cobblestone");
-        return built(m, bes, mods);
+    /** The roof, one block over the walls on every side, on two tie beams; a lantern hangs from the first. */
+    private static void waterMillRoof(Map<BlockPos, BlockState> m) {
+        for (int z = -3; z <= 4; z++) {
+            for (int i = 0; i < 4; i++) {
+                m.put(new BlockPos(i - 4, 3 + i, z), stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM));
+                m.put(new BlockPos(4 - i, 3 + i, z), stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM));
+            }
+            m.put(new BlockPos(0, 7, z), Blocks.DARK_OAK_SLAB.defaultBlockState());
+        }
+        fill(m, -2, 2, 4, 4, 0, 0, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
+        fill(m, -2, 2, 4, 4, 2, 2, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
+        put(m, hangingLantern(), 0, 3, 0);
+    }
+
+    /**
+     * The race, the sluice and the wheel. The water springs at the sluice and runs to the far end, one level lower in every
+     * cell, as it would in the world. Create fills the eight cells round the hub of its large wheel itself, and takes the
+     * wheel down again when something stands in one of them, so they must stay empty.
+     */
+    private static void waterMillRace(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -3; x <= 3; x++) {
+            m.put(new BlockPos(x, 0, -3), Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL, x + 3));
+            m.put(new BlockPos(x, 0, -4), rubble(x, 0, -4));
+        }
+        put(m, Blocks.STONE_BRICKS.defaultBlockState(), -4, 0, -3, 4, 0, -3);
+        put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), -4, 1, -3, 4, 1, -3);
+        put(m, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState(), -2, 1, -4, 3, 1, -4);
+        put(m, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState(), 2, 1, -4);
+
+        set(m, mods, new BlockPos(0, 2, -3), shaft(Direction.Axis.Z), CREATE + "large_water_wheel");
+        set(m, mods, new BlockPos(0, 2, -2), shaft(Direction.Axis.Z), CREATE + "shaft");
+        set(m, mods, new BlockPos(0, 2, -1), Blocks.CARVED_PUMPKIN.defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), CREATE + "mechanical_press");
+        set(m, mods, new BlockPos(0, 1, -1), cube(), CREATE + "andesite_casing");
+
+        put(m, Blocks.SPRUCE_FENCE.defaultBlockState(), -3, 1, -4, -3, 2, -4);
+        put(m, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), -3, 3, -4, -3, 3, -3);
+        put(m, chain(), -3, 2, -3);
+        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.WEST), -3, 1, -3);
+    }
+
+    /** What fell in: the back corner on the east side with the roof over it and a patch of the west slope; and the green. */
+    private static void waterMillCollapse(Map<BlockPos, BlockState> m) {
+        clear(m, 3, 3, 3, 2, 4, 3, 1, 4, 3, 1, 5, 3, 4, 3, 4, 4, 3, 3, 4, 3, 2, 4, 3, 1, 3, 4, 4, 3, 4, 3, 3, 4, 2, 3, 4, 1,
+                2, 5, 4, 2, 5, 3, 2, 5, 2, 1, 6, 4, 1, 6, 3, 2, 4, 2, 0, 7, 4, -2, 5, 2, -1, 6, 2, -2, 5, 1, -3, 4, 2);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 2, 3, 3);
+        put(m, stair(Blocks.COBBLESTONE_STAIRS, Direction.WEST, Half.BOTTOM), 4, 1, 2);
+        put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM), 2, 1, 2);
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.TOP), 1, 4, 2);
+        put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), 3, 2, 3);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), 3, 3, 2, 4, 1, 1, 1, 1, 2);
+        put(m, Blocks.DARK_OAK_SLAB.defaultBlockState(), 2, 1, 4, 4, 1, 3);
+        put(m, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 3, 1, 4);
+        put(m, rubble(3, 1, 3), 3, 1, 3);
+        put(m, rubble(-4, 0, 1), -4, 0, 1);
+        put(m, rubble(-4, 0, 2), -4, 0, 2);
+        put(m, vine(Direction.WEST), 4, 1, -1, 4, 2, -1, 4, 2, -2);
+        put(m, vine(Direction.NORTH), -2, 3, 4, -2, 2, 4, -1, 3, 4);
+        put(m, Blocks.MOSS_BLOCK.defaultBlockState(), -4, 0, -1, -4, 0, 0, 4, 0, -2);
+        put(m, Blocks.MOSS_CARPET.defaultBlockState(), -4, 1, 0, 4, 1, -2);
+        put(m, Blocks.AZALEA.defaultBlockState(), -4, 1, -1);
+    }
+
+    /** Field stone, mostly cobble, some of it mossy or dressed. */
+    private static BlockState rubble(int x, int y, int z) {
+        return switch (scatter(x, y, z, 8)) {
+            case 2, 5 -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+            case 3 -> Blocks.STONE_BRICKS.defaultBlockState();
+            case 6 -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+            default -> Blocks.COBBLESTONE.defaultBlockState();
+        };
     }
 
     /**
@@ -411,15 +476,6 @@ public final class CreateRuinsTemplates {
     /** An {@code axis}-carrying log analog (for Create's {@code shaft} / {@code cogwheel}). */
     private static BlockState shaft(Direction.Axis axis) {
         return Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, axis);
-    }
-
-    /** A deterministic weathered stone-brick mix (plain / mossy / cracked) for a ruined look — mirrors CommonRuins. */
-    private static BlockState weatheredBrick(int a, int b) {
-        return switch (Math.floorMod(a * 7 + b * 13, 5)) {
-            case 0 -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
-            case 1 -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
-            default -> Blocks.STONE_BRICKS.defaultBlockState();
-        };
     }
 
     /** Finish a build: a jigsaw cell must never carry a {@code create:} palette name (else without Create the anchor
