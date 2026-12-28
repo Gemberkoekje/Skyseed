@@ -5466,7 +5466,8 @@ public final class SkyseedGameTests {
     }
 
     /** A building's levelled ground must not end in a ledge: next to it the island may lie one block lower, a block
-     *  further out two, and so on. On a domed island it used to drop three to five blocks at once. */
+     *  further out two, and so on. On a domed island it used to drop three to five blocks at once. The islands grow
+     *  without caves and ponds here, since a ravine beside the building is no ledge. */
     @GameTest(template = BIG_REGION)
     public static void theGroundSlopesDownFromABuilding(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -5474,7 +5475,7 @@ public final class SkyseedGameTests {
         final var wrong = new java.util.ArrayList<String>();
         for (final String[] host : new String[][]{{"huge_rocky", "citadel/keep"}, {"rocky_large", "mine_head/adit"},
                 {"rocky_large", "wizard_tower/tower"}, {"frozen_large", "igloo/igloo"}, {"stable", ""}, {"jungle_temple", ""}}) {
-            final IslandTheme theme = theme(level, host[0]);
+            final IslandTheme theme = withoutOpenings(theme(level, host[0]));
             for (long seed = 1; seed <= 3; seed++) {
                 final IslandPlan plan = host[1].isEmpty()
                         ? IslandGenerator.planIsland(level, center, theme, level.getBiome(center), RandomSource.create(seed))
@@ -5509,16 +5510,24 @@ public final class SkyseedGameTests {
                         ledges += column.getValue() < level0 - Math.ceil(out) ? 1 : 0;
                     }
                 }
-                if (hollow * 20 > Math.PI * pad * pad) { // a cave may run right under it
+                if (hollow > 0) {
                     wrong.add(String.join(" ", host) + " seed " + seed + ": " + hollow + " cells of the levelled ground have a gap under them");
                 }
-                if (ledges * 20 > edge) { // a cave mouth or a pond may cut into it
+                if (ledges > 0) {
                     wrong.add(String.join(" ", host) + " seed " + seed + ": " + ledges + " of " + edge + " cells beside the levelled ground lie too low");
                 }
             }
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();
+    }
+
+    /** {@code theme} without what may open its ground: caves, water and lava. Where a cave comes out depends on the place
+     *  in the world as well as on the seed, and every test run is somewhere else. */
+    private static IslandTheme withoutOpenings(IslandTheme theme) {
+        final var json = IslandTheme.CODEC.encodeStart(JsonOps.INSTANCE, theme).getOrThrow().getAsJsonObject();
+        java.util.List.of("caves", "pond", "lava").forEach(json::remove);
+        return IslandTheme.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
     }
 
     /** The Witch Hut stands on stilts, so every theme that grows one must lift its witch (and cat) to the hut's floor:

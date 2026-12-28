@@ -148,7 +148,7 @@ _To understand this, start by reading
 - A closed loft is a dark room, also when nobody can get in. `closedRoomsAreLit` finds them in every rebuilt building.
 - A structure file made in 1.21.1 shows a changed floor or lantern only on the second game-test run (see batch 1).
 - Left as it is: the aquarium's axolotls hunt the fish they live with, as they do everywhere in the game.
-- Test servers and island checks go through GPU Stick with a share of 45, so that no more than two run at once.
+- Test servers and island checks go through GPU Stick with `--share 0` and the memory they need, as they use no GPU.
 
 **Decided while building batch 12**
 
@@ -164,6 +164,10 @@ _To understand this, start by reading
 - The forge has a lantern in its closed loft, which the mock did not show. Otherwise monsters appear there.
 - Nothing sticks out of a bastion piece on the side where a courtyard can join, or the jigsaw drops the courtyard.
 - `rebuiltBuildingsCanBeWalkedInto` takes the doors out of a piece before it walks, because it sees a shut door as a wall.
+- Every test run is at another place in the world, and an island depends on its place: cave cells are dressed in an order that
+  follows from it, so the same seed gets a hidden cave in one run and a ravine in the next. `theGroundSlopesDownFromABuilding`
+  failed on GitHub over a ravine beside the Citadel. It plans its islands without caves, water and lava now, and allows no
+  ledge at all. A test that plans an island from its own place has to cope with whatever comes up, a rare building included.
 
 ## The verdict
 
