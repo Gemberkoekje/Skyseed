@@ -26,7 +26,7 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 11 | Woodland mansion (32), citadel (33), ruined portal (34) | built, [pull request 87](https://github.com/Gemberkoekje/Skyseed/pull/87) |
 | 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
-| 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, pull request pending |
+| 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, [pull request 96](https://github.com/Gemberkoekje/Skyseed/pull/96) |
 | later | Everything else, in ranked order | needs a mock picture first |
 
 **Decided while building batch 1**
