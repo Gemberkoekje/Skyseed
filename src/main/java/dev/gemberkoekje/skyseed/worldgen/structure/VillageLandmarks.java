@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -41,8 +42,8 @@ final class VillageLandmarks {
     /** The far side wall, the middle column, and the back wall. */
     private static final int MAX = 6, MID = 3, BACK = 8;
 
-    /** A building under construction: its blocks, the mod ids among them, and the materials it is built from. */
-    private record Site(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, Skin s) {
+    /** A village building under construction: its blocks, the mod ids among them, and the materials it is built from. */
+    record Site(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, Skin s) {
         Site(Skin s) {
             this(new HashMap<>(), new HashMap<>(), s);
         }
@@ -85,6 +86,22 @@ final class VillageLandmarks {
             set(m, mods, new BlockPos(x, y, z), StructureParts.topSlab(s.ridge().block()), s.ridge().id());
         }
 
+        void doubleSlab(int x, int y, int z) {
+            set(m, mods, new BlockPos(x, y, z), s.ridge().analog()
+                    .setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE), s.ridge().id());
+        }
+
+        /** One square {@code [lo, hi]} course of a hipped roof. */
+        void hipCourse(int lo, int hi, int y) {
+            for (int x = lo; x <= hi; x++) {
+                for (int z = lo; z <= hi; z++) {
+                    if (x == lo || x == hi || z == lo || z == hi) {
+                        set(m, mods, new BlockPos(x, y, z), hipRoofStair(s.roof().block(), x, z, lo, hi), s.roof().id());
+                    }
+                }
+            }
+        }
+
         void hangLantern(int x, int y, int z) {
             set(m, mods, new BlockPos(x, y, z), s.lantern().analog().setValue(LanternBlock.HANGING, true), s.lantern().id());
         }
@@ -96,13 +113,14 @@ final class VillageLandmarks {
             set(m, mods, new BlockPos(x, 2, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), s.door().id());
         }
 
-        /** Close the piece: link the fences and put the lot connector in the middle of the street side. */
-        Built finish() {
+        /** Close the piece: link the fences and put the lot connector in the middle of the street side, where
+         *  {@code threshold} (or what stands for it, see {@link BwgVillageTemplates#finalState}) comes in its place. */
+        Built finish(Mat threshold) {
             linkFences(m);
             final BlockPos street = new BlockPos(MID, 0, 0);
             m.put(street, Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.NORTH_UP));
             final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-            bes.put(street, jig("skyseed:lot_door", "skyseed:lot", "minecraft:empty", finalState(s.foot())));
+            bes.put(street, jig("skyseed:lot_door", "skyseed:lot", "minecraft:empty", finalState(threshold)));
             return built(m, bes, mods);
         }
     }
@@ -133,7 +151,7 @@ final class VillageLandmarks {
         }
         b.hangLantern(MID, 3, 6);
         b.lay(MID, 5, 6, s.lantern()); // in the closed loft, so no monster appears there
-        return b.finish();
+        return b.finish(s.foot());
     }
 
     /** The house, z 4 to 8: a masonry foot, timber frame and plaster, its eaves to the street. */
@@ -244,7 +262,7 @@ final class VillageLandmarks {
         b.hangLantern(MID, 4, 0);
         lanternTower(b, fence);
         hallInside(b, carpet);
-        return b.finish();
+        return b.finish(s.foot());
     }
 
     private static void hallWalls(Site b) {

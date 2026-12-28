@@ -74,10 +74,14 @@ public final class Footprint {
             return new Footprint(pieces, pieces);
         }
         // Only a structure with a reach gets lanes, bridges and foundations, and those go a little outside its pieces.
+        // A home that takes the place of a surplus shop can be taller than that shop, and which lots get one isn't known yet.
+        final int filler = site.capFiller().isEmpty() || !Lookup.hasTemplatePool(level.registryAccess(), site.capFiller()) ? 0
+                : Jigsaw.tallest(level, Lookup.templatePool(level.registryAccess(), site.capFiller()));
+        final int height = Math.max(LANE_HEADROOM, filler - 1);
         final List<BoundingBox> room = new ArrayList<>();
         for (final BoundingBox b : pieces) {
             room.add(new BoundingBox(b.minX() - RAIL, b.minY() - FOUNDATION, b.minZ() - RAIL,
-                    b.maxX() + RAIL, Math.max(b.maxY(), b.minY() + LANE_HEADROOM), b.maxZ() + RAIL));
+                    b.maxX() + RAIL, Math.max(b.maxY(), b.minY() + height), b.maxZ() + RAIL));
         }
         return new Footprint(pieces, room);
     }

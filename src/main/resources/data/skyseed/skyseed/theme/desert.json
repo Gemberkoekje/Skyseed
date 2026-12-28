@@ -20,7 +20,7 @@
       "jigsaw": { "pool": "skyseed:prospectors_camp/camp", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:husk", "adults": 1 } ] } ] },
     { "weight": 6,
-      "jigsaw": { "pool": "skyseed:fossil_dig/dig", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "jigsaw": { "pool": "skyseed:fossil_dig/dig", "target": "minecraft:bottom", "depth": 1, "pad": 6, "sink": 2 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:husk", "adults": 1 } ] } ] },
     { "weight": 5,
       "jigsaw": { "pool": "skyseed:desert_temple/chamber", "target": "minecraft:bottom", "depth": 1, "pad": 6, "sink": 1, "traps": true } }

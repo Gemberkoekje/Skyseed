@@ -61,6 +61,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
@@ -349,7 +350,8 @@ public final class WorldRules {
     }
 
     public static void fillersFitTheLotsTheyFill(GameTestHelper helper) {
-        // The room for a village is checked before its surplus shops make way for fillers, so a filler must not need more.
+        // The room for a village is checked before its surplus shops make way for fillers, so a filler must not need more
+        // ground than a shop, and the village must ask for as much height as its tallest filler takes.
         final ServerLevel level = helper.getLevel();
         final var templates = level.getStructureManager();
         int villages = 0;
@@ -364,6 +366,12 @@ public final class WorldRules {
             }
             villages++;
             final String lots = id.replace("/fillers", "/lots");
+            final BlockPos middle = helper.absolutePos(BlockPos.ZERO); // the floor of a village lies one below it
+            final int height = Footprint.of(level, new IslandPlan.JigsawSite(Id.of(id.replace("/fillers", "/start")),
+                            Id.of("minecraft:bottom"), 4, 5, 0, middle, 48, "shop_", 2, id, Optional.empty(), false, 0, false,
+                            Optional.empty())).room().stream()
+                    .mapToInt(room -> room.maxY() - middle.below().getY() + 1).min().orElse(0);
+            helper.assertTrue(height > 0, "nothing of " + id + " was built");
             for (final String fillers : List.of(id, id + "_void")) {
                 for (final var filler : Lookup.templatePool(level.registryAccess(), fillers).value()
                         .getShuffledTemplates(level.getRandom())) {
@@ -372,8 +380,8 @@ public final class WorldRules {
                             .getShuffledTemplates(level.getRandom())) {
                         final BoundingBox lot = shop.getBoundingBox(templates, BlockPos.ZERO, Rotation.NONE);
                         helper.assertTrue(mine.getXSpan() <= lot.getXSpan() && mine.getZSpan() <= lot.getZSpan()
-                                        && mine.getYSpan() <= Math.max(lot.getYSpan(), 10),
-                                fillers + ": " + filler + " is bigger than " + shop);
+                                        && mine.getYSpan() <= height,
+                                fillers + ": " + filler + " is bigger than " + shop + ", or higher than the " + height + " blocks the village asks for");
                     }
                 }
             }

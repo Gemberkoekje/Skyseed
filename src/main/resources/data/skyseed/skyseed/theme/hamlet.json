@@ -29,7 +29,7 @@
       "jigsaw": { "pool": "skyseed:inferium_plot/plot", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 1 } ] } ] },
     { "weight": 3, "requires": ["create"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Broken Windmill (Create-gated; inert without Create).",
-      "jigsaw": { "pool": "skyseed:windmill/mill", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
+      "jigsaw": { "pool": "skyseed:windmill/mill", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 1 } ] } ] },
     { "weight": 6,
       "jigsaw": { "pool": "skyseed:abandoned/cottage", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
