@@ -280,6 +280,8 @@ them if that job 404s). This is the pattern to copy for a real placement test of
 
 CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 
+A pull request or merge that only touches the modpacks, `modpack-tools/`, `graphify-out/`, `images/` or a top-level `.md` file skips the build and the gametests; the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
+
 ### Publishing
 
 Pushing a **`v*` tag** (e.g. `v0.206.0`) builds + gametests every node and then publishes the jars:
