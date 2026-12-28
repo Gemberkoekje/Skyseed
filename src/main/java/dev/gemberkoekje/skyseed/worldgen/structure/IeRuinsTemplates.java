@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -32,10 +33,12 @@ import java.util.Map;
  *
  * <p><b>Verified IE ids (immersiveengineering 12.4.2).</b> Propertyless full cubes ({@code concrete*},
  * {@code sheetmetal_*}, {@code storage_*}, {@code crate}, {@code reinforced_crate}, {@code treated_wood_*},
- * {@code alu_post}, {@code alu_scaffolding_standard}, {@code capacitor_hv}, {@code metal_barrel}) → a {@code STONE}
- * analog; {@code alu_fence}/{@code treated_fence} → an {@code OAK_FENCE} (vanilla {@code FenceBlock}) analog; the six-way
- * {@code facing} of {@code connector_hv} → {@code END_ROD}; the horizontal {@code facing} of {@code post_transformer} /
- * {@code razor_wire} → {@code CARVED_PUMPKIN}.
+ * {@code clinker_brick}, {@code insulating_glass}, {@code radiator}, {@code light_engineering},
+ * {@code alu_post}, {@code *_scaffolding_standard}, {@code capacitor_hv}, {@code metal_barrel}) → a {@code STONE}
+ * analog; {@code alu_fence}/{@code steel_fence} → an {@code OAK_FENCE} (vanilla {@code FenceBlock}) analog;
+ * {@code stairs_clinker_brick} → {@code BRICK_STAIRS}; the six-way {@code facing} of {@code connector_hv} → {@code END_ROD};
+ * the horizontal {@code facing} of {@code conveyor_basic} (where the belt runs to), {@code post_transformer} and
+ * {@code razor_wire} → {@code CARVED_PUMPKIN}. An {@code alu_post} is one part of a post four blocks high.
  */
 public final class IeRuinsTemplates {
     private IeRuinsTemplates() {}
@@ -49,88 +52,134 @@ public final class IeRuinsTemplates {
     }
 
     /**
-     * The <b>Dilapidated IE Factory</b> (B17) — an industrial hall gone to rust, <em>not a box</em>: a concrete-slab
-     * floor on four <em>uneven, part-collapsed</em> concrete pillars, treated-wood + sheetmetal walls breached in
-     * several places, a sheetmetal roof caved in over one bay. Inside, a crusher/kiln <em>husk</em> (reinforced concrete
-     * + a capacitor + a barrel), spilled crates, and a scrap chest; an external HV wire-post juts up past the roofline
-     * (the anti-box silhouette). Cobblestone rubble, a lantern and cobwebs are the vanilla ruin clutter. Fits Rocky /
-     * Badlands; the theme's {@code mobs} pack (a pair of zombies) shambles the floor.
+     * The <b>Dilapidated IE Factory</b> (B17) — a hall gone to rust, <em>not a box</em>: brick between concrete pillars on a
+     * concrete plinth, under a sawtooth roof of copper with green glass in its steep sides, and next to it a brick chimney with
+     * its top broken off. Inside, a conveyor belt still runs under a press to the crates (it needs no power), and a furnace
+     * stands at the foot of the chimney, with a barrel, a capacitor and the scrap chest beside it. A mast with three
+     * connectors stands behind the hall, and its north-east corner is torn open. Fits Rocky / Badlands; the theme's
+     * {@code mobs} pack (a pair of zombies) shambles the floor. Laid out round its anchor at (0, 0), its front to −Z.
      */
     private static Built factory() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 6, zMax = 5;
+        factoryWalls(m, mods);
+        factoryRoof(m, mods);
+        factoryChimney(m, mods);
+        factoryLine(m, mods);
+        factoryCollapse(m, mods);
 
-        // Concrete-slab floor (a plain/tile mix).
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                set(m, mods, new BlockPos(x, 0, z), cube(), IE + ((x + z) % 3 == 0 ? "concrete_tile" : "concrete"));
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), null, 3, 1, -1);
+        bes.put(new BlockPos(3, 1, -1), StructureParts.lootChest(SCRAP));
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, IE + "concrete");
+        return shifted(built(m, bes, mods), 4, 4);
+    }
+
+    /** The floor and the walls: a concrete plinth, brick between concrete pillars, bars in the windows and an open front. */
+    private static void factoryWalls(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -3; z <= 3; z++) {
+                lay(m, mods, cube(), IE + ((x + z) % 2 == 0 ? "concrete" : "concrete_tile"), x, 0, z);
+                if (Math.abs(x) < 4 && Math.abs(z) < 3 || z == -3 && Math.abs(x) < 2) {
+                    continue;
+                }
+                final boolean post = Math.abs(z) == 3 && (Math.abs(x) == 4 || Math.abs(x) == 2);
+                lay(m, mods, cube(), post ? IE + "concrete_pillar" : plinth(x, 1, z), x, 1, z);
+                lay(m, mods, cube(), IE + (post ? "concrete_pillar" : "clinker_brick"), x, 2, z, x, 3, z);
             }
         }
-        // Four concrete pillars at the corners, deliberately uneven — one tall, one snapped short (ruin).
-        pillar(m, mods, 0, 0, 4);
-        pillar(m, mods, xMax, 0, 3);
-        pillar(m, mods, 0, zMax, 4);
-        pillar(m, mods, xMax, zMax, 2);
+        lay(m, mods, cube(), IE + "concrete", -1, 0, -4, 0, 0, -4, 1, 0, -4);
+        final BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        for (int i = -1; i <= 1; i++) {
+            lay(m, mods, bars, null, -4, 2, i, -4, 3, i, 4, 2, i, 4, 3, i, i, 3, 3);
+        }
+        lay(m, mods, bars, null, -3, 2, -3, 3, 2, -3);
+    }
 
-        // Perimeter walls (treated-wood + sheetmetal), two courses, breached — a doorway at the front centre + gaps.
-        for (int x = 1; x <= xMax - 1; x++) {
-            wall(m, mods, x, 0, x == 3);           // front (z0): gap/doorway at x=3
-            wall(m, mods, x, zMax, x == 4);        // back (z5): a breach at x=4
-        }
-        for (int z = 1; z <= zMax - 1; z++) {
-            wall(m, mods, 0, z, z == 2);           // west (x0): a breach at z=2
-            wall(m, mods, xMax, z, z == 3 || z == 4); // east (x6): torn open
-        }
-        // A sheetmetal roof over the front bay, with a caved-in patch (ruin).
-        for (int x = 1; x <= xMax - 1; x++) {
-            for (int z = 1; z <= 3; z++) {
-                if (!((x == 2 || x == 3) && z == 2)) { // the caved-in hole
-                    set(m, mods, new BlockPos(x, 3, z), cube(), IE + "sheetmetal_steel");
+    /** Three teeth: each a glass side to the west, closed with steel at both ends, and a slope of copper down to the east. */
+    private static void factoryRoof(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int tooth = -4; tooth <= 2; tooth += 3) {
+            for (int z = -3; z <= 3; z++) {
+                if (Math.abs(z) == 3) {
+                    lay(m, mods, cube(), IE + "sheetmetal_steel", tooth, 4, z, tooth, 5, z, tooth + 1, 4, z);
+                } else {
+                    lay(m, mods, cube(), IE + "insulating_glass", tooth, 4, z, tooth, 5, z);
+                }
+            }
+            for (int z = -4; z <= 4; z++) {
+                for (int i = 0; i < 3; i++) {
+                    final boolean weathered = scatter(tooth + i, 3, z, 5) % 3 == 0;
+                    lay(m, mods, stair(weathered ? Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS : Blocks.WAXED_CUT_COPPER_STAIRS,
+                            Direction.WEST, Half.BOTTOM), null, tooth + i, 6 - i, z);
                 }
             }
         }
+    }
 
-        // The crusher/kiln HUSK in the back-east bay: reinforced concrete + a capacitor + a barrel + a treated frame.
-        set(m, mods, new BlockPos(5, 1, 4), cube(), IE + "concrete_reinforced");
-        set(m, mods, new BlockPos(5, 2, 4), cube(), IE + "sheetmetal_iron");
-        set(m, mods, new BlockPos(4, 1, 4), cube(), IE + "capacitor_hv");
-        set(m, mods, new BlockPos(5, 1, 3), cube(), IE + "metal_barrel");
-        set(m, mods, new BlockPos(4, 2, 4), cube(), IE + "treated_wood_horizontal");
+    /** The chimney against the back wall: a square stack with a shoulder, and a slimmer top that has lost its east side. */
+    private static void factoryChimney(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final int cx = 2;
+        final int cz = 3;
+        m.keySet().removeIf(p -> p.getY() > 0 && Math.abs(p.getX() - cx) <= 1 && Math.abs(p.getZ() - cz) <= 1);
+        for (int x = cx - 1; x <= cx + 1; x++) {
+            for (int z = cz - 1; z <= cz + 1; z++) {
+                final boolean corner = x != cx && z != cz;
+                final int height = corner ? 7 : x == cx && z == cz ? 9 : x > cx ? 11 : z < cz ? 12 : 13;
+                for (int y = 1; y <= height; y++) {
+                    lay(m, mods, cube(), y <= 2 ? plinth(x, y, z) : IE + (y == 6 || y == 11 ? "concrete" : "clinker_brick"), x, y, z);
+                }
+                if (corner) {
+                    set(m, mods, new BlockPos(x, 8, z), hipRoofStair(Blocks.BRICK_STAIRS, x, z, cx - 1, cx + 1, cz - 1, cz + 1),
+                            IE + "stairs_clinker_brick");
+                }
+            }
+        }
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.WEST, Half.BOTTOM), IE + "stairs_clinker_brick", cx + 1, 12, cz, cx, 13, cz - 1);
+    }
 
-        // Spilled crates by the west wall.
-        set(m, mods, new BlockPos(1, 1, 1), cube(), IE + "crate");
-        set(m, mods, new BlockPos(1, 1, 2), cube(), IE + "reinforced_crate");
-        set(m, mods, new BlockPos(1, 2, 1), cube(), IE + "crate");
-        set(m, mods, new BlockPos(2, 1, 1), cube(), IE + "crate");
+    /** Along the back wall the belt runs under the press to the crates; beside it the furnace, the stores and the light; and
+     *  behind the hall the mast with its connectors. */
+    private static void factoryLine(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST),
+                IE + "conveyor_basic", -2, 1, 2, -1, 1, 2, 0, 1, 2);
+        lay(m, mods, Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN), null, -1, 3, 2);
+        lay(m, mods, cube(), IE + "steel_scaffolding_standard", -1, 4, 2);
+        lay(m, mods, cube(), IE + "crate", -3, 1, 2, -3, 2, 2, -3, 1, -4);
+        lay(m, mods, cube(), IE + "reinforced_crate", -3, 1, 1);
 
-        // The external HV wire-post off the east wall — an alu post topped with an HV connector, jutting past the roof.
-        set(m, mods, new BlockPos(6, 1, 2), cube(), IE + "alu_post");
-        set(m, mods, new BlockPos(6, 2, 2), cube(), IE + "alu_post");
-        set(m, mods, new BlockPos(6, 3, 2), cube(), IE + "alu_post");
-        set(m, mods, new BlockPos(6, 4, 2), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), IE + "connector_hv"); // DOWN = mounted on the block below, dish up (facing=up would flip it upside-down)
-        // A treated-fence railing along part of the front (breaks the wall line further).
-        set(m, mods, new BlockPos(4, 1, 0), Blocks.OAK_FENCE.defaultBlockState(), IE + "treated_fence");
+        lay(m, mods, Blocks.BLAST_FURNACE.defaultBlockState(), null, 2, 1, 2);
+        lay(m, mods, cube(), IE + "radiator", 2, 2, 2);
+        lay(m, mods, cube(), IE + "metal_barrel", 3, 1, 1);
+        lay(m, mods, cube(), IE + "light_engineering", 3, 2, 1);
+        lay(m, mods, cube(), IE + "capacitor_hv", 3, 1, 0);
+        lay(m, mods, chain(), null, 0, 4, 0);
+        lay(m, mods, hangingLantern(), null, 0, 3, 0);
 
-        // Vanilla ruin clutter (+ the gametest's assertable shell): cobblestone rubble, a floor lantern, cobwebs.
-        m.put(new BlockPos(5, 1, 1), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(5, 2, 1), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(2, 1, 4), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(2, 1, 3), Blocks.LANTERN.defaultBlockState());
-        // (0,2,1) is a west-wall top cell that wall() gave an IE id — use set(...,null) so this vanilla cobweb clears
-        // the stale mod id (a plain m.put would leave it, emitting the cobweb as sheetmetal_iron).
-        set(m, mods, new BlockPos(0, 2, 1), Blocks.COBWEB.defaultBlockState(), null);
-        m.put(new BlockPos(5, 2, 3), Blocks.COBWEB.defaultBlockState());
+        for (int y = 1; y <= 8; y++) {
+            lay(m, mods, cube(), IE + "steel_scaffolding_standard", -2, y, 4);
+        }
+        lay(m, mods, Blocks.OAK_FENCE.defaultBlockState(), IE + "steel_fence", -4, 8, 4, -3, 8, 4, -1, 8, 4, 0, 8, 4);
+        lay(m, mods, Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN), // DOWN = standing on the block below
+                IE + "connector_hv", -4, 9, 4, -2, 9, 4, 0, 9, 4);
+    }
 
-        // The scrap chest on open interior floor (air above at (4,2,1) so it opens).
-        m.put(new BlockPos(4, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(4, 1, 1), StructureParts.lootChest(SCRAP));
+    /** The north-east corner, torn open, with what fell from it, and webs. */
+    private static void factoryCollapse(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        clear(m, 4, 3, -3, 4, 3, -2, 4, 2, -2, 4, 3, -1, 4, 2, -1, 3, 3, -3, 2, 5, -3, 2, 6, -4, 2, 6, -3, 3, 5, -4,
+                3, 5, -3, 3, 5, -2, 4, 4, -4, 4, 4, -3, 4, 4, -2, 4, 4, -1, 3, 4, -3, 3, 5, -1, 2, 5, -2, 2, 6, -2);
+        lay(m, mods, cube(), IE + "concrete", 4, 2, -3);
+        lay(m, mods, Blocks.BRICK_SLAB.defaultBlockState(), null, 3, 2, -3);
+        lay(m, mods, stair(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS, Direction.SOUTH, Half.BOTTOM), null, 3, 1, -2);
+        lay(m, mods, stair(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.EAST, Half.BOTTOM), null, 3, 1, -4);
+        lay(m, mods, Blocks.COBBLESTONE.defaultBlockState(), null, 2, 1, -2);
+        lay(m, mods, Blocks.COBBLESTONE_SLAB.defaultBlockState(), null, 2, 1, -4, -2, 1, -4);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, -3, 3, -2, 1, 3, 2, 3, 3, -1, -3, 3, 1);
+    }
 
-        StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:cobblestone");
-        return built(m, bes, mods);
+    /** The concrete brick at the foot of the walls, some of it cracked. */
+    private static String plinth(int x, int y, int z) {
+        return IE + (scatter(x, y, z, 3) == 0 ? "concrete_brick_cracked" : "concrete_brick");
     }
 
     /**
@@ -203,22 +252,11 @@ public final class IeRuinsTemplates {
     // Helpers (mirror of CreateRuinsTemplates).
     // ------------------------------------------------------------------------------------------------------------
 
-    /** A concrete pillar of {@code height} at {@code (x, z)} — its base capital a plain concrete cube, the shaft
-     *  {@code concrete_pillar}. */
-    private static void pillar(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, int x, int z, int height) {
-        for (int y = 1; y <= height; y++) {
-            set(m, mods, new BlockPos(x, y, z), cube(), IE + (y == 1 ? "concrete" : "concrete_pillar"));
+    /** {@link #set} at every x, y, z triple in {@code cells}; {@code id} is {@code null} for a vanilla block. */
+    private static void lay(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockState analog, String id, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            set(m, mods, new BlockPos(cells[i], cells[i + 1], cells[i + 2]), analog, id);
         }
-    }
-
-    /** A two-course perimeter wall cell at {@code (x, z)} — treated-wood over sheetmetal — unless {@code breach} (a gap
-     *  in the wall, ruin). */
-    private static void wall(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, int x, int z, boolean breach) {
-        if (breach) {
-            return;
-        }
-        set(m, mods, new BlockPos(x, 1, z), cube(), IE + "sheetmetal_steel");
-        set(m, mods, new BlockPos(x, 2, z), cube(), IE + ((x + z) % 2 == 0 ? "treated_wood_horizontal" : "sheetmetal_iron"));
     }
 
     private static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, BlockState analog, String id) {

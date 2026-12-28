@@ -7,8 +7,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -32,12 +34,13 @@ import java.util.Map;
  * missing" D4 aesthetic. Loot = the inert-safe {@code skyseed:chests/ae2_scrap} vanilla table + {@code add_drop} GLMs
  * layering a token certus/fluix crystal.
  *
- * <p><b>Verified AE2 ids (appliedenergistics2 19.2.17).</b> Propertyless full cubes (single {@code ""} blockstate variant)
- * → a {@code STONE} analog: {@code quartz_block}, {@code chiseled_quartz_block}, {@code cut_quartz_block},
- * {@code quartz_bricks}, {@code fluix_block}; {@code quartz_glass} → a {@code GLASS} analog. The "cables strung across the
- * ceiling" are vanilla {@code END_ROD} conduit stand-ins (AE2's real cable is a {@code cable_bus} multipart, not a plain
- * blockstate). AE2 builds are mostly mod blocks (air without AE2), so a deliberate <b>vanilla ruin shell</b> — cobblestone
- * rubble, a lantern, cobwebs, the scorched-deepslate controller mount, the chest — is the assertable gametest anchor.
+ * <p><b>Verified AE2 ids (appliedenergistics2 19.2.17).</b> Propertyless full cubes → a {@code STONE} analog:
+ * {@code smooth_quartz_block}, {@code chiseled_quartz_block}, {@code cut_quartz_block}, {@code quartz_bricks},
+ * {@code fluix_block}; {@code quartz_glass} → {@code GLASS}. {@code quartz_pillar} has an {@code axis}, the stairs, slabs and
+ * {@code fluix_wall} have the properties of the vanilla ones, and {@code quartz_fixture} and the quartz buds a six-way
+ * {@code facing} → {@code END_ROD}. The conduits are vanilla {@code END_ROD} stand-ins (AE2's real cable is a
+ * {@code cable_bus} multipart, not a plain blockstate). Without AE2 all of it is air, so the <b>vanilla</b> parts — the dark
+ * deepslate plinth, door frame and dome ribs, the mount, the conduits, the chest — are what the gametest can look for.
  */
 public final class AeRuinsTemplates {
     private AeRuinsTemplates() {}
@@ -50,94 +53,178 @@ public final class AeRuinsTemplates {
     }
 
     /**
-     * The <b>Gutted AE2 Lab</b> (B19) — a networking room stripped for parts, <em>not a box</em>: certus-quartz/fluix
-     * walls breached in several places on a quartz floor, a caved-in ceiling over the back bay, conduit/cable stubs still
-     * strung under the ceiling, and — the centrepiece — an <em>empty controller pit</em> (a scorched deepslate mount
-     * ringed with fluix where the ME Controller was torn out). A few spilled certus-quartz chunks, cobblestone rubble, a
-     * lantern, cobwebs and the scrap chest. Fits Rocky / Ancient; the theme's {@code mobs} pack (a zombie) shambles it.
+     * The <b>Gutted AE2 Lab</b> (B19) — a round networking lab stripped for parts, <em>not a box</em>: certus pillars and glass
+     * on a dark plinth, under a glass dome with dark ribs and an antenna. The south-east corner has come down. In the middle
+     * of the back stands the <em>empty cradle</em>: a scorched mount under a gantry, with four conduits that point at the
+     * place where the ME Controller was. The racks along the wall are bare, a lamp still burns on the bench by the scrap
+     * chest, and quartz grows back on the rubble. Fits Rocky / Ancient; the theme's {@code mobs} pack (a zombie) shambles it.
+     * Laid out round its anchor at (0, 0), its front to −Z.
      */
     private static Built guttedLab() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 6, zMax = 5;
+        labWalls(m, mods);
+        labDome(m, mods);
+        labCradle(m, mods);
+        labRoom(m, mods);
 
-        // Certus-quartz lab floor (a quartz / cut-quartz mix).
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                set(m, mods, new BlockPos(x, 0, z), cube(), AE + ((x + z) % 3 == 0 ? "cut_quartz_block" : "quartz_block"));
-            }
-        }
-        // The EMPTY CONTROLLER PIT (back-east): a scorched deepslate mount (the ME Controller torn out) with fluix
-        // remnants — gate-safe: NO ae2:controller / sky_stone. set(...,null) clears the floor's AE id under the vanilla mount.
-        for (final int[] c : new int[][]{{4, 2}, {5, 2}, {4, 3}, {5, 3}}) {
-            set(m, mods, new BlockPos(c[0], 0, c[1]), Blocks.DEEPSLATE.defaultBlockState(), null);
-        }
-        set(m, mods, new BlockPos(6, 0, 2), cube(), AE + "fluix_block");
-        set(m, mods, new BlockPos(3, 0, 3), cube(), AE + "fluix_block");
+        final BlockPos chest = new BlockPos(3, 1, -1);
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), null, 3, 1, -1);
+        bes.put(chest, StructureParts.lootChest(SCRAP));
+        StructureParts.anchor(m, bes, BlockPos.ZERO, AE + "smooth_quartz_block");
+        return shifted(built(m, bes, mods), 5, 5);
+    }
 
-        // Walls (quartz mix), two courses, breached — a doorway at the front centre + gaps; a quartz-glass window.
-        for (int x = 1; x <= xMax - 1; x++) {
-            wall(m, mods, x, 0, x == 3);       // front (z0): doorway at x=3
-            wall(m, mods, x, zMax, x == 4);    // back (z5): a breach at x=4
-        }
-        for (int z = 1; z <= zMax - 1; z++) {
-            wall(m, mods, 0, z, z == 2);       // west (x0): a breach at z=2
-            wall(m, mods, xMax, z, z == 3);    // east (x6): a breach at z=3
-        }
-        set(m, mods, new BlockPos(0, 2, 3), Blocks.GLASS.defaultBlockState(), AE + "quartz_glass"); // window
+    /** Whether {@code (x, z)} is on the eight-sided floor that is {@code r} blocks from its middle to a flat side and at most
+     *  {@code sum} steps from it. */
+    private static boolean octagon(int x, int z, int r, int sum) {
+        return Math.abs(x) <= r && Math.abs(z) <= r && Math.abs(x) + Math.abs(z) <= sum;
+    }
 
-        // Ceiling (quartz) over the front bay, caved-in over the back-east.
-        for (int x = 1; x <= xMax - 1; x++) {
-            for (int z = 1; z <= 3; z++) {
-                if (!((x == 4 || x == 5) && z == 3)) {
-                    set(m, mods, new BlockPos(x, 3, z), cube(), AE + "quartz_block");
+    /** Whether {@code (x, z)} is on the edge of that floor. */
+    private static boolean edge(int x, int z, int r, int sum) {
+        return octagon(x, z, r, sum) && !(octagon(x - 1, z, r, sum) && octagon(x + 1, z, r, sum)
+                && octagon(x, z - 1, r, sum) && octagon(x, z + 1, r, sum));
+    }
+
+    /** The corner that came down: the south-east one. */
+    private static boolean fallen(int x, int z) {
+        return x > 0 && z > 0;
+    }
+
+    /** The floor in rings, the walls — a dark plinth, pillars with glass between them, a beam — and the door in its frame. */
+    private static void labWalls(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState tiles = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        final BlockState polished = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -4; z <= 4; z++) {
+                if (!octagon(x, z, 4, 6)) {
+                    continue;
+                }
+                if (!edge(x, z, 4, 6)) {
+                    lay(m, mods, cube(), AE + (edge(x, z, 3, 5) ? "cut_quartz_block" : "smooth_quartz_block"), x, 0, z);
+                    continue;
+                }
+                final int side = Math.min(Math.abs(x), Math.abs(z));
+                lay(m, mods, tiles, null, x, 0, z);
+                lay(m, mods, side > 1 ? polished : tiles, null, x, 1, z);
+                for (int y = 2; y <= (fallen(x, z) ? 4 - side : 4); y++) {
+                    if (y == 4) {
+                        lay(m, mods, cube(), AE + (side == 0 ? "fluix_block" : "cut_quartz_block"), x, y, z);
+                    } else if (side < 2) {
+                        lay(m, mods, Blocks.GLASS.defaultBlockState(), AE + "quartz_glass", x, y, z);
+                    } else {
+                        lay(m, mods, side == 2 ? pillar() : cube(), AE + (side == 2 ? "quartz_pillar" : "quartz_bricks"), x, y, z);
+                    }
                 }
             }
         }
-        // Conduit/cable stubs still strung under the ceiling (vanilla END_ROD stand-ins — AE2's cable is a multipart).
-        // Kept off the centre column (3,2,2) so the spawned mob has headroom; one branch trails out over the open pit.
-        for (int z = 1; z <= 3; z++) {
-            m.put(new BlockPos(2, 2, z), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
+        for (int x = -1; x <= 1; x++) {
+            lay(m, mods, polished, null, x, 1, -4, x, 2, -4, x, 3, -4);
         }
-        m.put(new BlockPos(4, 2, 2), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST));
-        // A snapped conduit antenna juts up off the roof (the anti-box silhouette, like the IE factory's wire-post).
-        m.put(new BlockPos(2, 4, 2), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        m.put(new BlockPos(2, 5, 2), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        lay(m, mods, Blocks.CHISELED_DEEPSLATE.defaultBlockState(), null, 0, 3, -4);
+        lay(m, mods, polished, null, 0, 0, -4, 0, 0, -5);
+        clear(m, 0, 1, -4, 0, 2, -4);
+    }
 
-        // A few spilled certus-quartz / fluix chunks (the "certus scraps").
-        set(m, mods, new BlockPos(1, 1, 1), cube(), AE + "quartz_block");
-        set(m, mods, new BlockPos(1, 1, 2), cube(), AE + "chiseled_quartz_block");
-        set(m, mods, new BlockPos(2, 1, 1), cube(), AE + "fluix_block");
+    /** The dark eaves, a step of smooth quartz, and the glass dome between its four ribs, with fluix and the antenna on top. */
+    private static void labDome(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState rib = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        final BlockState glass = Blocks.GLASS.defaultBlockState();
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            final BlockState eaves = stair(Blocks.DEEPSLATE_TILE_STAIRS, side.getOpposite(), Half.TOP);
+            for (int i = -2; i <= 2; i++) {
+                final int x = side.getAxis() == Direction.Axis.X ? 5 * side.getStepX() : i;
+                final int z = side.getAxis() == Direction.Axis.X ? i : 5 * side.getStepZ();
+                if (!fallen(x, z)) {
+                    lay(m, mods, eaves, null, x, 4, z);
+                }
+            }
+        }
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST, Half.TOP), null, -4, 4, -3, -4, 4, 3);
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH, Half.TOP), null, -3, 4, -4, 3, 4, -4);
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST, Half.TOP), null, 4, 4, -3);
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, Half.TOP), null, -3, 4, 4);
 
-        // Vanilla ruin clutter (+ the gametest's assertable shell): cobblestone rubble, a lantern, cobwebs.
-        m.put(new BlockPos(5, 1, 1), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(5, 2, 1), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(1, 1, 4), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(2, 1, 3), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(1, 2, 4), Blocks.COBWEB.defaultBlockState());
-        // (0,2,1) is a west-wall cell that wall() gave an AE id — set(...,null) so this vanilla cobweb clears the stale id.
-        set(m, mods, new BlockPos(0, 2, 1), Blocks.COBWEB.defaultBlockState(), null);
+        final Map<BlockPos, BlockState> course = new HashMap<>();
+        steps(course, Blocks.QUARTZ_STAIRS, 5, 4, (x, z) -> octagon(x, z, 4, 6), false);
+        course.forEach((p, step) -> {
+            if (p.getX() == 0 || p.getZ() == 0) {
+                set(m, mods, p, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, step.getValue(StairBlock.FACING), Half.BOTTOM), null);
+            } else if (!fallen(p.getX(), p.getZ())) {
+                set(m, mods, p, step, AE + "smooth_quartz_stairs");
+            }
+        });
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                final boolean onRib = x == 0 || z == 0;
+                if (fallen(x, z)) {
+                    continue;
+                }
+                if (edge(x, z, 3, 5)) {
+                    lay(m, mods, onRib ? rib : glass, onRib ? null : AE + "quartz_glass", x, 6, z);
+                }
+                if (edge(x, z, 2, 3)) {
+                    lay(m, mods, onRib ? rib : glass, onRib ? null : AE + "quartz_glass", x, 7, z);
+                }
+                if (octagon(x, z, 1, 2)) {
+                    lay(m, mods, onRib ? Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState() : glass,
+                            onRib ? null : AE + "quartz_glass", x, 8, z);
+                }
+            }
+        }
+        lay(m, mods, cube(), AE + "fluix_block", 0, 8, 0);
+        lay(m, mods, Blocks.COBBLESTONE_WALL.defaultBlockState(), AE + "fluix_wall", 0, 9, 0);
+        lay(m, mods, rod(Direction.UP), null, 0, 10, 0);
+        lay(m, mods, Blocks.LIGHTNING_ROD.defaultBlockState(), null, 0, 11, 0);
+    }
 
-        // The scrap chest on open interior floor — air above at (5,2,4) so it opens ([[skyseed-structure-chest-openable]]).
-        m.put(new BlockPos(5, 1, 4), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(5, 1, 4), StructureParts.lootChest(SCRAP));
+    /** The empty cradle — gate-safe: NO {@code ae2:controller}, NO {@code sky_stone_*}. */
+    private static void labCradle(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, Blocks.DEEPSLATE.defaultBlockState(), null, 0, 0, 2, 0, 1, 2);
+        lay(m, mods, Blocks.DEEPSLATE_TILES.defaultBlockState(), null, 0, 0, 1, 0, 0, 3, -1, 0, 2, 1, 0, 2);
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST, Half.BOTTOM), null, -1, 1, 2);
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST, Half.BOTTOM), null, 1, 1, 2);
+        lay(m, mods, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, Half.BOTTOM), null, 0, 1, 3);
+        lay(m, mods, pillar(), AE + "quartz_pillar", -2, 1, 2, -2, 2, 2, -2, 3, 2, 2, 1, 2, 2, 2, 2, 2, 3, 2);
+        lay(m, mods, cube(), AE + "cut_quartz_block", -2, 4, 2, -1, 4, 2, 1, 4, 2, 2, 4, 2);
+        lay(m, mods, cube(), AE + "chiseled_quartz_block", 0, 4, 2);
+        lay(m, mods, rod(Direction.EAST), null, -1, 2, 2);
+        lay(m, mods, rod(Direction.WEST), null, 1, 2, 2);
+        lay(m, mods, rod(Direction.DOWN), null, 0, 3, 2);
+        lay(m, mods, rod(Direction.NORTH), null, 0, 2, 3);
+    }
 
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:cobblestone");
-        return built(m, bes, mods);
+    /** The bare racks on the west side, the bench on the east side, and what came down with the corner. */
+    private static void labRoom(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState slab = Blocks.QUARTZ_SLAB.defaultBlockState();
+        lay(m, mods, cube(), AE + "chiseled_quartz_block", -3, 1, -1, -3, 2, -1, -3, 1, 1, -3, 2, 1);
+        lay(m, mods, topSlab(Blocks.QUARTZ_SLAB), AE + "smooth_quartz_slab", -3, 1, 0, 3, 1, 0);
+        lay(m, mods, slab, AE + "smooth_quartz_slab", -3, 3, -1, -3, 3, 1);
+        lay(m, mods, rod(Direction.SOUTH), null, -3, 3, 0);
+        lay(m, mods, rod(Direction.UP), AE + "quartz_fixture", 3, 2, 0);
+        lay(m, mods, rod(Direction.SOUTH), AE + "quartz_fixture", -1, 3, -3);
+
+        lay(m, mods, slab, AE + "cut_quartz_slab", 2, 1, -3, 3, 1, 1);
+        lay(m, mods, stair(Blocks.QUARTZ_STAIRS, Direction.NORTH, Half.BOTTOM), AE + "smooth_quartz_stairs", 2, 1, 3);
+        lay(m, mods, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), null, 3, 1, 2, 4, 1, 3, 4, 0, 3);
+        lay(m, mods, stair(Blocks.COBBLED_DEEPSLATE_STAIRS, Direction.NORTH, Half.BOTTOM), null, 3, 1, 4);
+        lay(m, mods, rod(Direction.UP), AE + "quartz_cluster", 3, 2, 3);
+        lay(m, mods, rod(Direction.UP), AE + "medium_quartz_bud", 3, 2, 2);
+        lay(m, mods, rod(Direction.UP), AE + "small_quartz_bud", -3, 1, -2);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, -3, 4, 1, -2, 3, 3, 3, 3, -2);
     }
 
     // ------------------------------------------------------------------------------------------------------------
     // Helpers (mirror of Create/IeRuinsTemplates).
     // ------------------------------------------------------------------------------------------------------------
 
-    /** A two-course perimeter wall cell at {@code (x, z)} — quartz over a quartz/chiseled mix — unless {@code breach}. */
-    private static void wall(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, int x, int z, boolean breach) {
-        if (breach) {
-            return;
+    /** {@link #set} at every x, y, z triple in {@code cells}; {@code id} is {@code null} for a vanilla block. */
+    private static void lay(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockState analog, String id, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            set(m, mods, new BlockPos(cells[i], cells[i + 1], cells[i + 2]), analog, id);
         }
-        set(m, mods, new BlockPos(x, 1, z), cube(), AE + "quartz_block");
-        set(m, mods, new BlockPos(x, 2, z), cube(), AE + ((x + z) % 2 == 0 ? "chiseled_quartz_block" : "quartz_bricks"));
     }
 
     private static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, BlockState analog, String id) {
@@ -152,6 +239,15 @@ public final class AeRuinsTemplates {
     /** A propertyless full-cube analog (for AE2's quartz/fluix blocks — no blockstate properties). */
     private static BlockState cube() {
         return Blocks.STONE.defaultBlockState();
+    }
+
+    private static BlockState pillar() {
+        return Blocks.QUARTZ_PILLAR.defaultBlockState();
+    }
+
+    /** An end rod: a conduit, or the analog of a small AE2 block that sits on a wall or a floor. */
+    private static BlockState rod(Direction facing) {
+        return Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, facing);
     }
 
     /** Finish a build: a jigsaw cell must never carry a mod palette name, so strip mod ids from every jigsaw cell. */

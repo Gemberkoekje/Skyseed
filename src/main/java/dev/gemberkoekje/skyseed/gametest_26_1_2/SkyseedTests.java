@@ -321,6 +321,9 @@ public final class SkyseedTests {
         reg(event, "end_city_always_has_its_ship", BIG_REGION, SkyseedTests::endCityAlwaysHasItsShip);
         reg(event, "skyseed_recipes_sync_to_clients", REGION, SkyseedTests::skyseedRecipesSyncToClients);
         reg(event, "grand_ocean_monument_places", BIG_REGION, SkyseedTests::grandOceanMonumentPlaces);
+        reg(event, "monument_water_stays_in_the_basin", BIG_REGION, 200, SkyseedTests::monumentWaterStaysInTheBasin);
+        reg(event, "guardians_start_in_open_water", BIG_REGION, SkyseedTests::guardiansStartInOpenWater);
+        reg(event, "trail_ruins_keep_their_finds", REGION, SkyseedTests::trailRuinsKeepTheirFinds);
         reg(event, "ocean_monument_water_sits_flush", REGION, SkyseedTests::oceanMonumentWaterSitsFlush);
         reg(event, "sunk_tank_animals_spawn_submerged", REGION, SkyseedTests::sunkTankAnimalsSpawnSubmerged);
         reg(event, "ancient_city_places", BIG_REGION, SkyseedTests::ancientCityPlaces);
@@ -4248,13 +4251,14 @@ public final class SkyseedTests {
 
     static void ieFactoryAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 2 — the Immersive Engineering Dilapidated Factory. Without IE the concrete/sheetmetal/
-        // treated-wood/crate/machinery blocks are AIR, so we assert the deliberate VANILLA ruin shell — the cobblestone
-        // rubble, the lantern, a cobweb, and the scrap chest.
+        // treated-wood/crate/machinery blocks are AIR, so we assert the vanilla parts — the copper of the
+        // sawtooth roof, the rubble, the lantern, a cobweb, and the scrap chest.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("ie_factory/factory"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
         boolean cobble = false, lantern = false, web = false, chest = false;
+        int roof = 0;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 for (int y = 1; y <= 12; y++) {
@@ -4263,10 +4267,12 @@ public final class SkyseedTests {
                     else if (s.is(Blocks.LANTERN)) lantern = true;
                     else if (s.is(Blocks.COBWEB)) web = true;
                     else if (s.is(Blocks.CHEST)) chest = true;
+                    else if (s.is(Blocks.WAXED_CUT_COPPER_STAIRS) || s.is(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS)) roof++;
                 }
             }
         }
         helper.assertTrue(cobble, "IE factory must have its cobblestone rubble (vanilla shell)");
+        helper.assertTrue(roof >= 50, "IE factory must have its sawtooth roof, holes and all (got " + roof + " stairs)");
         helper.assertTrue(lantern, "IE factory must have its lantern");
         helper.assertTrue(web, "IE factory must be cobwebbed (derelict)");
         helper.assertTrue(chest, "IE factory must place its scrap chest");
@@ -4302,28 +4308,36 @@ public final class SkyseedTests {
 
     static void ae2LabAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 2 — the Gutted AE2 Lab. Without AE2 the certus/fluix quartz blocks resolve to AIR, so
-        // the test asserts the deliberate vanilla ruin shell + the D4/anti-box signatures: cobblestone rubble, the scrap
-        // chest, the scorched-deepslate empty controller pit, and the end-rod conduit stubs/antenna. Loads dev .nbt.
+        // the test asserts the vanilla parts: the dark plinth and dome ribs, the rubble, the scrap chest, the scorched mount
+        // of the empty cradle and the end-rod conduits. With AE2 ({@code -PwithAe2}) it also looks for the glass dome, and that
+        // nothing the player has to earn (D4) stands here. Loads dev .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("ae2_lab/lab"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        boolean cobble = false, chest = false, pit = false, conduit = false;
+        boolean rubble = false, chest = false, pit = false, conduit = false;
+        int ribs = 0, glass = 0;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 for (int y = 1; y <= 12; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
-                    if (s.is(Blocks.COBBLESTONE)) cobble = true;
+                    if (s.is(Blocks.COBBLED_DEEPSLATE)) rubble = true;
                     else if (s.is(Blocks.CHEST)) chest = true;
                     else if (s.is(Blocks.DEEPSLATE)) pit = true;
                     else if (s.is(Blocks.END_ROD)) conduit = true;
+                    else if (s.is(Blocks.POLISHED_DEEPSLATE)) ribs++;
+                    final String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
+                    glass += id.equals("ae2:quartz_glass") ? 1 : 0;
+                    helper.assertTrue(!id.startsWith("ae2:sky_stone") && !id.equals("ae2:controller"), "the AE2 lab gives away " + id);
                 }
             }
         }
-        helper.assertTrue(cobble, "AE2 lab must have its cobblestone rubble (vanilla shell)");
+        helper.assertTrue(rubble, "AE2 lab must have the rubble of its fallen corner");
+        helper.assertTrue(ribs >= 20, "AE2 lab must have its plinth, door frame and dome ribs (got " + ribs + " blocks)");
+        helper.assertTrue(glass >= 30 || !ModList.get().isLoaded("ae2"), "AE2 lab must have its glass dome (got " + glass + " blocks)");
         helper.assertTrue(chest, "AE2 lab must place its scrap chest");
-        helper.assertTrue(pit, "AE2 lab must have its scorched-deepslate empty controller pit (D4: no controller placed)");
-        helper.assertTrue(conduit, "AE2 lab must have its conduit stubs/antenna (not a plain box)");
+        helper.assertTrue(pit, "AE2 lab must have its scorched-deepslate mount in the empty cradle (D4: no controller placed)");
+        helper.assertTrue(conduit, "AE2 lab must have its conduits and antenna");
         helper.succeed();
     }
 
@@ -5017,7 +5031,14 @@ public final class SkyseedTests {
             "piglin_trading_post/trading_post",
             "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard",
             "fossil_dig/dig", "windmill/mill",
-            "watermill/mill", "ancient_city/plaza", "frozen_warren/warren", "return_portal/shrine", "dragon_trophy/monument");
+            "watermill/mill", "ancient_city/plaza", "frozen_warren/warren", "return_portal/shrine", "dragon_trophy/monument",
+            "ae2_lab/lab", "trail_ruins/ruins", "ocean_monument/monument", "ocean_monument/grand", "ie_factory/factory");
+
+    /** Whether {@code name} is built of the blocks of a mod that is not here: its floor and walls are air then. */
+    private static boolean lacksItsMod(String name) {
+        return name.startsWith("ae2_lab/") && !ModList.get().isLoaded("ae2")
+                || name.startsWith("ie_factory/") && !ModList.get().isLoaded("immersiveengineering");
+    }
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
@@ -5035,8 +5056,8 @@ public final class SkyseedTests {
         helper.assertTrue(names.size() == REBUILT_BUILDINGS.size() + 208, "expected 12 shops, a forge and 5 open places in 10 skins, 4 great halls and 4 homes in 6 skins (got "
                 + (names.size() - REBUILT_BUILDINGS.size()) + ")");
         for (final String name : names) {
-            // Without Biomes We've Gone its blocks load as air, so what hangs on them hangs on nothing.
-            final boolean partial = name.startsWith("village_") && !ModList.get().isLoaded("biomeswevegone");
+            // Without its mod a building's modded blocks load as air, so what hangs on them hangs on nothing.
+            final boolean partial = name.startsWith("village_") && !ModList.get().isLoaded("biomeswevegone") || lacksItsMod(name);
             int workBlocks = 0;
             int beds = 0;
             final StructureTemplate template = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
@@ -5047,7 +5068,7 @@ public final class SkyseedTests {
                 continue;
             }
             final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
-            final int ground = name.equals("fossil_dig/dig") ? 2 : name.equals("frozen_warren/warren") ? 10 : 0; // starts below the surface
+            final int ground = name.equals("fossil_dig/dig") ? 2 : name.equals("trail_ruins/ruins") ? 3 : name.equals("frozen_warren/warren") ? 10 : 0; // starts below the surface
             for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, ground, size.getZ() - 1))) {
                 level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); // the island's pad
             }
@@ -5514,7 +5535,9 @@ public final class SkyseedTests {
      *  and of every bastion, over the bridge, up to the housing's upper floor, through the courtyard, and past the hearth of
      *  the village forge and through the great hall, into the village homes, across the square and up to the garden's bench,
      *  down into the fossil's pit and to the chest on its edge, into both mills, to the three chests of the ancient city, through
-     *  the jaws of the frozen warren and across its cave, and up to the End portal and the dragon's pedestal. */
+     *  the jaws of the frozen warren and across its cave, up to the End portal and the dragon's pedestal, into
+     *  the lab and the factory to their chests and racks, down into the trail ruins' trench and out again, and down the steps
+     *  of both ocean monuments and back up. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5575,6 +5598,16 @@ public final class SkyseedTests {
                 new Way("return_portal/shrine", 0, 5, 1, -1, 5, 2, 1),
                 new Way("return_portal/shrine", 0, 10, 1, 4, 8, 2, 4),
                 new Way("dragon_trophy/monument", 0, 5, 1, -1, 5, 4, 3),
+                new Way("ae2_lab/lab", 0, 5, 1, -1, 7, 1, 4),
+                new Way("ae2_lab/lab", 0, 5, 1, -1, 3, 1, 5),
+                new Way("ie_factory/factory", 0, 4, 1, -1, 6, 1, 3),
+                new Way("ie_factory/factory", 0, 4, 1, -1, 2, 1, 5),
+                new Way("trail_ruins/ruins", 3, 4, 4, 7, 3, 2, 3),
+                new Way("trail_ruins/ruins", 3, 3, 2, 3, 4, 4, 7),
+                new Way("ocean_monument/monument", 5, 6, 6, -1, 6, 4, 5),
+                new Way("ocean_monument/monument", 5, 6, 4, 5, 6, 6, -1),
+                new Way("ocean_monument/grand", 6, 9, 7, -1, 9, 5, 5),
+                new Way("ocean_monument/grand", 6, 9, 5, 5, 9, 7, -1),
                 new Way("citadel/keep", 5, 10, 6, -1, 9, 6, 10),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 2, 6, 3),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 8, 6, 3),
@@ -5597,6 +5630,9 @@ public final class SkyseedTests {
                 new Way("trade_post/great_hall", 0, 3, 1, -1, 2, 1, 6));
         final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
+            if (lacksItsMod(way.piece())) {
+                continue;
+            }
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
             for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size))) {
                 if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) { // you can open it
@@ -5680,6 +5716,70 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
+    /** The water of both ocean monuments must stay where it was drawn, also after it has had time to flow: in the basin, and in
+     *  the four falls that drop into it from a spring under the roof. At the fallen corner only a stub of the arch holds one. */
+    static void monumentWaterStaysInTheBasin(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var cells = new java.util.ArrayList<BlockPos>();
+        int x = 2;
+        for (final String name : java.util.List.of("ocean_monument/monument", "ocean_monument/grand")) {
+            final BlockPos corner = helper.absolutePos(new BlockPos(x, 3, 4));
+            final var size = placeOnPad(helper, name, corner, 0).getSize();
+            BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(size)).forEach(p -> cells.add(p.immutable()));
+            x += size.getX() + 4;
+        }
+        final var drawn = new java.util.HashMap<BlockPos, net.minecraft.world.level.material.FluidState>();
+        for (final BlockPos p : cells) {
+            final var water = level.getFluidState(p);
+            drawn.put(p, water);
+            if (!water.isEmpty()) { // the first tick a neighbour gives it, as when a player breaks something there
+                level.scheduleTick(p, water.getType(), 1);
+            }
+        }
+        final long falling = drawn.values().stream().filter(w -> !w.isEmpty() && !w.isSource()).count();
+        helper.assertTrue(falling == 24, "expected eight falls of three blocks (got " + falling + " blocks)");
+        helper.startSequence().thenIdle(100).thenExecute(() -> {
+            final var wrong = cells.stream().filter(p -> level.getFluidState(p) != drawn.get(p)).limit(5)
+                    .map(p -> helper.relativePos(p).toShortString() + " is " + level.getFluidState(p)).toList();
+            helper.assertTrue(wrong.isEmpty(), "the water does not stay where it was drawn: " + wrong);
+        }).thenSucceed();
+    }
+
+    /** The guardians of both ocean monuments start within one block of the anchor, in the first water under the island's
+     *  surface (see {@link GenerationJob#submergedSpot}): there must be room for them there, also for the elder one. */
+    static void guardiansStartInOpenWater(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var wrong = new java.util.ArrayList<String>();
+        for (final var monument : java.util.Map.of("ocean_monument/monument", 5, "ocean_monument/grand", 6).entrySet()) {
+            final BlockPos corner = helper.absolutePos(new BlockPos(monument.getValue() == 5 ? 2 : 20, 3, 4));
+            final BlockPos floor = anchorOf(helper, placeOnPad(helper, monument.getKey(), corner, 0), corner);
+            final BlockPos rolled = floor.above(monument.getValue() + 1);
+            for (final var type : java.util.List.of(EntityType.ELDER_GUARDIAN, EntityType.GUARDIAN)) {
+                final var mob = dev.gemberkoekje.skyseed.compat.Entities.create(type, level);
+                for (final BlockPos roll : BlockPos.betweenClosed(rolled.offset(-1, 0, -1), rolled.offset(1, 0, 1))) {
+                    final BlockPos feet = GenerationJob.submergedSpot(level, roll);
+                    helper.assertTrue(feet != null, monument.getKey() + ": no water under " + roll.subtract(floor).toShortString());
+                    dev.gemberkoekje.skyseed.compat.Entities.place(mob, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
+                    if (!level.noCollision(mob)) {
+                        wrong.add(monument.getKey() + ": " + type + " at " + feet.subtract(floor).toShortString());
+                    }
+                }
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), "no room to swim: " + String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** The trail ruins must keep all their finds, one of them rare, also now that half of the house lies open. */
+    static void trailRuinsKeepTheirFinds(GameTestHelper helper) {
+        final var finds = helper.getLevel().getStructureManager().get(Ids.mod("trail_ruins/ruins")).orElseThrow()
+                .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.SUSPICIOUS_GRAVEL);
+        final long rare = finds.stream().filter(f -> f.nbt().toString().contains("archaeology/trail_ruins_rare")).count();
+        final long common = finds.stream().filter(f -> f.nbt().toString().contains("archaeology/trail_ruins_common")).count();
+        helper.assertTrue(rare == 1 && common == 6, "expected six common finds and a rare one (got " + common + " and " + rare + ")");
+        helper.succeed();
+    }
+
     /** The ship carries the guaranteed elytra, so no layout may leave it out. It docks through two pieces, and the jigsaw
      *  silently drops a piece that would touch another one. */
     static void endCityAlwaysHasItsShip(GameTestHelper helper) {
@@ -5727,7 +5827,7 @@ public final class SkyseedTests {
 
     static void grandOceanMonumentPlaces(GameTestHelper helper) {
         // SKYHUGEPLAN: the bigger (19x19) Ocean Monument — the rare 5% bonus on the Huge Aquatic seed. Verify it
-        // assembles: a big prismarine basin, the eight-block gold cache, two buried-treasure chests, a sponge.
+        // assembles: a big prismarine temple, the eight blocks of gold, two buried-treasure chests, a sponge.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("ocean_monument/grand"));
@@ -5736,7 +5836,7 @@ public final class SkyseedTests {
         boolean sponge = false;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
-                for (int y = 0; y < 24; y++) {
+                for (int y = 0; y < 32; y++) {
                     final var st = helper.getBlockState(new BlockPos(x, y, z));
                     if (st.is(Blocks.PRISMARINE) || st.is(Blocks.PRISMARINE_BRICKS) || st.is(Blocks.DARK_PRISMARINE)) {
                         prismarine++;
@@ -5750,10 +5850,10 @@ public final class SkyseedTests {
                 }
             }
         }
-        helper.assertTrue(prismarine > 250, "the grand monument should be a big prismarine basin (got " + prismarine + ")");
-        helper.assertTrue(gold == 8, "the grand monument should have an eight-block gold cache (got " + gold + ")");
+        helper.assertTrue(prismarine > 1000, "the grand monument should be a big prismarine temple (got " + prismarine + ")");
+        helper.assertTrue(gold == 8, "the grand monument should have eight blocks of gold (got " + gold + ")");
         helper.assertTrue(chests == 2, "the grand monument should have two buried-treasure chests (got " + chests + ")");
-        helper.assertTrue(sponge, "the grand monument should have a sponge niche");
+        helper.assertTrue(sponge, "the grand monument should have its sponges");
         helper.succeed();
     }
 
