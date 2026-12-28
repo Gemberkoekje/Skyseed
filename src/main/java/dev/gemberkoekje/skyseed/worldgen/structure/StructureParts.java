@@ -36,23 +36,33 @@ public final class StructureParts {
      * as authored, so nothing works them out in the world.
      */
     static BlockState hipRoofStair(Block stairs, int x, int z, int lo, int hi) {
-        final boolean west = x == lo;
-        final boolean east = x == hi;
-        final Direction facing = z == lo ? Direction.SOUTH : z == hi ? Direction.NORTH : west ? Direction.EAST : Direction.WEST;
+        return hipRoofStair(stairs, x, z, lo, hi, lo, hi);
+    }
+
+    /** As {@link #hipRoofStair(Block, int, int, int, int)}, for a course round an oblong {@code [x0..x1]×[z0..z1]}. */
+    static BlockState hipRoofStair(Block stairs, int x, int z, int x0, int x1, int z0, int z1) {
+        final boolean west = x == x0;
+        final boolean east = x == x1;
+        final Direction facing = z == z0 ? Direction.SOUTH : z == z1 ? Direction.NORTH : west ? Direction.EAST : Direction.WEST;
         final BlockState stair = stairs.defaultBlockState().setValue(StairBlock.FACING, facing);
-        if ((z != lo && z != hi) || !(west || east)) {
+        if ((z != z0 && z != z1) || !(west || east)) {
             return stair;
         }
-        return stair.setValue(StairBlock.SHAPE, (z == lo) == west ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
+        return stair.setValue(StairBlock.SHAPE, (z == z0) == west ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT);
     }
 
     /** One square {@code [lo, hi]} hip-roof course at {@code y} (see {@link #hipRoofStair}). {@link Half#TOP} turns it
      *  upside down, which makes a cornice: the full side against the wall, the lip hanging out over the drop. */
     static void hipRoofCourse(Map<BlockPos, BlockState> m, Block stairs, int lo, int hi, int y, Half half) {
-        for (int x = lo; x <= hi; x++) {
-            for (int z = lo; z <= hi; z++) {
-                if (x == lo || x == hi || z == lo || z == hi) {
-                    m.put(new BlockPos(x, y, z), hipRoofStair(stairs, x, z, lo, hi).setValue(StairBlock.HALF, half));
+        hipRoofCourse(m, stairs, lo, hi, lo, hi, y, half);
+    }
+
+    /** One hip-roof course round an oblong {@code [x0..x1]×[z0..z1]} (see {@link #hipRoofStair}). */
+    static void hipRoofCourse(Map<BlockPos, BlockState> m, Block stairs, int x0, int x1, int z0, int z1, int y, Half half) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                if (x == x0 || x == x1 || z == z0 || z == z1) {
+                    m.put(new BlockPos(x, y, z), hipRoofStair(stairs, x, z, x0, x1, z0, z1).setValue(StairBlock.HALF, half));
                 }
             }
         }

@@ -94,6 +94,19 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   turrets on the keep, and a steep slate spire. Long tables in the hall, and a throne on a dais upstairs. Same loot and keeper.
 - **The Ruined Portal leaks.** Scorched ground, a broken paved floor and what is left of a stone arch with a chain, on the
   Nether side in blackstone. The frame has not changed, so you can still repair it. Same loot.
+- **The Piglin Trading Post is a market.** A crimson roof with a lit lantern storey stands on basalt posts against an old
+  bastion wall, with counters full of goods from the Nether round the gold pillar, where it used to be a low open hall. Same
+  loot and piglins.
+- **The Bastion is a ruin of something large.** Broken walls up to eight blocks high with basalt corners and buttresses. The
+  treasure ruin has what is left of a gallery with chains, the bridge a ramp, an arch over the lava and a gate tower, and the
+  housing half an upper floor with a stair up to it. The remnant's corners weep, and the courtyard has a brazier. Same loot,
+  spawners and gold.
+- **Every village has a real forge.** An open smithy at the street, with a fire, a furnace and an anvil under a lean-to roof,
+  and the smith's house with a tall chimney behind it, in all ten village styles. It is as wide as the shops now (7 by 9
+  blocks, was 5 by 7).
+- **The Great Hall is a hall.** A timber frame with tall windows, a porch with banners in the village's colour, a steep roof
+  you can see into from the floor, and a lit lantern tower on the ridge. Inside are tables, benches and the bell. It is 7
+  blocks wide (was 5).
 - **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
   free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
   out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
@@ -101,8 +114,8 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   fails if one starts with its head in a block.
 
 ### Added
-- **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops with one bed and
-  exactly one villager work block each.
+- **Gametest `rebuiltBuildingsHoldTogether` covers more:** each building above, and all 120 village shops and ten forges with one
+  bed and exactly one villager work block each.
 - **Gametests `chickensStayInTheCoop`, `aquariumKeepsItsAnimals` and `buildingsLeaveRoomForTheirMobs`, on both nodes.** The
   first walks the coop the way a chicken can and fails if one could get over the fence; the second keeps the aquarium's rim
   out of a turtle's reach; the third keeps the spawn cells of the coop, both camps, the aquarium and the graveyard clear.
@@ -112,7 +125,7 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   Dungeon's lair, the End City and its ship, the fortress keep, the blaze room, the aquarium, the graveyard, and the rooms
   of the Cobblestone Dungeon and the Mineshaft up to their chests, the cabin, the shed, the mine, the
   farmstead, the igloo, the impaled boat, the fishing camp, the wizard's hut, the jungle temple, the
-  ruined portal, the citadel and the mansion. The second grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
+  ruined portal, the citadel, the mansion, the trading post, the bastion, the forge and the great hall. The second grows twelve End Cities and wants exactly one ship each. `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
   beyond the hub.

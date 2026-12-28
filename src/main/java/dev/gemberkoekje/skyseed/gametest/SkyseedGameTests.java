@@ -5239,22 +5239,24 @@ public final class SkyseedGameTests {
             "fishing_camp/camp", "cursed_obelisk/obelisk", "wizard_hut/hut", "jungle_temple/temple",
             "ruined_portal/portal", "ruined_portal/portal_nether", "citadel/keep",
             "woodland_mansion/core_square", "woodland_mansion/core_long", "woodland_mansion/core_wide",
-            "woodland_mansion/wing_library", "woodland_mansion/wing_prison", "woodland_mansion/wing_storeroom");
+            "woodland_mansion/wing_library", "woodland_mansion/wing_prison", "woodland_mansion/wing_storeroom",
+            "piglin_trading_post/trading_post",
+            "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard");
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
      *  a vine on a window or grass on planks pops off at the first update), and every chest with its front and the block
      *  above it clear. Template placement does no updates of its own, so nothing else would show these.
      *
-     *  <p>The village shops come along in every skin. Each needs one bed and exactly one work block: goods that double as
-     *  another trade's (a barrel, a composter) would hand its villager the wrong job. */
+     *  <p>The village shops and forges come along in every skin. Each needs one bed and exactly one work block: goods that
+     *  double as another trade's (a barrel, a composter) would hand its villager the wrong job. The great hall has neither. */
     @GameTest(template = BIG_REGION)
     public static void rebuiltBuildingsHoldTogether(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var wrong = new java.util.ArrayList<String>();
         final var names = new java.util.ArrayList<>(REBUILT_BUILDINGS);
         level.getStructureManager().listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
-                && t.getPath().matches("(trade_post|village)[a-z_]*/shop_[a-z]+")).map(t -> t.getPath()).sorted().forEach(names::add);
-        helper.assertTrue(names.size() == REBUILT_BUILDINGS.size() + 120, "expected 12 shops in 10 skins (got " + (names.size() - REBUILT_BUILDINGS.size()) + ")");
+                && t.getPath().matches("(trade_post|village)[a-z_]*/(shop_[a-z]+|forge|great_hall)")).map(t -> t.getPath()).sorted().forEach(names::add);
+        helper.assertTrue(names.size() == REBUILT_BUILDINGS.size() + 134, "expected 12 shops and a forge in 10 skins and 4 great halls (got " + (names.size() - REBUILT_BUILDINGS.size()) + ")");
         for (final String name : names) {
             // Without Biomes We've Gone its blocks load as air, so what hangs on them hangs on nothing.
             final boolean partial = name.startsWith("village_") && !ModList.get().isLoaded("biomeswevegone");
@@ -5298,7 +5300,8 @@ public final class SkyseedGameTests {
                     }
                 }
             }
-            if (name.contains("/shop_") && (workBlocks != 1 || beds != 1)) {
+            final int villagers = name.endsWith("/great_hall") ? 0 : 1;
+            if (name.matches("(trade_post|village).*") && (workBlocks != villagers || beds != villagers)) {
                 wrong.add(name + " has " + workBlocks + " work blocks and " + beds + " beds");
             }
             for (final BlockPos p : cells) {
@@ -5341,7 +5344,7 @@ public final class SkyseedGameTests {
         final var names = new java.util.ArrayList<>(REBUILT_BUILDINGS);
         names.removeIf(name -> name.matches("(dungeon|dungeon_complex|mineshaft|mineshaft_mesa|trial_chamber|desert_temple)/.*"));
         level.getStructureManager().listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
-                && t.getPath().matches("trade_post[a-z_]*/shop_[a-z]+")).map(t -> t.getPath()).sorted().forEach(names::add);
+                && t.getPath().matches("trade_post[a-z_]*/(shop_[a-z]+|forge|great_hall)")).map(t -> t.getPath()).sorted().forEach(names::add);
         final var wrong = new java.util.ArrayList<String>();
         for (final String name : names) {
             final StructureTemplate piece = level.getStructureManager().get(Ids.mod(name)).orElseThrow();
@@ -5727,7 +5730,9 @@ public final class SkyseedGameTests {
      *  chest, into the cabin and the shed, down the mine, to the farmstead's stores, through the
      *  igloo's tunnel and over the rail of the impaled boat to its chest, along the shore to the fisher's stores,
      *  into the wizard's hut, through the mouth of the jungle temple to its chests, round the ruined portal, through
-     *  both gates of the citadel, up the mansion's stairs to its chests and into its wings. */
+     *  both gates of the citadel, up the mansion's stairs to its chests and into its wings, to the chests of the trading post
+     *  and of every bastion, over the bridge, up to the housing's upper floor, through the courtyard, and past the hearth of
+     *  the village forge and through the great hall. */
     @GameTest(template = BIG_REGION)
     public static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -5777,10 +5782,27 @@ public final class SkyseedGameTests {
                 new Way("woodland_mansion/core_wide", 0, 8, 1, 3, 14, 6, 3),
                 new Way("woodland_mansion/wing_library", 0, 3, 1, 0, 2, 1, 4),
                 new Way("woodland_mansion/wing_prison", 0, 3, 1, 0, 3, 1, 4),
-                new Way("woodland_mansion/wing_storeroom", 0, 3, 1, 0, 3, 1, 4));
+                new Way("woodland_mansion/wing_storeroom", 0, 3, 1, 0, 3, 1, 4),
+                new Way("piglin_trading_post/trading_post", 0, 6, 1, -1, 2, 1, 9),
+                new Way("piglin_trading_post/trading_post", 0, 6, 1, -1, 10, 1, 9),
+                new Way("bastion/treasure", 0, 4, 1, -1, 6, 1, 5),
+                new Way("bastion/treasure", 0, -1, 1, 5, 6, 1, 6),
+                new Way("bastion/bridge", 0, -1, 1, 3, 9, 5, 3),
+                new Way("bastion/housing", 0, 10, 1, 5, 2, 1, 3),
+                new Way("bastion/housing", 0, 10, 1, 5, 7, 5, 4),
+                new Way("bastion/remnant", 0, 5, 1, -1, 7, 1, 6),
+                new Way("bastion/courtyard", 0, -1, 1, 3, 6, 1, 3),
+                new Way("trade_post/forge", 0, 3, 1, -1, 4, 1, 2),
+                new Way("trade_post/forge", 0, 3, 1, -1, 1, 1, 5),
+                new Way("trade_post/great_hall", 0, 3, 1, -1, 2, 1, 6));
         final BlockPos corner = helper.absolutePos(new BlockPos(8, 3, 8));
         for (final Way way : ways) {
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
+            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size))) {
+                if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) { // you can open it
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
             final var there = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.toX(), way.toY(), way.toZ()));
             final var from = net.minecraft.world.phys.Vec3.atLowerCornerOf(corner.offset(way.x(), way.y(), way.z()));
             helper.assertTrue(walk(level, corner, size, from, 1.8, 1.25).contains(there), "no way in: " + way);

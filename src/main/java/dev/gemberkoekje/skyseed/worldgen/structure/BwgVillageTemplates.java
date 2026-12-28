@@ -146,7 +146,7 @@ public final class BwgVillageTemplates {
         writeIfAbsent(dir.resolve("house_porch.nbt"), porchHouse(s));
         writeIfAbsent(dir.resolve("house_long.nbt"), longHouse(s));
         // Big-section landmarks: the smithy (kept "forge" so the shop cap exempts it) and an open shrine hall.
-        writeIfAbsent(dir.resolve("forge.nbt"), forge(s));
+        writeIfAbsent(dir.resolve("forge.nbt"), VillageLandmarks.forge(shopSkin(s), s.fence()));
         writeIfAbsent(dir.resolve("shrine_hall.nbt"), shrineHall(s));
         // Surplus-lot fillers + the over-void pier.
         writeIfAbsent(dir.resolve("wheat_field.nbt"), field(s, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7)));
@@ -333,61 +333,6 @@ public final class BwgVillageTemplates {
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         }
         return built(m, bes, mods);
-    }
-
-    /** The smithy — a bigger 5×7 building for the large sections: a stone-faced forge with a furnace + prismarine
-     *  chimney and an open patio with an anvil. Named "forge" so the {@code shop_} cap exempts it. */
-    private static Built forge(Style s) {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, String> mods = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        for (int x = 0; x <= 4; x++) {
-            for (int z = 0; z <= 6; z++) {
-                if (!forgeRoom(x, z)) {
-                    set(m, mods, new BlockPos(x, 0, z), s.base()); // open patio
-                    continue;
-                }
-                set(m, mods, new BlockPos(x, 0, z), s.foundation());
-                set(m, mods, new BlockPos(x, 4, z), s.wall());
-                boolean edge = false;
-                for (final Direction d : Direction.Plane.HORIZONTAL) {
-                    if (!forgeRoom(x + d.getStepX(), z + d.getStepZ())) {
-                        edge = true;
-                        break;
-                    }
-                }
-                if (edge) {
-                    set(m, mods, new BlockPos(x, 1, z), s.base());
-                    set(m, mods, new BlockPos(x, 2, z), s.wall());
-                    set(m, mods, new BlockPos(x, 3, z), s.wall());
-                    putSlab(m, mods, new BlockPos(x, 5, z), s.slab(), false);
-                }
-            }
-        }
-        door(m, mods, s, 2, 0);
-        lotConn(m, bes, s, new BlockPos(2, 0, 0), FrontAndTop.NORTH_UP, finalState(s.foundation()));
-        set(m, mods, new BlockPos(0, 2, 1), s.glass());
-        set(m, mods, new BlockPos(0, 2, 4), s.glass());
-        m.put(new BlockPos(3, 1, 1), Blocks.FURNACE.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)); // into the room: the only side without a wall
-        for (int y = 4; y <= 6; y++) {
-            set(m, mods, new BlockPos(3, y, 1), s.accent()); // chimney
-        }
-        m.put(new BlockPos(1, 2, 1), Blocks.TORCH.defaultBlockState());
-        bed(m, new BlockPos(1, 1, 4), Direction.SOUTH);
-        m.put(new BlockPos(2, 1, 2), Blocks.SMITHING_TABLE.defaultBlockState()); // in the x=2 column, clear of the x=1 bed
-        m.put(new BlockPos(3, 1, 4), Blocks.ANVIL.defaultBlockState());
-        set(m, mods, new BlockPos(4, 1, 4), s.fence());
-        set(m, mods, new BlockPos(4, 1, 5), s.fence());
-        set(m, mods, new BlockPos(4, 1, 6), s.fence());
-        set(m, mods, new BlockPos(3, 1, 6), s.fence());
-        set(m, mods, new BlockPos(3, 2, 6), s.lantern());
-        StructureParts.linkFences(m);
-        return built(m, bes, mods);
-    }
-
-    private static boolean forgeRoom(int x, int z) {
-        return x >= 0 && x <= 4 && z >= 0 && z <= 6 && (x <= 2 || z <= 2);
     }
 
     /** An open pillared shrine hall (5 wide × 9 deep) — the skyris landmark: dacite-brick floor, prismarine-capped
