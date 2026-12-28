@@ -280,7 +280,7 @@ them if that job 404s). This is the pattern to copy for a real placement test of
 
 CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 
-A pull request or merge that only touches the modpacks, `modpack-tools/`, `graphify-out/`, `images/` or a top-level `.md` file skips the build and the gametests; the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
+A pull request or merge that only touches the modpacks, `modpack-tools/`, `island-check/`, `graphify-out/`, `images/` or a top-level `.md` file skips the build and the gametests; the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
 
 ### Publishing
 
@@ -309,6 +309,9 @@ safety net to run before and after refactors. Add `-PnoOptionalDeps` to run the 
 backends stripped (the stand-alone contract — see *Building & running* above); CI runs both passes. For test
 **coverage** (1.21.1), run `./gradlew gameTestCoverage`
 (JaCoCo) → `build/reports/jacoco/gameTestCoverage/html/index.html`.
+
+To see how a building or island turns out without opening the game, use the [island check](island-check/README.md): it grows
+real islands on the test server and makes a report and pictures of them.
 
 The build compiles with `-Xlint:all` (warnings stay visible in the log; the build is *not* `-Werror`).
 

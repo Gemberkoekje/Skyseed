@@ -1,0 +1,427 @@
+package dev.gemberkoekje.skyseed.islandcheck;
+
+import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.compat.Entities;
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
+import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
+import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
+import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.item.ItemEntity;
+//? if >=26.1.2 {
+/*import net.minecraft.world.entity.npc.villager.Villager;
+*///?} else {
+import net.minecraft.world.entity.npc.Villager;
+//?}
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Grows real islands on the headless test server and writes down what is there, so that somebody without a game client
+ * can look at them: every block with its light, where the mobs stand, where one can walk, what popped off, and who found
+ * a bed at night. {@code island-check/check.py} starts it and turns the files into a report and pictures; see
+ * {@code island-check/README.md}.
+ *
+ * <p>Runs only as {@code runIslandCheck}, never with the normal gametests. It checks nothing itself: it fails only when an
+ * island cannot be grown at all.
+ *
+ * <p>An island's place in the world follows from what was asked, and jigsaw layouts depend on the place, so asking for the
+ * same island again gives the same layout.
+ */
+public final class IslandExport {
+    /** What to grow, one per line: {@code theme|biome|seed|rare structure}. Biome and rare structure may be empty. */
+    private static final java.nio.file.Path REQUEST = java.nio.file.Path.of("islands.txt");
+    /** The folder the {@code .nbt} files go to, also in the server's own folder. */
+    private static final java.nio.file.Path OUT = java.nio.file.Path.of("islands");
+
+    /** How long the test may take: a night's sleep plus some room. */
+    public static final int TIMEOUT_TICKS = 6000;
+    /** Light is worked out a few ticks after the blocks; five seconds also gives loose blocks and mobs time to drop. */
+    private static final int LOOK_AT = 100;
+    private static final int WAKE_UP_CALL = 2600;
+
+    // Flags per place, in the file's "places".
+    private static final int STAND = 1;
+    private static final int INDOORS = 2;
+    private static final int DARK = 4;
+    private static final int OUT_OF_REACH = 8;
+
+    /** Things up to this high do not get in the way: carpets, pressure plates, closed trapdoors. */
+    private static final double CARPET = 0.2;
+
+    /** Search box around the centre. Wide enough for a huge island, or a village's streets. */
+    private static final int REACH = 72;
+    private static final int BELOW = 50;
+    private static final int ABOVE = 70;
+
+    private IslandExport() {}
+
+    private static final class Island {
+        private String name;
+        private ServerLevel level;
+        private BlockPos center;
+        private BlockPos min;
+        private BlockPos max;
+        private final CompoundTag file = new CompoundTag();
+
+        private AABB box() {
+            return new AABB(min.getX() - 3, min.getY() - 3, min.getZ() - 3, max.getX() + 4, max.getY() + 6, max.getZ() + 4);
+        }
+
+        private String at(Entity e) {
+            return e.blockPosition().subtract(min).toShortString();
+        }
+    }
+
+    /** The body of the test. */
+    public static void run(GameTestHelper helper) {
+        final List<Island> islands = new ArrayList<>();
+        for (final String request : requests()) {
+            islands.add(grow(helper.getLevel(), request));
+        }
+        helper.runAtTickTime(LOOK_AT, () -> {
+            islands.forEach(IslandExport::look);
+            helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                    helper.getLevel().getServer().createCommandSourceStack().withSuppressedOutput(), "time set 12600");
+        });
+        helper.runAtTickTime(WAKE_UP_CALL, () -> {
+            islands.forEach(IslandExport::countSleepers);
+            islands.forEach(IslandExport::write);
+            helper.succeed();
+        });
+    }
+
+    private static List<String> requests() {
+        try {
+            return Files.readAllLines(REQUEST);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static Island grow(ServerLevel overworld, String request) {
+        final String[] part = request.split("\\|", -1);
+        final IslandTheme theme = Themes.resolve(overworld.registryAccess(), Id.of("skyseed:" + part[0]));
+        if (theme == null) {
+            throw new IllegalArgumentException("there is no island theme '" + part[0] + "'");
+        }
+        final String biomeId = part[1].isEmpty() ? defaultBiome(theme) : part[1];
+        final Holder<Biome> biome = Lookup.biomeHolder(overworld.registryAccess(), Id.of(biomeId));
+        if (biome == null) {
+            throw new IllegalArgumentException("there is no biome '" + biomeId + "' (is its mod loaded?)");
+        }
+        final Island island = new Island();
+        island.name = part[0].replace('/', '_') + "-" + biomeId.substring(biomeId.indexOf(':') + 1) + "-" + part[2]
+                + (part[3].isEmpty() ? "" : "-" + part[3].replaceAll("[^a-z0-9_]", "_"));
+        island.level = levelFor(overworld, biome);
+        final boolean open = island.level == overworld;
+        final int hash = request.hashCode();
+        // Far apart, and above the Nether's roof and the End's islands.
+        island.center = new BlockPos(4096 + (hash & 0x3FF) * 512, open ? 120 : 180, 4096 + (hash >>> 10 & 0x3FF) * 512);
+
+        final String dimension = Lookup.dimensionId(island.level.dimension());
+        if (!IslandGenerator.formValidFor(theme, biome, island.center.getY(), dimension)) {
+            throw new IllegalArgumentException("a '" + part[0] + "' seed grows nothing in " + biomeId + " (" + dimension + ")");
+        }
+        final int rare = part[3].isEmpty() ? -1 : rareIndex(theme, part[3]);
+        final int cx = island.center.getX() >> 4;
+        final int cz = island.center.getZ() >> 4;
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                island.level.setChunkForced(cx + x, cz + z, true);
+            }
+        }
+        final IslandPlan plan = IslandGenerator.planIsland(island.level, island.center, theme, biome,
+                RandomSource.create(Long.parseLong(part[2])), new DebugForce(rare, false));
+        final GenerationJob job = new GenerationJob(island.level, plan);
+        int guard = 0;
+        while (!job.tick() && guard++ < 20000) {
+            // drain the whole job synchronously
+        }
+        measure(island);
+        island.file.putString("name", island.name);
+        island.file.putString("theme", part[0]);
+        island.file.putString("biome", biomeId);
+        island.file.putString("dimension", dimension);
+        island.file.putString("seed", part[2]);
+        island.file.putString("rare", rare < 0 ? "" : theme.rareStructures().get(rare).jigsaw().pool().value());
+        return island;
+    }
+
+    private static String defaultBiome(IslandTheme theme) {
+        if (theme.baseValidIn("minecraft:overworld")) {
+            return "minecraft:plains";
+        }
+        return theme.baseValidIn("minecraft:the_nether") ? "minecraft:nether_wastes" : "minecraft:end_highlands";
+    }
+
+    private static ServerLevel levelFor(ServerLevel overworld, Holder<Biome> biome) {
+        if (biome.is(BiomeTags.IS_NETHER)) {
+            return overworld.getServer().getLevel(Level.NETHER);
+        }
+        return biome.is(BiomeTags.IS_END) ? overworld.getServer().getLevel(Level.END) : overworld;
+    }
+
+    private static int rareIndex(IslandTheme theme, String wanted) {
+        final List<String> names = new ArrayList<>();
+        for (int i = 0; i < theme.rareStructures().size(); i++) {
+            final RareStructure rare = theme.rareStructures().get(i);
+            final String pool = rare.jigsaw().pool().value();
+            names.add(pool);
+            if (pool.contains(wanted)) {
+                for (final String mod : rare.requires()) {
+                    if (!Lookup.modLoaded(mod)) {
+                        throw new IllegalArgumentException("'" + pool + "' needs the mod " + mod);
+                    }
+                }
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("no rare structure '" + wanted + "' here; there are: " + String.join(", ", names));
+    }
+
+    private static void measure(Island island) {
+        final int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
+                Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (final BlockPos p : BlockPos.betweenClosed(island.center.offset(-REACH, -BELOW, -REACH),
+                island.center.offset(REACH, ABOVE, REACH))) {
+            if (!island.level.getBlockState(p).isAir()) {
+                b[0] = Math.min(b[0], p.getX());
+                b[1] = Math.min(b[1], p.getY());
+                b[2] = Math.min(b[2], p.getZ());
+                b[3] = Math.max(b[3], p.getX());
+                b[4] = Math.max(b[4], p.getY());
+                b[5] = Math.max(b[5], p.getZ());
+            }
+        }
+        if (b[0] > b[3]) {
+            throw new IllegalStateException(island.name + " grew no blocks at all");
+        }
+        island.min = new BlockPos(b[0] - 1, b[1] - 1, b[2] - 1); // one block of air around it
+        island.max = new BlockPos(b[3] + 1, b[4] + 1, b[5] + 1);
+    }
+
+    // ===== what is there =====
+
+    private static void look(Island island) {
+        final ServerLevel level = island.level;
+        final int sx = island.max.getX() - island.min.getX() + 1;
+        final int sy = island.max.getY() - island.min.getY() + 1;
+        final int sz = island.max.getZ() - island.min.getZ() + 1;
+        final Map<BlockState, Integer> palette = new LinkedHashMap<>();
+        final int[] blocks = new int[sx * sy * sz];
+        final byte[] blockLight = new byte[blocks.length];
+        final byte[] skyLight = new byte[blocks.length];
+        final byte[] places = new byte[blocks.length];
+        final List<BlockPos> inside = new ArrayList<>();
+        final List<Integer> insideIndex = new ArrayList<>();
+        for (int y = 0, i = 0; y < sy; y++) {
+            for (int z = 0; z < sz; z++) {
+                for (int x = 0; x < sx; x++, i++) {
+                    final BlockPos p = island.min.offset(x, y, z);
+                    blocks[i] = palette.computeIfAbsent(level.getBlockState(p), k -> palette.size());
+                    blockLight[i] = (byte) level.getBrightness(LightLayer.BLOCK, p);
+                    skyLight[i] = (byte) level.getBrightness(LightLayer.SKY, p);
+                    if (canStand(level, p)) {
+                        places[i] = STAND;
+                        if (hasRoof(level, p, island.max.getY())) {
+                            places[i] |= INDOORS;
+                            places[i] |= blockLight[i] == 0 ? DARK : 0;
+                            inside.add(p);
+                            insideIndex.add(i);
+                        }
+                    }
+                }
+            }
+        }
+        final boolean[] stuck = outOfReach(island, inside);
+        for (int k = 0; k < stuck.length; k++) {
+            places[insideIndex.get(k)] |= stuck[k] ? OUT_OF_REACH : 0;
+        }
+        final ListTag states = new ListTag();
+        palette.keySet().forEach(s -> states.add(NbtUtils.writeBlockState(s)));
+        island.file.putIntArray("dim", new int[]{sx, sy, sz});
+        island.file.put("palette", states);
+        island.file.putIntArray("grid", blocks);
+        island.file.putByteArray("block_light", blockLight);
+        island.file.putByteArray("sky_light", skyLight);
+        island.file.putByteArray("places", places);
+        island.file.put("entities", entities(island));
+    }
+
+    private static ListTag entities(Island island) {
+        final ListTag list = new ListTag();
+        for (final Entity e : island.level.getEntities((Entity) null, island.box(), e -> true)) {
+            final CompoundTag tag = new CompoundTag();
+            tag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString());
+            tag.putDouble("x", e.getX() - island.min.getX());
+            tag.putDouble("y", e.getY() - island.min.getY());
+            tag.putDouble("z", e.getZ() - island.min.getZ());
+            tag.putFloat("width", e.getBbWidth());
+            tag.putFloat("height", e.getBbHeight());
+            tag.putFloat("yaw", e.getYRot());
+            tag.putBoolean("in_wall", e instanceof LivingEntity && e.isInWall());
+            tag.putString("item", e instanceof ItemEntity item ? item.getItem().toString() : "");
+            list.add(tag);
+        }
+        return list;
+    }
+
+    /** Room for somebody of normal size, with something under their feet. One stands in a carpet's own block, not above it. */
+    private static boolean canStand(ServerLevel level, BlockPos p) {
+        final double floor = top(level, p.below());
+        return top(level, p) <= CARPET && floor > CARPET && floor <= 1
+                && shape(level, p.above()).isEmpty() && level.getFluidState(p).isEmpty();
+    }
+
+    private static double top(ServerLevel level, BlockPos p) {
+        final VoxelShape shape = shape(level, p);
+        return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y);
+    }
+
+    private static VoxelShape shape(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).getCollisionShape(level, p);
+    }
+
+    /** True if something other than leaves is overhead. */
+    private static boolean hasRoof(ServerLevel level, BlockPos p, int top) {
+        for (int y = p.getY() + 2; y <= top; y++) {
+            final BlockPos above = new BlockPos(p.getX(), y, p.getZ());
+            if (!level.getBlockState(above).is(BlockTags.LEAVES) && !shape(level, above).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ===== who can walk where =====
+
+    /**
+     * For each place indoors, whether a villager coming from outside cannot walk to it, by the game's own path finding. A
+     * villager opens doors but does not climb ladders. Tries a few starting points and keeps the one that gets furthest,
+     * because the nearest open spot can be fenced in. Records whether there was a start at all.
+     */
+    private static boolean[] outOfReach(Island island, List<BlockPos> inside) {
+        boolean[] best = new boolean[inside.size()];
+        int bestCount = Integer.MAX_VALUE;
+        final Villager walker = Entities.create(EntityType.VILLAGER, island.level);
+        walker.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96);
+        walker.getNavigation().setMaxVisitedNodesMultiplier(6);
+        final List<BlockPos> starts = startingPoints(island);
+        for (final BlockPos start : starts) {
+            Entities.place(walker, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0, 0);
+            walker.setOnGround(true);
+            final boolean[] stuck = new boolean[inside.size()];
+            int count = 0;
+            for (int i = 0; i < stuck.length; i++) {
+                final Path path = walker.getNavigation().createPath(inside.get(i), 0);
+                stuck[i] = path == null || !path.canReach();
+                count += stuck[i] ? 1 : 0;
+            }
+            if (count < bestCount) {
+                best = stuck;
+                bestCount = count;
+            }
+            if (count * 2 < stuck.length) {
+                break;
+            }
+        }
+        walker.discard();
+        island.file.putBoolean("walked", !starts.isEmpty());
+        return best;
+    }
+
+    /** Up to four open spots on natural ground, from the middle outwards and well apart. */
+    private static List<BlockPos> startingPoints(Island island) {
+        final List<BlockPos> open = new ArrayList<>();
+        for (final BlockPos p : BlockPos.betweenClosed(island.min.above(), island.max)) {
+            final BlockState ground = island.level.getBlockState(p.below());
+            if ((ground.is(BlockTags.MINEABLE_WITH_SHOVEL) || ground.is(BlockTags.BASE_STONE_OVERWORLD)
+                    || ground.is(BlockTags.BASE_STONE_NETHER) || ground.is(BlockTags.NYLIUM)
+                    || ground.is(Blocks.END_STONE))
+                    && canStand(island.level, p) && !hasRoof(island.level, p, island.max.getY())) {
+                open.add(p.immutable());
+            }
+        }
+        open.sort(Comparator.comparingDouble(p -> p.distSqr(island.center)));
+        final List<BlockPos> starts = new ArrayList<>();
+        for (final BlockPos p : open) {
+            if (starts.size() < 4 && starts.stream().allMatch(s -> s.distSqr(p) > 100)) {
+                starts.add(p);
+            }
+        }
+        return starts;
+    }
+
+    // ===== the night =====
+
+    private static void countSleepers(Island island) {
+        final List<Villager> villagers = island.level.getEntitiesOfClass(Villager.class, island.box());
+        int beds = 0;
+        for (final BlockPos p : BlockPos.betweenClosed(island.min, island.max)) {
+            final BlockState s = island.level.getBlockState(p);
+            beds += s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD ? 1 : 0;
+        }
+        final ListTag awake = new ListTag();
+        for (final Villager v : villagers) {
+            if (!v.isSleeping()) {
+                final CompoundTag tag = new CompoundTag();
+                tag.putString("at", island.at(v));
+                tag.putBoolean("has_bed", v.getBrain().hasMemoryValue(MemoryModuleType.HOME));
+                awake.add(tag);
+            }
+        }
+        island.file.putInt("beds", beds);
+        island.file.putInt("villagers", villagers.size());
+        island.file.put("awake", awake);
+    }
+
+    private static void write(Island island) {
+        try {
+            Files.createDirectories(OUT);
+            NbtIo.writeCompressed(island.file, OUT.resolve(island.name + ".nbt"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Skyseed.LOGGER.info("[island check] wrote {}", island.name);
+    }
+}

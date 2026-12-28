@@ -403,6 +403,19 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Grows islands and writes them down. Started by island-check/check.py, which says what to grow and turns the files
+        // into a report and pictures (island-check/README.md). Not part of the gametests: on 1.21.1 it has its own namespace,
+        // on 26.1.2 it is selected by name. It has its own folder, so it can have its own mods.
+        islandCheck {
+            type = "gameTestServer"
+            gameDirectory = project.file('run-islands')
+            systemProperty 'skyseed.islandCheck', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'skyseed_islands'
+            if (mcv != "1.21.1") {
+                programArguments.addAll '--tests', 'skyseed:island_check'
+            }
+        }
+
         data {
             data()
 
@@ -438,6 +451,24 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+}
+
+// When a mod cannot be loaded, the test server stops before the first test but still reports success, so a run that tested
+// nothing would pass. Only believe a run whose log says that the tests passed.
+['runGameTestServer': 'run', 'runIslandCheck': 'run-islands'].each { taskName, folder ->
+    def log = file("${folder}/logs/latest.log")
+    tasks.named(taskName).configure {
+        doLast {
+            if (!log.exists() || !(log.getText('UTF-8') =~ /All \d+ required tests passed/)) {
+                throw new GradleException("No tests were run. A mod probably failed to load: see ${log}")
+            }
+        }
+    }
+}
+
+// The island check is only for development, so it does not ship.
+tasks.named('jar') {
+    exclude 'dev/gemberkoekje/skyseed/islandcheck/**', 'dev/gemberkoekje/skyseed/gametest/IslandCheck.class', 'data/skyseed_islands/**'
 }
 
 // Sets up a dependency configuration called 'localRuntime'.

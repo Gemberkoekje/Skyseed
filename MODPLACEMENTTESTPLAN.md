@@ -28,6 +28,11 @@ absent). The `content-integration` CI matrix runs one isolated leg per mod on 1.
   incompatible. The exact FML error isn't visible in CI (the Actions log API truncates it under the crash dump), so the
   fix needs a **local** `-PwithIronsSpells` / `-PwithBwg` run where the error is legible. Profiles + tests are kept; the
   matrix rows are commented out until pinned.
+  _Update, 28 December 2026: on the modpack's NeoForge (21.1.269) both now load, so the reason above no longer holds. What
+  still fails with `-PwithIronsSpells` are two tests that expect the mod to be absent (`modItemLootModifiersAreInertWithoutTheMod`
+  and `modStructureRaresAreInertWithoutTheMod`), and with `-PwithBwg`
+  `biomesWeveGoneFlowerActuallyPlaces`, because it grows its islands in plains and those flowers belong to the mod's own biomes.
+  In such a biome they do grow (seen with the [island check](island-check/README.md))._
 - **Not yet attempted:** the Farmer's Delight addons (My Nether's Delight, End's Delight) and Immersive Petroleum — all
   depend on a base mod (FD / IE) already working, so they're the natural next additions.
 
