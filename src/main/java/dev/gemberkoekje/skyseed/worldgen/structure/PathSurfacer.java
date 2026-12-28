@@ -1,5 +1,6 @@
 package dev.gemberkoekje.skyseed.worldgen.structure;
 
+import dev.gemberkoekje.skyseed.worldgen.Footprint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +31,9 @@ import java.util.Set;
  * void is decided by the block <em>under the deck</em> (not the deck itself), so it is robust to the deck tile
  * having been cleared to air by a connector. Called once per assembled structure by {@code GenerationJob}; a
  * no-op wherever there are no markers.
+ *
+ * <p>Every pass only looks at the columns of the structure's own {@link Footprint}. The variants with a {@code reach} take
+ * the whole square around the origin instead, for tests that lay a few blocks by hand.
  */
 public final class PathSurfacer {
     private PathSurfacer() {}
@@ -40,6 +44,8 @@ public final class PathSurfacer {
     private static final int SCAN_DOWN = 2;
     private static final int SCAN_UP = 4;
     private static final int FLAGS = Block.UPDATE_CLIENTS; // no physics — fences are linked separately afterwards
+    /** As {@link #FLAGS}, and the blocks beside it don't check whether they can stay either. */
+    private static final int SNOW_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int SUPPORT_SEARCH = 8; // how far below a floating floor to look for ground to anchor onto
     private static final int SUPPORT_STUB = 2;   // over pure void (no ground found within the search): a short stub only
     private static final int TRESTLE_STUB = 4;   // a mineshaft trestle leg hangs a little longer over pure void
@@ -52,9 +58,20 @@ public final class PathSurfacer {
     private static final Wood OAK = new Wood(Blocks.OAK_SLAB.defaultBlockState(), Blocks.OAK_PLANKS.defaultBlockState(),
             Blocks.OAK_FENCE.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState());
 
+    /** Tests one column of the world. */
+    @FunctionalInterface
+    public interface Columns {
+        boolean test(int x, int z);
+    }
+
     /** Resolve every path marker within {@code reach} (horizontal half-extent) of {@code origin}. Oak, void-only. */
     public static void resolve(ServerLevel level, BlockPos origin, int reach) {
-        resolve(level, origin, reach, OAK, false);
+        resolve(level, origin, Footprint.around(origin, reach));
+    }
+
+    /** Resolve every path marker of the structure at {@code origin}. Oak, void-only. */
+    public static void resolve(ServerLevel level, BlockPos origin, Footprint area) {
+        resolve(level, origin, area, OAK, false);
     }
 
     /**
@@ -64,23 +81,28 @@ public final class PathSurfacer {
      */
     public static void resolveStilted(ServerLevel level, BlockPos origin, int reach,
                                       BlockState deck, BlockState beam, BlockState fence, BlockState post) {
-        resolve(level, origin, reach, new Wood(deck, beam, fence, post), true);
+        resolveStilted(level, origin, Footprint.around(origin, reach), deck, beam, fence, post);
     }
 
-    /** Resolve every path marker within {@code reach} (horizontal half-extent) of {@code origin}. */
-    private static void resolve(ServerLevel level, BlockPos origin, int reach, Wood wood, boolean overWater) {
+    /** As above, for the structure at {@code origin}. */
+    public static void resolveStilted(ServerLevel level, BlockPos origin, Footprint area,
+                                      BlockState deck, BlockState beam, BlockState fence, BlockState post) {
+        resolve(level, origin, area, new Wood(deck, beam, fence, post), true);
+    }
+
+    private static void resolve(ServerLevel level, BlockPos origin, Footprint area, Wood wood, boolean overWater) {
         // Phase A — snapshot the markers and the set of deck (path-tile) columns they cover.
         final List<BlockPos> markers = new ArrayList<>();
         final Set<Long> deckTiles = new HashSet<>();
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                p.set(origin.getX() + dx, origin.getY(), origin.getZ() + dz);
-                if (!level.isLoaded(p)) {
-                    continue; // never force-load chunks the structure didn't reach — a wide reach stays cheap
+        for (int x = area.minX(); x <= area.maxX(); x++) {
+            for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                p.set(x, origin.getY(), z);
+                if (!area.covers(x, z) || !level.isLoaded(p)) {
+                    continue; // never force-load chunks the structure didn't reach
                 }
                 for (int dy = -SCAN_DOWN; dy <= SCAN_UP; dy++) {
-                    p.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    p.set(x, origin.getY() + dy, z);
                     if (level.getBlockState(p).is(MARKER)) {
                         markers.add(p.immutable());
                         deckTiles.add(p.below().asLong());
@@ -171,12 +193,17 @@ public final class PathSurfacer {
      * foundation. Material-agnostic, so it supports every biome's wood/stone/farmland floors, not just oak.
      */
     public static void supportFloatingFloors(ServerLevel level, BlockPos origin, int reach) {
+        supportFloatingFloors(level, origin, Footprint.around(origin, reach));
+    }
+
+    /** As above, for the structure at {@code origin}. */
+    public static void supportFloatingFloors(ServerLevel level, BlockPos origin, Footprint area) {
         final int deckY = origin.getY() - 1; // the structure floor sits one below the jigsaw origin
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                p.set(origin.getX() + dx, deckY, origin.getZ() + dz);
-                if (!level.isLoaded(p) || level.getBlockState(p).isAir()
+        for (int x = area.minX(); x <= area.maxX(); x++) {
+            for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                p.set(x, deckY, z);
+                if (!area.covers(x, z) || !level.isLoaded(p) || level.getBlockState(p).isAir()
                         || !level.getBlockState(p.below()).isAir()) {
                     continue;
                 }
@@ -204,14 +231,17 @@ public final class PathSurfacer {
      * adjacent legs into a lattice. Selected over the dirt version by the jigsaw's {@code trestles} flag.
      */
     public static void supportTrestles(ServerLevel level, BlockPos origin, int reach) {
+        supportTrestles(level, origin, Footprint.around(origin, reach));
+    }
+
+    /** As above, for the structure at {@code origin}. */
+    public static void supportTrestles(ServerLevel level, BlockPos origin, Footprint area) {
         final int deckY = origin.getY() - 1; // the structure floor sits one below the jigsaw origin
         final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                final int wx = origin.getX() + dx;
-                final int wz = origin.getZ() + dz;
-                if ((wx & 1) != 0 || (wz & 1) != 0) {
+        for (int wx = area.minX(); wx <= area.maxX(); wx++) {
+            for (int wz = area.minZ(); wz <= area.maxZ(); wz++) {
+                if ((wx & 1) != 0 || (wz & 1) != 0 || !area.covers(wx, wz)) {
                     continue; // a leg only on the even/even grid — a trestle, not a wall of fences
                 }
                 p.set(wx, deckY, wz);
@@ -243,13 +273,16 @@ public final class PathSurfacer {
      * connective lanes are still empty-deck markers, so only the solid lot floors get legs). (BWGSWAMPVILLAGEPLAN #73.)
      */
     public static void supportStilts(ServerLevel level, BlockPos origin, int reach, BlockState post) {
+        supportStilts(level, origin, Footprint.around(origin, reach), post);
+    }
+
+    /** As above, for the structure at {@code origin}. */
+    public static void supportStilts(ServerLevel level, BlockPos origin, Footprint area, BlockState post) {
         final int deckY = origin.getY() - 1; // the structure floor sits one below the jigsaw origin
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                final int wx = origin.getX() + dx;
-                final int wz = origin.getZ() + dz;
-                if ((wx & 1) != 0 || (wz & 1) != 0) {
+        for (int wx = area.minX(); wx <= area.maxX(); wx++) {
+            for (int wz = area.minZ(); wz <= area.maxZ(); wz++) {
+                if ((wx & 1) != 0 || (wz & 1) != 0 || !area.covers(wx, wz)) {
                     continue; // a leg only on the even/even grid — stilts, not a wall of posts
                 }
                 p.set(wx, deckY, wz);
@@ -302,15 +335,26 @@ public final class PathSurfacer {
      * probability {@code chance} (1.0 caps every column; a lower value leaves icy patches, the {@code random} deciding
      * per column) — so it lands on ground, building roofs and tree tops alike, the way a player expects "snow on the
      * highest block" to behave. Scans each column from {@code max.y} down to {@code min.y} for the first non-air block;
-     * the caller bounds {@code min.y} to a band near the top so open-void columns stay cheap. Only full blocks, stairs,
-     * slabs and leaves receive it (skips fences, lanterns, crops, fluids, lamp posts); placed no-physics so it stays put.
+     * the caller bounds {@code min.y} to a band near the top so open-void columns stay cheap. Only full blocks,
+     * stairs and leaves receive it (skips fences, lanterns, crops, fluids, lamp posts). So do double slabs, but not single
+     * ones: snow lies on top of the whole block, which is half a block above a low slab.
+     *
+     * <p>By the game's own rules snow can't lie on most stairs, and a layer checks that as soon as something changes beside
+     * it. Without {@link #SNOW_FLAGS} each layer made the one before it do that check, so a stair roof lost nearly all its
+     * snow while it was being laid.
      */
     public static void snowCover(ServerLevel level, BlockPos min, BlockPos max, float chance, RandomSource random) {
+        snowCover(level, min, max, (x, z) -> true, chance, random);
+    }
+
+    /** As above, but only on the columns that {@code where} takes. */
+    public static void snowCover(ServerLevel level, BlockPos min, BlockPos max, Columns where, float chance,
+                                 RandomSource random) {
         final BlockState snow = Blocks.SNOW.defaultBlockState();
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = min.getX(); x <= max.getX(); x++) {
             for (int z = min.getZ(); z <= max.getZ(); z++) {
-                if (!level.isLoaded(new BlockPos(x, max.getY(), z))) {
+                if (!where.test(x, z) || !level.isLoaded(new BlockPos(x, max.getY(), z))) {
                     continue;
                 }
                 for (int y = max.getY(); y >= min.getY(); y--) {
@@ -320,10 +364,10 @@ public final class PathSurfacer {
                         continue;
                     }
                     final boolean receives = s.isCollisionShapeFullBlock(level, p)
-                            || s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS) || s.is(BlockTags.LEAVES);
+                            || s.is(BlockTags.STAIRS) || s.is(BlockTags.LEAVES);
                     if (receives && level.getBlockState(p.above()).isAir()
                             && (chance >= 1.0f || random.nextFloat() < chance)) {
-                        level.setBlock(p.above(), snow, FLAGS);
+                        level.setBlock(p.above(), snow, SNOW_FLAGS);
                     }
                     break; // only the highest block of the column
                 }

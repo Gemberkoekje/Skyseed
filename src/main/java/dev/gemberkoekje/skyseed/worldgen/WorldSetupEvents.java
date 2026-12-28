@@ -43,10 +43,7 @@ public final class WorldSetupEvents {
                 .computeIfAbsent(SkyseedWorldData.factory(), SkyseedWorldData.NAME);
         //?}
         if (data.isStartPlaced()) {
-            // Existing world: keep raids off if this is a Skyseed world (it has a curated start island).
-            if (data.getStartSpawn() != null) {
-                disableRaids(server, overworld);
-            }
+            // The game rules were set when the world was made. Leave them now: an admin may have turned raids back on.
             logVersion(server, data);
             return;
         }
@@ -109,8 +106,8 @@ public final class WorldSetupEvents {
     }
 
     /**
-     * Raids don't work on tiny floating islands (illagers path into the void), so they're disabled on
-     * Skyseed worlds — villager islands still trade, breed and spawn iron golems as normal
+     * Raids don't work on tiny floating islands (illagers path into the void), so they're disabled when a
+     * Skyseed world is made — villager islands still trade, breed and spawn iron golems as normal
      * (SKYVILLAGESPLAN → Raids).
      */
     private static void disableRaids(MinecraftServer server, ServerLevel overworld) {

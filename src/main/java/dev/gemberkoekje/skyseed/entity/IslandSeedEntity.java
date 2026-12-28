@@ -9,6 +9,7 @@ import dev.gemberkoekje.skyseed.registry.ModItems;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
+import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
@@ -50,7 +51,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -85,6 +85,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     private static final int MAX_H_ATTEMPTS = 10;
     private static final int H_STEP = 4;
     private static final int MAX_H_DIST = 48; // a "decent" horizontal distance to look before falling back to up/down
+    /** The same for an island with lanes and bridges around it: those reach up to 64 blocks from its centre. */
+    private static final int H_STEP_WIDE = 8;
+    private static final int MAX_H_DIST_WIDE = 80;
     /**
      * Vertical fall-back nudges, only tried when there's no horizontal room: a small, CONTAINED up/down step — never
      * an extreme lift. If even these don't clear it, the seed fizzles back to the thrower rather than stacking high.
@@ -347,14 +350,14 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
             this.discard();
             return;
         }
-        final List<Vec3> players = level.players().stream().map(p -> p.position()).toList();
-        final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-        final IslandPlacement.Occupancy occupied = (x, y, z) -> {
-            final BlockState s = level.getBlockState(probe.set(x, y, z));
-            return !s.isAir() && !s.canBeReplaced();
-        };
-        final IslandPlan plan = findClearSpot(level, theme, force, base, players, occupied);
+        final Player owner = this.getOwner() instanceof Player player ? player : null;
+        final IslandClearance clearance = new IslandClearance(level, owner);
+        final IslandPlan plan = findClearSpot(level, theme, force, base, clearance);
         if (plan == null) {
+            if (owner != null) {
+                Players.actionBar(owner, Component.translatable(
+                        clearance.metRefusal() ? "skyseed.fizzle.not_allowed_here" : "skyseed.fizzle.no_room"));
+            }
             fizzle(level); // nowhere clear to grow — give the seed back rather than carve into things
             this.discard();
             return;
@@ -386,8 +389,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (plan.twinTheme().isPresent()) {
             final Id twinThemeId = plan.twinTheme().get();
             final IslandTheme twinTheme = Themes.resolve(level.registryAccess(), twinThemeId);
-            if (twinTheme != null) {
-                TwinPlacer.spawnTwin(level, this.blockPosition(), twinTheme, twinThemeId);
+            if (twinTheme != null && !TwinPlacer.spawnTwin(level, center, twinTheme, twinThemeId, owner) && owner != null) {
+                Players.actionBar(owner, Component.translatable("skyseed.twin.no_room"));
             }
         }
 
@@ -397,8 +400,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     /**
      * Finds a spot the island can grow without interpenetrating existing blocks or burying a player. Tries the base
      * first; on a collision it nudges <em>horizontally</em> away from the centroid of whatever is in the way (so
-     * islands end up touching, never stacked), out to {@link #MAX_H_DIST}; only if there's no horizontal room does it
-     * try a contained {@link #V_FALLBACK} nudge (a few blocks up or down — never an extreme lift). Re-plans per
+     * islands end up touching, never stacked), out to {@link #MAX_H_DIST}; an island with lanes around it, like a village,
+     * takes bigger steps and may go further, since its shops have to clear everything too. Only if there's no horizontal
+     * room does it try a contained {@link #V_FALLBACK} nudge (a few blocks up or down — never an extreme lift). Re-plans per
      * position (RNG keyed by centre) and moves the entity to the chosen spot so the germination effects play there.
      * Returns {@code null} if nothing is clear within those margins — the caller then fizzles the seed back to the
      * thrower instead of shoving the island high.
@@ -409,12 +413,12 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
      * per-candidate re-check the nudge would grow an island the gate had already rejected at the rest point.
      */
     private IslandPlan findClearSpot(ServerLevel level, IslandTheme theme, DebugForce force, BlockPos base,
-                                     List<Vec3> players, IslandPlacement.Occupancy occupied) {
+                                     IslandClearance clearance) {
         final String dim = Lookup.dimensionId(level.dimension());
         BlockPos cursor = base;
         for (int attempt = 0; attempt < MAX_H_ATTEMPTS; attempt++) {
             final IslandPlan candidate = planAt(level, theme, cursor, forcedBiomeHolder(level), force);
-            final IslandPlacement.Fit fit = IslandPlacement.check(candidate, players, occupied);
+            final IslandPlacement.Fit fit = clearance.check(candidate);
             if (fit.ok()) {
                 if (growableAt(level, theme, cursor, dim)) {
                     this.setPos(cursor.getX() + 0.5, cursor.getY() + 0.5, cursor.getZ() + 0.5);
@@ -426,19 +430,22 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
             final double dx = cursor.getX() - fit.blockedX();
             final double dz = cursor.getZ() - fit.blockedZ();
             final double len = Math.sqrt(dx * dx + dz * dz);
-            final int sx = len < 1.0e-3 ? H_STEP : (int) Math.round(dx / len * H_STEP);
-            final int sz = len < 1.0e-3 ? 0 : (int) Math.round(dz / len * H_STEP);
+            final boolean wide = candidate.jigsaws().stream().anyMatch(js -> js.reach() > 0);
+            final int step = wide ? H_STEP_WIDE : H_STEP;
+            final int maxDist = wide ? MAX_H_DIST_WIDE : MAX_H_DIST;
+            final int sx = len < 1.0e-3 ? step : (int) Math.round(dx / len * step);
+            final int sz = len < 1.0e-3 ? 0 : (int) Math.round(dz / len * step);
             cursor = cursor.offset(sx, 0, sz);
             final int ddx = cursor.getX() - base.getX();
             final int ddz = cursor.getZ() - base.getZ();
-            if (ddx * ddx + ddz * ddz > MAX_H_DIST * MAX_H_DIST) {
+            if (ddx * ddx + ddz * ddz > maxDist * maxDist) {
                 break; // no horizontal room within a decent distance — fall back to up/down
             }
         }
         for (int lift : V_FALLBACK) {
             final BlockPos c = base.above(lift);
             final IslandPlan candidate = planAt(level, theme, c, forcedBiomeHolder(level), force);
-            if (growableAt(level, theme, c, dim) && IslandPlacement.check(candidate, players, occupied).ok()) {
+            if (growableAt(level, theme, c, dim) && clearance.check(candidate).ok()) {
                 this.setPos(c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5);
                 return candidate;
             }

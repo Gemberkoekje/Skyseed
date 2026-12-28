@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -25,6 +26,16 @@ public final class IslandGrowth {
 
     public static void enqueue(GenerationJob job) {
         JOBS.add(job);
+    }
+
+    /** Whether an island that is still growing will build here. It can take seconds, and its structures come last. */
+    static boolean isPromised(ServerLevel level, int x, int y, int z) {
+        for (final GenerationJob job : JOBS) {
+            if (job.willBuildAt(level, x, y, z)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent

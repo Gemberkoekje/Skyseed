@@ -27,6 +27,10 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): an error in one growing
   island or thrown seed no longer stops the server, now or at the next restart, and an island no longer cancels a
   `/forceload` on its chunks. Four new gametests.
+- **Shared world fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): villages and portal twins no
+  longer overwrite nearby builds, seeds respect land you may not build on, snow stays on stair roofs, Trial Chamber
+  gravel holds something, turning raids back on lasts, mushrooms stay where they grow, every villager has a bed, and tall mobs
+  appear where they fit. Eleven new gametests, shared with 1.21.1.
 - **Shared structure fix:** the chest in the Mineshaft's big room opens; a log lay on top of it.
 - **Shared building fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): island trees keep out
   of buildings, the ground slopes down from a building instead of ending in a ledge, the Nether Fortress keep has a gate at

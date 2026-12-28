@@ -8,6 +8,7 @@ import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
+import dev.gemberkoekje.skyseed.gametest_common.WorldRules;
 import dev.gemberkoekje.skyseed.islandcheck.IslandExport;
 import dev.gemberkoekje.skyseed.item.SkyseedGuide;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
@@ -123,6 +124,9 @@ public final class SkyseedTests {
         if (Boolean.getBoolean("skyseed.islandCheck")) {
             reg(event, "island_check", REGION, IslandExport.TIMEOUT_TICKS, IslandExport::run);
         }
+
+        // --- written once for both versions ---
+        WorldRules.TESTS.forEach((name, body) -> reg(event, name, REGION, 200, body));
 
         // --- generation invariants (guard the IslandGenerator split) ---
         reg(event, "island_generates_blocks", REGION, SkyseedTests::islandGeneratesBlocks);
@@ -1384,7 +1388,7 @@ public final class SkyseedTests {
 
     static void snowCoverCapsHighestBlock(GameTestHelper helper) {
         // The snow post-pass lays a layer on the HIGHEST block of every column — so it lands on a building roof and a
-        // tree canopy, not just the open ground beneath them. Full blocks / stairs / slabs / leaves receive it; a fence
+        // tree canopy, not just the open ground beneath them. Full blocks / stairs / leaves receive it; a fence
         // (thin) does not, and an open-void column gets nothing.
         final ServerLevel level = helper.getLevel();
         final BlockPos base = helper.absolutePos(new BlockPos(0, 0, 0)); // region is 16x24x16 — keep everything inside

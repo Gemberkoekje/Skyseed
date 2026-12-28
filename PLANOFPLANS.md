@@ -1,5 +1,8 @@
 # PLANOFPLANS — Skyseed prioritized backlog
 
+> **The current to-do list is [TODO.md](TODO.md).** This file is the older backlog, last cleaned in July 2026. Use it for the
+> details behind the larger plans; some of what it lists as open is finished by now.
+
 **A single prioritized view across every planning doc in the repo — only what is LEFT.** Each item links back to
 the plan that owns the detail. Shipped history lives in `CHANGELOG_1.21.1.md` / `CHANGELOG_26.1.md` and git.
 

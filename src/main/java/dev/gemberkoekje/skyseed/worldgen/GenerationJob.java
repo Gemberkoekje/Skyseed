@@ -7,7 +7,10 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.Traps;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +18,8 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 //? if >=26.1.2 {
 /*import static net.minecraft.world.entity.EntitySpawnReason.SPAWNER;*/
 //?} else {
@@ -76,6 +81,11 @@ public final class GenerationJob {
     // packed island. Radius 2 = a 5x5 pad.
     private static final int FORCE_TREE_PAD_RADIUS = 2;
     private static final int FORCE_TREE_CLEAR_HEIGHT = 24;
+    /** How far from its planned place a mob may be put to have room to stand: at first, and if it doesn't fit there. */
+    private static final int STAND_SEARCH_NEAR = 2;
+    private static final int STAND_SEARCH_FAR = 6;
+    /** How far from its trunk a tree can catch snow. */
+    private static final int CANOPY_RADIUS = 6;
     /** How many errors of one island are logged; a mod that throws on every block would otherwise flood the log. */
     private static final int MAX_LOGGED_ERRORS = 5;
 
@@ -106,6 +116,13 @@ public final class GenerationJob {
     private boolean chunksForced = false;
     /** How many errors this island has run into so far (see {@link #reportError}). */
     private int errors = 0;
+    /** Where the structures go, and which blocks the island has planned. Worked out when first needed. */
+    private Footprint footprint;
+    private LongSet plannedBlocks;
+    /** Where trees were planted: not always where they were planned (see {@link BuildingSites#clearOfBuildings}). */
+    private final List<BlockPos> planted = new ArrayList<>();
+    /** Planned blocks that were left out, because something else stood there already. */
+    private final LongSet spared = new LongOpenHashSet();
     /** The planned structures, one for each of the plan's jigsaws, put together but not placed (see {@link #buildings}). */
     private List<Jigsaw.Assembly> buildings = List.of();
     private Optional<BuildingSites> sites = Optional.empty();
@@ -193,6 +210,34 @@ public final class GenerationJob {
                 errors == MAX_LOGGED_ERRORS ? "; further errors on this island are not logged" : "", e);
     }
 
+    private Footprint footprint() {
+        if (footprint == null) {
+            footprint = Footprint.of(level, plan);
+        }
+        return footprint;
+    }
+
+    /** Whether this island has something planned here, so no other island may take the spot. */
+    boolean willBuildAt(ServerLevel where, int x, int y, int z) {
+        return where == level && (plannedBlocks().contains(BlockPos.asLong(x, y, z)) || footprint().needs(x, y, z));
+    }
+
+    private LongSet plannedBlocks() {
+        if (plannedBlocks == null) {
+            plannedBlocks = new LongOpenHashSet(plan.blocks().size());
+            for (final IslandPlan.BlockPlacement bp : plan.blocks()) {
+                plannedBlocks.add(bp.pos().asLong());
+            }
+        }
+        return plannedBlocks;
+    }
+
+    /** Whether this island may change the block here: nothing solid is there, or the island put it there itself. */
+    private boolean isFreeOrOwn(BlockPos pos) {
+        return !IslandClearance.isSolid(level.getBlockState(pos))
+                || plannedBlocks().contains(pos.asLong()) && !spared.contains(pos.asLong());
+    }
+
     /** @return the overworld-scoped SavedData holding this job's pending-island + forced-chunk records (5.2 / 5.3). */
     private SkyseedWorldData worldData() {
         if (worldData == null) {
@@ -216,6 +261,12 @@ public final class GenerationJob {
             if (plan.scatterPositions().contains(bp.pos())) {
                 continue; // ground cover — deferred until after the trees so it can't block them
             }
+            // An island may touch what is there (see IslandPlacement), but it grows around that and never replaces it.
+            final BlockState there = level.getBlockState(bp.pos());
+            if (IslandClearance.isSolid(there) && there != bp.state()) {
+                spared.add(bp.pos().asLong());
+                continue;
+            }
             // UPDATE_CLIENTS only: show the block without neighbour/physics cascades.
             level.setBlock(bp.pos(), bp.state(), Block.UPDATE_CLIENTS);
         }
@@ -231,6 +282,7 @@ public final class GenerationJob {
                 final Optional<IslandPlan.TreeSite> ts = sites().clearOfBuildings(plan.trees().get(treeIndex++));
                 if (ts.isPresent() && placeFeatureSafely(generator, ts.get())) {
                     treesPlaced++;
+                    planted.add(ts.get().pos());
                 }
             }
             if (treeIndex < treeCount) {
@@ -407,6 +459,7 @@ public final class GenerationJob {
             clearPlantingSpot(ts.get().pos());
             if (placeFeatureSafely(generator, ts.get())) {
                 treesPlaced++;
+                planted.add(ts.get().pos());
                 return;
             }
         }
@@ -435,7 +488,8 @@ public final class GenerationJob {
      * than hardcoded overworld dirt+grass. Forcing dirt/grass littered overworld soil onto Nether/End islands AND left
      * modded plants that need their native soil unplantable — My Nether's Delight powdery cane rejects grass, so the pad
      * came up bare (SIGNOFFPLAN B1). Air is only ever cleared <em>above</em> the pad ({@link #FORCE_TREE_CLEAR_HEIGHT}
-     * tall), so it can never punch a hole through the island body below.
+     * tall), so it can never punch a hole through the island body below. What isn't the island's own stays: every tree may
+     * have failed because somebody's base hangs right over the island.
      */
     private void clearPlantingSpot(BlockPos base) {
         BlockState soil = level.getBlockState(base.below());
@@ -444,13 +498,14 @@ public final class GenerationJob {
         }
         for (int dx = -FORCE_TREE_PAD_RADIUS; dx <= FORCE_TREE_PAD_RADIUS; dx++) {
             for (int dz = -FORCE_TREE_PAD_RADIUS; dz <= FORCE_TREE_PAD_RADIUS; dz++) {
-                level.setBlock(base.offset(dx, -1, dz), soil, Block.UPDATE_CLIENTS);
-                for (int dy = 0; dy < FORCE_TREE_CLEAR_HEIGHT; dy++) {
-                    level.setBlock(base.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int dy = -1; dy < FORCE_TREE_CLEAR_HEIGHT; dy++) {
+                    final BlockPos p = base.offset(dx, dy, dz);
+                    if (isFreeOrOwn(p)) {
+                        level.setBlock(p, dy < 0 ? soil : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
                 }
             }
         }
-        level.setBlock(base.below(), soil, Block.UPDATE_CLIENTS); // root cell = the island's own surface soil
     }
 
 
@@ -513,27 +568,49 @@ public final class GenerationJob {
      * If that column is blocked by a kit block (a cauldron, hay, composter), search outward for a clear column
      * so the mob doesn't spawn inside furniture — e.g. a Witch Hut witch cooking herself in her own cauldron.
      * A mob wider than a block (a horse, a spider) also needs its head clear of the walls beside that column, or it
-     * suffocates; it only gets a spot without that when there is no better one within two blocks.
+     * suffocates, and one taller than two blocks needs that extra height. If there is no such spot within two blocks, it
+     * goes to the nearest one a little further on where it fits entirely. That is no luxury for the Pyromancer Tower's boss,
+     * which is 2.1 blocks tall: under a ceiling of two blocks it walked into the wall and broke its way out.
      */
     public static BlockPos freeStandSpot(ServerLevel level, EntityType<?> type, BlockPos base) {
         BlockPos narrow = null;
-        for (int r = 0; r <= 2; r++) {
+        for (int r = 0; r <= STAND_SEARCH_FAR; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue; // looked at in an earlier round
+                    }
                     final BlockPos p = base.offset(dx, 0, dz);
                     if (!standClear(level, p)) {
                         continue;
                     }
-                    if (headClear(level, type, p.above())) {
+                    if (headClear(level, type, p.above()) && ceilingClear(level, type, p.above())
+                            && (r <= STAND_SEARCH_NEAR || bodyClear(level, type, p.above()))) {
                         return p.above();
                     }
-                    if (narrow == null) {
+                    if (narrow == null && r <= STAND_SEARCH_NEAR) {
                         narrow = p.above();
                     }
                 }
             }
         }
         return narrow != null ? narrow : base.above();
+    }
+
+    /** True if a {@code type} that is taller than two blocks has nothing in the way above those two either. */
+    private static boolean ceilingClear(ServerLevel level, EntityType<?> type, BlockPos feet) {
+        for (int dy = 2; dy < type.getHeight(); dy++) {
+            final BlockPos p = feet.above(dy);
+            if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** True if no part of a {@code type} standing at {@code feet} would be inside a block. */
+    private static boolean bodyClear(ServerLevel level, EntityType<?> type, BlockPos feet) {
+        return level.noCollision(type.getSpawnAABB(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5));
     }
 
     /** True if {@code base} is solid footing with two non-colliding blocks above it (room for a standing mob). */
@@ -646,6 +723,7 @@ public final class GenerationJob {
             if (building == Jigsaw.Assembly.NOTHING) {
                 continue;
             }
+            final Footprint area = Footprint.of(level, js); // everything below stays inside this
             final List<BuildingSites.Cover> cover = sites.takeUpCover(building);
             final Map<BlockPos, BlockState> growth = sites.growthInside(building);
             building.place(level, false);
@@ -664,24 +742,24 @@ public final class GenerationJob {
                     // A stilted bayou village: hang wooden legs down through the swamp water to the bed under the lots,
                     // and render the street lanes as plank boardwalks over the water (BWGSWAMPVILLAGEPLAN #73).
                     final BlockState post = swampWood("log", Blocks.OAK_LOG);
-                    PathSurfacer.supportStilts(level, js.origin(), js.reach(), post);
-                    PathSurfacer.resolveStilted(level, js.origin(), js.reach(),
+                    PathSurfacer.supportStilts(level, js.origin(), area, post);
+                    PathSurfacer.resolveStilted(level, js.origin(), area,
                             swampWood("slab", Blocks.OAK_SLAB), swampWood("planks", Blocks.OAK_PLANKS),
                             swampWood("fence", Blocks.OAK_FENCE), post);
                 } else {
                     if (js.trestles()) {
-                        PathSurfacer.supportTrestles(level, js.origin(), js.reach()); // mineshaft: wooden legs over the void
+                        PathSurfacer.supportTrestles(level, js.origin(), area); // mineshaft: wooden legs over the void
                     } else {
-                        PathSurfacer.supportFloatingFloors(level, js.origin(), js.reach());
+                        PathSurfacer.supportFloatingFloors(level, js.origin(), area);
                     }
-                    PathSurfacer.resolve(level, js.origin(), js.reach());
+                    PathSurfacer.resolve(level, js.origin(), area);
                 }
             }
             sites.clearIndoors(building, growth);
             sites.putBackCover(cover);
             // Link up any fences / panes / walls (incl. the bridge railings just placed) in their default state.
-            linkConnections(level, js.origin(), Math.max(LINK_RADIUS, js.reach()));
-            spawnVillagersAtBeds(js.origin(), Math.max(js.pad(), js.reach()));
+            linkConnections(level, js.origin(), area);
+            spawnVillagersAtBeds(js.origin(), area);
             // A capstone block at the very centre, if the theme set one. The start square's centre tile — its lantern —
             // sits exactly at the origin (the jigsaw seats the floor at origin.y - 1, so the block one above the floor
             // lands at origin), and the anvil replaces it, resting on that floor block so a falling block won't drop.
@@ -727,17 +805,36 @@ public final class GenerationJob {
             minY = Math.min(minY, p.getY());
             maxY = Math.max(maxY, p.getY());
         }
+        // Only on the island, its structures and its trees: whatever else stands within reach is not ours to cover.
+        final Footprint structures = footprint();
+        final LongSet own = new LongOpenHashSet();
+        for (IslandPlan.BlockPlacement bp : plan.blocks()) {
+            own.add(BlockPos.asLong(bp.pos().getX(), 0, bp.pos().getZ()));
+        }
+        for (BlockPos tree : planted) {
+            for (int dx = -CANOPY_RADIUS; dx <= CANOPY_RADIUS; dx++) {
+                for (int dz = -CANOPY_RADIUS; dz <= CANOPY_RADIUS; dz++) {
+                    own.add(BlockPos.asLong(tree.getX() + dx, 0, tree.getZ() + dz));
+                }
+            }
+        }
+        minX -= CANOPY_RADIUS;
+        minZ -= CANOPY_RADIUS;
+        maxX += CANOPY_RADIUS;
+        maxZ += CANOPY_RADIUS;
         for (IslandPlan.JigsawSite js : plan.jigsaws()) {
-            minX = Math.min(minX, js.origin().getX() - js.reach());
-            maxX = Math.max(maxX, js.origin().getX() + js.reach());
-            minZ = Math.min(minZ, js.origin().getZ() - js.reach());
-            maxZ = Math.max(maxZ, js.origin().getZ() + js.reach());
             maxY = Math.max(maxY, js.origin().getY());
+        }
+        if (!structures.isEmpty()) {
+            minX = Math.min(minX, structures.minX());
+            maxX = Math.max(maxX, structures.maxX());
+            minZ = Math.min(minZ, structures.minZ());
+            maxZ = Math.max(maxZ, structures.maxZ());
         }
         final int top = maxY + 16;                      // headroom above the tallest roof / tree canopy
         final int bottom = Math.max(minY, maxY - 24);   // a band near the top — covers sloped edges, skips the deep void
         PathSurfacer.snowCover(level, new BlockPos(minX, bottom, minZ), new BlockPos(maxX, top, maxZ),
-                plan.snow(), plan.random());
+                (x, z) -> own.contains(BlockPos.asLong(x, 0, z)) || structures.covers(x, z), plan.snow(), plan.random());
     }
 
     /**
@@ -751,22 +848,27 @@ public final class GenerationJob {
         linkConnections(level, origin, LINK_RADIUS);
     }
 
-    /** As {@link #linkConnections(ServerLevel, BlockPos)} but scanning {@code radius} out — sized to the structure. */
+    /** As {@link #linkConnections(ServerLevel, BlockPos)} but scanning {@code radius} out. */
     public static void linkConnections(ServerLevel level, BlockPos origin, int radius) {
+        linkConnections(level, origin, Footprint.around(origin, radius));
+    }
+
+    /** As above, for the structure at {@code origin}. */
+    public static void linkConnections(ServerLevel level, BlockPos origin, Footprint area) {
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         // Column-outer so an unloaded column is skipped with ONE isLoaded check instead of paying a getBlockState for
         // every cell in it. A wide structure's reach box is mostly empty void; without this guard (the other passes all
         // have it) the scan did ~(2·radius+1)^2·(LINK_DOWN+LINK_UP+1) unconditional reads — and getBlockState on a cold
         // column can force-load it. Linking only reads neighbour block *types* (not their link flags), so the per-column
         // order is equivalent to the old layer-by-layer order.
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                p.set(origin.getX() + dx, origin.getY(), origin.getZ() + dz);
-                if (!level.isLoaded(p)) {
+        for (int x = area.minX(); x <= area.maxX(); x++) {
+            for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                p.set(x, origin.getY(), z);
+                if (!area.covers(x, z) || !level.isLoaded(p)) {
                     continue;
                 }
                 for (int dy = -LINK_DOWN; dy <= LINK_UP; dy++) {
-                    p.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    p.set(x, origin.getY() + dy, z);
                     final BlockState state = level.getBlockState(p);
                     if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock) {
                         final BlockState linked = Block.updateFromNeighbourShapes(state, level, p);
@@ -808,22 +910,23 @@ public final class GenerationJob {
     }
 
     /**
-     * One villager per bed in the assembled structure — adult, dressed for the biome, persistent. They
+     * One villager per bed of the assembled structure — adult, dressed for the biome, persistent, and with that bed as
+     * its home, so that no villager ends up without one because another was there first. They
      * arrive unemployed; a villager beside an unclaimed job-site block (the shops carry them) takes up
      * that profession on its own, exactly as in a natural village.
      */
-    private void spawnVillagersAtBeds(BlockPos origin, int radius) {
+    private void spawnVillagersAtBeds(BlockPos origin, Footprint area) {
         final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                p.set(origin.getX() + dx, origin.getY(), origin.getZ() + dz);
-                if (!level.isLoaded(p)) {
-                    continue; // a village's reach is wide — don't force-load the empty void around it
+        for (int x = area.minX(); x <= area.maxX(); x++) {
+            for (int z = area.minZ(); z <= area.maxZ(); z++) {
+                p.set(x, origin.getY(), z);
+                if (!area.covers(x, z) || !level.isLoaded(p)) {
+                    continue;
                 }
                 for (int dy = -1; dy <= 6; dy++) {
-                    p.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                    p.set(x, origin.getY() + dy, z);
                     final BlockState state = level.getBlockState(p);
-                    if (!state.is(Blocks.RED_BED) || state.getValue(BedBlock.PART) != BedPart.FOOT) {
+                    if (!state.is(Blocks.RED_BED) || state.getValue(BedBlock.PART) != BedPart.FOOT || !area.contains(p)) {
                         continue;
                     }
                     final Villager villager = Entities.create(EntityType.VILLAGER, level);
@@ -839,11 +942,18 @@ public final class GenerationJob {
                         villager.setVillagerData(villager.getVillagerData().setType(VillagerType.byBiome(level.getBiome(p))));
                         //?}
                         villager.setPersistenceRequired();
+                        claimBed(villager, p.relative(state.getValue(BedBlock.FACING)));
                         level.addFreshEntity(villager);
                     }
                 }
             }
         }
+    }
+
+    /** Make the bed with its pillow at {@code pillow} this villager's own, the way it would claim one by walking up to it. */
+    private void claimBed(Villager villager, BlockPos pillow) {
+        level.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, pos) -> pos.equals(pillow), pillow, 1)
+                .ifPresent(pos -> villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), pos)));
     }
 
     /**
