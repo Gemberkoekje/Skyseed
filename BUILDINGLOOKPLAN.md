@@ -28,16 +28,17 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
 | 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, [pull request 96](https://github.com/Gemberkoekje/Skyseed/pull/96) |
 | 15 | AE2 lab (47), trail ruins (48), ocean monument and grand monument (49), Immersive Engineering factory (50) | built, [pull request 97](https://github.com/Gemberkoekje/Skyseed/pull/97) |
-| later | Everything else, in ranked order | needs a mock picture first |
+| 16 | Train shed (51), powerline pylon and drill rig (52), catacombs (56) | built, PRLINK |
+| 17 | Evoker cell (57), outpost (58), cook's homestead (59) | built, PRLINK |
+| open | Substation (53), ruined chapel (54), magitech workshop, distillery, freight depot and essence farm (55) | decision D1 keeps them as they are; ask first |
 
 **Scope: one large overhaul now, bigger things later**
 
 The user decided on 28 December 2026: the next version gets one large overhaul, and bigger, better and more varied buildings
 come in later versions.
 
-- **This overhaul:** the buildings that exist today, down the ranked list. After batch 15 that is the train shed (51), the
-  pylon and drill rig (52), the catacombs (56), the evoker cell (57), the outpost (58) and the cook's homestead (59). Buildings
-  53 to 55 fall under decision D1, so ask first.
+- **This overhaul:** the buildings that exist today, down the ranked list. After batch 17 every one of them is done except
+  buildings 53 to 55, which fall under decision D1. Ask before touching those.
 - **Later versions:** new buildings, several designs for one building, and buildings that need more room than their island
   gives today. An idea like that goes on the list below and does not make this round larger.
 
@@ -252,6 +253,48 @@ _To understand this, start by reading
   (`-PwithImmersiveEngineering`).
 - An `alu_post` of Immersive Engineering is one part of a post four blocks high, so the mast is made of steel scaffolding.
 - Everything keeps its pad and its `sink`.
+
+**Decided while building batch 16**
+
+_To understand this, start by reading `trainShed` and `drillRig` in
+[CreateRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/CreateRuinsTemplates.java), then
+`powerline` in [IeRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/IeRuinsTemplates.java), and
+`bonesAndCandles` and `ribs` in
+[CatacombsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/CatacombsTemplates.java)._
+
+- The rig and the pylon got more than the better footing this list asked for: a taller derrick, and legs under the mast. The
+  user approved that in the mocks.
+- The rig's machine is crank, gearbox (axis X), drill. It works because the drill's block is the anchor cell: its
+  `final_state` is coal ore, straight under the drill. `drillRigDrillsWhenCranked` turns the crank (`-PwithCreate`).
+- A zombie needs block light 0 where it appears, up to four blocks from its spawner. So soul fire (light 10) stays out of the
+  crypt's two upper halls, and the candles there stand alone (light 3). `cryptSpawnersStayInTheDark` measures it.
+- **A skull at rotation 0 looks north, a sign at rotation 0 looks south.** `StructureParts.skull(head, to)` takes the direction
+  it looks in. The mock pictures draw a skull as a plain cube, so they cannot show a wrong one.
+- The crypt's walls are one block thick in places. `niches` fills in the rock behind and beside a skull.
+- The ground a building is sure to get is a round disc as wide as its `pad`. Outside it nothing may fall: the outer corners of the
+  shed's gravel yard fell off the smallest Rocky island, so they are andesite now.
+- Chains stand in for the power lines: Immersive Engineering keeps its wires in the world's data, not in blocks.
+- Everything keeps its pad and its `sink`.
+
+**Decided while building batch 17**
+
+_To understand this, start by reading `evokerCell` in
+[RareStructureTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/RareStructureTemplates.java), then `tower`
+in [OutpostTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/OutpostTemplates.java), and `brook` in
+[FarmersRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/FarmersRuinsTemplates.java)._
+
+- All three got more than the small fixes this list asked for. The user approved that in the mocks.
+- **Farmer's Delight's rice always holds a water source**, whatever it stands in. The old homestead had it on top of the soil,
+  so there was a loose spring in the vegetable bed. Now it stands where the brook springs. `homesteadBrookRunsFromTheRice`
+  lets the water flow (`-PwithFarmersDelight`).
+- The brook is drawn with the levels the game would give it, one lower with every block, so nothing moves when it first ticks.
+- An illager banner is a white banner with eight patterns and a name in its block entity, copied from vanilla's watchtower:
+  `StructureParts.illagerBanner`. `illagerBannersShowTheirPatterns` checks both on both nodes.
+- A mod name may now end in properties its vanilla stand-in does not have, as in `farmersdelight:skillet[support=true]`.
+- The outpost's front door sat inward from the wall. It now closes flush with it, like the other front doors. The mocks still
+  show the old door.
+- A pillager needs block light 8 or less where it appears. `outpostSpawnerHasADarkRoom` measures the watch room.
+- Everything keeps its pad and its loot. The outpost's second chest moved from beside the spawner to a corner.
 
 ## The verdict
 

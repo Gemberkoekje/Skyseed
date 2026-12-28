@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.RailShape;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -33,8 +34,8 @@ import java.util.Map;
  *
  * <p><b>Verified Create ids (create 6.0.10).</b> Propertyless full cubes ({@code andesite_casing}, {@code brass_casing},
  * {@code copper_casing}, {@code millstone}) map to a {@code STONE} analog; the six-way {@code facing} of
- * {@code mechanical_drill} to {@code END_ROD}; the horizontal {@code facing} of
- * {@code mechanical_press} to {@code CARVED_PUMPKIN}; the {@code axis} of {@code shaft} / {@code cogwheel} /
+ * {@code mechanical_drill} / {@code hand_crank} to {@code END_ROD}; the horizontal {@code facing} of
+ * {@code mechanical_press} to {@code CARVED_PUMPKIN}; the {@code axis} of {@code shaft} / {@code cogwheel} / {@code gearbox} /
  * {@code large_water_wheel} to a log; the
  * six-way {@code facing} of {@code white_sail} / {@code sail_frame} to {@code END_ROD}. A subset of properties is fine — the drill omits {@code waterlogged}, which defaults to false on load.
  */
@@ -331,126 +332,237 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Abandoned Train Shed</b> (B15) — a half-built locomotive left on a spur, <em>not a box</em>: an open-sided
-     * timber shed (four oak-log posts, a gabled oak roof with a caved-in patch — no walls) straddles a stub of vanilla
-     * rail, on which sits a half-finished train: {@code shaft} bogies under {@code brass_casing} / {@code copper_casing}
-     * car bodies. Brass/copper scrap heaps, cobwebs and a scrap chest fill it out. Fits Rocky; the theme's {@code mobs}
-     * pack (a spider) nests in the rafters.
+     * The <b>Abandoned Train Shed</b> (B15) — a half-built locomotive left in its engine shed, <em>not a box</em>: brick
+     * piers and oak posts under a slate roof with a smoke vent on the ridge, open at both ends and along the front, where
+     * the slope has come down over the engine and only bare rafters are left. The engine stands on two axles with cogwheels
+     * for wheels: a copper boiler, a firebox and a cab with one side still open, to climb into. One more wheel hangs from
+     * the hoist. The track runs out of the shed on both sides, to a buffer stop at one end and a missing length at the
+     * other. A bench, brass and copper scrap and the scrap chest line the back wall. Fits Rocky; the theme's {@code mobs}
+     * pack (a spider) nests in the rafters. Laid out round its anchor at (0, 0), the engine looking to −X.
      */
     private static Built trainShed() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
-        final int xMax = 6, zMax = 4;
+        shedYard(m);
+        shedFrame(m);
+        shedRoof(m);
+        shedEngine(m, mods);
+        shedCollapse(m);
 
-        // A gravel rail-yard bed (7×5), a little cobble ballast worked through it.
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), (x * 3 + z) % 5 == 0
-                        ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+        // Along the back wall: the bench, the scrap and the chest, which opens into the free end of the shed.
+        put(m, Blocks.CRAFTING_TABLE.defaultBlockState(), -2, 1, 2);
+        put(m, standingBarrel(), -1, 1, 2);
+        put(m, Blocks.LANTERN.defaultBlockState(), -1, 2, 2);
+        set(m, mods, new BlockPos(1, 1, 2), cube(), CREATE + "brass_casing");
+        put(m, Blocks.COPPER_BLOCK.defaultBlockState(), -2, 1, -3);
+        set(m, mods, new BlockPos(-1, 1, -3), shaft(Direction.Axis.X), CREATE + "shaft");
+        put(m, Blocks.COBWEB.defaultBlockState(), -3, 3, -1, 2, 6, 1, 0, 3, 2);
+        put(m, Blocks.DEAD_BUSH.defaultBlockState(), -4, 1, -1);
+        put(m, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), 2, 1, 2);
+        bes.put(new BlockPos(2, 1, 2), StructureParts.lootChest(SCRAP));
+
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:gravel");
+        return shifted(built(m, bes, mods), 5, 4);
+    }
+
+    /** The gravel yard, the track with one length gone, and the buffer stop at the far end. */
+    private static void shedYard(Map<BlockPos, BlockState> m) {
+        final BlockState gravel = Blocks.GRAVEL.defaultBlockState();
+        final BlockState[] bed = {gravel, gravel, Blocks.ANDESITE.defaultBlockState(), gravel, Blocks.COBBLESTONE.defaultBlockState()};
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                put(m, bed[scatter(x, 0, z, bed.length)], x, 0, z);
             }
         }
-        // A stub of rail down the centre (along X), the train sitting mid-track.
-        for (final int rx : new int[]{0, 1, 4, 5, 6}) {
-            m.put(new BlockPos(rx, 1, 2), Blocks.RAIL.defaultBlockState());
-        }
-        // The half-finished train: shaft bogies at (2,1,2)+(3,1,2), brass/copper casing car bodies above.
-        set(m, mods, new BlockPos(2, 1, 2), shaft(Direction.Axis.X), CREATE + "shaft");
-        set(m, mods, new BlockPos(3, 1, 2), shaft(Direction.Axis.X), CREATE + "shaft");
-        set(m, mods, new BlockPos(2, 2, 2), cube(), CREATE + "brass_casing");
-        set(m, mods, new BlockPos(3, 2, 2), cube(), CREATE + "copper_casing");
+        fill(m, -5, -4, 0, 0, -1, 1, gravel);
+        fill(m, 4, 5, 0, 0, -1, 1, gravel);
+        // The outer corners lie outside the ground a small island is sure to give the shed: stone hangs there, gravel falls.
+        put(m, Blocks.ANDESITE.defaultBlockState(), -5, 0, -1, -5, 0, 1, 5, 0, -1, 5, 0, 1);
+        // No rail under the two axles, and one length lost where the track runs out on the open side.
+        put(m, Blocks.RAIL.defaultBlockState().setValue(BlockStateProperties.RAIL_SHAPE, RailShape.EAST_WEST),
+                -5, 1, 0, -3, 1, 0, -2, 1, 0, 0, 1, 0, 2, 1, 0, 3, 1, 0, 4, 1, 0);
+        put(m, Blocks.BRICKS.defaultBlockState(), 5, 1, -1, 5, 1, 1);
+        put(m, Blocks.OAK_FENCE.defaultBlockState(), 5, 1, 0);
+        put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z), 5, 2, -1, 5, 2, 1);
+        put(m, Blocks.RED_TERRACOTTA.defaultBlockState(), 5, 2, 0);
+    }
 
-        // The open-sided shed: four log posts (3 tall) + a gabled oak roof, no walls (anti-box), a caved-in roof patch.
-        for (final int[] leg : new int[][]{{1, 1}, {5, 1}, {1, 3}, {5, 3}}) {
-            for (int y = 1; y <= 3; y++) {
-                m.put(new BlockPos(leg[0], y, leg[1]), log);
+    /** Brick piers with oak posts, the plates on top, the brick back wall with a fallen bay, and a gable at each end. */
+    private static void shedFrame(Map<BlockPos, BlockState> m) {
+        final BlockState brick = Blocks.BRICKS.defaultBlockState();
+        for (final int z : new int[]{-3, 3}) {
+            for (final int x : new int[]{-3, 0, 3}) {
+                put(m, brick, x, 1, z);
+                fill(m, x, x, 2, 3, z, z, along(Blocks.OAK_LOG, Direction.Axis.Y));
+            }
+            fill(m, -3, 3, 4, 4, z, z, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
+        }
+        fill(m, -2, -1, 1, 3, 3, 3, brick);
+        fill(m, 1, 2, 1, 2, 3, 3, brick);
+        put(m, Blocks.IRON_BARS.defaultBlockState(), -2, 2, 3, -1, 2, 3);
+        put(m, Blocks.BRICK_SLAB.defaultBlockState(), 1, 3, 3);
+        put(m, stair(Blocks.BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 2, 2, 3);
+        for (final int x : new int[]{-3, 3}) {
+            fill(m, x, x, 4, 4, -2, 2, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z));
+            put(m, stair(Blocks.OAK_STAIRS, Direction.NORTH, Half.TOP), x, 3, -2);
+            put(m, stair(Blocks.OAK_STAIRS, Direction.SOUTH, Half.TOP), x, 3, 2);
+            fill(m, x, x, 5, 5, -2, 2, Blocks.OAK_PLANKS.defaultBlockState());
+            put(m, Blocks.OAK_PLANKS.defaultBlockState(), x, 6, -1, x, 6, 1, x, 7, 0);
+            put(m, Blocks.IRON_BARS.defaultBlockState(), x, 6, 0);
+        }
+    }
+
+    /** The slate roof, one block over the walls on every side, with a raised vent on the ridge for the smoke. */
+    private static void shedRoof(Map<BlockPos, BlockState> m) {
+        final BlockState slate = Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState();
+        for (int x = -4; x <= 4; x++) {
+            for (int i = 0; i < 4; i++) {
+                put(m, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH, Half.BOTTOM), x, 4 + i, i - 4);
+                put(m, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, Half.BOTTOM), x, 4 + i, 4 - i);
+            }
+            put(m, slate, x, 8, 0);
+        }
+        fill(m, -2, 0, 8, 8, 0, 0, Blocks.OAK_FENCE.defaultBlockState());
+        fill(m, -2, 0, 9, 9, -1, 1, slate);
+    }
+
+    /** The half-built engine on its two axles, and the hoist over it with one more wheel. */
+    private static void shedEngine(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (final int x : new int[]{-1, 1}) {
+            set(m, mods, new BlockPos(x, 1, 0), shaft(Direction.Axis.Z), CREATE + "shaft");
+            set(m, mods, new BlockPos(x, 1, -1), shaft(Direction.Axis.Z), CREATE + "cogwheel");
+            set(m, mods, new BlockPos(x, 1, 1), shaft(Direction.Axis.Z), CREATE + "cogwheel");
+        }
+        for (int x = -2; x <= 2; x++) {
+            set(m, mods, new BlockPos(x, 2, 0), cube(), CREATE + (x == 1 ? "brass_casing" : "andesite_casing"));
+        }
+        // Running boards over the wheels; where the cab is still open there is a step up instead.
+        final BlockState board = Blocks.SPRUCE_TRAPDOOR.defaultBlockState();
+        fill(m, -2, 1, 2, 2, -1, -1, board.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        fill(m, -2, 2, 2, 2, 1, 1, board.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        put(m, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM), 2, 1, -1);
+        // The smokebox with its chimney, the boiler half clad in copper, and the firebox, which opens into the cab.
+        put(m, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), -2, 3, 0);
+        put(m, Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState(), -2, 4, 0, -2, 5, 0);
+        set(m, mods, new BlockPos(-1, 3, 0), cube(), CREATE + "copper_casing");
+        put(m, Blocks.WAXED_CUT_COPPER_SLAB.defaultBlockState(), -1, 4, 0);
+        put(m, Blocks.WAXED_COPPER_GRATE.defaultBlockState(), 0, 3, 0);
+        put(m, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 1, 3, 0);
+        // The cab.
+        put(m, Blocks.SPRUCE_PLANKS.defaultBlockState(), 1, 3, -1, 1, 3, 1);
+        put(m, Blocks.IRON_BARS.defaultBlockState(), 1, 4, -1, 1, 4, 1);
+        put(m, Blocks.SPRUCE_FENCE.defaultBlockState(), 2, 3, 1, 2, 4, 1);
+        fill(m, 1, 2, 5, 5, -1, 1, Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState());
+        clear(m, 2, 5, -1);
+        // The hoist.
+        fill(m, -1, 1, 7, 7, 0, 0, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
+        put(m, chain(), 0, 6, 0);
+        set(m, mods, new BlockPos(0, 5, 0), shaft(Direction.Axis.Z), CREATE + "cogwheel");
+    }
+
+    /** The front slope of the roof has come down: bare rafters, a broken pier, and slates and a beam on the ground. */
+    private static void shedCollapse(Map<BlockPos, BlockState> m) {
+        final int[][] fallen = {{-1, 0, 1, 2, 3, 4}, {-1, 0, 1, 2, 3, 4}, {0, 1, 2, 3, 4}, {1, 2, 4}};
+        for (int i = 0; i < fallen.length; i++) {
+            for (final int x : fallen[i]) {
+                clear(m, x, 4 + i, i - 4);
             }
         }
-        gableRoof(m, 1, 5, 1, 3, 4, Blocks.OAK_PLANKS.defaultBlockState(), Blocks.OAK_STAIRS, Blocks.OAK_SLAB, 0);
-        m.remove(new BlockPos(2, 5, 1)); // caved-in roof patch (the x=2 roof course sits at y=5, not the y=4 eave)
-        m.remove(new BlockPos(2, 5, 2));
-
-        // Brass/copper scrap heaps, cobwebs, and the scrap chest.
-        set(m, mods, new BlockPos(1, 1, 0), cube(), CREATE + "brass_casing");
-        m.put(new BlockPos(2, 1, 0), Blocks.COPPER_BLOCK.defaultBlockState());
-        m.put(new BlockPos(5, 2, 1), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(1, 2, 3), Blocks.COBWEB.defaultBlockState());
-        // The scrap chest on open floor inside the shed (air above at (4,2,3)); the {5,3} corner-post log would have
-        // sat on top of it at (5,1,3) and jammed it.
-        m.put(new BlockPos(4, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(4, 1, 3), StructureParts.lootChest(SCRAP));
-        m.put(new BlockPos(6, 1, 0), Blocks.DEAD_BUSH.defaultBlockState());
-
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 2), "minecraft:gravel");
-        return built(m, bes, mods);
+        clear(m, 4, 8, 0, 1, 4, -3, 2, 4, -3, 3, 4, -3, 3, 3, -3, 3, 3, -2, 3, 5, -2, 3, 6, -1);
+        put(m, stair(Blocks.OAK_STAIRS, Direction.SOUTH, Half.BOTTOM), 0, 5, -3, 0, 6, -2, 0, 7, -1, 3, 7, -1);
+        put(m, stair(Blocks.BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 3, 2, -3);
+        put(m, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST, Half.BOTTOM), 1, 1, -4);
+        put(m, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), 2, 1, -4);
+        put(m, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), 0, 1, -4, 2, 2, -4, 3, 1, -4, 4, 1, 2);
+        put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z), 4, 1, -2, 4, 1, -3);
     }
 
     /**
-     * The <b>Rusted Drill Rig</b> (B16) — a mining contraption seized up over its own pit, <em>not a box</em>: a
-     * scaffold derrick (an irregular tower silhouette) rises over a dug shaft, a {@code mechanical_drill} pointing down
-     * it, driven by a {@code shaft} axle off an {@code andesite_casing} gearbox; a {@code copper_casing} tank + a
-     * cauldron stand in for the ruptured fluid works. Spoil heaps of gravel and coal ore spill to the sides, cobwebs
-     * hang, and a scrap chest sits at the rig foot. Fits the arid themes (Desert / Badlands); the {@code mobs} pack (a
-     * husk) lurks.
+     * The <b>Rusted Drill Rig</b> (B16) — a mining contraption left standing over its own hole, <em>not a box</em>: a
+     * timber derrick on four stone feet, wide below and slim above, with one side broken and the drill's chain hanging
+     * down its middle. The machine still works: the {@code hand_crank} turns the {@code gearbox} and that turns the
+     * {@code mechanical_drill}, which stands on the coal it never reached. Scaffolding and a board lead up one side. The
+     * {@code copper_casing} tank has burst and its oil has run into the sand; spare rods, a spoil heap and the scrap chest
+     * lie round the foot. Fits the arid themes (Desert / Badlands); the {@code mobs} pack (a husk) lurks. Laid out round
+     * its anchor at (0, 0), under the drill, with the crank to −Z.
      */
     private static Built drillRig() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 4, zMax = 4;
+        rigGround(m);
+        rigDerrick(m, mods);
 
-        // A sandy dig floor (5×5) with a lined shaft dug at the centre (deepslate collar, dark opening).
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                if (x == 2 && z == 2) {
-                    m.put(new BlockPos(x, 0, z), Blocks.DEEPSLATE.defaultBlockState()); // the drilled shaft, going nowhere
-                } else {
-                    m.put(new BlockPos(x, 0, z), (x * 3 + z) % 4 == 0
-                            ? Blocks.SANDSTONE.defaultBlockState() : Blocks.SAND.defaultBlockState());
-                }
+        // Crank, gearbox, drill. The crank and the drill turn on the side they face away from.
+        set(m, mods, new BlockPos(0, 1, 0), Blocks.END_ROD.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.DOWN), CREATE + "mechanical_drill");
+        set(m, mods, new BlockPos(0, 2, 0), shaft(Direction.Axis.X), CREATE + "gearbox"); // no shaft along X, so one down and one to the crank
+        set(m, mods, new BlockPos(0, 2, -1), Blocks.END_ROD.defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.NORTH), CREATE + "hand_crank");
+        fill(m, 0, 0, 3, 8, 0, 0, chain());
+
+        // The way up, and a board to stand on.
+        final BlockState scaffolding = Blocks.SCAFFOLDING.defaultBlockState().setValue(BlockStateProperties.STABILITY_DISTANCE, 0);
+        fill(m, -3, -3, 1, 4, 0, 0, scaffolding);
+        fill(m, -3, -3, 1, 3, 1, 1, scaffolding);
+        fill(m, -2, -2, 5, 5, -1, 1, Blocks.SPRUCE_SLAB.defaultBlockState());
+
+        // The burst tank, the spare rods, the spoil heap and the chest.
+        set(m, mods, new BlockPos(3, 1, 0), cube(), CREATE + "copper_casing");
+        put(m, Blocks.CAULDRON.defaultBlockState(), 3, 2, 0);
+        put(m, Blocks.BLACK_CARPET.defaultBlockState(), 3, 1, -1);
+        set(m, mods, new BlockPos(3, 1, 1), shaft(Direction.Axis.Z), CREATE + "shaft");
+        set(m, mods, new BlockPos(3, 1, 2), shaft(Direction.Axis.Z), CREATE + "shaft");
+        put(m, Blocks.GRAVEL.defaultBlockState(), -1, 1, 2, 0, 1, 2, 1, 1, 2, 0, 2, 2, 0, 1, 3, -1, 1, 3);
+        put(m, Blocks.COBBLESTONE.defaultBlockState(), 1, 1, 3);
+        put(m, Blocks.COBWEB.defaultBlockState(), 1, 5, 0, 2, 3, 1);
+        put(m, Blocks.DEAD_BUSH.defaultBlockState(), -1, 1, -3);
+        put(m, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), -1, 1, 1);
+        bes.put(new BlockPos(-1, 1, 1), StructureParts.lootChest(SCRAP));
+
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:coal_ore"); // what the drill stands on
+        return shifted(built(m, bes, mods), 3, 3);
+    }
+
+    /** The dig floor: sand with a collar of deepslate round the hole, and the oil that ran out of the tank. */
+    private static void rigGround(Map<BlockPos, BlockState> m) {
+        final BlockState sand = Blocks.SAND.defaultBlockState();
+        final BlockState[] floor = {sand, Blocks.SANDSTONE.defaultBlockState(), sand, Blocks.GRAVEL.defaultBlockState(), sand};
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                final boolean collar = Math.abs(x) < 2 && Math.abs(z) < 2;
+                put(m, !collar ? floor[scatter(x, 0, z, floor.length)]
+                        : x == 0 || z == 0 ? Blocks.COBBLED_DEEPSLATE.defaultBlockState() : Blocks.POLISHED_ANDESITE.defaultBlockState(), x, 0, z);
             }
         }
-        for (final int[] c : new int[][]{{1, 2}, {3, 2}, {2, 1}, {2, 3}}) {
-            m.put(new BlockPos(c[0], 0, c[1]), Blocks.COBBLED_DEEPSLATE.defaultBlockState()); // the shaft collar
+        put(m, Blocks.BLACK_CONCRETE.defaultBlockState(), 3, 0, 0, 2, 0, 0, 2, 0, -1, 3, 0, -1, 2, 0, 1);
+    }
+
+    /** The derrick: four stone feet, a wide lower half with knee braces, a slim upper half laced twice, one side broken. */
+    private static void rigDerrick(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState timber = Blocks.DARK_OAK_FENCE.defaultBlockState();
+        for (final int x : new int[]{-1, 1}) {
+            for (final int z : new int[]{-1, 1}) {
+                fill(m, 2 * x, 2 * x, 0, 1, 2 * z, 2 * z, Blocks.POLISHED_ANDESITE.defaultBlockState());
+                fill(m, 2 * x, 2 * x, 2, 4, 2 * z, 2 * z, timber);
+                put(m, timber, x, 3, 2 * z, 2 * x, 3, z);
+                fill(m, x, x, 4, 9, z, z, timber);
+            }
         }
-
-        // The scaffold derrick over the shaft: four scaffolding legs rising 3–4 tall (uneven = ruined), a lantern up top.
-        for (int y = 1; y <= 4; y++) {
-            m.put(new BlockPos(1, y, 1), Blocks.SCAFFOLDING.defaultBlockState());
-            m.put(new BlockPos(3, y, 3), Blocks.SCAFFOLDING.defaultBlockState());
+        for (final int side : new int[]{-1, 1}) {
+            fill(m, -2, 2, 4, 4, 2 * side, 2 * side, timber);
+            fill(m, 2 * side, 2 * side, 4, 4, -2, 2, timber);
+            for (final int y : new int[]{6, 9}) {
+                fill(m, -1, 1, y, y, side, side, timber);
+                fill(m, side, side, y, y, -1, 1, timber);
+            }
         }
-        for (int y = 1; y <= 3; y++) {
-            m.put(new BlockPos(3, y, 1), Blocks.SCAFFOLDING.defaultBlockState());
-            m.put(new BlockPos(1, y, 3), Blocks.SCAFFOLDING.defaultBlockState());
-        }
-        m.put(new BlockPos(1, 5, 1), Blocks.LANTERN.defaultBlockState());
-        // A cross-beam of scaffolding over the shaft, hanging the drill + gearbox down the middle.
-        m.put(new BlockPos(2, 4, 1), Blocks.SCAFFOLDING.defaultBlockState());
-        m.put(new BlockPos(2, 4, 3), Blocks.SCAFFOLDING.defaultBlockState());
-        set(m, mods, new BlockPos(2, 4, 2), cube(), CREATE + "andesite_casing"); // the gearbox
-        set(m, mods, new BlockPos(2, 3, 2), shaft(Direction.Axis.Y), CREATE + "shaft"); // the drive axle
-        set(m, mods, new BlockPos(2, 2, 2), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), CREATE + "mechanical_drill"); // the drill, pointing down the shaft
-
-        // The ruptured fluid works: a copper-casing tank + a cauldron, off to one side.
-        set(m, mods, new BlockPos(4, 1, 1), cube(), CREATE + "copper_casing");
-        m.put(new BlockPos(4, 2, 1), Blocks.CAULDRON.defaultBlockState());
-        m.put(new BlockPos(4, 1, 2), Blocks.COBWEB.defaultBlockState());
-
-        // Spoil heaps (gravel, coal ore), cobwebs, and the scrap chest at the rig foot.
-        m.put(new BlockPos(0, 1, 0), Blocks.GRAVEL.defaultBlockState());
-        m.put(new BlockPos(1, 1, 0), Blocks.COAL_ORE.defaultBlockState());
-        m.put(new BlockPos(0, 2, 0), Blocks.GRAVEL.defaultBlockState());
-        m.put(new BlockPos(4, 1, 4), Blocks.GRAVEL.defaultBlockState());
-        m.put(new BlockPos(0, 1, 4), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
-        bes.put(new BlockPos(0, 1, 4), StructureParts.lootChest(SCRAP));
-        m.put(new BlockPos(3, 2, 3), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(0, 1, 2), Blocks.DEAD_BUSH.defaultBlockState());
-
-        // final_state is deepslate (not sand) so the anchor cell stays the dark drilled-shaft mouth inside the collar.
-        StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:deepslate");
-        return built(m, bes, mods);
+        clear(m, 1, 7, -1, 1, 8, -1, 1, 9, -1, 1, 9, 0, 2, 3, -1, 2, 4, -1, 2, 4, 0);
+        set(m, mods, new BlockPos(0, 9, 0), cube(), CREATE + "andesite_casing");
+        put(m, Blocks.LANTERN.defaultBlockState(), 0, 10, 0);
     }
 
     // ------------------------------------------------------------------------------------------------------------

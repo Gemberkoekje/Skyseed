@@ -39,6 +39,11 @@ import java.util.Map;
  * {@code mobs} pack. All inert-safe: unknown ids simply don't spawn, the crypt still builds. All blocks are vanilla →
  * ships in the base mod. Centred by its central anchor. See {@code PLANOFPLANS.md}.
  *
+ * <p><b>Bone, candles and soul fire</b> break up the grey: skulls look out of niches along both upper halls, bone caps
+ * the pillars, the king has a throne of bone between two soul fires, and above ground bone ribs arch over the ruin. Soul
+ * fire (light 10) stays out of the two upper halls and the candles there stand alone (light 3), out of reach of the side
+ * crypts, so the spawners keep the dark they need.
+ *
  * <p>Geometry: 21×21 footprint (anchor at the centre {@link #MID}). Boss floor y0, ossuary floor y7, antechamber floor
  * y12, mausoleum floor y16 = {@link #SURFACE_Y}; the host rare {@code sink}s it 16 so the mouth sits at the surface.
  */
@@ -89,6 +94,9 @@ public final class CatacombsTemplates {
         sideCrypt(m, bes, 5, 5, 12);    // antechamber wing: spawner + coffins + loot
         deadKingCrypt(m, bes, entities);
         mausoleum(m, bes);
+        bonesAndCandles(m);
+        ribs(m);
+        overgrow(m);
 
         StructureParts.linkFences(m);
         StructureParts.anchor(m, bes, new BlockPos(MID, 0, MID), "minecraft:deepslate_tiles");
@@ -193,7 +201,7 @@ public final class CatacombsTemplates {
         }
         for (final int[] s : new int[][]{{7, 14}, {13, 7}}) {
             m.put(new BlockPos(s[0], 8, s[1]), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-            m.put(new BlockPos(s[0], 9, s[1]), Blocks.SKELETON_SKULL.defaultBlockState());
+            m.put(new BlockPos(s[0], 9, s[1]), skull(Blocks.SKELETON_SKULL, s[1] < MID ? Direction.SOUTH : Direction.NORTH));
         }
         for (final int[] s : new int[][]{{9, 6}, {11, 14}}) {
             m.put(new BlockPos(s[0], 7, s[1]), Blocks.SCULK.defaultBlockState());
@@ -215,7 +223,7 @@ public final class CatacombsTemplates {
 
     /**
      * The Crypt of the Dead King (floor y0): a raised sarcophagus dais at the centre with the dormant Dead King baked
-     * atop it, two animated-armour honour guards flanking, a chiseled-deepslate throne backdrop with a wither skull,
+     * atop it, two animated-armour honour guards flanking, a throne of bone with a wither skull between two soul fires,
      * ceremonial black candles + soul lanterns (safe here — no spawner to suppress), corner pillars, and the grand
      * reward chest. The lights make the boss chamber the one bright room at the bottom of the dark descent.
      */
@@ -230,17 +238,23 @@ public final class CatacombsTemplates {
         entities.put(new BlockPos(MID, 2, MID), mob("irons_spellbooks:dead_king_corpse"));
         entities.put(new BlockPos(MID - 2, 1, MID - 2), mob("irons_spellbooks:cursed_armor_stand"));
         entities.put(new BlockPos(MID + 2, 1, MID - 2), mob("irons_spellbooks:cursed_armor_stand"));
-        // Throne backdrop against the +Z wall.
-        m.put(new BlockPos(MID, 1, MID + 3), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState()
-                .setValue(StairBlock.FACING, Direction.NORTH));
-        m.put(new BlockPos(MID, 2, MID + 3), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-        m.put(new BlockPos(MID, 3, MID + 3), Blocks.WITHER_SKELETON_SKULL.defaultBlockState());
-        m.put(new BlockPos(MID - 1, 2, MID + 3), litCandle());
-        m.put(new BlockPos(MID + 1, 2, MID + 3), litCandle());
-        // Soul-lantern sconces over the tomb.
-        for (final int[] c : new int[][]{{MID - 4, MID}, {MID, MID + 4}, {MID, MID - 4}}) {
-            m.put(new BlockPos(c[0], 4, c[1]), Blocks.SOUL_LANTERN.defaultBlockState());
-        }
+        // Candles on the four corners of the dais; the king needs the middle free.
+        put(m, candles(Blocks.BLACK_CANDLE, 2), MID - 1, 2, MID - 1, MID - 1, 2, MID + 1, MID + 1, 2, MID - 1, MID + 1, 2, MID + 1);
+        // The throne against the +Z wall, looking at the tomb: a back and wings of bone, a wither skull on top.
+        final BlockState bone = Blocks.BONE_BLOCK.defaultBlockState();
+        put(m, stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM), MID, 1, MID + 3);
+        fill(m, MID - 1, MID + 1, 1, 3, MID + 4, MID + 4, bone);
+        put(m, along(Blocks.BONE_BLOCK, Direction.Axis.X), MID - 2, 3, MID + 4, MID + 2, 3, MID + 4);
+        put(m, bone, MID - 2, 4, MID + 4, MID + 2, 4, MID + 4);
+        put(m, skull(Blocks.WITHER_SKELETON_SKULL, Direction.NORTH), MID, 4, MID + 4);
+        // Its arms with candles, and a soul fire on either side.
+        put(m, bone, MID - 1, 1, MID + 3, MID + 1, 1, MID + 3);
+        put(m, candles(Blocks.BLACK_CANDLE, 3), MID - 1, 2, MID + 3, MID + 1, 2, MID + 3);
+        put(m, Blocks.CHISELED_DEEPSLATE.defaultBlockState(), MID - 2, 1, MID + 3, MID + 2, 1, MID + 3);
+        put(m, Blocks.SOUL_CAMPFIRE.defaultBlockState(), MID - 2, 2, MID + 3, MID + 2, 2, MID + 3);
+        // Soul lanterns on chains from the ceiling.
+        put(m, chain(), MID - 4, 5, MID, MID, 5, MID - 4);
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), MID - 4, 4, MID, MID, 4, MID - 4);
         // Corner pillars.
         pillar(m, MID - 3, MID - 3, 1, 5);
         pillar(m, MID + 3, MID - 3, 1, 5);
@@ -252,7 +266,7 @@ public final class CatacombsTemplates {
     /**
      * The surface mausoleum (centred at (MID, MID−2)) — a half-collapsed deepslate ruin poking from the mossy ground
      * (y16 floor → y19), with a wide, walk-in −Z doorway over the 3-block descent mouth, two guardian pillars with soul
-     * lanterns, and a broken ruined <b>wing</b> annex off the +X side (its own sarcophagus + loot). Roofless, asymmetric.
+     * fires, and a broken ruined <b>wing</b> annex off the +X side (its own sarcophagus + loot). Roofless, asymmetric.
      */
     private static void mausoleum(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
         final int xlo = MID - 3, xhi = MID + 3;          // 7..13
@@ -273,16 +287,24 @@ public final class CatacombsTemplates {
                 }
             }
         }
-        // Arched front doorway + lantern-topped guardian pillars flanking it.
+        // Arched front doorway + guardian pillars with a soul fire on top flanking it.
         m.put(new BlockPos(MID - 1, SURFACE_Y + 3, zlo), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
         m.put(new BlockPos(MID + 1, SURFACE_Y + 3, zlo), Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState()
                 .setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
         for (final int gx : new int[]{xlo, xhi}) {
             m.put(new BlockPos(gx, SURFACE_Y + 1, zlo), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-            m.put(new BlockPos(gx, SURFACE_Y + 2, zlo), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-            m.put(new BlockPos(gx, SURFACE_Y + 3, zlo), Blocks.SOUL_LANTERN.defaultBlockState());
+            m.put(new BlockPos(gx, SURFACE_Y + 2, zlo), Blocks.BONE_BLOCK.defaultBlockState());
+            m.put(new BlockPos(gx, SURFACE_Y + 3, zlo), Blocks.SOUL_CAMPFIRE.defaultBlockState());
         }
+        // The door case: whole brick on both sides, and over it a lintel of bone with a skull that looks at whoever comes in.
+        final BlockState brick = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        fill(m, MID - 2, MID - 2, SURFACE_Y + 1, SURFACE_Y + 3, zlo, zlo, brick);
+        fill(m, MID + 2, MID + 2, SURFACE_Y + 1, SURFACE_Y + 3, zlo, zlo, brick);
+        put(m, stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.EAST, Half.BOTTOM), MID - 2, SURFACE_Y + 4, zlo);
+        put(m, stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), MID + 2, SURFACE_Y + 4, zlo);
+        fill(m, MID - 1, MID + 1, SURFACE_Y + 4, SURFACE_Y + 4, zlo, zlo, along(Blocks.BONE_BLOCK, Direction.Axis.X));
+        put(m, skull(Blocks.SKELETON_SKULL, Direction.NORTH), MID, SURFACE_Y + 5, zlo);
         // A broken ruined WING off the +X side: a roofless annex with a sarcophagus lid + a loot chest.
         final int wz = MID - 2; // annex centre-line matches the mausoleum body
         for (int x = xhi; x <= xhi + 3; x++) {
@@ -304,20 +326,81 @@ public final class CatacombsTemplates {
         m.put(new BlockPos(xhi + 2, SURFACE_Y + 1, wz + 1), Blocks.COBWEB.defaultBlockState());
     }
 
+    /** The niches with skulls along both upper halls, and a few single candles well away from the side crypts. */
+    private static void bonesAndCandles(Map<BlockPos, BlockState> m) {
+        niches(m, 7, Direction.EAST, 3, 10, 4, 8, 4, 13);
+        niches(m, 7, Direction.SOUTH, 7, 4, 12, 4);
+        niches(m, 7, Direction.NORTH, 7, 16, 10, 17);
+        niches(m, 7, Direction.WEST, 16, 7);
+        niches(m, 12, Direction.EAST, 3, 10, 4, 13);
+        niches(m, 12, Direction.SOUTH, 12, 4);
+        niches(m, 12, Direction.NORTH, 7, 16, 10, 17, 13, 16);
+        niches(m, 12, Direction.WEST, 16, 7, 16, 12);
+        put(m, candles(Blocks.BLACK_CANDLE, 1), 5, 8, 10, 8, 8, 5, 11, 8, 5, 9, 13, 15, 12, 13, 14, 15, 13, 9);
+    }
+
+    /**
+     * A niche in the wall at every x, z pair in {@code cells}: a bone block, a skull on it that looks {@code to} the room,
+     * and a polished lintel. The wall is one block thick in places, so the rock behind and beside the skull is filled in.
+     */
+    private static void niches(Map<BlockPos, BlockState> m, int floorY, Direction to, int... cells) {
+        for (int i = 0; i < cells.length; i += 2) {
+            final BlockPos p = new BlockPos(cells[i], floorY + 2, cells[i + 1]);
+            m.put(p.below(), Blocks.BONE_BLOCK.defaultBlockState());
+            m.put(p, skull(Blocks.SKELETON_SKULL, to));
+            m.put(p.above(), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+            for (final Direction side : Direction.Plane.HORIZONTAL) {
+                if (side != to) {
+                    m.putIfAbsent(p.relative(side), Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /** Two pairs of bone ribs that rise out of the mausoleum's walls: one closed arch, one broken off on its +X side. */
+    private static void ribs(Map<BlockPos, BlockState> m) {
+        final BlockState across = along(Blocks.BONE_BLOCK, Direction.Axis.X);
+        for (final int z : new int[]{MID - 3, MID - 1}) {
+            for (final int side : new int[]{-1, 1}) {
+                fill(m, MID + 3 * side, MID + 3 * side, SURFACE_Y + 1, SURFACE_Y + 4, z, z, Blocks.BONE_BLOCK.defaultBlockState());
+                put(m, across, MID + 2 * side, SURFACE_Y + 5, z);
+            }
+            fill(m, MID - 1, MID + 1, SURFACE_Y + 6, SURFACE_Y + 6, z, z, across);
+        }
+        clear(m, MID, SURFACE_Y + 6, MID - 1, MID + 1, SURFACE_Y + 6, MID - 1, MID + 2, SURFACE_Y + 5, MID - 1);
+    }
+
+    /** Moss creeps in from the island over the bare stone round the mausoleum, thickest where no hall lies under it. */
+    private static void overgrow(Map<BlockPos, BlockState> m) {
+        for (int x = 0; x <= MAX; x++) {
+            for (int z = 0; z <= MAX; z++) {
+                final BlockPos p = new BlockPos(x, SURFACE_Y, z);
+                final boolean ruin = x >= MID - 3 && x <= MID + 6 && z >= MID - 5 && z <= MID + 1;
+                if (ruin || !m.containsKey(p) || m.get(p).isAir()) {
+                    continue;
+                }
+                final BlockState below = m.get(p.below());
+                if (below == null || !below.isAir() || scatter(x - MID, 0, z - MID, 3) == 0) {
+                    m.put(p, Blocks.MOSS_BLOCK.defaultBlockState());
+                }
+            }
+        }
+    }
+
     // ---- small shared parts ---------------------------------------------------------------------------------------
 
-    /** A low stone coffin: a tiled slab body with a skeleton skull at the head, facing {@code head}. */
+    /** A low stone coffin: a tiled slab body with its head towards {@code head}, and a skull there that looks along the body. */
     private static void coffin(Map<BlockPos, BlockState> m, int x, int y, int z, Direction head) {
         m.put(new BlockPos(x, y, z), Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
         m.put(new BlockPos(x + head.getStepX(), y, z + head.getStepZ()), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
-        m.put(new BlockPos(x + head.getStepX(), y + 1, z + head.getStepZ()), Blocks.SKELETON_SKULL.defaultBlockState());
+        m.put(new BlockPos(x + head.getStepX(), y + 1, z + head.getStepZ()), skull(Blocks.SKELETON_SKULL, head.getOpposite()));
     }
 
-    /** A deepslate-brick pillar from {@code y0} to {@code y1}, polished base + cap. */
+    /** A deepslate-brick pillar from {@code y0} to {@code y1} with a bone base and cap. */
     private static void pillar(Map<BlockPos, BlockState> m, int x, int z, int y0, int y1) {
         for (int y = y0; y <= y1; y++) {
             m.put(new BlockPos(x, y, z), (y == y0 || y == y1)
-                    ? Blocks.POLISHED_DEEPSLATE.defaultBlockState() : Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+                    ? Blocks.BONE_BLOCK.defaultBlockState() : Blocks.DEEPSLATE_BRICKS.defaultBlockState());
         }
     }
 
@@ -337,10 +420,6 @@ public final class CatacombsTemplates {
     private static void lootAt(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, int x, int y, int z, Direction face, String table) {
         m.put(new BlockPos(x, y, z), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face));
         bes.put(new BlockPos(x, y, z), StructureParts.lootChest(table));
-    }
-
-    private static BlockState litCandle() {
-        return Blocks.BLACK_CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true);
     }
 
     /** A dormant/baked entity NBT — just its id; unknown ids simply fail to spawn (inert-safe). */
