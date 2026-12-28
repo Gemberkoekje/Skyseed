@@ -53,6 +53,13 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   blocks above the pad, for a building whose floor is raised. Gametest `witchSpawnsOnTheHutFloor` keeps the hut and the
   five themes that grow it in step.
 
+### Fixed
+- **Sugar cane no longer pops off a new island's shore.** The banks are planted together with the pond, and later steps
+  could take a cane's soil or water away: the crater of a wild meteor, the levelled ground of a structure, the roots of a
+  mangrove. A crater now takes the plants that stood on it, and cane that lost its footing is left out of the island.
+  Nothing else about an island changes, and the golden master is unchanged. Three new gametests cover the three cases; the
+  meteor also made `bankSugarCaneStandsInWater` fail in about 1 run in 100.
+
 ## [0.231.0] - 2026-12-28
 
 Code-review + documentation pass. Four worldgen/structure correctness fixes (surfaced by an adversarial review of the

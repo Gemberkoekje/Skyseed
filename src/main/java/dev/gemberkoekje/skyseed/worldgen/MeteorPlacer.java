@@ -66,6 +66,10 @@ final class MeteorPlacer {
                 final int bowlDepth = (int) Math.round((1.0 - t * t) * craterDepth);
                 if (bowlDepth <= 0) continue; // the outer rim stays natural surface
                 final int floorY = colTop - bowlDepth;
+                // Whatever was planted on this column (a pond bank's cane or grass) goes with the ground it stood on.
+                for (int y = colTop + 1; blockMap.containsKey(new BlockPos(center.getX() + dx, y, center.getZ() + dz)); y++) {
+                    blockMap.remove(new BlockPos(center.getX() + dx, y, center.getZ() + dz));
+                }
                 for (int y = colTop; y > floorY; y--) {
                     final BlockPos p = new BlockPos(center.getX() + dx, y, center.getZ() + dz);
                     if (!placesGlobe || !insideGlobe(p, globeCenter, gr2)) blockMap.remove(p);
