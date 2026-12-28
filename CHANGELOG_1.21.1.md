@@ -136,6 +136,19 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   all four sides, and the portal's ring has crying-obsidian corners.
 - **The Dragon Monument is an eight-sided dais.** Three rings of steps, a purpur inlay, a flared pedestal and purple banners on
   the four obelisks. The egg's seat is still empty.
+- **The Gutted AE2 Lab is a round lab under a glass dome.** Dark ribs, certus pillars and an antenna, with one corner caved in.
+  In the back stands an empty cradle where the controller was, and quartz grows on the rubble. It still holds no controller,
+  press or sky stone. It has 5 fluix blocks (was 3) and more certus quartz. Same loot and zombie.
+- **The Trail Ruins show above the ground.** One corner of a painted house and its gate still stand, and a trench lies open down
+  to the gravel, with a step out. Same six common finds and the rare one, some of them under a heap.
+- **The Ocean Monument is a stepped temple.** Arches and gables stand round the basin, the roofs step up to a crown with a great
+  lamp, four falls of water drop into the basin, and one corner has fallen. The gold lies behind a gate under water with
+  a chest on each side, and steps lead down from the rim. The grand one on the Huge Aquatic island is the same with one tier
+  more. Same basin, gold, sponges, chests and guardians, and more prismarine. The small one has 42 sea lanterns (was 38), the
+  grand one 78 (was 84).
+- **The Dilapidated IE Factory has a sawtooth roof and a chimney.** Brick between concrete pillars, copper roofs with green
+  glass, and a mast behind the hall. The conveyor belt inside still runs under a press to the crates. It has three HV
+  connectors (was 1), a blast furnace, a radiator and an engineering block. Same loot and zombies.
 - **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
   free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
   out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
@@ -157,8 +170,13 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   farmstead, the igloo, the impaled boat, the fishing camp, the wizard's hut, the jungle temple, the
   ruined portal, the citadel, the mansion, the trading post, the bastion, the forge, the
   great hall, the village homes, the square, the garden, the fossil dig, both mills, the ancient city, the frozen
-  warren, the return portal and the dragon monument. The second grows twelve End Cities and wants exactly one ship each.
+  warren, the return portal, the dragon monument, the AE2 lab, the IE factory, the trail ruins and both ocean monuments. The
+  second grows twelve End Cities and wants exactly one ship each.
   `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
+- **Gametests `monumentWaterStaysInTheBasin`, `guardiansStartInOpenWater` and `trailRuinsKeepTheirFinds`, on both nodes.** The
+  first lets the water of both ocean monuments flow and fails if it leaves its place; the second puts the guardians where the
+  game would and wants room for them there; the third counts the seven finds. `factoryBeltRuns` (1.21.1, with Immersive
+  Engineering) wants the belt to carry something into the crate.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
   beyond the hub.

@@ -213,13 +213,18 @@ public final class StructureParts {
      * moved clear of zero at the very end.
      */
     static Built shifted(Built b, int dx, int dz) {
-        return new Built(shift(b.blocks(), dx, dz), shift(b.blockEntities(), dx, dz), shift(b.entities(), dx, dz),
-                shift(b.modNames(), dx, dz));
+        return shifted(b, dx, 0, dz);
     }
 
-    private static <T> Map<BlockPos, T> shift(Map<BlockPos, T> cells, int dx, int dz) {
+    /** As {@link #shifted(Built, int, int)}, for a piece that also reaches below its own zero, such as a dig. */
+    static Built shifted(Built b, int dx, int dy, int dz) {
+        return new Built(shift(b.blocks(), dx, dy, dz), shift(b.blockEntities(), dx, dy, dz), shift(b.entities(), dx, dy, dz),
+                shift(b.modNames(), dx, dy, dz));
+    }
+
+    private static <T> Map<BlockPos, T> shift(Map<BlockPos, T> cells, int dx, int dy, int dz) {
         final Map<BlockPos, T> moved = new HashMap<>();
-        cells.forEach((p, v) -> moved.put(p.offset(dx, 0, dz), v));
+        cells.forEach((p, v) -> moved.put(p.offset(dx, dy, dz), v));
         return moved;
     }
 

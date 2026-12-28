@@ -27,7 +27,24 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 12 | Piglin trading post (35), bastion (36), village forge (37), village great hall (38) | built, [pull request 94](https://github.com/Gemberkoekje/Skyseed/pull/94) |
 | 13 | Biomes We've Gone village homes (39), small village lots (40), fossil dig (41), windmill (42) | built, [pull request 95](https://github.com/Gemberkoekje/Skyseed/pull/95) |
 | 14 | Watermill (43), ancient city plaza (44), frozen warren (45), return portal and dragon trophy (46) | built, [pull request 96](https://github.com/Gemberkoekje/Skyseed/pull/96) |
+| 15 | AE2 lab (47), trail ruins (48), ocean monument and grand monument (49), Immersive Engineering factory (50) | built, [pull request 97](https://github.com/Gemberkoekje/Skyseed/pull/97) |
 | later | Everything else, in ranked order | needs a mock picture first |
+
+**Scope: one large overhaul now, bigger things later**
+
+The user decided on 28 December 2026: the next version gets one large overhaul, and bigger, better and more varied buildings
+come in later versions.
+
+- **This overhaul:** the buildings that exist today, down the ranked list. After batch 15 that is the train shed (51), the
+  pylon and drill rig (52), the catacombs (56), the evoker cell (57), the outpost (58) and the cook's homestead (59). Buildings
+  53 to 55 fall under decision D1, so ask first.
+- **Later versions:** new buildings, several designs for one building, and buildings that need more room than their island
+  gives today. An idea like that goes on the list below and does not make this round larger.
+
+**For later versions**
+
+- More than one design per building, so two islands of the same kind differ.
+- Different materials per theme for buildings that grow on many of them, such as the trail ruins (10 themes, one palette).
 
 **Decided while building batch 1**
 - Overhangs reach past the old footprint. `StructureParts.shifted` moves the finished piece, so the inside keeps its
@@ -216,6 +233,25 @@ _To understand this, start by reading `watermill` in
 - Snow layers pop off ice and packed ice, but not off blue ice or snow. `FrozenWarrenTemplates.bedSnow` puts snow under them.
 - A glass pane grows an arm toward anything solid beside it. The icicles only hang where all four sides are free.
 - Everything keeps its pad, so no island got larger.
+
+**Decided while building batch 15**
+
+_To understand this, start by reading
+[OceanMonumentTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/OceanMonumentTemplates.java) and
+[TrailRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/TrailRuinsTemplates.java), then
+`guttedLab` in [AeRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/AeRuinsTemplates.java) and
+`factory` in [IeRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/IeRuinsTemplates.java)._
+
+- Both ocean monuments come from one method, `monument(tiers)`. The water within one block of the anchor stays open from the
+  floor to the surface, because the guardians start there.
+- A fall is one spring with a brick on all four sides and three blocks of falling water under it. A spring that has air beside
+  it runs out sideways. `monumentWaterStaysInTheBasin` lets the water flow for five seconds and compares every cell.
+- The trail ruins' trench holds real air blocks, so it digs itself out of the island. `shifted` now also moves a piece up, for
+  pieces that reach below their own zero.
+- Immersive Engineering's conveyor belt needs no power. `factoryBeltRuns` puts coal on it and waits until it is in the crate
+  (`-PwithImmersiveEngineering`).
+- An `alu_post` of Immersive Engineering is one part of a post four blocks high, so the mast is made of steel scaffolding.
+- Everything keeps its pad and its `sink`.
 
 ## The verdict
 
