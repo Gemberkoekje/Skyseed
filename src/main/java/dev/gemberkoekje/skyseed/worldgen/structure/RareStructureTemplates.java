@@ -132,7 +132,7 @@ public final class RareStructureTemplates {
 
         // The hold: a decorative supply barrel and the ruin chest (Iron's loot reaches it via the GLM).
         m.put(new BlockPos(7, 2, 5), Blocks.BARREL.defaultBlockState());
-        m.put(new BlockPos(5, 2, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        m.put(new BlockPos(5, 2, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); // clear of the mast stub
         bes.put(new BlockPos(5, 2, 5), StructureParts.lootChest("minecraft:chests/underwater_ruin_big"));
 
         StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:packed_ice");

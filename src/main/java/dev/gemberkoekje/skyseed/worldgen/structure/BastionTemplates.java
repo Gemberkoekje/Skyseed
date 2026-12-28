@@ -128,7 +128,7 @@ public final class BastionTemplates {
         m.put(new BlockPos(mid, 1, mid), Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
         m.put(new BlockPos(mid, 2, mid), Blocks.LODESTONE.defaultBlockState());
         m.put(new BlockPos(mid - 1, 1, mid), gold);
-        m.put(new BlockPos(mid + 1, 1, mid), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        m.put(new BlockPos(mid + 1, 1, mid), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST)); // back to the pedestal
         bes.put(new BlockPos(mid + 1, 1, mid), StructureParts.lootChest("minecraft:chests/bastion_treasure"));
         m.put(new BlockPos(2, 1, 2), Blocks.SPAWNER.defaultBlockState());
         bes.put(new BlockPos(2, 1, 2), StructureParts.mobSpawner("minecraft:magma_cube"));
@@ -199,7 +199,7 @@ public final class BastionTemplates {
         m.put(new BlockPos(maxX - 1, deck + 1, midZ - 1), Blocks.CRIMSON_NYLIUM.defaultBlockState());
         m.put(new BlockPos(maxX - 1, deck + 2, midZ - 1), Blocks.CRIMSON_ROOTS.defaultBlockState());
         m.put(new BlockPos(maxX, deck + 1, midZ + 1),
-                Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+                Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); // onto the walkway, not the railing
         bes.put(new BlockPos(maxX, deck + 1, midZ + 1), StructureParts.lootChest("minecraft:chests/bastion_other"));
 
         StructureParts.anchor(m, bes, new BlockPos(5, 0, midZ), "minecraft:blackstone");

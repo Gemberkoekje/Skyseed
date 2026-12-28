@@ -13,7 +13,8 @@ Dragon-Monument / War-Barrow / Cairn fixes **change generated output**; the comm
 have been regenerated to match. The golden master covers only the `gametest/*` themes, so it is unaffected. The
 `theme_override` debug-index fix, the code cleanups, and all the documentation changes leave generation byte-identical.
 
-A follow-up pass then checked every shipped structure for **blocks facing the wrong way** (see *Fixed*).
+A follow-up pass then checked which way the **stairs, dragon heads, furnaces, chests and chiseled bookshelves** of the
+shipped structures face (see *Fixed*).
 
 ### Fixed
 - **Meteor crater no longer leaves an uncarved mound without AE2.** `MeteorPlacer` preserved the sky-stone-globe region
@@ -36,15 +37,22 @@ A follow-up pass then checked every shipped structure for **blocks facing the wr
 - **The Trade Post great hall's benches face the aisle**, not the wall (all four biome styles).
 - **Furnaces show their front to the room.** The village forge (all ten styles), the Trade Post armourer's shop (all four
   styles) and the igloo had theirs turned to the wall.
+- **Twelve loot chests show their front too**, instead of pressing it into a wall, pillar or barrel: the stable, the
+  bastion bridge and treasure room, the cursed obelisk, the dungeon's treasure vault (three), the farmstead plot, the
+  fishing camp, the fossil dig, the impaled boat and the overgrown well.
+- **The trial chambers' ceiling trim sits against the wall.** In nine rooms every trim stair was back to front, leaving a
+  gap behind it; the corners now join up as well.
+- **The Citadel library's chiseled bookshelves face the room.** All of them faced north, so most showed a blank side.
 - **A second `theme_override` adding `rare_structures` gets the right debug seed.** `ThemeScanner` offset an override's
   forced-rare index by only the base theme's rare count, so a second override on the same theme mis-targeted an earlier
   override's structure. It now threads a per-theme running offset. Creative debug-tab only; no shipped data triggered
   it, so generation is unchanged.
 
 ### Added
-- **Gametests for the above, on both nodes.** `roofStairsClimbTowardTheRidge` and `furnacesFaceOpenSpace` check the stair
-  and furnace direction of every shipped template, `skyseedRecipesSyncToClients` sends every Skyseed recipe through the
-  network codec, and the Dragon Monument test now requires each head to face the pedestal.
+- **Gametests for the above, on both nodes.** `roofStairsClimbTowardTheRidge` checks the roof stairs of every shipped
+  template and `blockFrontsFaceOpenSpace` its furnaces, chests and chiseled bookshelves;
+  `trialChamberTrimBacksOntoTheWall` covers the ceiling trim, `skyseedRecipesSyncToClients` sends every Skyseed recipe
+  through the network codec, and the Dragon Monument test now requires each head to face the pedestal.
 
 ### Changed
 - **Code-review cleanups (behaviour-neutral).** `GenerationJob` resolves the jigsaw filler pool only in the branch that

@@ -226,7 +226,7 @@ public final class IronsRuinsTemplates {
         m.put(new BlockPos(4, 1, 1), Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         m.put(new BlockPos(0, 1, 3), Blocks.COBWEB.defaultBlockState());
         // The grave-goods chest on the open plinth ring beside the altar (NOT inside the core) — air above at (4,2,2).
-        m.put(new BlockPos(4, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        m.put(new BlockPos(4, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST)); // back to the obelisk
         bes.put(new BlockPos(4, 1, 2), StructureParts.lootChest(SCRAP));
 
         StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:blackstone");

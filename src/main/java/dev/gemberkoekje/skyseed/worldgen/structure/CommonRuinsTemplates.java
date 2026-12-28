@@ -335,7 +335,7 @@ public final class CommonRuinsTemplates {
         m.put(new BlockPos(6, 4, 0), Blocks.LANTERN.defaultBlockState());
         m.put(new BlockPos(5, 1, 0), Blocks.SCAFFOLDING.defaultBlockState());
         m.put(new BlockPos(4, 1, 0), Blocks.SCAFFOLDING.defaultBlockState());
-        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST)); // back to the spine
         bes.put(new BlockPos(0, 1, 2), StructureParts.lootChest("minecraft:chests/village/village_mason"));
         m.put(new BlockPos(1, 1, 4), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         m.put(new BlockPos(2, 1, 4), Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
@@ -397,7 +397,7 @@ public final class CommonRuinsTemplates {
         m.put(new BlockPos(3, 3, 3), Blocks.COBWEB.defaultBlockState());
         m.put(new BlockPos(2, 1, 0), Blocks.MOSS_CARPET.defaultBlockState());
         m.put(new BlockPos(2, 1, 4), Blocks.MOSS_CARPET.defaultBlockState());
-        m.put(new BlockPos(4, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        m.put(new BlockPos(4, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST)); // back to the well
         bes.put(new BlockPos(4, 1, 2), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
 
         StructureParts.linkFences(m);
@@ -438,7 +438,7 @@ public final class CommonRuinsTemplates {
 
         // The camp clutter: the fisher's chest + a decorative barrel, a dead campfire ringed by log-stump seats, a
         // lantern post, a bale of dried kelp and a washed-up dead bush.
-        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST)); // back to the prow
         bes.put(new BlockPos(0, 1, 2), StructureParts.lootChest("minecraft:chests/village/village_fisher"));
         m.put(new BlockPos(0, 1, 3), Blocks.BARREL.defaultBlockState());
         m.put(new BlockPos(5, 1, 0), Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
@@ -495,7 +495,7 @@ public final class CommonRuinsTemplates {
         m.put(new BlockPos(6, 1, 4), Blocks.HAY_BLOCK.defaultBlockState());
         m.put(new BlockPos(6, 1, 3), Blocks.HAY_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
         m.put(new BlockPos(6, 2, 4), Blocks.HAY_BLOCK.defaultBlockState());
-        m.put(new BlockPos(1, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        m.put(new BlockPos(1, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH)); // into the field, not the barrel
         bes.put(new BlockPos(1, 1, 1), StructureParts.lootChest("minecraft:chests/village/village_plains_house"));
         m.put(new BlockPos(2, 1, 1), Blocks.BARREL.defaultBlockState());
 

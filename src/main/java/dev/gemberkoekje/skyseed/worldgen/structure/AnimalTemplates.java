@@ -164,7 +164,7 @@ public final class AnimalTemplates {
         m.put(new BlockPos(3, 1, 0), gate);
         m.put(new BlockPos(5, 1, 0), gate);
         // Loot chest, hay, light.
-        m.put(new BlockPos(1, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        m.put(new BlockPos(1, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); // back to the rear wall, front to the gates
         final CompoundTag chest = new CompoundTag();
         chest.putString("id", "minecraft:chest");
         chest.putString("LootTable", "skyseed:chests/stable");
