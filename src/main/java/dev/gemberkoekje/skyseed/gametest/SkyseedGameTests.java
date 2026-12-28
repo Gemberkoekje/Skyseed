@@ -5275,7 +5275,11 @@ public final class SkyseedGameTests {
             for (final BlockPos p : cells) {
                 final BlockState state = level.getBlockState(p);
                 final String where = name + " " + p.subtract(corner).toShortString() + " " + state.getBlock();
-                if (!partial && !state.canSurvive(level, p)) {
+                // A crop also asks for light, and that lags behind here, where every building goes up in one tick. What
+                // holds a crop up is its farmland.
+                final boolean held = state.getBlock() instanceof net.minecraft.world.level.block.CropBlock
+                        ? level.getBlockState(p.below()).is(Blocks.FARMLAND) : state.canSurvive(level, p);
+                if (!partial && !held) {
                     wrong.add(where + " has nothing to hold it");
                 }
                 if (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state)
