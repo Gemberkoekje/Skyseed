@@ -167,7 +167,8 @@ The six mock pictures were made from edited scratch copies of the `.nbt`. They s
 
 **11. Buried dungeon and lair** — 6 pieces, 2 designs, 3 seeds each
 - *Works:* the lair has an entrance.
-- *Weak:* the buried room is 100% clean cobblestone and nothing shows at the surface. The lair's mouth reads as loose floating cobbles.
+- *Weak:* the buried room is plain cobblestone and nothing shows at the surface. (Corrected: it is not 100% clean, the
+  pool's `hamlet_weathering` processor turns 30% of it mossy when it is placed.) The lair's mouth reads as loose floating cobbles.
 - *Improve:* (a) reuse the mossy scatter of `dungeon_complex`, add bones, webs and a cracked floor (**small**); (b) frame the
   lair as a cellar mouth with side walls and stair steps (**small**); (c) a sunken mossy patch above the buried room as a hint (**small**).
 
