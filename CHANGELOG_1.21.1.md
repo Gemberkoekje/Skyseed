@@ -17,6 +17,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Five more finds, with somebody at home.** A cat on a barrel, and a dog with its name on the kennel: both sit and wait until
   you tame them. A travelling trader who rests at a stall with a llama, and moves on after two days. A stand with one to three
   hives full of bees. And a niche with an armour stand that wears one odd piece, which you can take.
+- **Five more finds, of what somebody was doing for fun.** A picnic with most of the cake still there. A telescope, with the
+  stars laid out in candles or a chart on the table. A board game you can finish: candles against flower pots, with the
+  spare pieces in the barrel. A music corner that plays a tune when you walk past it, with a record for its jukebox. And a
+  workbench with half a cart, half a boat or half a kennel on it.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the
