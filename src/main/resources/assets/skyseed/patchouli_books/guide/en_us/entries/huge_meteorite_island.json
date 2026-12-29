@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_huge_meteorite",
   "icon": "skyseed:huge_meteorite_skyseed",
-  "sortnum": 57,
+  "sortnum": 65,
   "flag": "mod:ae2",
   "pages": [
     {

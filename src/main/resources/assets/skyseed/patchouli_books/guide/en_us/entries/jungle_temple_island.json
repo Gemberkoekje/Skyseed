@@ -3,7 +3,7 @@
   "category": "skyseed:ruins",
   "advancement": "skyseed:reveal_jungle_temple",
   "icon": "minecraft:mossy_cobblestone",
-  "sortnum": 3,
+  "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:text",

@@ -3,7 +3,7 @@
   "category": "skyseed:nether",
   "advancement": "skyseed:reveal_nether_fortress",
   "icon": "minecraft:nether_bricks",
-  "sortnum": 10,
+  "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:text",

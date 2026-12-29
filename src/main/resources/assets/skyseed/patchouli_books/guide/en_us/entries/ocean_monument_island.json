@@ -3,7 +3,7 @@
   "category": "skyseed:ruins",
   "advancement": "skyseed:reveal_ocean_monument",
   "icon": "minecraft:prismarine",
-  "sortnum": 8,
+  "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:text",

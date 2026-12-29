@@ -3,7 +3,7 @@
   "category": "skyseed:nether",
   "advancement": "skyseed:reveal_bastion",
   "icon": "minecraft:gilded_blackstone",
-  "sortnum": 11,
+  "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:text",

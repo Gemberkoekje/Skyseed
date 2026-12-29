@@ -3,7 +3,7 @@
   "category": "skyseed:ruins",
   "advancement": "skyseed:reveal_outpost",
   "icon": "minecraft:crossbow",
-  "sortnum": 5,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",

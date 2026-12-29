@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_huge_explore",
   "icon": "minecraft:compass",
-  "sortnum": 52,
+  "sortnum": 62,
   "pages": [
     {
       "type": "patchouli:text",
