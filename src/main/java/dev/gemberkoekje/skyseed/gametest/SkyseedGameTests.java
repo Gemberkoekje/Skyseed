@@ -7476,7 +7476,7 @@ public final class SkyseedGameTests {
         d.addForcedChunk("minecraft:the_nether", 3, -7);
         d.addForcedChunk("minecraft:overworld", 0, 0);
         final PendingIsland p = new PendingIsland("minecraft:the_nether", "skyseed:desert", 10, 64, -20,
-                "minecraft:desert", new DebugForce(3, true, 70), 100, 5, 2, 100, 1);
+                "minecraft:desert", new DebugForce(3, true, 70, 2.5f), 100, 5, 2, 100, 1);
         d.putPendingIsland(p);
         final SkyseedWorldData loaded =
                 SkyseedWorldData.load(d.save(new CompoundTag(), level.registryAccess()), level.registryAccess());

@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.entity;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.Players;
@@ -180,9 +181,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         this.forcedHeight = force.height();
     }
 
-    /** Bundle the debug forcing flags for {@link IslandGenerator#planIsland}. */
+    /** Bundle the debug forcing flags and the player's setting for {@link IslandGenerator#planIsland}. */
     public DebugForce debugForce() {
-        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight);
+        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, SkyseedCommonConfig.rareBuildings());
     }
 
     /**
@@ -343,7 +344,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
                 return;
             }
             if (ExploreThemes.forcesRare(getTheme())) {
-                force = DebugForce.rare(pickFittingRare(level, theme, biome, base));
+                force = force.withRare(pickFittingRare(level, theme, biome, base));
             }
         }
         // Dimension gate: a seed only grows where it has an implementation (its base dimensions, or a dimension-keyed

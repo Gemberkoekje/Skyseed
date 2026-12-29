@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -58,6 +59,11 @@ public final class SkyseedCommands {
 
     /** A resettable dimension: its level key, the level.dat dimensions-map key, on-disk folder, and void settings id. */
     private record Target(ResourceKey<Level> dim, String dimKey, String folder, String voidPath, String label) {
+        /** What the player's language calls it. */
+        Component name() {
+            return Component.translatable("skyseed.dimension." + label);
+        }
+
         String voidSettingsId() {
             return Skyseed.MODID + ":" + voidPath;
         }
@@ -67,8 +73,8 @@ public final class SkyseedCommands {
         }
     }
 
-    private static final Target NETHER = new Target(Level.NETHER, "minecraft:the_nether", "DIM-1", "void_nether", "Nether");
-    private static final Target END = new Target(Level.END, "minecraft:the_end", "DIM1", "void_end", "End");
+    private static final Target NETHER = new Target(Level.NETHER, "minecraft:the_nether", "DIM-1", "void_nether", "nether");
+    private static final Target END = new Target(Level.END, "minecraft:the_end", "DIM1", "void_end", "end");
 
     // Armed by the command, applied (and cleared) at shutdown. Paths are captured while the server is live.
     private static volatile boolean armedNether = false;
@@ -113,13 +119,11 @@ public final class SkyseedCommands {
             return 0;
         }
         if (alreadyVoid(server, target)) {
-            source.sendSuccess(() -> Component.literal("[Skyseed] Your " + target.label
-                    + " is already the empty Skyseed dimension — nothing to do.").withStyle(ChatFormatting.GREEN), false);
+            source.sendSuccess(() -> Component.translatable("skyseed.reset.already_empty", target.name())
+                    .withStyle(ChatFormatting.GREEN), false);
             return 0;
         }
-        source.sendSuccess(() -> Component.literal(
-                "⚠ This will PERMANENTLY DESTROY this world's " + target.label + " and regenerate it as the empty "
-              + "Skyseed " + target.label + ". Everything you have built or stored there will be lost. If you are sure, run:")
+        source.sendSuccess(() -> Component.translatable("skyseed.reset.warning", target.name())
                 .withStyle(ChatFormatting.RED), false);
         source.sendSuccess(() -> Component.literal("/" + name + " force").withStyle(ChatFormatting.YELLOW), false);
         return 1;
@@ -132,8 +136,8 @@ public final class SkyseedCommands {
             return 0;
         }
         if (alreadyVoid(server, target)) {
-            source.sendSuccess(() -> Component.literal("[Skyseed] Your " + target.label
-                    + " is already the empty Skyseed dimension — nothing to do.").withStyle(ChatFormatting.GREEN), false);
+            source.sendSuccess(() -> Component.translatable("skyseed.reset.already_empty", target.name())
+                    .withStyle(ChatFormatting.GREEN), false);
             return 0;
         }
 
@@ -149,11 +153,11 @@ public final class SkyseedCommands {
         // Get any players out of the doomed dimension so they don't reload into wiped (void) chunks and fall.
         int moved = evacuate(server, target.dim());
 
-        source.sendSuccess(() -> Component.literal(
-                "[Skyseed] " + target.label + " reset armed. It will be wiped and regenerated as the empty Skyseed "
-              + target.label + " the next time this world loads. Exit to the title screen (or restart the server) now "
-              + "to apply." + (moved > 0 ? " Moved " + moved + " player(s) out of the " + target.label + "." : ""))
-                .withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> {
+            final MutableComponent message = Component.translatable("skyseed.reset.armed", target.name());
+            return (moved > 0 ? message.append(" ").append(Component.translatable("skyseed.reset.moved", moved, target.name()))
+                    : message).withStyle(ChatFormatting.GOLD);
+        }, false);
         Skyseed.LOGGER.info("[skyseed] {} reset armed via /{} force", target.label, name);
         return 1;
     }
@@ -192,9 +196,7 @@ public final class SkyseedCommands {
 
     /** The message shown when conversion is requested on a build where it can't apply (26.1.2+). */
     private static Component notSupported(Target target) {
-        return Component.literal("[Skyseed] In-place " + target.label + " conversion isn't available on this Minecraft "
-                + "version — the world generator settings no longer live in level.dat. To get the empty Skyseed "
-                + target.label + ", create a new world.").withStyle(ChatFormatting.RED);
+        return Component.translatable("skyseed.reset.not_supported", target.name()).withStyle(ChatFormatting.RED);
     }
 
     /** Join-warning check: the Nether is still the vanilla dimension and can be voided with {@code /emptynether}.

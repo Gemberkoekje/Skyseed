@@ -131,7 +131,8 @@ public final class SkyseedClientEvents {
     static void onClientTick(ClientTickEvent.Post event) {
         while (SkyseedKeyMappings.TOGGLE_THROW_MODE.consumeClick()) {
             final boolean precise = !SkyseedClientConfig.PRECISE_THROW.get();
-            SkyseedClientConfig.PRECISE_THROW.set(precise); // persisted by the config system
+            SkyseedClientConfig.PRECISE_THROW.set(precise);
+            SkyseedClientConfig.SPEC.save(); // setting it only changes it for now; this writes it to the file
             final Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 // displayClientMessage was removed from Player in 26.1.2; the Gui overlay (action bar) works on both.
@@ -141,10 +142,11 @@ public final class SkyseedClientEvents {
         }
     }
 
-    /** Pre-select the Skyblock world type when the create-world screen first opens (still switchable). */
+    /** Pre-select the Skyblock world type when the create-world screen first opens (still switchable), unless a setting says no. */
     @SubscribeEvent
     static void onCreateWorldScreen(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof CreateWorldScreen screen) || defaulted.get() == screen) {
+        if (!SkyseedClientConfig.SKYBLOCK_FIRST.get()
+                || !(event.getScreen() instanceof CreateWorldScreen screen) || defaulted.get() == screen) {
             return;
         }
         defaulted = new WeakReference<>(screen);

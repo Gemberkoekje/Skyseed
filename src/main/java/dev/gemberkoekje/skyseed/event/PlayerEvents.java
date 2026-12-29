@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.event;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
 import dev.gemberkoekje.skyseed.command.SkyseedCommands;
 import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
 import dev.gemberkoekje.skyseed.compat.Players;
@@ -10,6 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +62,7 @@ public final class PlayerEvents {
                 .computeIfAbsent(SkyseedWorldData.factory(), SkyseedWorldData.NAME);
         //?}
 
-        if (!world.hasGuided(player.getUUID())) {
+        if (SkyseedCommonConfig.guideForNewPlayers() && !world.hasGuided(player.getUUID())) {
             ItemStack guide = SkyseedGuide.book();
             if (!player.getInventory().add(guide)) {
                 player.drop(guide, false);
@@ -102,28 +104,21 @@ public final class PlayerEvents {
         boolean netherConvert = SkyseedCommands.netherNeedsConvert(server);
         boolean endConvert = SkyseedCommands.endNeedsConvert(server);
         if (netherConvert || endConvert) {
-            StringBuilder sb = new StringBuilder("[Skyseed] One-time conversion available (needs cheats/op):");
+            final MutableComponent offer = Component.translatable("skyseed.old_world.offer");
             if (netherConvert) {
-                sb.append(" your Nether is still the vanilla dimension — run /emptynether to make it the empty Skyseed Nether.");
+                offer.append(" ").append(Component.translatable("skyseed.old_world.nether", "/emptynether"));
             }
             if (endConvert) {
-                sb.append(" your End is still the vanilla dimension — run /emptyend to make it the empty Skyseed End.");
+                offer.append(" ").append(Component.translatable("skyseed.old_world.end", "/emptyend"));
             }
-            sb.append(" Each regenerates only that dimension on the next reload (your overworld is untouched). NOTE: these "
-                    + "conversion commands will be REMOVED in Skyseed 1.0 — run them before updating, or an un-updated old "
-                    + "world can't be converted this way afterward.");
-            player.sendSystemMessage(Component.literal(sb.toString()).withStyle(ChatFormatting.GOLD));
+            offer.append(" ").append(Component.translatable("skyseed.old_world.note"));
+            player.sendSystemMessage(offer.withStyle(ChatFormatting.GOLD));
         }
 
         // A void End generated before v0.109.0 has no central island, so the dragon's exit fountain never forms and the
         // four-crystal respawn has nothing to attach to: that dragon can only be fought once. New worlds are fine.
         if (SkyseedCommands.endIsOneShotDragon(server)) {
-            player.sendSystemMessage(Component.literal(
-                    "[Skyseed] Heads up: this world's End was generated before its central island existed, so its Ender "
-                  + "Dragon can be fought only ONCE — the respawn needs the central fountain, which this End is missing. "
-                  + "If you'd like to repeat the dragon fight, start a new world (new Ends grow the island and a "
-                  + "refightable dragon).")
-                  .withStyle(ChatFormatting.GOLD));
+            player.sendSystemMessage(Component.translatable("skyseed.old_world.one_dragon").withStyle(ChatFormatting.GOLD));
         }
     }
 }

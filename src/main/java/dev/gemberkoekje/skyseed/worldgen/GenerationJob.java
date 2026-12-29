@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Id;
@@ -70,6 +71,7 @@ import java.util.Set;
  * once the solid blocks have landed; mobs are spawned last, once the whole island exists.
  */
 public final class GenerationJob {
+    /** What an island places in a tick at the normal growing speed ({@link SkyseedCommonConfig#growingSpeed}). */
     private static final int BLOCKS_PER_TICK = 512;
     private static final int TREES_PER_TICK = 2;
     // Box (around a jigsaw origin) the connection-relink pass scans — generous enough for our biggest templates.
@@ -109,6 +111,8 @@ public final class GenerationJob {
     private int blockIndex = 0;
     private int treeIndex = 0;
     private int treesPlaced = 0;
+    /** The trees this job may still place. At a low growing speed it takes several ticks to earn one. */
+    private double treeBudget = 0;
     private int scatterIndex = 0;
     /** Finalization sub-step (0 = structures, 1 = mobs/animals/hives/crops/fluids, 2 = snow + done), spread across ticks. */
     private int finalizeStep = 0;
@@ -255,7 +259,9 @@ public final class GenerationJob {
             chunksForced = true;
         }
         final int blockCount = plan.blocks().size();
-        int budget = BLOCKS_PER_TICK;
+        final double speed = SkyseedCommonConfig.growingSpeed();
+        final int blocksPerTick = Math.max(1, (int) (BLOCKS_PER_TICK * speed));
+        int budget = blocksPerTick;
         while (budget-- > 0 && blockIndex < blockCount) {
             IslandPlan.BlockPlacement bp = plan.blocks().get(blockIndex++);
             if (plan.scatterPositions().contains(bp.pos())) {
@@ -277,8 +283,9 @@ public final class GenerationJob {
         final int treeCount = plan.trees().size();
         if (treeIndex < treeCount) {
             final ChunkGenerator generator = level.getChunkSource().getGenerator();
-            int treeBudget = TREES_PER_TICK;
-            while (treeBudget-- > 0 && treeIndex < treeCount) {
+            treeBudget += TREES_PER_TICK * speed;
+            while (treeBudget >= 1 && treeIndex < treeCount) {
+                treeBudget--;
                 final Optional<IslandPlan.TreeSite> ts = sites().clearOfBuildings(plan.trees().get(treeIndex++));
                 if (ts.isPresent() && placeFeatureSafely(generator, ts.get())) {
                     treesPlaced++;
@@ -299,7 +306,7 @@ public final class GenerationJob {
         // Ground cover, placed now (after the trees) onto the bare terrain, skipping any spot a tree has taken — so
         // ground cover never makes a tree fail. Same blocks() list, re-scanned for the deferred scatter positions.
         if (scatterIndex < blockCount) {
-            int scatterBudget = BLOCKS_PER_TICK;
+            int scatterBudget = blocksPerTick;
             while (scatterBudget-- > 0 && scatterIndex < blockCount) {
                 IslandPlan.BlockPlacement bp = plan.blocks().get(scatterIndex++);
                 if (!plan.scatterPositions().contains(bp.pos())) {

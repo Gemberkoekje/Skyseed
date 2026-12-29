@@ -151,6 +151,12 @@ public final class WorldRules {
         TESTS.put("an_old_debug_seed_becomes_the_new_one", DebugMenuRules::anOldDebugSeedBecomesTheNewOne);
         TESTS.put("a_debug_seed_grows_what_it_was_told", DebugMenuRules::aDebugSeedGrowsWhatItWasTold);
         TESTS.put("a_debug_seed_breaks_and_hurts_nothing", DebugMenuRules::aDebugSeedBreaksAndHurtsNothing);
+        TESTS.put("every_language_has_every_text", SettingRules::everyLanguageHasEveryText);
+        TESTS.put("every_setting_has_a_name_and_an_explanation", SettingRules::everySettingHasANameAndAnExplanation);
+        TESTS.put("the_small_guide_speaks_every_language", SettingRules::theSmallGuideSpeaksEveryLanguage);
+        TESTS.put("rare_buildings_follow_the_setting", SettingRules::rareBuildingsFollowTheSetting);
+        TESTS.put("islands_grow_at_the_speed_of_the_setting", SettingRules::islandsGrowAtTheSpeedOfTheSetting);
+        TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");

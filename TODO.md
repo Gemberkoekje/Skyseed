@@ -7,32 +7,39 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The debug seed menu, the last six rebuilt buildings and the page order of the guide are waiting
-   for it. Before that, somebody has to open the menu once in the game on 26.1.2: it has only been tried on 1.21.1.
+1. **Release the next version.** The debug seed menu, the last six rebuilt buildings, the settings, the six languages and the page
+   order of the guide are waiting for it. Before that, somebody has to look in the game:
+   - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
+   - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
 ## Later
 
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
-3. **More settings and translations.**
-4. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
-5. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
+4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - The Trial Chamber comes first, because the gain is probably the easiest to see there. It has 8 rooms and 6 halls to pick from.
    - Others with few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each kind), the
      Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
-   - Buildings that are one single piece belong to 4: they need a second design instead of more pieces.
-6. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
+   - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
+5. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
    and the Quark and bee quests.
+6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
+   every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
+   languages still need somebody.
 
 ## Done
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- Settings in the game's own Mods menu, with four new ones: how often rare buildings come, how fast islands grow, the guide for new
+  players, and Skyblock as the first choice for a new world. The short texts are in six more languages: Dutch, German, French,
+  Spanish, Brazilian Portuguese and Simplified Chinese. The throw mode you choose with the key is now really saved.
 - Code cleanup ([#110](https://github.com/Gemberkoekje/Skyseed/pull/110)): our own tests are no longer in the released jar, which
   makes it a tenth smaller, and the build stops if game code ever needs them. Graphify and its 2,700 files are gone. In its place
   [MAP.md](MAP.md) says what is where and what is connected to what, and GitHub refuses a pull request that leaves it out of date.
