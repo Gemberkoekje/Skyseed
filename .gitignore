@@ -74,5 +74,8 @@ versions/
 *.bak
 *.bak.*
 
+### Knowledge graph of the code (graphify) — made on each PC, see CLAUDE.md ###
+/graphify-out/
+
 ### Python (modpack-tools) ###
 __pycache__/

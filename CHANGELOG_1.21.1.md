@@ -16,6 +16,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ### Removed
 - **The 562 old debug seeds,** one for every biome and building. The new one can do everything they could. Any you still have in a
   world turn into the new one, with nothing chosen yet.
+- **Our own tests are no longer in the download.** That makes it about a tenth smaller. Nothing changes in the game.
 
 ### Fixed
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore

@@ -14,6 +14,9 @@ Knowledge graph at graphify-out/ (god nodes, communities, cross-file
 relationships). If you generated one, an Obsidian vault lives at
 graphify-out/obsidian/.
 
+The graph is not in Git, so it only exists on a PC where somebody made it, and then in the main checkout, not in the
+worktrees. No graph? Then skip the rules below and search the code. Making one is up to the user (`/graphify`).
+
 INVOCATION: the `graphify` CLI may not be on PATH. The interpreter recorded at
 graphify-out/.graphify_python always works — prefer it:
   bash:       "$(cat graphify-out/.graphify_python)" -m graphify <args>

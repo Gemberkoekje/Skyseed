@@ -446,9 +446,22 @@ neoForge {
     }
 }
 
-// The island check is only for development, so it does not ship.
+// The tests and the island check are only for development, so they do not ship.
 tasks.named('jar') {
-    exclude 'dev/gemberkoekje/skyseed/islandcheck/**', 'dev/gemberkoekje/skyseed/gametest/IslandCheck.class', 'data/skyseed_islands/**'
+    exclude 'dev/gemberkoekje/skyseed/gametest*/**', 'dev/gemberkoekje/skyseed/islandcheck/**',
+            'data/skyseed/skyseed/theme/gametest/**', 'data/skyseed/structure/gametest/**', 'data/skyseed_islands/**'
+    // The rest has to do without them. A mistake would go unnoticed here: it compiles, and the tests pass because they do have
+    // these classes. Only a player's game would crash.
+    def jarFile = archiveFile
+    doLast {
+        new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { zip ->
+            def broken = zip.entries().findAll { it.name.endsWith('.class') && zip.getInputStream(it).getText('ISO-8859-1') =~
+                    'dev/gemberkoekje/skyseed/(gametest|islandcheck)' }*.name
+            if (broken) {
+                throw new GradleException("The jar has no tests, but these classes need them: ${broken.join(', ')}")
+            }
+        }
+    }
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
