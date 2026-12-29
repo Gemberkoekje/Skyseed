@@ -324,9 +324,9 @@ public final class SkyseedTests {
         reg(event, "monument_water_stays_in_the_basin", BIG_REGION, 200, SkyseedTests::monumentWaterStaysInTheBasin);
         reg(event, "guardians_start_in_open_water", BIG_REGION, SkyseedTests::guardiansStartInOpenWater);
         reg(event, "trail_ruins_keep_their_finds", REGION, SkyseedTests::trailRuinsKeepTheirFinds);
-        reg(event, "outpost_spawner_has_a_dark_room", BIG_REGION, 1200, SkyseedTests::outpostSpawnerHasADarkRoom);
+        reg(event, "outpost_spawner_has_a_dark_room", BIG_REGION, 12000, SkyseedTests::outpostSpawnerHasADarkRoom);
         reg(event, "illager_banners_show_their_patterns", BIG_REGION, SkyseedTests::illagerBannersShowTheirPatterns);
-        reg(event, "crypt_spawners_stay_in_the_dark", BIG_REGION, 1200, SkyseedTests::cryptSpawnersStayInTheDark);
+        reg(event, "crypt_spawners_stay_in_the_dark", BIG_REGION, 12000, SkyseedTests::cryptSpawnersStayInTheDark);
         reg(event, "crypt_skulls_look_into_the_room", BIG_REGION, SkyseedTests::cryptSkullsLookIntoTheRoom);
         reg(event, "ocean_monument_water_sits_flush", REGION, SkyseedTests::oceanMonumentWaterSitsFlush);
         reg(event, "sunk_tank_animals_spawn_submerged", REGION, SkyseedTests::sunkTankAnimalsSpawnSubmerged);
@@ -5800,7 +5800,7 @@ public final class SkyseedTests {
         placeOnPad(helper, "outpost/tower", corner, 0);
         final BlockPos spawner = corner.offset(7, 5, 6);
         helper.assertTrue(level.getBlockState(spawner).is(Blocks.SPAWNER), "the spawner must stand in the middle of the watch room");
-        helper.startSequence().thenWaitUntil(() -> { // the light spreads on its own thread, behind that of all other tests
+        helper.startSequence().thenWaitUntil(() -> { // the light has its own thread, and 1200 ticks can pass before it gets a turn
             final int lookout = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, corner.offset(7, 9, 6));
             helper.assertTrue(lookout >= 9, "the lookout must be lit (light " + lookout + ")");
         }).thenIdle(40).thenExecute(() -> {
@@ -5845,7 +5845,7 @@ public final class SkyseedTests {
         final ServerLevel level = helper.getLevel();
         final BlockPos corner = helper.absolutePos(new BlockPos(12, 1, 12));
         final var size = placeOnPad(helper, "catacombs/crypt", corner, 16).getSize();
-        helper.startSequence().thenWaitUntil(() -> { // the light spreads on its own thread, behind that of all other tests
+        helper.startSequence().thenWaitUntil(() -> { // the light has its own thread, and 1200 ticks can pass before it gets a turn
             final int hall = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, corner.offset(10, 2, 10));
             helper.assertTrue(hall >= 4, "the king's hall must be lit (light " + hall + " on his tomb)");
         }).thenIdle(40).thenExecute(() -> {
