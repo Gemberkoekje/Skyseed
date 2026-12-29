@@ -4488,7 +4488,7 @@ public final class SkyseedTests {
         boolean brick = false, bell = false, lantern = false, chest = false;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
-                for (int y = 1; y <= 12; y++) {
+                for (int y = 1; y <= 16; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.STONE_BRICKS)) brick = true;
                     else if (s.is(Blocks.BELL)) bell = true;
@@ -4533,8 +4533,8 @@ public final class SkyseedTests {
 
     static void essenceFarmAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 3 (B27) — the Create + Mystical Agriculture Automated Essence Farm. The Create
-        // machinery + the MA farmland/crops are mod blocks (air without their mods), so assert the vanilla harvester
-        // gantry shell: the oak-log frame, the broken fence rail, the gantry lantern, and the control chest. Loads .nbt.
+        // machinery + the MA farmland/crops are mod blocks (air without their mods), so assert the vanilla shell:
+        // the oak-log beam of the harvester, the fence rails of the pergola, the lantern, and the control chest. Loads .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("essence_farm/farm"));
@@ -4551,17 +4551,17 @@ public final class SkyseedTests {
                 }
             }
         }
-        helper.assertTrue(gantry, "essence farm must have its oak-log harvester gantry (not a plain box)");
-        helper.assertTrue(fence, "essence farm must have its broken oak-fence rail");
-        helper.assertTrue(lantern, "essence farm must have its gantry lantern");
+        helper.assertTrue(gantry, "essence farm must have its oak-log harvester beam (not a plain box)");
+        helper.assertTrue(fence, "essence farm must have the oak-fence rails of its pergola");
+        helper.assertTrue(lantern, "essence farm must have the lantern of its lean-to");
         helper.assertTrue(chest, "essence farm must place its control chest");
         helper.succeed();
     }
 
     static void feToMeSubstationAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 3 (B28) — the Immersive Engineering + AE2 FE→ME Substation. The IE + AE2 machinery is
-        // mod blocks (air without their mods), so assert the vanilla shell: the scorched deepslate conversion column /
-        // controller pit, the vanilla END_ROD conduit antenna, the chest, and the lantern. Loads dev-generated .nbt.
+        // mod blocks (air without their mods), so assert the vanilla shell: the scorched floor under the core with
+        // the empty controller socket (deepslate), the END_ROD antennas, the chest, and the lantern. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("substation/substation"));
@@ -4578,8 +4578,8 @@ public final class SkyseedTests {
                 }
             }
         }
-        helper.assertTrue(deepslate, "substation must have its scorched deepslate conversion column / controller pit");
-        helper.assertTrue(antenna, "substation must have its conduit antenna (not a plain box)");
+        helper.assertTrue(deepslate, "substation must have its empty deepslate controller socket");
+        helper.assertTrue(antenna, "substation must have the antennas of its mast (not a plain box)");
         helper.assertTrue(chest, "substation must place its scrap chest");
         helper.assertTrue(lantern, "substation must have its lantern");
         helper.succeed();
@@ -4588,7 +4588,7 @@ public final class SkyseedTests {
     static void alchemistsDistilleryAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 3 (B29) — the Immersive Engineering + Iron's Spells Alchemist's Distillery. The IE
         // machinery is mod blocks (air without IE) and Iron's contributes no blocks, so assert the vanilla arcane still:
-        // the weathered-copper condenser, the brewing-stand still head, the amethyst focus, and the chest. Loads .nbt.
+        // the weathered-copper neck of the still, the brewing stand, the amethyst focus, and the chest. Loads .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("distillery/distillery"));
@@ -4605,8 +4605,8 @@ public final class SkyseedTests {
                 }
             }
         }
-        helper.assertTrue(copper, "distillery must have its weathered-copper condenser column (not a plain box)");
-        helper.assertTrue(still, "distillery must have its brewing-stand still head");
+        helper.assertTrue(copper, "distillery must have its weathered-copper still (not a plain box)");
+        helper.assertTrue(still, "distillery must have its brewing stand");
         helper.assertTrue(amethyst, "distillery must have its amethyst focus");
         helper.assertTrue(chest, "distillery must place its essence-scrap chest");
         helper.succeed();
@@ -4614,26 +4614,26 @@ public final class SkyseedTests {
 
     static void skyFreightDepotAssembles(GameTestHelper helper) {
         // VARIETYSTRUCTUREPLAN Band 3 (B30) — the Create + Immersive Engineering Sky-Freight Depot. The Create train + IE
-        // conveyors/crates are mod blocks (air without their mods), so assert the vanilla depot shell: the rail siding,
-        // the cobblestone signal mast, its lantern, and the freight-scrap chest. Loads dev-generated .nbt.
+        // conveyors/crates are mod blocks (air without their mods), so assert the vanilla depot shell: the gravel bed of the
+        // siding, the mast of the crane, the lanterns and the freight-scrap chest. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("freight_depot/depot"));
         Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 1, origin, false, "", 0, null, 1L);
-        boolean rail = false, mast = false, lantern = false, chest = false;
+        boolean bed = false, crane = false, lantern = false, chest = false;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
-                for (int y = 1; y <= 12; y++) {
+                for (int y = 1; y <= 16; y++) {
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
-                    if (s.is(Blocks.RAIL)) rail = true;
-                    else if (s.is(Blocks.COBBLESTONE)) mast = true;
+                    if (s.is(Blocks.GRAVEL)) bed = true;
+                    else if (s.is(Blocks.STRIPPED_SPRUCE_LOG) && y >= 13) crane = true;
                     else if (s.is(Blocks.LANTERN)) lantern = true;
                     else if (s.is(Blocks.CHEST)) chest = true;
                 }
             }
         }
-        helper.assertTrue(rail, "freight depot must have its rail siding");
-        helper.assertTrue(mast, "freight depot must have its cobblestone signal mast (not a plain box)");
+        helper.assertTrue(bed, "freight depot must have the gravel bed of its siding");
+        helper.assertTrue(crane, "freight depot must have its tall crane (not a plain box)");
         helper.assertTrue(lantern, "freight depot must have its signal lantern");
         helper.assertTrue(chest, "freight depot must place its freight-scrap chest");
         helper.succeed();
@@ -4900,12 +4900,14 @@ public final class SkyseedTests {
         for (final var id : mgr.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)).toList()) {
             final StructureTemplate template = mgr.get(id).orElseThrow();
             final var stairs = new java.util.HashMap<BlockPos, net.minecraft.core.Direction>();
+            final var blocks = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.Block>();
             for (final var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
                 if (block instanceof net.minecraft.world.level.block.StairBlock) {
                     for (final var info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block)) {
                         if (info.state().getValue(net.minecraft.world.level.block.StairBlock.HALF)
                                 == net.minecraft.world.level.block.state.properties.Half.BOTTOM) {
                             stairs.put(info.pos(), info.state().getValue(net.minecraft.world.level.block.StairBlock.FACING));
+                            blocks.put(info.pos(), block);
                         }
                     }
                 }
@@ -4915,7 +4917,8 @@ public final class SkyseedTests {
                 final BlockPos above = stair.getKey().above();
                 if (stairs.get(above.relative(facing)) == facing) {
                     climbing++;
-                } else if (stairs.get(above.relative(facing.getOpposite())) == facing) {
+                } else if (stairs.get(above.relative(facing.getOpposite())) == facing
+                        && blocks.get(above.relative(facing.getOpposite())) == blocks.get(stair.getKey())) { // another block is another thing: a chimney beside a roof
                     reversed.add(id.getPath());
                 }
             }
@@ -5038,13 +5041,23 @@ public final class SkyseedTests {
             "watermill/mill", "ancient_city/plaza", "frozen_warren/warren", "return_portal/shrine", "dragon_trophy/monument",
             "ae2_lab/lab", "trail_ruins/ruins", "ocean_monument/monument", "ocean_monument/grand", "ie_factory/factory",
             "train_shed/shed", "drill_rig/rig", "powerline/pylon", "catacombs/crypt",
-            "evoker_cell/cell", "outpost/tower", "cook_homestead/homestead");
+            "evoker_cell/cell", "outpost/tower", "cook_homestead/homestead",
+            "ruined_chapel/chapel", "magitech_workshop/workshop", "substation/substation", "distillery/distillery",
+            "freight_depot/depot", "essence_farm/farm");
 
     /** Whether {@code name} is built of the blocks of a mod that is not here: its floor and walls are air then. */
     private static boolean lacksItsMod(String name) {
-        return name.startsWith("ae2_lab/") && !ModList.get().isLoaded("ae2")
-                || (name.startsWith("ie_factory/") || name.startsWith("powerline/")) && !ModList.get().isLoaded("immersiveengineering")
-                || name.startsWith("cook_homestead/") && !ModList.get().isLoaded("farmersdelight");
+        final String[] mods = switch (name.substring(0, name.indexOf('/'))) {
+            case "ae2_lab" -> new String[]{"ae2"};
+            case "ie_factory", "powerline", "distillery" -> new String[]{"immersiveengineering"};
+            case "cook_homestead" -> new String[]{"farmersdelight"};
+            case "magitech_workshop" -> new String[]{"create"};
+            case "substation" -> new String[]{"immersiveengineering", "ae2"};
+            case "freight_depot" -> new String[]{"create", "immersiveengineering"};
+            case "essence_farm" -> new String[]{"create", "mysticalagriculture"};
+            default -> new String[0];
+        };
+        return !java.util.Arrays.stream(mods).allMatch(ModList.get()::isLoaded);
     }
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
@@ -5548,7 +5561,8 @@ public final class SkyseedTests {
      *  down into the fossil's pit and to the chest on its edge, into both mills, to the three chests of the ancient city, through
      *  the jaws of the frozen warren and across its cave, up to the End portal and the dragon's pedestal, into
      *  the lab and the factory to their chests and racks, down into the trail ruins' trench and out again, and down the steps
-     *  of both ocean monuments and back up. */
+     *  of both ocean monuments and back up, and to the chests of the chapel, the workshop, the substation, the distillery, the
+     *  depot and the farm. */
     static void rebuiltBuildingsCanBeWalkedInto(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // piece, height of the ground around it, where you start, where you must get (cells of the piece, y = feet)
@@ -5635,6 +5649,15 @@ public final class SkyseedTests {
                 new Way("outpost/tower", 0, 7, 1, 14, 1, 1, 5),
                 new Way("outpost/tower", 0, 7, 1, 14, 13, 1, 7),
                 new Way("cook_homestead/homestead", 0, 4, 1, 9, 4, 1, 4),
+                new Way("ruined_chapel/chapel", 0, 5, 1, -1, 5, 1, 7),
+                new Way("magitech_workshop/workshop", 0, 4, 1, 10, 5, 1, 4),
+                new Way("magitech_workshop/workshop", 0, 4, 1, 10, 3, 1, 5),
+                new Way("substation/substation", 0, 4, 1, -1, 3, 1, 3),
+                new Way("substation/substation", 0, 4, 1, -1, 5, 1, 6),
+                new Way("distillery/distillery", 0, 4, 1, -1, 5, 1, 4),
+                new Way("distillery/distillery", 0, -1, 1, 3, 5, 1, 4),
+                new Way("freight_depot/depot", 0, -1, 1, 3, 4, 2, 6),
+                new Way("essence_farm/farm", 0, 11, 1, 4, 1, 1, 6),
                 new Way("citadel/keep", 5, 10, 6, -1, 9, 6, 10),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 2, 6, 3),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 8, 6, 3),

@@ -5,11 +5,12 @@ import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -35,6 +36,7 @@ public final class MultiModRuinsTemplates {
     private static final String MA = "mysticalagriculture:";
     private static final String IE = "immersiveengineering:";
     private static final String AE = "ae2:";
+    private static final String TREATED_STAIRS = IE + "stairs_treated_wood_horizontal";
 
     public static void generateInto(Path base) throws IOException {
         writeIfAbsent(base.resolve("magitech_workshop/workshop.nbt"), magitechWorkshop());
@@ -46,16 +48,17 @@ public final class MultiModRuinsTemplates {
 
     /**
      * The <b>Magitech Workshop</b> (B26, <b>Create + Iron's Spells</b>) — an arcane-forge workshop where a mage once
-     * married cogwork to spellcraft, long abandoned. <em>Not a box</em>: an andesite-and-stone workshop with a caved-in
-     * roof (open to the sky, fallen rubble), a breached east wall, and a broken brick forge-flue jutting above the ridge.
-     * Inside, a <b>Create</b> machine husk (an {@code andesite_casing} gearbox driving a cogwheel + shaft into a
-     * {@code mechanical_press} over its bed) stands beside the <b>arcane</b> half — an enchanting table ringed with
-     * amethyst and candles, a bookshelf study with a lectern, and a brewing nook. Iron's Spells is a mob/item mod, so the
-     * arcane fittings are all vanilla (and the assertable gametest shell); the "Iron's" flavour is the two mages of the
-     * theme {@code mobs} pack and the loot. Fits Rocky.
+     * married cogwork to spellcraft, long abandoned. <em>Not a box</em>: a stone house on casing corner posts under a
+     * steep dark roof, a great cogwheel hung over the door as the guild's sign. The middle of its east side has come down:
+     * the wall lies outside, and over the gap only broken rafters are left. Inside, a hand crank turns an axle through the
+     * wall to a cogwheel and a {@code mechanical_press} (one free block above its bed, as Create wants it); the
+     * <b>arcane</b> half has an enchanting table under a purple skylight, amethyst, books, a lectern and a brewing stand,
+     * and a forge with a blue fire under a tall brick flue on which crystals have taken root. Iron's Spells is a mob/item
+     * mod, so the arcane fittings are all vanilla (and the assertable gametest shell); the "Iron's" flavour is the two
+     * mages of the theme {@code mobs} pack and the loot. Fits Rocky. Laid out round its anchor at (0, 0), the door to +Z.
      *
-     * <p><b>D4.</b> Create side: only {@code andesite_casing} / {@code cogwheel} / {@code shaft} and a {@code mechanical_press}
-     * <em>husk</em> — no working contraption; loot tops out at {@code andesite_alloy} (never brass / precision mechanisms).
+     * <p><b>D4.</b> Create side: only {@code andesite_casing}, shafts, cogwheels, a crank and one {@code mechanical_press}
+     * — nothing past andesite; loot tops out at {@code andesite_alloy} (never brass / precision mechanisms).
      * Iron's side: loot is {@code arcane_essence} + a {@code blank_rune} (an uninscribed base rune, inert without a gated
      * Upgrade Orb) — never a spellbook, a named scroll or an Upgrade Orb.
      */
@@ -63,443 +66,781 @@ public final class MultiModRuinsTemplates {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int max = 6; // 7×7
+        workshopWalls(m, mods);
+        workshopRoof(m, mods);
+        workshopForge(m, mods);
+        workshopCollapse(m, mods);
+        workshopInside(m, mods);
 
-        // -- Industrial floor: an andesite / polished-andesite / stone mix. -----------------------------------------
-        for (int x = 0; x <= max; x++) {
-            for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 0, z), floorStone(x, z));
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), null, 2, 1, -1);
+        bes.put(new BlockPos(2, 1, -1), StructureParts.lootChest("skyseed:chests/magitech_scrap"));
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:andesite");
+        return shifted(built(m, bes, mods), 4, 5);
+    }
+
+    /** The floor, the stone walls between casing posts, the door and the purple windows, and what stands by the doorstep. */
+    private static void workshopWalls(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState[] floor = {Blocks.ANDESITE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState(),
+                Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.STONE.defaultBlockState()};
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                lay(m, mods, floor[scatter(x, 0, z, floor.length)], null, x, 0, z);
+                if (Math.abs(x) < 3 && Math.abs(z) < 3) {
+                    continue;
+                }
+                final boolean post = Math.abs(x) == 3 && Math.abs(z) == 3;
+                for (int y = 1; y <= 3; y++) {
+                    lay(m, mods, post ? cube() : workshopStone(x, y, z), post ? CREATE + "andesite_casing" : null, x, y, z);
+                }
             }
         }
+        clear(m, 0, 1, 3, 0, 2, 3);
+        lay(m, mods, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), null, 0, 3, 3);
+        lay(m, mods, Blocks.PURPLE_STAINED_GLASS_PANE.defaultBlockState(), null,
+                -3, 2, -1, -3, 3, -1, -3, 2, 1, -3, 3, 1, -2, 2, 3, 2, 2, 3);
 
-        // -- Andesite-casing corner posts (Create), three courses. -------------------------------------------------
-        for (final int[] c : new int[][]{{0, 0}, {max, 0}, {0, max}, {max, max}}) {
-            for (int y = 1; y <= 3; y++) {
-                set(m, mods, new BlockPos(c[0], y, c[1]), cube(), CREATE + "andesite_casing");
+        lay(m, mods, Blocks.POLISHED_ANDESITE.defaultBlockState(), null, 0, 0, 4);
+        lay(m, mods, Blocks.SPRUCE_FENCE.defaultBlockState(), null, -1, 1, 4);
+        lay(m, mods, Blocks.LANTERN.defaultBlockState(), null, -1, 2, 4);
+        lay(m, mods, standingBarrel(), null, -2, 1, 4);
+        lay(m, mods, cube(), CREATE + "andesite_casing", -3, 1, 4);
+    }
+
+    /** The gables, white between dark timbers, and the steep roof with its purple skylight and a patched hole. */
+    private static void workshopRoof(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState calcite = Blocks.CALCITE.defaultBlockState();
+        for (final int z : new int[]{-3, 3}) {
+            for (int x = -1; x <= 1; x++) {
+                lay(m, mods, calcite, null, x, 4, z, x, 5, z);
+            }
+            lay(m, mods, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y), null, -2, 4, z, 2, 4, z);
+        }
+        for (int z = -4; z <= 3; z++) {
+            for (int i = 0; i < 4; i++) {
+                lay(m, mods, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM), null, i - 4, 3 + i, z);
+                lay(m, mods, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM), null, 4 - i, 3 + i, z);
+            }
+            lay(m, mods, Blocks.DARK_OAK_SLAB.defaultBlockState(), null, 0, 7, z);
+            if (z > -4) {
+                lay(m, mods, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), null, 0, 6, z);
             }
         }
+        lay(m, mods, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), null, -2, 5, -1, -2, 5, 0, -2, 5, 1);
+        clear(m, -4, 3, -3, -4, 3, -4, -4, 3, 2);
+        lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, Half.BOTTOM), null, -3, 4, -3);
+        lay(m, mods, calcite, null, -2, 5, -3);
+        // The sign: the wheel hangs free before the gable, on an axle through it.
+        lay(m, mods, shaft(Direction.Axis.Z), CREATE + "shaft", 0, 5, 3);
+        lay(m, mods, shaft(Direction.Axis.Z), CREATE + "large_cogwheel", 0, 5, 4);
+    }
 
-        // -- Perimeter walls (weathered stone-brick / andesite), ruined: a front doorway, an east breach, broken tops. -
-        for (final int[] c : new int[][]{
-                {1, 0}, {2, 0}, {3, 0}, {4, 0}, {5, 0}, {1, max}, {2, max}, {3, max}, {4, max}, {5, max},
-                {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {max, 1}, {max, 2}, {max, 3}, {max, 4}, {max, 5}}) {
-            final int x = c[0], z = c[1];
-            if (x == 3 && z == max) {                       // front doorway
-                m.put(new BlockPos(x, 3, z), Blocks.STONE_BRICKS.defaultBlockState()); // lintel; y1/y2 open
-                continue;
+    /** The forge against the north wall: a hearth with a blue fire, a stepped breast and a tall flue with crystals on it. */
+    private static void workshopForge(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState bricks = Blocks.BRICKS.defaultBlockState();
+        for (int x = -2; x <= 0; x++) {
+            lay(m, mods, bricks, null, x, 1, -4, x, 2, -4, x, 1, -3, x, 2, -3);
+        }
+        for (int y = 3; y <= 9; y++) {
+            lay(m, mods, bricks, null, -1, y, -4);
+        }
+        lay(m, mods, bricks, null, -1, 3, -3);
+        clear(m, -1, 2, -3);
+        lay(m, mods, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), null, -1, 1, -3);
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.EAST, Half.BOTTOM), null, -2, 3, -4);
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.WEST, Half.BOTTOM), null, 0, 3, -4);
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM), null, -1, 10, -4);
+        lay(m, mods, crystal(Blocks.MEDIUM_AMETHYST_BUD, Direction.NORTH), null, -1, 7, -5);
+        lay(m, mods, crystal(Blocks.SMALL_AMETHYST_BUD, Direction.EAST), null, 0, 8, -4);
+        lay(m, mods, crystal(Blocks.LARGE_AMETHYST_BUD, Direction.WEST), null, -2, 8, -4);
+    }
+
+    /** The middle of the east side: rafters broken off at different lengths, the stump of the wall, and what fell outside. */
+    private static void workshopCollapse(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (final int[] rafter : new int[][]{{-2, 2}, {-1, 1}, {0, 3}, {1, 1}, {2, 2}}) { // z, how many steps are left from the ridge
+            final int z = rafter[0];
+            for (int i = 0; i < 4; i++) {
+                clear(m, 4 - i, 3 + i, z);
             }
-            if (x == max && z == 2) {                       // east breach — fully open
-                continue;
+            for (int i = 4 - rafter[1]; i < 4; i++) {
+                lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.WEST, Half.BOTTOM), null, 4 - i, 3 + i, z);
+                if (i < 3) { // the underside, which also ties one step to the next
+                    lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.EAST, Half.TOP), null, 3 - i, 3 + i, z);
+                }
             }
-            final boolean brokenTop = (x == 0 && z == 4) || (x == max && z == 4) || (x == 1 && z == 0);
-            for (int y = 1; y <= (brokenTop ? 2 : 3); y++) {
-                m.put(new BlockPos(x, y, z), wallStone(x + y, z));
-            }
         }
+        clear(m, 4, 3, 3, 3, 4, 3, 3, 3, 3, 3, 3, 0, 3, 1, 1, 3, 2, 1, 3, 3, 1, 3, 3, 2);
+        final Block brickStairs = Blocks.STONE_BRICK_STAIRS;
+        lay(m, mods, stair(brickStairs, Direction.NORTH, Half.BOTTOM), null, 3, 3, -1, 3, 2, 0);
+        lay(m, mods, stair(brickStairs, Direction.SOUTH, Half.BOTTOM), null, 3, 2, 2);
 
-        // -- The broken brick forge-flue rising above the back wall (behind the press) — the anti-box vertical feature. -
-        for (int y = 1; y <= 5; y++) {
-            m.put(new BlockPos(2, y, 0), Blocks.BRICKS.defaultBlockState());
-        }
-        m.put(new BlockPos(2, 6, 0), Blocks.BRICK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM));
+        final BlockState timber = along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X);
+        lay(m, mods, timber, null, 4, 1, 0, 5, 1, 0);
+        lay(m, mods, Blocks.COBBLESTONE.defaultBlockState(), null, 4, 1, 1);
+        lay(m, mods, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), null, 5, 1, 2);
+        lay(m, mods, Blocks.COBBLESTONE_SLAB.defaultBlockState(), null, 5, 1, 1, 3, 1, 1);
+        lay(m, mods, Blocks.STONE_BRICK_SLAB.defaultBlockState(), null, 4, 1, 3);
+        lay(m, mods, Blocks.DARK_OAK_SLAB.defaultBlockState(), null, 5, 1, -1, 4, 2, 1);
+        lay(m, mods, stair(brickStairs, Direction.WEST, Half.BOTTOM), null, 4, 1, -1);
+        lay(m, mods, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.BOTTOM), null, 4, 1, 2);
+        lay(m, mods, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM), null, 2, 1, 1);
+        // The tie beam, snapped over the hole, still carries the lantern.
+        lay(m, mods, timber, null, -2, 4, 0, -1, 4, 0, 0, 4, 0);
+        lay(m, mods, Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), null, 0, 3, 0);
+    }
 
-        // -- The Create machine husk along the back wall: a gearbox driving a cogwheel + shaft into a mechanical press. -
-        set(m, mods, new BlockPos(1, 1, 1), cube(), CREATE + "andesite_casing");         // gearbox base
-        set(m, mods, new BlockPos(1, 2, 1), shaft(Direction.Axis.X), CREATE + "cogwheel"); // the cog
-        set(m, mods, new BlockPos(2, 2, 1), shaft(Direction.Axis.X), CREATE + "shaft");    // drive shaft
-        set(m, mods, new BlockPos(2, 1, 1), cube(), CREATE + "andesite_casing");           // the press bed
-        set(m, mods, new BlockPos(2, 3, 1), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), CREATE + "mechanical_press"); // press husk
-        set(m, mods, new BlockPos(3, 1, 1), shaft(Direction.Axis.X), CREATE + "shaft");
-        m.put(new BlockPos(3, 2, 1), Blocks.COBWEB.defaultBlockState());
+    /** The press with its drive in the north-east, the arcane half along the west wall, and webs. */
+    private static void workshopInside(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, facing(Direction.EAST), CREATE + "hand_crank", 4, 3, -2);
+        lay(m, mods, shaft(Direction.Axis.X), CREATE + "shaft", 3, 3, -2);
+        lay(m, mods, shaft(Direction.Axis.X), CREATE + "cogwheel", 2, 3, -2);
+        lay(m, mods, turned(Direction.WEST), CREATE + "mechanical_press", 1, 3, -2);
+        lay(m, mods, cube(), CREATE + "andesite_casing", 1, 1, -2, 2, 1, -2);
 
-        // -- The arcane half: an enchanting table ringed with amethyst and candles. ---------------------------------
-        m.put(new BlockPos(4, 1, 1), Blocks.ENCHANTING_TABLE.defaultBlockState());
-        m.put(new BlockPos(4, 2, 1), Blocks.CANDLE.defaultBlockState()
-                .setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, false));
-        m.put(new BlockPos(5, 1, 1), Blocks.AMETHYST_BLOCK.defaultBlockState());
-        m.put(new BlockPos(5, 2, 1), Blocks.AMETHYST_CLUSTER.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.UP));
-        m.put(new BlockPos(4, 1, 2), Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        lay(m, mods, Blocks.ENCHANTING_TABLE.defaultBlockState(), null, -2, 1, 0);
+        lay(m, mods, Blocks.BOOKSHELF.defaultBlockState(), null, -2, 1, 1, -2, 2, 1, -2, 1, 2);
+        lay(m, mods, Blocks.PURPLE_CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3), null, -2, 2, 2);
+        lay(m, mods, Blocks.LECTERN.defaultBlockState(), null, -1, 1, 2);
+        lay(m, mods, Blocks.AMETHYST_BLOCK.defaultBlockState(), null, -2, 1, -1);
+        lay(m, mods, crystal(Blocks.AMETHYST_CLUSTER, Direction.UP), null, -2, 2, -1);
+        lay(m, mods, Blocks.GLOWSTONE.defaultBlockState(), null, -2, 1, -2);
+        lay(m, mods, Blocks.CAULDRON.defaultBlockState(), null, 1, 1, 2);
+        lay(m, mods, Blocks.BREWING_STAND.defaultBlockState(), null, 2, 1, 2);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, -2, 3, 2, -2, 3, -2);
+    }
 
-        // -- The bookshelf study (right wall) with a lectern. -------------------------------------------------------
-        m.put(new BlockPos(5, 1, 4), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(5, 2, 4), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(5, 1, 5), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(5, 1, 3), Blocks.LECTERN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-
-        // -- The brewing nook (left/front) + a stash of glowstone. --------------------------------------------------
-        m.put(new BlockPos(1, 1, 5), Blocks.BREWING_STAND.defaultBlockState());
-        m.put(new BlockPos(1, 1, 4), Blocks.CAULDRON.defaultBlockState());
-        m.put(new BlockPos(1, 2, 5), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(2, 1, 5), Blocks.GLOWSTONE.defaultBlockState());
-
-        // -- Caved roof: one surviving beam rests wall-to-wall (both ends carried on the side-wall tops at z3, so it
-        //    doesn't float); the rest is open sky. A soul lantern hangs from its centre. ------------------------------
-        for (int x = 0; x <= max; x++) {
-            m.put(new BlockPos(x, 4, 3), Blocks.STRIPPED_OAK_LOG.defaultBlockState()
-                    .setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        }
-        m.put(new BlockPos(3, 3, 3), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-        for (final int[] r : new int[][]{{4, 1, 4}, {2, 1, 3}}) {          // fallen rubble
-            m.put(new BlockPos(r[0], r[1], r[2]), Blocks.COBBLESTONE.defaultBlockState());
-        }
-
-        // -- The scrap chest on the open floor — air above (3,2,4) so it opens ([[skyseed-structure-chest-openable]]). -
-        m.put(new BlockPos(3, 1, 4), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-        bes.put(new BlockPos(3, 1, 4), StructureParts.lootChest("skyseed:chests/magitech_scrap"));
-
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 3), "minecraft:polished_andesite");
-        return built(m, bes, mods);
+    /** The workshop's masonry: cobblestone at the foot, stone brick and andesite above it, both weathered. */
+    private static BlockState workshopStone(int x, int y, int z) {
+        final Block[] options = y == 1
+                ? new Block[]{Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE}
+                : new Block[]{Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS,
+                        Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS};
+        return options[scatter(x, y, z, options.length)].defaultBlockState();
     }
 
     /**
      * The <b>Automated Essence Farm</b> (B27, <b>Create + Mystical Agriculture</b>) — a mechanised inferium field seized
-     * up mid-harvest. <em>Not a box</em>: a derelict essence plot (rows of inferium farmland, some trampled back to coarse
-     * dirt, crops at mixed growth) straddled by a stalled harvester <b>gantry</b> — a vanilla oak frame (six posts carry two
-     * side-rails, and a cross-bridge rides the rails) from which a <b>Create</b> {@code mechanical_drill} husk hangs over
-     * the rows, its {@code andesite_casing} body and a cogwheel drive beside it, all frozen. A hanging lantern lights the
-     * gantry; at the west end a control station (an {@code andesite_casing} panel + the scrap chest) faces the field, and a
-     * derelict inferium {@code growth_accelerator} + a coolant cauldron sit at the east. A broken oak-fence rail runs the
-     * edges. Fits Meadow; the theme {@code mobs} pack (1–2 zombies) shambles the rows.
+     * up mid-harvest. <em>Not a box</em>: a light pergola of fence posts, rails and slats stands over the beds of inferium
+     * farmland, some trampled back to coarse dirt, with crops at mixed growth and a scarecrow. A <b>Create</b> bridge rides
+     * the rails (one log beam with a cogwheel) and hangs two {@code mechanical_harvester}s into the south beds, stopped
+     * halfway. In the west a round tub on four posts holds the farm's one spring: it falls through the spout and runs down
+     * the ditch between the beds, which keeps them wet. Beside it a lean-to with a casing panel, a lantern and the scrap
+     * chest; at the far end a derelict inferium {@code growth_accelerator} and a cauldron. Fits Meadow; the theme
+     * {@code mobs} pack (1–2 zombies) shambles the rows. Laid out round its anchor at (0, 0) on the path between the beds,
+     * the ditch along X.
      *
-     * <p><b>D4 (both mods).</b> Create: only casing / cogwheel and a {@code mechanical_drill} husk — no working
-     * contraption; loot tops out at {@code andesite_alloy}. Mystical Agriculture: <b>tier-1 inferium only</b> — the
-     * farmland/crops and a broken tier-1 growth accelerator, shown derelict; loot is a little {@code inferium_essence}
-     * (the mineable base tier) — never a seed, a higher-tier essence, a prosperity block or an infusion component.
+     * <p><b>D4 (both mods).</b> Create: only casing, shafts, a cogwheel and two harvesters — nothing past andesite; loot
+     * tops out at {@code andesite_alloy}. Mystical Agriculture: <b>tier-1 inferium only</b> — the farmland/crops and a
+     * tier-1 growth accelerator; loot is a little {@code inferium_essence} (the mineable base tier) — never a seed, a
+     * higher-tier essence, a prosperity block or an infusion component.
      */
     private static Built automatedEssenceFarm() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState log = Blocks.OAK_LOG.defaultBlockState();
-        final int xMax = 8, zMax = 4; // 9×5
+        farmBeds(m, mods);
+        farmTower(m, mods);
+        farmPergola(m, mods);
+        farmHarvester(m, mods);
+        farmHut(m, mods);
 
-        // -- Ground: grass, with the inferium-farmland field carved into the centre (some rows trampled to coarse dirt). --
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
-            }
-        }
-        for (int x = 1; x <= 7; x++) {
-            for (int z = 1; z <= 3; z++) {
-                set(m, mods, new BlockPos(x, 0, z), Blocks.FARMLAND.defaultBlockState(), MA + "inferium_farmland");
-            }
-        }
-        for (final int[] c : new int[][]{{5, 1}, {2, 2}, {6, 3}}) { // trampled rows — clear the farmland id (set...,null)
-            set(m, mods, new BlockPos(c[0], 0, c[1]), Blocks.COARSE_DIRT.defaultBlockState(), null);
-        }
-        // Essence crops (tier-1 inferium) at mixed growth; the cells under the drill + over the anchor stay bare/harvested.
-        maCrop(m, mods, 1, 1, 7); maCrop(m, mods, 3, 1, 5); maCrop(m, mods, 6, 1, 3); maCrop(m, mods, 7, 1, 7);
-        maCrop(m, mods, 1, 2, 7); maCrop(m, mods, 3, 2, 7); maCrop(m, mods, 5, 2, 5); maCrop(m, mods, 7, 2, 3);
-        maCrop(m, mods, 2, 3, 7); maCrop(m, mods, 3, 3, 7); maCrop(m, mods, 5, 3, 7); maCrop(m, mods, 7, 3, 7);
-
-        // -- The harvester gantry (vanilla oak): six posts, two side-rails resting on them, and a cross-bridge on the rails.
-        for (final int px : new int[]{0, 4, 8}) {
-            for (final int pz : new int[]{0, zMax}) {
-                m.put(new BlockPos(px, 1, pz), log);
-                m.put(new BlockPos(px, 2, pz), log);
-            }
-        }
-        for (int x = 0; x <= xMax; x++) {                                   // the two side-rails (rest on the posts)
-            m.put(new BlockPos(x, 3, 0), log.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-            m.put(new BlockPos(x, 3, zMax), log.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        }
-        for (int z = 1; z <= 3; z++) {                                      // the cross-bridge (carried on the 4,_ posts)
-            m.put(new BlockPos(4, 3, z), log.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-        }
-
-        // -- The stalled Create harvester head hanging under the bridge + its drive. --------------------------------
-        set(m, mods, new BlockPos(4, 2, 1), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), CREATE + "mechanical_drill"); // the drill, pointing down
-        set(m, mods, new BlockPos(4, 2, 3), cube(), CREATE + "andesite_casing");                     // the harvester body
-        set(m, mods, new BlockPos(4, 4, 2), shaft(Direction.Axis.X), CREATE + "cogwheel");            // the drive cog atop the bridge
-        m.put(new BlockPos(6, 2, 0), Blocks.LANTERN.defaultBlockState()
-                .setValue(BlockStateProperties.HANGING, true));                                       // hung from the side-rail (6,3,0)
-
-        // -- The west control station: an andesite-casing panel + the scrap chest facing the field. ----------------
-        set(m, mods, new BlockPos(0, 1, 1), cube(), CREATE + "andesite_casing");
-        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
-        bes.put(new BlockPos(0, 1, 2), StructureParts.lootChest("skyseed:chests/essence_farm_scrap"));
-        m.put(new BlockPos(0, 2, 1), Blocks.COBWEB.defaultBlockState());
-
-        // -- The east end: a derelict tier-1 growth accelerator + a coolant cauldron. -------------------------------
-        set(m, mods, new BlockPos(8, 1, 2), cube(), MA + "inferium_growth_accelerator");
-        m.put(new BlockPos(8, 1, 3), Blocks.WATER_CAULDRON.defaultBlockState()
-                .setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        m.put(new BlockPos(8, 2, 2), Blocks.COBWEB.defaultBlockState());
-
-        // -- A broken oak-fence rail along the edges. ---------------------------------------------------------------
-        for (final int[] c : new int[][]{{2, 0}, {6, 0}, {2, zMax}, {6, zMax}}) {
-            m.put(new BlockPos(c[0], 1, c[1]), Blocks.OAK_FENCE.defaultBlockState());
-        }
-
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), null, -5, 1, 2);
+        bes.put(new BlockPos(-5, 1, 2), StructureParts.lootChest("skyseed:chests/essence_farm_scrap"));
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(4, 0, 2), "minecraft:grass_block");
-        return built(m, bes, mods);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:coarse_dirt");
+        return shifted(built(m, bes, mods), 5, 4);
     }
 
-    /** An inferium essence crop at {@code age} (0-7) — a WHEAT analog whose palette Name is swapped to the MA crop. */
-    private static void maCrop(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, int x, int z, int age) {
-        set(m, mods, new BlockPos(x, 1, z),
-                Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, age), MA + "inferium_crop");
+    /** The ground, the three beds with their crops, the path, the ditch with its running water, and what stands at the far end. */
+    private static void farmBeds(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -3; z <= 3; z++) {
+                lay(m, mods, Blocks.GRASS_BLOCK.defaultBlockState(), null, x, 0, z);
+            }
+        }
+        final BlockState wet = Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7);
+        for (int x = -2; x <= 3; x++) {
+            lay(m, mods, wet, MA + "inferium_farmland", x, 0, -2, x, 0, 1, x, 0, 2);
+        }
+        lay(m, mods, Blocks.COARSE_DIRT.defaultBlockState(), null, 1, 0, -2, -2, 0, 2, 3, 0, 1, // trampled
+                1, 0, 1, 1, 0, 2, 2, 0, 1, 2, 0, 2); // and under the harvester, where a bed would turn to dirt
+        for (final int[] crop : new int[][]{{-2, -2, 7}, {-1, -2, 5}, {0, -2, 7}, {2, -2, 3}, {3, -2, 7},
+                {-2, 1, 7}, {-1, 1, 7}, {0, 1, 5}, {-1, 2, 7}, {0, 2, 7}}) {
+            lay(m, mods, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, crop[2]), MA + "inferium_crop",
+                    crop[0], 1, crop[1]);
+        }
+        for (int x = -3; x <= 4; x++) {
+            lay(m, mods, Blocks.DIRT_PATH.defaultBlockState(), null, x, 0, 0);
+        }
+        for (int x = -3; x <= 3; x++) { // from under the spout at x -4: one level lower every block
+            lay(m, mods, water(x + 4), null, x, 0, -1);
+        }
+        lay(m, mods, Blocks.COBBLESTONE.defaultBlockState(), null, 4, 0, -1, -3, 0, -2);
+
+        lay(m, mods, cube(), MA + "inferium_growth_accelerator", 4, 1, 1);
+        lay(m, mods, waterCauldron(3), null, 4, 1, 2);
+        lay(m, mods, along(Blocks.HAY_BLOCK, Direction.Axis.X), null, 4, 1, -2);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, 4, 2, 1);
+        lay(m, mods, Blocks.OAK_FENCE.defaultBlockState(), null, 1, 1, -2);             // the scarecrow
+        lay(m, mods, Blocks.HAY_BLOCK.defaultBlockState(), null, 1, 2, -2);
+        lay(m, mods, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), null, 1, 3, -2);
+        lay(m, mods, Blocks.SHORT_GRASS.defaultBlockState(), null, 3, 1, -3, 2, 1, 3, 5, 1, -1);
+        lay(m, mods, Blocks.FERN.defaultBlockState(), null, -1, 1, -3);
+        lay(m, mods, Blocks.OXEYE_DAISY.defaultBlockState(), null, 0, 1, 3);
+    }
+
+    /** The water tower: a round tub hung between four posts; its spring falls through the spout into the head of the ditch. */
+    private static void farmTower(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        for (final int x : new int[]{-5, -3}) {
+            for (final int z : new int[]{-2, 0}) {
+                lay(m, mods, cobble, null, x, 0, z);
+                lay(m, mods, Blocks.COBBLESTONE_WALL.defaultBlockState(), null, x, 1, z);
+                lay(m, mods, Blocks.SPRUCE_FENCE.defaultBlockState(), null, x, 2, z, x, 3, z, x, 4, z, x, 5, z);
+                lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, x, 6, z);
+            }
+        }
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            final BlockPos p = new BlockPos(-4, 0, -1).relative(side);
+            final int x = p.getX();
+            final int z = p.getZ();
+            lay(m, mods, topSlab(Blocks.SPRUCE_SLAB), null, x, 3, z);
+            lay(m, mods, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), null, x, 4, z, x, 5, z);
+            lay(m, mods, stair(Blocks.SPRUCE_STAIRS, side.getOpposite(), Half.BOTTOM), null, x, 6, z);
+        }
+        lay(m, mods, cobble, null, -5, 0, -1, -4, 0, -2, -4, 0, 0);
+        lay(m, mods, Blocks.SPRUCE_PLANKS.defaultBlockState(), null, -4, 6, -1);
+        lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, -4, 7, -1);
+        lay(m, mods, water(0), null, -4, 4, -1);                                       // the one spring
+        lay(m, mods, water(8), null, -4, 3, -1, -4, 2, -1, -4, 1, -1, -4, 0, -1);      // falling
+    }
+
+    /** Thin posts on stone feet, two rails of fence and three slats of slab, with azalea growing over them. */
+    private static void farmPergola(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        for (final int z : new int[]{-3, 3}) {
+            for (int x = -2; x <= 4; x++) {
+                if ((x + 2) % 3 == 0) {
+                    lay(m, mods, Blocks.COBBLESTONE_WALL.defaultBlockState(), null, x, 1, z);
+                    lay(m, mods, fence, null, x, 2, z, x, 3, z);
+                }
+                lay(m, mods, fence, null, x, 4, z);
+            }
+        }
+        lay(m, mods, fence, null, 5, 4, 3);
+        for (int z = -4; z <= 4; z++) {
+            lay(m, mods, Blocks.OAK_SLAB.defaultBlockState(), null, -2, 5, z, 0, 5, z);
+            if (z >= 0) { // the last slat has broken off
+                lay(m, mods, Blocks.OAK_SLAB.defaultBlockState(), null, 4, 5, z);
+            }
+        }
+        final BlockState leaves = Blocks.AZALEA_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
+        final BlockState flowering = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
+        lay(m, mods, leaves, null, -1, 5, 3, -1, 5, -3, 3, 5, -3);
+        lay(m, mods, flowering, null, -2, 6, 3, 3, 5, 3, -3, 5, 3);
+    }
+
+    /** The bridge on the rails with two harvesters in the south beds, and a chain where the north one hung. */
+    private static void farmHarvester(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int z = -3; z <= 3; z++) {
+            lay(m, mods, along(Blocks.OAK_LOG, Direction.Axis.Z), null, 2, 5, z);
+        }
+        lay(m, mods, shaft(Direction.Axis.X), CREATE + "cogwheel", 2, 6, 0);
+        lay(m, mods, shaft(Direction.Axis.Y), CREATE + "shaft", 2, 4, 1, 2, 3, 1, 2, 2, 1);
+        lay(m, mods, chain(), null, 2, 4, 2, 2, 3, 2, 2, 2, 2, 2, 4, -2);
+        lay(m, mods, cube(), CREATE + "andesite_casing", 2, 1, 1, 2, 1, 2);
+        lay(m, mods, turned(Direction.WEST), CREATE + "mechanical_harvester", 1, 1, 1, 1, 1, 2); // fixed to the casing behind it
+    }
+
+    /** The lean-to beside the tower: a plank floor, a back wall with an opening, a red roof, the panel and the lantern. */
+    private static void farmHut(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
+        for (int z = 1; z <= 3; z++) {
+            lay(m, mods, planks, null, -5, 0, z, -4, 0, z, -3, 0, z);
+            lay(m, mods, topSlab(Blocks.MANGROVE_SLAB), null, -5, 3, z);
+            lay(m, mods, Blocks.MANGROVE_SLAB.defaultBlockState(), null, -4, 3, z, -3, 3, z);
+        }
+        lay(m, mods, planks, null, -5, 1, 3, -5, 2, 3, -4, 1, 3);
+        lay(m, mods, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH), null, -4, 2, 3);
+        lay(m, mods, Blocks.SPRUCE_FENCE.defaultBlockState(), null, -3, 1, 3, -3, 2, 3);
+        lay(m, mods, cube(), CREATE + "andesite_casing", -5, 1, 1);
+        lay(m, mods, Blocks.LANTERN.defaultBlockState(), null, -5, 2, 1);
     }
 
     /**
      * The <b>FE→ME Substation</b> (B28, <b>Immersive Engineering + AE2</b>) — the sharpest D4 case in the catalog: a
-     * derelict power-conversion station where IE high-voltage power once fed an AE2 ME network. <em>Not a box</em>: a
-     * gutted, roofless hall — an IE concrete-and-sheetmetal west end (a wire-mast rising past the wall, a post-transformer
-     * husk + a capacitor), a certus-quartz/fluix AE2 east end, and between them a scorched <b>conversion column</b>
-     * (deepslate topped by a broken conduit antenna). The centrepiece is the <b>empty controller pit</b> — a scorched
-     * deepslate mount where the ME Controller was torn out, with a couple of fluix remnants beside it.
+     * derelict power-conversion station where IE high-voltage power once fed an AE2 ME network. <em>Not a box</em>: both
+     * mods are in every wall (a foot of concrete brick, piers and windows of certus quartz, a plate of treated wood), and
+     * half of a dark timber roof is left; the east end has burst open. There a scorched <b>conversion core</b> of deepslate
+     * rises through the hole into a quartz mast with bent antennas. Before it lies the <b>empty socket</b> the ME Controller
+     * was torn out of, between the last two blocks of fluix. The switchgear stands along the west wall, and in front of the
+     * door two lattice masts carry the insulators and what is left of the lines.
      *
      * <p><b>D4 — the AE2 gate is the sharpest (AE2PLAN / [[skyseed-ae2-curated-set]]).</b> There is <b>NO</b>
      * {@code sky_stone_*} (harvestable ⇒ a Controller), <b>NO</b> {@code ae2:controller}, and <b>NO</b> inscriber
-     * press/processor anywhere — the pit is deliberately <em>empty</em>. Built only from certus/fluix cubes (mid-game,
-     * renewable, not gating) + IE concrete/sheetmetal husks. Loot is fluix + a copper wire coil — never sky stone, a press,
-     * a processor or a working multiblock. The two mods' machinery resolves to air without them, so the vanilla shell (the
-     * deepslate column + pit, the conduit antenna, the chest, a lantern) is the assertable gametest anchor.
-     * Fits Rocky; the theme {@code mobs} pack (a creeper) lurks.
+     * press/processor anywhere — the socket is deliberately <em>empty</em>. Built only from certus/fluix cubes (mid-game,
+     * renewable, not gating) + IE concrete, a little sheetmetal and aluminium. Loot is fluix + a copper wire coil — never
+     * sky stone, a press, a processor or a working multiblock. The two mods' blocks resolve to air without them, so the
+     * vanilla shell (the deepslate core and its socket, the antennas, the chest, the lanterns) is the assertable gametest
+     * anchor. Fits Rocky; the theme {@code mobs} pack (a creeper) lurks. Laid out round its anchor at (0, 0), the door to −Z.
      */
     private static Built feToMeSubstation() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 6, zMax = 4; // 7×5
+        substationWalls(m, mods);
+        substationRoof(m, mods);
+        substationCollapse(m, mods);
+        substationCore(m, mods);
+        substationGantry(m, mods);
 
-        // Floor: IE concrete (west) transitioning to AE2 certus-quartz (east).
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                if (x <= 2) {
-                    set(m, mods, new BlockPos(x, 0, z), cube(), IE + ((x + z) % 3 == 0 ? "concrete_tile" : "concrete"));
-                } else {
-                    set(m, mods, new BlockPos(x, 0, z), cube(), AE + ((x + z) % 3 == 0 ? "cut_quartz_block" : "quartz_block"));
-                }
-            }
-        }
-        // The EMPTY CONTROLLER PIT (D4): a scorched deepslate mount where the Controller was torn out — nothing above it.
-        set(m, mods, new BlockPos(5, 0, 2), Blocks.DEEPSLATE.defaultBlockState(), null);
-        set(m, mods, new BlockPos(5, 0, 3), Blocks.DEEPSLATE.defaultBlockState(), null);
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), null, -2, 1, -1);
+        bes.put(new BlockPos(-2, 1, -1), StructureParts.lootChest("skyseed:chests/substation_scrap"));
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:deepslate_tiles");
+        return shifted(built(m, bes, mods), 4, 4);
+    }
 
-        // Perimeter walls: IE sheetmetal (west) / AE2 quartz (east), two courses (corners three), ruined — a front doorway
-        // + two breaches.
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                if (!(x == 0 || x == xMax || z == 0 || z == zMax)) {
+    /** The floor and the walls: concrete with lines and piers of quartz, quartz glass, and steel where a pane was patched. */
+    private static void substationWalls(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -2; z <= 4; z++) {
+                final boolean line = Math.abs(x) == 1 && Math.abs(z - 1) < 3 || z == 1 && Math.abs(x) < 3;
+                lay(m, mods, cube(), line ? AE + "cut_quartz_block" : IE + (Math.floorMod(x + z, 2) == 1 ? "concrete_tile" : "concrete"), x, 0, z);
+                final boolean end = z == -2 || z == 4;
+                if (Math.abs(x) < 3 && !end) {
                     continue;
                 }
-                if (x == 3 && z == 0) {
-                    continue; // front doorway
-                }
-                if ((x == 0 && z == 2) || (x == xMax && z == 3)) {
-                    continue; // breaches
-                }
-                final boolean corner = (x == 0 || x == xMax) && (z == 0 || z == zMax);
-                for (int y = 1; y <= (corner ? 3 : 2); y++) {
-                    if (x <= 2) {
-                        set(m, mods, new BlockPos(x, y, z), cube(), IE + (y == 1 ? "sheetmetal_steel" : "treated_wood_horizontal"));
-                    } else {
-                        set(m, mods, new BlockPos(x, y, z), cube(), AE + (y == 1 ? "quartz_block" : "quartz_bricks"));
-                    }
-                }
+                final boolean corner = Math.abs(x) == 3 && end;
+                final boolean pier = corner || Math.abs(x) == 1 && end || Math.abs(x) == 3 && z == 1;
+                lay(m, mods, cube(), corner ? IE + "concrete_pillar" : concreteBrick(x, 1, z), x, 1, z);
+                lay(m, mods, pier ? shaft(Direction.Axis.Y) : Blocks.GLASS.defaultBlockState(), AE + (pier ? "quartz_pillar" : "quartz_glass"), x, 2, z);
+                lay(m, mods, corner ? shaft(Direction.Axis.Y) : cube(), corner ? AE + "quartz_pillar" : IE + "treated_wood_horizontal", x, 3, z);
             }
         }
-        set(m, mods, new BlockPos(xMax, 2, 2), Blocks.GLASS.defaultBlockState(), AE + "quartz_glass"); // an AE2 window
+        lay(m, mods, cube(), IE + "sheetmetal_steel", -3, 2, 3, 2, 2, 4, -3, 2, -1);
+        clear(m, 0, 1, -2, 0, 2, -2);
+    }
 
-        // IE power-in (west): a wire-mast rising past the wall, a post-transformer husk + a capacitor.
-        for (int y = 1; y <= 3; y++) {
-            set(m, mods, new BlockPos(1, y, 1), cube(), IE + "alu_post");
+    /** The west half of the roof, ridge along X, with a quartz gable; its beam and one pair of rafters reach over the hole. */
+    private static void substationRoof(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState south = stair(Blocks.OAK_STAIRS, Direction.SOUTH, Half.BOTTOM);
+        final BlockState north = stair(Blocks.OAK_STAIRS, Direction.NORTH, Half.BOTTOM);
+        for (int x = -4; x <= 0; x++) {
+            for (int i = 0; i < 4; i++) {
+                if (x < 0 || i < 2) {
+                    lay(m, mods, south, TREATED_STAIRS, x, 3 + i, i - 3);
+                }
+                if (x < -1 || x == -1 && i < 2) {
+                    lay(m, mods, north, TREATED_STAIRS, x, 3 + i, 5 - i);
+                }
+            }
+            if (x < 0) {
+                lay(m, mods, Blocks.OAK_SLAB.defaultBlockState(), IE + "slab_treated_wood_horizontal", x, 7, 1);
+            }
         }
-        set(m, mods, new BlockPos(1, 4, 1), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), IE + "connector_hv"); // the HV line, sitting upright on the mast (facing=down = mount below, dish up)
-        set(m, mods, new BlockPos(1, 1, 3), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), IE + "post_transformer"); // FE->ME transformer husk
-        set(m, mods, new BlockPos(2, 1, 3), cube(), IE + "capacitor_hv");
+        for (int y = 4; y <= 6; y++) {
+            for (int z = y - 5; z <= 7 - y; z++) {
+                final boolean glass = z == 1 && y > 4;
+                lay(m, mods, glass ? Blocks.GLASS.defaultBlockState() : cube(), AE + (glass ? "quartz_glass" : "quartz_bricks"), -3, y, z);
+            }
+        }
+        lay(m, mods, along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X), null, -2, 6, 1, -1, 6, 1, 0, 6, 1);
+        lay(m, mods, south, TREATED_STAIRS, 1, 4, -2, 1, 5, -1);
+        lay(m, mods, stair(Blocks.OAK_STAIRS, Direction.NORTH, Half.TOP), TREATED_STAIRS, 1, 4, -1);
+    }
 
-        // The scorched conversion column (vanilla): deepslate topped by a broken conduit antenna — the anti-box vertical,
-        // standing right on the IE/AE2 boundary. All stacked on the floor, so nothing floats.
-        m.put(new BlockPos(3, 1, 2), Blocks.DEEPSLATE.defaultBlockState());
-        m.put(new BlockPos(3, 2, 2), Blocks.DEEPSLATE.defaultBlockState());
-        m.put(new BlockPos(3, 3, 2), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-        m.put(new BlockPos(3, 4, 2), Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+    /** The burst east end and what lies outside it. */
+    private static void substationCollapse(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        clear(m, 3, 3, -2, 3, 3, -1, 3, 3, 0, 3, 3, 1, 3, 3, 2, 3, 2, -1, 3, 2, 0, 3, 1, 0, 2, 3, -2);
+        final BlockState quartzStairs = Blocks.STONE_BRICK_STAIRS.defaultBlockState();
+        lay(m, mods, quartzStairs.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), AE + "quartz_brick_stairs", 3, 2, 2);
+        lay(m, mods, Blocks.OAK_SLAB.defaultBlockState(), IE + "slab_treated_wood_horizontal", 3, 3, 3);
+        lay(m, mods, Blocks.STONE_SLAB.defaultBlockState(), IE + "slab_concrete_brick", 3, 1, 0);
+        lay(m, mods, cube(), concreteBrick(4, 1, 0), 4, 1, 0);
+        lay(m, mods, Blocks.STONE_SLAB.defaultBlockState(), AE + "quartz_brick_slab", 4, 1, 1);
+        lay(m, mods, stair(Blocks.OAK_STAIRS, Direction.WEST, Half.BOTTOM), TREATED_STAIRS, 4, 1, -1);
+        lay(m, mods, stair(Blocks.OAK_STAIRS, Direction.SOUTH, Half.BOTTOM), TREATED_STAIRS, 4, 1, 2);
+    }
 
-        // AE2 side: the fluix coupling beside the column + fluix remnants around the empty pit (the pit itself stays open).
-        set(m, mods, new BlockPos(4, 1, 2), cube(), AE + "fluix_block");
-        set(m, mods, new BlockPos(6, 1, 2), cube(), AE + "fluix_block");
-        set(m, mods, new BlockPos(4, 1, 3), cube(), AE + "chiseled_quartz_block");
+    /** Where the two powers met: the scorched core with its mast, the empty socket before it, the switchgear and the light. */
+    private static void substationCore(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final Block[] burnt = {Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.BLACKSTONE};
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 2; z <= 3; z++) {
+                lay(m, mods, burnt[scatter(x, 0, z, burnt.length)].defaultBlockState(), null, x, 0, z);
+            }
+        }
+        lay(m, mods, Blocks.CHISELED_DEEPSLATE.defaultBlockState(), null, 1, 1, 3);
+        lay(m, mods, Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState(), null, 1, 2, 3);
+        lay(m, mods, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), null, 1, 3, 3);
+        lay(m, mods, shaft(Direction.Axis.Y), AE + "quartz_pillar", 1, 4, 3, 1, 5, 3);
+        lay(m, mods, cube(), AE + "chiseled_quartz_block", 1, 6, 3);
+        lay(m, mods, Blocks.STONE_BRICK_WALL.defaultBlockState(), AE + "quartz_brick_wall", 1, 7, 3);
+        lay(m, mods, cube(), AE + "quartz_bricks", 1, 3, 4);
+        lay(m, mods, facing(Direction.UP), null, 1, 8, 3, 1, 9, 3, 0, 2, 3);
+        lay(m, mods, facing(Direction.WEST), null, 0, 6, 3);
+        lay(m, mods, facing(Direction.EAST), null, 2, 6, 3);
+        lay(m, mods, facing(Direction.NORTH), null, 1, 6, 2);
 
-        // The scrap chest on the interior AE2 floor (air above at (4,2,1) so it opens); a floor lantern; cobwebs. Both sit
-        // on INTERIOR cells, not the perimeter — a wall cell already carries a mod id, so a plain overwrite there would
-        // emit the chest/lantern as that mod block (the stale-id gotcha).
-        m.put(new BlockPos(4, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(4, 1, 1), StructureParts.lootChest("skyseed:chests/substation_scrap"));
-        m.put(new BlockPos(2, 1, 2), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(1, 2, 3), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(5, 2, 2), Blocks.COBWEB.defaultBlockState());
+        // The EMPTY CONTROLLER SOCKET (D4): the Controller was torn out — nothing stands on it.
+        final BlockState quartzStairs = Blocks.STONE_BRICK_STAIRS.defaultBlockState();
+        lay(m, mods, Blocks.DEEPSLATE.defaultBlockState(), null, 1, 0, 2);
+        lay(m, mods, cube(), AE + "fluix_block", 0, 1, 3, 2, 1, 3);
+        lay(m, mods, quartzStairs.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), AE + "quartz_brick_stairs", 0, 1, 2);
+        lay(m, mods, quartzStairs.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), AE + "quartz_brick_stairs", 2, 1, 2);
 
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 3), "minecraft:deepslate");
-        return built(m, bes, mods);
+        lay(m, mods, cube(), IE + "capacitor_hv", -2, 1, 3);
+        lay(m, mods, facing(Direction.DOWN), IE + "connector_hv", -2, 2, 3); // DOWN = standing on the block below
+        lay(m, mods, cube(), IE + "sheetmetal_steel", -2, 1, 2);
+        lay(m, mods, standingBarrel(), null, 2, 1, -1);
+        lay(m, mods, chain(), null, 0, 5, 1);
+        lay(m, mods, hangingLantern(), null, 0, 4, 1);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, 2, 2, 3, -2, 3, 2, -2, 3, -1);
+    }
+
+    /** The gantry before the door: two lattice masts with a beam, its insulators, and the loose ends of the lines. */
+    private static void substationGantry(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (final int x : new int[]{-3, 3}) {
+            lay(m, mods, cube(), IE + "concrete", x, 0, -4, x, 1, -4);
+            for (int y = 2; y <= 7; y++) {
+                lay(m, mods, cube(), IE + "alu_scaffolding_standard", x, y, -4);
+            }
+        }
+        for (int x = -2; x <= 2; x++) {
+            lay(m, mods, Blocks.OAK_FENCE.defaultBlockState(), IE + "alu_fence", x, 7, -4);
+        }
+        lay(m, mods, Blocks.LANTERN.defaultBlockState(), null, -3, 8, -4);
+        lay(m, mods, facing(Direction.UP), IE + "connector_hv", -2, 6, -4, 0, 6, -4, 2, 6, -4); // UP = hanging from the block above
+        lay(m, mods, facing(Direction.DOWN), IE + "connector_hv", 3, 8, -4, -2, 2, -4);
+        lay(m, mods, chain(), null, -2, 5, -4, -2, 4, -4, -2, 3, -4, 2, 5, -4, 2, 4, -4);
+        lay(m, mods, cube(), IE + "sheetmetal_steel", -2, 1, -4);
+        lay(m, mods, cube(), IE + "concrete", -2, 0, -4);
+        lay(m, mods, turned(Direction.NORTH), IE + "post_transformer", 3, 3, -3);
+        lay(m, mods, Blocks.STONE_SLAB.defaultBlockState(), IE + "slab_concrete", 2, 1, -4);
+        lay(m, mods, Blocks.GRAVEL.defaultBlockState(), null, 0, 0, -3, 0, 0, -4);
     }
 
     /**
      * The <b>Alchemist's Distillery</b> (B29, <b>Immersive Engineering + Iron's Spells</b>) — an IE refinery repurposed as
-     * an arcane still, gone cold in the badlands. <em>Not a box</em>: a roofless sheetmetal shed (breached walls, broken
-     * corners) around a still — a lava-cauldron fire under a weathered-copper still-head with its brewing stand, a
-     * weathered-copper <b>condenser column</b> topped by a lightning-rod vent (the anti-box vertical), a water-cauldron
-     * receiver, and IE fluid tanks (metal barrels) + a capacitor to the side; an amethyst focus, a bookshelf study with a
-     * lectern of alchemy notes, and the essence-scrap chest. Iron's Spells is a mob/item mod, so the arcane fittings are
-     * all vanilla (and the assertable gametest shell); the "Iron's" flavour is the mage of the theme {@code mobs} pack and
-     * the loot. Fits Badlands.
+     * an arcane still, gone cold in the badlands. <em>Not a box</em>: beside a small house of concrete and dark planks
+     * under a green copper roof, open to the yard and broken at one corner, stands the great <b>still</b>: a copper belly
+     * with a shoulder and a neck on a brick firebox, a pipe that runs over to the cooling barrel and down into it, and a tall
+     * banded copper chimney with a fire in its open top. In the house the brewing stand, an amethyst focus, books, a lectern
+     * of alchemy notes and the essence-scrap chest. Iron's Spells is a mob/item mod, so the arcane fittings are all vanilla
+     * (and the assertable gametest shell); the "Iron's" flavour is the mage of the theme {@code mobs} pack and the loot.
+     * Fits Badlands. Laid out round its anchor at (0, 0), the door to −Z and the yard to −X.
      *
-     * <p><b>D4 (both mods).</b> IE: only metal-barrel / sheetmetal / capacitor husks — no working multiblock; loot is an
-     * iron plate. Iron's Spells: loot is {@code arcane_essence} (the common crafting mat) — never a spellbook, a named
-     * scroll or an Upgrade Orb.
+     * <p><b>D4 (both mods).</b> IE: only concrete, planks, two barrels and a capacitor — no working multiblock; loot is an
+     * iron plate. The copper is cut or weathered, so none of it goes back into ingots. Iron's Spells: loot is
+     * {@code arcane_essence} (the common crafting mat) — never a spellbook, a named scroll or an Upgrade Orb.
      */
     private static Built alchemistsDistillery() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 6, zMax = 4; // 7×5
+        distilleryHouse(m, mods);
+        distilleryRoof(m, mods);
+        distilleryStill(m, mods);
+        distilleryChimney(m, mods);
+        distilleryRoom(m, mods);
+        distilleryCorner(m, mods);
 
-        // IE concrete floor (the refinery pad).
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                set(m, mods, new BlockPos(x, 0, z), cube(), IE + ((x + z) % 3 == 0 ? "concrete_tile" : "concrete"));
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), null, 1, 1, 1);
+        bes.put(new BlockPos(1, 1, 1), StructureParts.lootChest("skyseed:chests/distillery_scrap"));
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, IE + "concrete_tile");
+        return shifted(built(m, bes, mods), 4, 4);
+    }
+
+    /** The concrete slab under house and yard, and the walls: a concrete foot, dark posts and beams, treated planks. */
+    private static void distilleryHouse(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -4; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                if (x > -4 || z > -3) {
+                    lay(m, mods, cube(), IE + (Math.floorMod(x + z, 3) == 0 ? "concrete_tile" : "concrete"), x, 0, z);
+                }
             }
         }
-
-        // Perimeter walls: rusty IE sheetmetal + treated wood, two courses (corners three), ruined — a front doorway
-        // + two breaches.
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                if (!(x == 0 || x == xMax || z == 0 || z == zMax)) {
+        lay(m, mods, cube(), IE + "concrete", 0, 0, -4);
+        final BlockState post = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -3; z <= 2; z++) {
+                if (x > -1 && x < 3 && z > -3 && z < 2) {
                     continue;
                 }
-                if (x == 3 && z == 0) {
-                    continue; // front doorway
-                }
-                if ((x == 0 && z == 3) || (x == xMax && z == 2)) {
-                    continue; // breaches
-                }
-                final boolean corner = (x == 0 || x == xMax) && (z == 0 || z == zMax);
-                final boolean brokenTop = (x == 0 && z == 0) || (x == xMax && z == zMax);
-                for (int y = 1; y <= (brokenTop ? 2 : (corner ? 3 : 2)); y++) {
-                    set(m, mods, new BlockPos(x, y, z), cube(), IE + (y == 1 ? "sheetmetal_steel" : "treated_wood_horizontal"));
-                }
+                lay(m, mods, cube(), concreteBrick(x, 1, z), x, 1, z);
+                final boolean timber = (x == -1 || x == 3) && (z == -3 || z == 2) || x == 1 && z == -3 || x == -1 && (z == -2 || z == 1);
+                lay(m, mods, timber ? post : cube(), timber ? null : IE + "treated_wood_horizontal", x, 2, z, x, 3, z);
             }
         }
+        for (int x = -1; x <= 3; x++) {
+            lay(m, mods, along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X), null, x, 3, -3, x, 3, 2);
+        }
+        clear(m, 0, 1, -3, 0, 2, -3, -1, 1, -1, -1, 2, -1, -1, 1, 0, -1, 2, 0); // the door, and the way to the yard
+        lay(m, mods, along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Z), null, -1, 3, -1, -1, 3, 0);
+        lay(m, mods, Blocks.ORANGE_STAINED_GLASS_PANE.defaultBlockState(), null, 3, 2, 0, 3, 2, -1, 1, 2, 2);
+    }
 
-        // -- The still (LEFT, x1-x2) — all-vanilla so it stands on its own: a copper condenser column topped by a
-        //    lightning-rod vent, a lava-cauldron fire, a copper still-head + brewing stand. The central x3 axis (the
-        //    doorway line) is left CLEAR as a walkway to the back, so the still never bars the room. -------------------
-        m.put(new BlockPos(1, 1, 1), Blocks.WEATHERED_COPPER.defaultBlockState()); // condenser column
-        m.put(new BlockPos(1, 2, 1), Blocks.WEATHERED_COPPER.defaultBlockState());
-        m.put(new BlockPos(1, 3, 1), Blocks.WEATHERED_COPPER.defaultBlockState());
-        m.put(new BlockPos(1, 4, 1), Blocks.LIGHTNING_ROD.defaultBlockState());    // the vent (anti-box vertical)
-        m.put(new BlockPos(2, 1, 1), Blocks.LAVA_CAULDRON.defaultBlockState());    // the still fire
-        m.put(new BlockPos(2, 1, 2), Blocks.WEATHERED_COPPER.defaultBlockState()); // the still base (vanilla)
-        m.put(new BlockPos(2, 2, 2), Blocks.BREWING_STAND.defaultBlockState());    // the still head, on the copper base
-        set(m, mods, new BlockPos(1, 1, 2), cube(), IE + "metal_barrel");          // an IE fluid tank
-        set(m, mods, new BlockPos(1, 1, 3), cube(), IE + "capacitor_hv");
-        m.put(new BlockPos(2, 1, 3), Blocks.GLOWSTONE.defaultBlockState());
+    /** The roof of cut copper in all its colours, ridge along Z, on plank gables. */
+    private static void distilleryRoof(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int z = -4; z <= 3; z++) {
+            for (int i = 0; i < 3; i++) {
+                lay(m, mods, stair(copperStairs(i - 2, 3 + i, z), Direction.EAST, Half.BOTTOM), null, i - 2, 3 + i, z);
+                lay(m, mods, stair(copperStairs(4 - i, 3 + i, z), Direction.WEST, Half.BOTTOM), null, 4 - i, 3 + i, z);
+            }
+            lay(m, mods, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB.defaultBlockState(), null, 1, 6, z);
+        }
+        for (final int z : new int[]{-3, 2}) {
+            lay(m, mods, cube(), IE + "treated_wood_horizontal", 0, 4, z, 1, 4, z, 2, 4, z, 1, 5, z);
+        }
+        lay(m, mods, Blocks.ORANGE_STAINED_GLASS_PANE.defaultBlockState(), null, 1, 4, -3);
+    }
 
-        // -- The right side (x4-x5): a water receiver + an IE tank, the amethyst focus, a bookshelf study + lectern,
-        //    the essence-scrap chest — all reachable straight off the x3 walkway. --------------------------------------
-        m.put(new BlockPos(4, 1, 1), Blocks.WATER_CAULDRON.defaultBlockState()
-                .setValue(BlockStateProperties.LEVEL_CAULDRON, 3));               // the receiver
-        set(m, mods, new BlockPos(5, 1, 1), cube(), IE + "metal_barrel");
-        m.put(new BlockPos(4, 1, 2), Blocks.AMETHYST_BLOCK.defaultBlockState());   // the arcane focus
-        m.put(new BlockPos(4, 2, 2), Blocks.AMETHYST_CLUSTER.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.UP));
-        m.put(new BlockPos(5, 1, 2), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(5, 2, 2), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(5, 1, 3), Blocks.LECTERN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        m.put(new BlockPos(2, 3, 2), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(5, 3, 3), Blocks.COBWEB.defaultBlockState());
-        // The chest faces the walkway (west); air above (4,2,3) so it opens.
-        m.put(new BlockPos(4, 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(4, 1, 3), StructureParts.lootChest("skyseed:chests/distillery_scrap"));
+    /** The still on its firebox, the pipe over to the cooling barrel, and what stands round it. */
+    private static void distilleryStill(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -4; x <= -2; x++) {
+            for (int z = 0; z <= 2; z++) {
+                final BlockState belly = copper(x, 2, z);
+                lay(m, mods, Blocks.BRICKS.defaultBlockState(), null, x, 1, z);
+                lay(m, mods, belly, null, x, 2, z, x, 3, z);
+            }
+        }
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM), null, -4, 1, 0, -2, 1, 0);
+        lay(m, mods, Blocks.LAVA_CAULDRON.defaultBlockState(), null, -3, 1, 0); // the fire behind its door
+        hipRoofCourse(m, Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, -4, -2, 0, 2, 4, Half.BOTTOM);
+        lay(m, mods, Blocks.WEATHERED_COPPER.defaultBlockState(), null, -3, 4, 1, -3, 6, 1);
+        lay(m, mods, Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState(), null, -3, 5, 1);
 
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 3), "minecraft:cobblestone");
-        return built(m, bes, mods);
+        final BlockState pipe = Blocks.LIGHTNING_ROD.defaultBlockState();
+        lay(m, mods, pipe.setValue(BlockStateProperties.FACING, Direction.NORTH), null, -3, 6, 0, -3, 6, -1);
+        lay(m, mods, Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState(), null, -3, 6, -2);
+        lay(m, mods, pipe.setValue(BlockStateProperties.FACING, Direction.DOWN), null, -3, 5, -2, -3, 4, -2, -3, 3, -2);
+        lay(m, mods, cube(), IE + "metal_barrel", -3, 1, -2, -3, 2, -2);
+        lay(m, mods, waterCauldron(3), null, -2, 1, -2);
+        lay(m, mods, standingBarrel(), null, -4, 1, -2);
+        lay(m, mods, cube(), IE + "capacitor_hv", -2, 1, -3);
+    }
+
+    /** The chimney behind the still: a brick foot with shoulders, a banded copper pipe, a fire in the crown. */
+    private static void distilleryChimney(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, Blocks.BRICKS.defaultBlockState(), null, -4, 1, 3, -3, 1, 3, -3, 2, 3, -3, 3, 3, -2, 1, 3, -2, 2, 3);
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.EAST, Half.BOTTOM), null, -4, 2, 3);
+        lay(m, mods, stair(Blocks.BRICK_STAIRS, Direction.WEST, Half.BOTTOM), null, -2, 3, 3);
+        for (int y = 4; y <= 9; y++) {
+            lay(m, mods, y == 7 ? Blocks.WAXED_OXIDIZED_CUT_COPPER.defaultBlockState() : copper(-3, y, 3), null, -3, y, 3);
+        }
+        final BlockPos fire = new BlockPos(-3, 10, 3);
+        m.put(fire, Blocks.CAMPFIRE.defaultBlockState());
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            m.put(fire.relative(side), shutter(Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR, side));
+        }
+    }
+
+    /** The brewing bench by the window, the crystal, the books and notes, a beam with a lantern, and webs. */
+    private static void distilleryRoom(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState(), null, 2, 1, -1);
+        lay(m, mods, Blocks.BREWING_STAND.defaultBlockState(), null, 2, 2, -1);
+        lay(m, mods, standingBarrel(), null, 2, 1, -2, 4, 1, -1);
+        lay(m, mods, Blocks.ORANGE_CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 2), null, 2, 2, -2);
+        lay(m, mods, Blocks.AMETHYST_BLOCK.defaultBlockState(), null, 2, 1, 0);
+        lay(m, mods, crystal(Blocks.AMETHYST_CLUSTER, Direction.UP), null, 2, 2, 0);
+        lay(m, mods, Blocks.LECTERN.defaultBlockState(), null, 0, 1, 1);
+        lay(m, mods, Blocks.BOOKSHELF.defaultBlockState(), null, 2, 1, 1, 2, 2, 1);
+        lay(m, mods, Blocks.GLOWSTONE.defaultBlockState(), null, 2, 3, 1);
+        lay(m, mods, along(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X), null, 0, 4, 0, 1, 4, 0, 2, 4, 0);
+        lay(m, mods, hangingLantern(), null, 1, 3, 0);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, 0, 3, 1, 2, 3, -2);
+    }
+
+    /** The north-east corner, gone, with its rafters bare, some of the roof on the ground and the desert blowing in. */
+    private static void distilleryCorner(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        clear(m, 3, 2, -3, 3, 3, -3, 2, 3, -3, 3, 3, -2, 4, 3, -4, 4, 3, -3, 4, 3, -2, 4, 3, -1,
+                3, 4, -4, 3, 4, -3, 3, 4, -2, 2, 5, -4, 2, 5, -3);
+        lay(m, mods, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM), null, 2, 4, -3, 3, 4, -1);
+        lay(m, mods, stair(Blocks.OAK_STAIRS, Direction.WEST, Half.BOTTOM), TREATED_STAIRS, 2, 2, -3);
+        lay(m, mods, stair(Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, Direction.SOUTH, Half.BOTTOM), null, 3, 1, -4);
+        lay(m, mods, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB.defaultBlockState(), null, 2, 1, -4);
+        lay(m, mods, Blocks.RED_SANDSTONE_SLAB.defaultBlockState(), null, 4, 1, 0);
+        lay(m, mods, Blocks.RED_SAND.defaultBlockState(), null, 4, 0, 1);
+        lay(m, mods, Blocks.DEAD_BUSH.defaultBlockState(), null, 4, 1, 1);
+    }
+
+    /** Cut copper in one of its colours; the same cell always gets the same one. */
+    private static BlockState copper(int x, int y, int z) {
+        return switch (scatter(x, y, z, 4)) {
+            case 0 -> Blocks.WEATHERED_CUT_COPPER.defaultBlockState();
+            case 2 -> Blocks.WAXED_EXPOSED_CUT_COPPER.defaultBlockState();
+            default -> Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState();
+        };
+    }
+
+    /** As {@link #copper}, for the stairs of the roof. */
+    private static Block copperStairs(int x, int y, int z) {
+        return switch (scatter(x, y, z, 5)) {
+            case 0 -> Blocks.WEATHERED_CUT_COPPER_STAIRS;
+            case 2 -> Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS;
+            case 4 -> Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS;
+            default -> Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS;
+        };
     }
 
     /**
-     * The <b>Sky-Freight Depot</b> (B30, <b>Create + Immersive Engineering</b>) — the last Band-3 build: a freight yard
-     * where a Create train sits stalled at an IE loading dock, long abandoned. <em>Not a box</em>: an open depot on a
-     * gravel-and-cobble pad — a vanilla rail siding carrying a stalled train (Create {@code small_bogey} bogeys under
-     * brass/copper/railway-casing car bodies + a loco cab), an IE loading platform alongside (a conveyor-belt line, stacked
-     * crates, a fuel barrel), and a vanilla cobblestone signal mast topped with a lantern (the anti-box vertical). The
-     * modded train + conveyors resolve to air without their mods, so the vanilla pad + rail + signal mast + chest are the
-     * assertable gametest shell. Fits Rocky; the theme {@code mobs} pack (two zombies) shambles the yard.
+     * The <b>Sky-Freight Depot</b> (B30, <b>Create + Immersive Engineering</b>) — a freight yard where a Create train sits
+     * stalled at its loading dock, long abandoned. <em>Not a box</em>: a siding of Create {@code track} on a gravel bed
+     * carries a small engine (a boiler of brass and copper casing, a cab, a stack) and a flat wagon on {@code small_bogey}s.
+     * Beside it a plank platform with a red-roofed canopy over an IE conveyor line, crates and the scrap chest, and a
+     * timber <b>crane</b>: a mast with a winch and a counterweight, its arm over the siding, a barrel still on the chain. A
+     * cobblestone signal with a lantern stands by the line. The modded parts resolve to air without their mods, so the
+     * vanilla yard, crane, signal and chest are the assertable gametest shell. Fits Rocky; the theme {@code mobs} pack (two
+     * zombies) shambles the yard. Laid out round its anchor at (0, 0), the track to −Z.
      *
-     * <p><b>D4 (both mods).</b> Create: only casing / bogey husks on a plain vanilla rail — no working contraption; loot is
-     * {@code andesite_alloy}. Immersive Engineering: conveyor / crate / barrel husks — no working multiblock; loot is an
-     * iron plate. Neither skips its grind. (No vanilla block ever rests on a modded one, so nothing floats when a mod is
-     * absent.)
+     * <p><b>D4 (both mods).</b> Create: only casing / bogey husks on a stretch of track, a cogwheel and a crank — no working
+     * contraption, no station, no controls; loot is {@code andesite_alloy}. Immersive Engineering: conveyor / crate / barrel
+     * husks — no working multiblock; loot is an iron plate. Neither skips its grind.
      */
     private static Built skyFreightDepot() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final int xMax = 8, zMax = 4; // 9×5
+        depotYard(m, mods);
+        depotCanopy(m, mods);
+        depotCrane(m, mods);
+        depotWagon(m, mods);
+        depotEngine(m, mods);
 
-        // -- The depot pad (vanilla): a gravel rail bed (z1-z2) beside a cobble/andesite loading platform (z0, z3-z4). --
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                final BlockState floor = (z == 1 || z == 2) ? Blocks.GRAVEL.defaultBlockState()
-                        : ((x + z) % 3 == 0 ? Blocks.ANDESITE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
-                m.put(new BlockPos(x, 0, z), floor);
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), null, -1, 2, 4);
+        bes.put(new BlockPos(-1, 2, 4), StructureParts.lootChest("skyseed:chests/freight_scrap"));
+        StructureParts.linkFences(m);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:cobblestone");
+        return shifted(built(m, bes, mods), 5, 3);
+    }
+
+    /** The gravel bed with the siding, the paved yard, the platform with its steps, and the signal by the line. */
+    private static void depotYard(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final Block[] bed = {Blocks.GRAVEL, Blocks.GRAVEL, Blocks.GRAVEL, Blocks.ANDESITE};
+        final Block[] paving = {Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.POLISHED_ANDESITE};
+        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -3; z <= -1; z++) {
+                lay(m, mods, bed[scatter(x, 0, z, bed.length)].defaultBlockState(), null, x, 0, z);
+            }
+            lay(m, mods, cube(), CREATE + "track[shape=xo,turn=false]", x, 1, -2);
+        }
+        for (int x = -4; x <= 4; x++) {
+            for (int z = 0; z <= 1; z++) {
+                lay(m, mods, paving[scatter(x, 0, z, paving.length)].defaultBlockState(), null, x, 0, z);
+            }
+            lay(m, mods, cobble, null, x, 0, 2, x, 0, 3, x, 0, 4);
+            lay(m, mods, (x % 2 == 0 ? Blocks.ANDESITE : Blocks.STONE_BRICKS).defaultBlockState(), null, x, 1, 2);
+            lay(m, mods, Blocks.SPRUCE_PLANKS.defaultBlockState(), null, x, 1, 3, x, 1, 4);
+        }
+        lay(m, mods, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, Half.BOTTOM), null, 1, 1, 1, 2, 1, 1);
+
+        lay(m, mods, cobble, null, 5, 0, 0, 5, 0, 1, 5, 1, 1);
+        lay(m, mods, Blocks.COBBLESTONE_WALL.defaultBlockState(), null, 5, 2, 1, 5, 3, 1);
+        lay(m, mods, Blocks.LANTERN.defaultBlockState(), null, 5, 4, 1);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, 4, 1, 1);
+    }
+
+    /** The canopy over the west end of the platform, two corners of its red roof gone, and the freight under it. */
+    private static void depotCanopy(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = -5; x <= 1; x++) {
+            lay(m, mods, stair(Blocks.MANGROVE_STAIRS, Direction.SOUTH, Half.BOTTOM), null, x, 4, 1, x, 5, 2);
+            lay(m, mods, stair(Blocks.MANGROVE_STAIRS, Direction.NORTH, Half.BOTTOM), null, x, 5, 4, x, 4, 5);
+            lay(m, mods, Blocks.MANGROVE_SLAB.defaultBlockState(), null, x, 6, 3);
+        }
+        clear(m, -5, 4, 1, -4, 4, 1, -5, 5, 2, -5, 6, 3, 1, 4, 5, 0, 4, 5, 1, 5, 4);
+        final BlockState alongX = along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X);
+        final BlockState alongZ = along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z);
+        for (int x = -4; x <= 0; x++) {
+            lay(m, mods, alongX, null, x, 4, 2, x, 4, 4);
+            if (x == -4 || x == 0) {
+                lay(m, mods, alongZ, null, x, 4, 3, x, 5, 3);
+                lay(m, mods, Blocks.SPRUCE_FENCE.defaultBlockState(), null, x, 2, 2, x, 3, 2, x, 2, 4, x, 3, 4);
+            } else {
+                lay(m, mods, alongX, null, x, 5, 3);
             }
         }
+        lay(m, mods, chain(), null, -2, 4, 3);
+        lay(m, mods, hangingLantern(), null, -2, 3, 3);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, -4, 3, 3);
 
-        // -- The vanilla rail siding along z2, with gaps where the bogeys sit. --------------------------------------
-        for (int x = 0; x <= xMax; x++) {
-            if (x != 2 && x != 4 && x != 6) {
-                m.put(new BlockPos(x, 1, 2), Blocks.RAIL.defaultBlockState());
+        lay(m, mods, turned(Direction.WEST), IE + "conveyor_basic", -3, 2, 2, -2, 2, 2, -1, 2, 2);
+        lay(m, mods, cube(), IE + "crate", -3, 2, 4, -2, 2, 4);
+        lay(m, mods, cube(), IE + "reinforced_crate", -3, 3, 4);
+        lay(m, mods, cube(), IE + "metal_barrel", 4, 2, 2);
+    }
+
+    /** The crane on its stone foot: the mast, the braced arm over the siding, the counterweight, the winch and the load. */
+    private static void depotCrane(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        for (int x = 2; x <= 4; x++) {
+            lay(m, mods, Blocks.STONE_BRICK_SLAB.defaultBlockState(), null, x, 2, 3, x, 2, 4);
+        }
+        lay(m, mods, Blocks.COBBLESTONE.defaultBlockState(), null, 3, 2, 3, 3, 6, 5);
+        for (int z = -3; z <= 5; z++) {
+            lay(m, mods, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), null, 3, 8, z);
+        }
+        for (int y = 3; y <= 10; y++) {
+            lay(m, mods, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), null, 3, y, 3);
+        }
+        lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.TOP), null, 3, 7, 2);
+        lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.TOP), null, 3, 7, 4);
+        lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.BOTTOM), null, 3, 9, 2);
+        lay(m, mods, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), null, 3, 9, 4);
+        lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, 3, 11, 3);
+        lay(m, mods, Blocks.POLISHED_ANDESITE.defaultBlockState(), null, 3, 7, 5);
+        lay(m, mods, shaft(Direction.Axis.X), CREATE + "cogwheel", 2, 4, 3);
+        lay(m, mods, facing(Direction.EAST), CREATE + "hand_crank", 4, 4, 3);
+        lay(m, mods, chain(), null, 3, 7, -2, 3, 6, -2);
+        lay(m, mods, standingBarrel(), null, 3, 5, -2);
+    }
+
+    /** The flat wagon under the crane: a deck with a broken corner, a rail at one end, one barrel left. */
+    private static void depotWagon(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, shaft(Direction.Axis.X), CREATE + "small_bogey", 3, 2, -2);
+        lay(m, mods, cube(), CREATE + "andesite_casing", 2, 2, -2, 4, 2, -2);
+        for (int x = 1; x <= 5; x++) {
+            lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, x, 3, -3, x, 3, -2);
+            if (x < 5) {
+                lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, x, 3, -1);
             }
         }
+        lay(m, mods, Blocks.SPRUCE_FENCE.defaultBlockState(), null, 1, 4, -3, 1, 4, -2, 1, 4, -1, 5, 4, -3);
+        lay(m, mods, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), null, 5, 4, -2);
+    }
 
-        // -- The stalled train (all Create/IE, so it vanishes cleanly without the mods): bogeys under brass/copper car
-        //    bodies + a loco cab. No vanilla block rests on it. ---------------------------------------------------------
-        set(m, mods, new BlockPos(2, 1, 2), shaft(Direction.Axis.X), CREATE + "small_bogey");
-        set(m, mods, new BlockPos(4, 1, 2), shaft(Direction.Axis.X), CREATE + "small_bogey");
-        set(m, mods, new BlockPos(6, 1, 2), shaft(Direction.Axis.X), CREATE + "small_bogey");
-        set(m, mods, new BlockPos(2, 2, 2), cube(), CREATE + "brass_casing");   // loco body
-        set(m, mods, new BlockPos(3, 2, 2), cube(), CREATE + "brass_casing");
-        set(m, mods, new BlockPos(3, 3, 2), cube(), CREATE + "railway_casing"); // loco cab
-        set(m, mods, new BlockPos(4, 2, 2), cube(), CREATE + "andesite_casing"); // coupling
-        set(m, mods, new BlockPos(5, 2, 2), cube(), CREATE + "copper_casing");  // cargo flatcar
-        set(m, mods, new BlockPos(6, 2, 2), cube(), CREATE + "copper_casing");
+    /** The engine, looking west: a deck on two bogeys, the boiler with its stack, and the cab behind it. */
+    private static void depotEngine(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        lay(m, mods, shaft(Direction.Axis.X), CREATE + "small_bogey", -4, 2, -2, -1, 2, -2);
+        lay(m, mods, cube(), CREATE + "andesite_casing", -3, 2, -2);
+        lay(m, mods, cube(), CREATE + "railway_casing", -2, 2, -2);
+        for (int x = -5; x <= -1; x++) {
+            lay(m, mods, Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState(), null, x, 3, -3, x, 3, -2, x, 3, -1);
+        }
+        lay(m, mods, cube(), CREATE + "copper_casing", -5, 4, -2, -3, 4, -2);
+        lay(m, mods, cube(), CREATE + "brass_casing", -4, 4, -2);
+        lay(m, mods, Blocks.WAXED_CUT_COPPER_SLAB.defaultBlockState(), null, -3, 5, -2);
+        lay(m, mods, Blocks.POLISHED_BLACKSTONE_WALL.defaultBlockState(), null, -5, 5, -2, -5, 6, -2);
 
-        // -- The IE loading platform (z3-z4): a conveyor-belt line, stacked crates, a fuel barrel — single-layer on the
-        //    vanilla pad, so nothing floats when IE is absent. ----------------------------------------------------------
-        set(m, mods, new BlockPos(2, 1, 3), cube(), IE + "conveyor_basic");
-        set(m, mods, new BlockPos(3, 1, 3), cube(), IE + "conveyor_basic");
-        set(m, mods, new BlockPos(4, 1, 3), cube(), IE + "conveyor_basic");
-        set(m, mods, new BlockPos(1, 1, 4), cube(), IE + "metal_barrel");
-        set(m, mods, new BlockPos(2, 1, 4), cube(), IE + "crate");
-        set(m, mods, new BlockPos(3, 1, 4), cube(), IE + "crate");
-        set(m, mods, new BlockPos(4, 1, 4), cube(), IE + "reinforced_crate");
-
-        // -- The vanilla signal mast (anti-box vertical) + a warning lantern; the freight-scrap chest on the open dock. --
-        m.put(new BlockPos(7, 1, 4), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(7, 2, 4), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(7, 3, 4), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(7, 4, 4), Blocks.LANTERN.defaultBlockState());       // the signal lamp
-        m.put(new BlockPos(7, 1, 3), Blocks.COBWEB.defaultBlockState());        // a trackside cobweb by the mast
-        m.put(new BlockPos(6, 1, 4), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-        bes.put(new BlockPos(6, 1, 4), StructureParts.lootChest("skyseed:chests/freight_scrap"));
-
-        StructureParts.anchor(m, bes, new BlockPos(4, 0, 0), "minecraft:cobblestone");
-        return built(m, bes, mods);
+        final BlockState cab = Blocks.GREEN_TERRACOTTA.defaultBlockState();
+        lay(m, mods, cab, null, -2, 4, -3, -2, 4, -2, -2, 4, -1, -1, 4, -3, -1, 4, -1, -1, 5, -3, -1, 5, -1);
+        lay(m, mods, Blocks.GLASS_PANE.defaultBlockState(), null, -2, 5, -3, -2, 5, -2, -2, 5, -1);
+        for (int x = -2; x <= -1; x++) {
+            lay(m, mods, Blocks.MANGROVE_SLAB.defaultBlockState(), null, x, 6, -3, x, 6, -2, x, 6, -1);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------
     // Helpers (mirror of CreateRuinsTemplates).
     // ------------------------------------------------------------------------------------------------------------
+
+    /** {@link #set} at every x, y, z triple in {@code cells}; {@code id} is {@code null} for a vanilla block. */
+    private static void lay(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockState analog, String id, int... cells) {
+        for (int i = 0; i < cells.length; i += 3) {
+            set(m, mods, new BlockPos(cells[i], cells[i + 1], cells[i + 2]), analog, id);
+        }
+    }
 
     private static void set(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods, BlockPos p, BlockState analog, String id) {
         m.put(p, analog);
@@ -520,25 +861,29 @@ public final class MultiModRuinsTemplates {
         return Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, axis);
     }
 
-    /** A deterministic industrial floor mix (andesite / polished andesite / stone). */
-    private static BlockState floorStone(int a, int b) {
-        final int k = Math.floorMod(a * 3 + b, 4);
-        if (k == 0) {
-            return Blocks.POLISHED_ANDESITE.defaultBlockState();
-        }
-        if (k == 1) {
-            return Blocks.STONE.defaultBlockState();
-        }
-        return Blocks.ANDESITE.defaultBlockState();
+    /** An analog for a mod block that faces one of six ways (a hand crank, a connector). */
+    private static BlockState facing(Direction to) {
+        return Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, to);
     }
 
-    /** A weathered wall mix (stone brick / mossy / andesite). */
-    private static BlockState wallStone(int a, int b) {
-        return switch (Math.floorMod(a * 7 + b * 13, 5)) {
-            case 0 -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
-            case 1 -> Blocks.ANDESITE.defaultBlockState();
-            default -> Blocks.STONE_BRICKS.defaultBlockState();
-        };
+    /** An analog for a mod block that faces one of the four winds (a press, a harvester, a conveyor). */
+    private static BlockState turned(Direction to) {
+        return Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, to);
+    }
+
+    /** A bud or a cluster of amethyst growing {@code to} that side. */
+    private static BlockState crystal(Block amethyst, Direction to) {
+        return amethyst.defaultBlockState().setValue(BlockStateProperties.FACING, to);
+    }
+
+    /** Water at a level as the game counts it: 0 a spring, 1 to 7 running ever lower, 8 falling. */
+    private static BlockState water(int level) {
+        return Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL, level);
+    }
+
+    /** Immersive Engineering's concrete brick, some of it cracked. */
+    private static String concreteBrick(int x, int y, int z) {
+        return IE + (scatter(x, y, z, 3) == 0 ? "concrete_brick_cracked" : "concrete_brick");
     }
 
     /** Finish a build: a jigsaw cell must never carry a mod palette name, so strip mod ids from every jigsaw cell. */

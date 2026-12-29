@@ -11,9 +11,24 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ## [Unreleased]
 
+### Changed
+The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
+same.
+
+- **The Ruined Chapel looks like a chapel.** A tall front with a round window, a portal and a bell in its cote, buttresses,
+  pointed windows and pointed arches that once carried the roof. Part of a wall has fallen outward, and there are two graves in
+  the grass. It used to be a low wall with three straight beams over it.
+- The Magitech Workshop, the FE→ME Substation, the Alchemist's Distillery, the Sky-Freight Depot and the Essence Farm are rebuilt
+  too. They only grow when the two mods each of them belongs to are installed. See
+  [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) for what they look like now.
+
 ### Fixed
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore
   and Meteorite seeds come after the huge seeds instead of in between.
+
+### Internal
+- The gametest `the_essence_farm_keeps_its_water` lets the farm's one spring run and fails if any water moves or gets out.
+  `rebuiltBuildingsHoldTogether`, `rebuiltBuildingsCanBeWalkedInto` and `mobsNeverStartInsideABlock` now cover these six buildings.
 
 ## [0.232.0] - 2026-12-29
 

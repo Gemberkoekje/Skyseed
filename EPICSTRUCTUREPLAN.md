@@ -20,7 +20,8 @@ The screenshots don't lie, and neither do the numbers:
 |---|---|---|---|---|
 | BWG Aspen Manor | 28×20 | 24 | 16 | multi |
 | Skyseed citadel (`huge_rocky`) | ~30×30 | ~25 | 15 | multi |
-| **The six "epics" today** | **~7×7 / 7×5 / 9×5** | **~5** | **5–6** | **1** |
+| **The six "epics" when this was written** | **~7×7 / 7×5 / 9×5** | **~5** | **5–6** | **1** |
+| The six since batch 18 of BUILDINGLOOKPLAN | 9×9 to 11×11 | 8 to 12 | 5–6 | 1 |
 
 A **huge island is radius 24–30** (Ø 48–60) and comfortably hosts the pad-15 citadel or the pad-16 Aspen Manor. The six
 epics are pad-5/6 single-storey boxes with a hole in the roof — they use a fraction of the real estate. They read as
@@ -40,8 +41,9 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
 
 ### Decisions locked (2026-07-05)
 - **D1 — Scale = "big on huge + keep small."** Author a *new* grand build per structure, wired **huge-tier only**. The
-  existing small builds stay exactly as-is on the base/large tiers (untouched). Net: 6 new `.nbt`, no edits to the 6
-  shipped small ones.
+  small builds stay on the base/large tiers. Net: 6 new `.nbt`. _Changed on 2026-12-29: the small ones no longer have to stay as
+  they were. The user asked to improve them, and batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) rebuilt all six (same
+  place, size of pad, loot and mobs). Start a grand build from the new small one. The grand builds themselves are still to do._
 - **D2 — Motion = a real spinning Create water wheel.** In Create, a `water_wheel` spins on its own from adjacent
   *flowing* water; a windmill needs player right-click assembly, so worldgen sails stay static. So every Create build
   (Magitech, Essence Farm, Freight Depot) gets a water wheel on a walled flowing-water race that actually rotates.
