@@ -7,9 +7,10 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first six finds, the debug seed menu, the last six rebuilt buildings, the settings, the six
-   languages and the page order of the guide are waiting for it. Before that, somebody has to look in the game:
+1. **Release the next version.** The first six finds, the debug seed menu, the last six rebuilt buildings, the large Ruined Chapel,
+   the settings, the six languages and the page order of the guide are waiting for it. Before that, somebody has to look in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
+   - at the large Ruined Chapel. In the menu of the debug seed: Meadow, huge, and "Large Ruined Chapel" as the building.
    - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
@@ -24,7 +25,6 @@ release comes along with it, and then somebody has to look at it in the game too
 - **The second batch of finds:** a cat on a barrel, a dog with a kennel, a travelling trader, a bee stand and an armour stand with one
   odd piece. Built, in its last tests. Part of 2 below.
 - **A Trial Chamber with a great hall** and large rooms round it, instead of many tiny ones. Being built and tested. Part of 4 below.
-- **The large Ruined Chapel** for huge islands. Being built and tested. Part of 5 below.
 
 ## Later
 
@@ -55,6 +55,8 @@ release comes along with it, and then somebody has to look at it in the game too
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- A large Ruined Chapel on huge Meadow, Rocky, Lush and Mushroom islands, beside the small one. Four of its parts come in three
+  versions each. It is the first of six large buildings, see "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
 - Buildings no longer always stand in the middle of their island, but anywhere with enough dry and level ground
   ([#113](https://github.com/Gemberkoekje/Skyseed/pull/113)). On a small island that is a few steps away at most. Villages, portals
   and buildings that need the whole island stay in the middle.
