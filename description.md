@@ -188,7 +188,9 @@ The three chapters, overworld, Nether and End, are all built out, so what's left
 If you'd rather not assemble a mod list yourself, there are two official Skyseed packs on CurseForge:
 
 - **[Skyseed](https://www.curseforge.com/minecraft/modpacks/skyseed-vanilla)** — the mod plus a hand-picked set of quality-of-life mods (maps, recipe lookup, vein mining, performance) and nothing that changes what you grow. The pure experience with the rough edges smoothed off.
-- Coming soon: **Skyseed: Grow Your Own World** — a full progression pack built around the mod: Create, Immersive Engineering, Applied Energistics, Mystical Agriculture, Farmer's Delight, Iron's Spells and more, with a guided quest book tying it all back to the islands you grow.
+- **[Skyseed: Grow Your Own World](https://www.curseforge.com/minecraft/modpacks/skyseed-grow-your-own-world)** — a full progression pack built around the mod: Create, Immersive Engineering, Applied Energistics, Mystical Agriculture, Farmer's Delight, Iron's Spells and more, with a guided quest book tying it all back to the islands you grow.
+
+*Not related to SkySeed - The Last Protocol.*
 
 ---
 
@@ -196,7 +198,7 @@ If you'd rather not assemble a mod list yourself, there are two official Skyseed
 
 - **Minecraft 1.21.1** or **26.1.2**
 - **NeoForge**
-- **[Modonomicon](https://www.curseforge.com/minecraft/mc-mods/modonomicon)** or **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** *(optional)*, for the illustrated guidebook. Runs fine without either.
+- **[Modonomicon](https://www.curseforge.com/minecraft/mc-mods/modonomicon)** or **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** *(optional)*, for the illustrated guidebook. Runs fine without either. On Minecraft 26.1.2 the guidebook needs Modonomicon 2.0 or newer.
 
 ---
 
