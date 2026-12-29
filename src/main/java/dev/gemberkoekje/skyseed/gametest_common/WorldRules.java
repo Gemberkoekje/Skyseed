@@ -158,6 +158,7 @@ public final class WorldRules {
         TESTS.put("islands_grow_at_the_speed_of_the_setting", SettingRules::islandsGrowAtTheSpeedOfTheSetting);
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
         TESTS.putAll(FindRules.tests());
+        TESTS.putAll(SpotRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");

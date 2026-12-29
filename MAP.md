@@ -28,10 +28,11 @@ script can't see that. A pull request with a map that doesn't match the code can
    means a fizzle: the player gets the seed back.
 4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. In this
    order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building, `PondCarver` (water
-   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for buildings, `DecorationPlanner` (trees and plants), `MobPlanner`,
-   `ShaftPlanner` (ladder), and then tidying up what would fall. All of them share one source of random numbers, so another order or
-   one roll more gives other islands for the same seed; a test compares a few islands with a stored result. Then
-   `Finds.forThrow` adds something small to find, with random numbers of its own.
+   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room,
+   `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
+   them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
+   a few islands with a stored result. `BuildingSpot` has random numbers of its own, and so has `Finds.forThrow`, which adds
+   something small to find at the end.
 5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick: blocks, trees, plants, then the buildings
    (`Jigsaw` puts the pieces together, `Traps`, `PathSurfacer` makes roads and bridges, villagers go to their beds), then mobs,
    animals, crops and running water, and snow last. `Footprint` and `BuildingSites` keep plants and buildings apart.
@@ -158,6 +159,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `worldgen/` — Working out an island and growing it in the world
 
 - **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. → IslandPlan, Jigsaw, PlacedFind
+- **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → Finds, FindSite, GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
 - **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
@@ -166,7 +168,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
 - **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
-- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, CaveCarver, DebugForce, DecorationPlanner, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
 - **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → PlacedFind
@@ -361,6 +363,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **GuideRules** — The guide as Modonomicon sees it.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **Sheet** — A sheet to draw the menu on without a game.
+- **SpotRules** — Where buildings stand on their island.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 
 ### `gametest/` — Tests on 1.21.1

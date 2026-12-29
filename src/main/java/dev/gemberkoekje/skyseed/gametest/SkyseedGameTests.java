@@ -7161,8 +7161,8 @@ public final class SkyseedGameTests {
             "gametest/island#1", "213/-3285534759166012883/1/2/0/0/23",
             "gametest/water#4", "1253/2695890774865438490/0/1/0/0/0",
             "gametest/features#4", "1356/2766402466658160625/0/0/0/0/0",
-            "gametest/structure#11", "566/-538726431172054277/0/0/2/1/0",
-            "gametest/bad#4", "197/5964512207029114459/0/0/0/1/0"
+            "gametest/structure#11", "570/-7915493066492988292/0/0/2/1/0",
+            "gametest/bad#4", "201/2058210443060955354/0/0/0/1/0"
     );
 
     // --- structure templates (guard the template de-duplication) ---

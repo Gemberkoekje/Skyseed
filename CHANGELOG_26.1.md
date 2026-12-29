@@ -30,6 +30,9 @@ the version-number sequence, so a version can appear in one changelog and not th
   texts have been checked. No native speaker has read the others yet, so corrections are very welcome.
 
 ### Changed
+- **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
+  over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
+  buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
   different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
   Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.

@@ -8,7 +8,7 @@ import java.util.Optional;
 
 /**
  * A theme's jigsaw building config: the generator levels a pad and assembles a structure from the
- * {@code pool} (a vanilla {@code worldgen/template_pool}) at the island centre, exactly like a vanilla
+ * {@code pool} (a vanilla {@code worldgen/template_pool}) on the island, exactly like a vanilla
  * village. {@code target} is the start piece's anchor jigsaw name, {@code depth} the jigsaw recursion
  * limit (1 = just the start piece), {@code pad} the half-width of the levelled foundation,
  * {@code ironGolems} how many golems to spawn at the centre once assembled (the Village Center's guard), and

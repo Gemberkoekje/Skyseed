@@ -81,7 +81,7 @@ public final class IslandGenerator {
      */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme,
                                         Holder<Biome> biome, RandomSource random, DebugForce force) {
-        return planIsland(level, center, theme, biome, random, force, Optional.empty());
+        return planIsland(level, center, theme, biome, random, force, Optional.empty(), true);
     }
 
     /**
@@ -89,9 +89,10 @@ public final class IslandGenerator {
      *
      * @param building the pool of the rare building it got then, or an empty string for none. The chance of one follows from
      *                 the mods that are there, and those can change while an island is waiting to be finished
+     * @param mayMove  whether its building may stand somewhere else than in the middle
      */
     static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
-                                 RandomSource random, DebugForce force, Optional<String> building) {
+                                 RandomSource random, DebugForce force, Optional<String> building, boolean mayMove) {
         // Pass 0: resolve the per-island config (palette/shape/variant/snow…) from the theme + matching biome override.
         final int height = force.heightAt(center.getY());
         final Resolved cfg = resolveConfig(level, height, theme, biome, random);
@@ -153,7 +154,7 @@ public final class IslandGenerator {
 
         // Curated structure: a jigsaw building/cluster on a levelled pad (assembled later by GenerationJob), or a rare
         // structure's jigsaw + animal packs in its place.
-        final StructurePlan structure = planStructure(level, buffers, cfg, theme, rare, center, topDome, baseRadius, random);
+        final StructurePlan structure = planStructure(level, buffers, cfg, theme, rare, center, topDome, baseRadius, random, mayMove);
         final List<IslandPlan.JigsawSite> jigsaws = structure.jigsaws();
         final List<IslandPlan.AnimalSpawn> animals = structure.animals();
 
@@ -513,13 +514,15 @@ public final class IslandGenerator {
     private record StructurePlan(List<IslandPlan.JigsawSite> jigsaws, List<IslandPlan.AnimalSpawn> animals) {}
 
     /**
-     * Curated structure: level a pad and reserve a jigsaw building (or cluster) centred on the island, assembled later
-     * by {@link GenerationJob}. A rolled rare structure replaces the theme's jigsaw + animal packs; otherwise a matching
-     * biome override may swap the jigsaw build. The shop/lot cap is rolled here from the island RNG so it's reproducible.
+     * Curated structure: level a pad and reserve a jigsaw building (or cluster) somewhere on the island, assembled later
+     * by {@link GenerationJob}. {@link BuildingSpot} chooses where. A village, a portal and whatever shares its island with
+     * a ladder shaft always stand in the middle. A rolled rare structure replaces the theme's jigsaw + animal packs;
+     * otherwise a matching biome override may swap the jigsaw build. The shop/lot cap is rolled here from the island RNG so
+     * it's reproducible.
      */
     private static StructurePlan planStructure(ServerLevel level, TerrainBuffers buffers, Resolved cfg,
                                                IslandTheme theme, RareStructure rare, BlockPos center, int topDome,
-                                               int baseRadius, RandomSource random) {
+                                               int baseRadius, RandomSource random, boolean mayMove) {
         final List<IslandPlan.JigsawSite> jigsaws = new ArrayList<>();
         final List<IslandPlan.AnimalSpawn> animals = new ArrayList<>();
         final JigsawConfig jcBase = (cfg.ov() != null && cfg.ov().jigsaw().isPresent()) ? cfg.ov().jigsaw().get()
@@ -528,7 +531,27 @@ public final class IslandGenerator {
         final JigsawConfig jc = jcRaw != null ? dimensionVariant(level, jcRaw) : null;
         final List<AnimalPack> animalPacks = rare != null ? rare.mobs() : theme.animals();
         if (jc != null) {
-            final int gy = center.getY() + topDome;
+            // The cap: a fixed cap_count, or — when cap_min is set below it — a target rolled in [cap_min, cap_count] now, so a
+            // trade post lands a reproducible-but-varied 2–4 shops.
+            final int cap = jc.capMin() > 0 && jc.capMin() < jc.capCount()
+                    ? jc.capMin() + random.nextInt(jc.capCount() - jc.capMin() + 1)
+                    : jc.capCount();
+            // JigsawPlacement lands the start piece's anchor block at origin.y - 1, so it starts one above the pad to seat the
+            // floor flush on it; `sink` buries it further. A stilted (bayou) build seats stilt_height blocks ABOVE the pad, so
+            // its floors clear the swamp water and PathSurfacer.supportStilts can hang the legs down to the bed
+            // (BWGSWAMPVILLAGEPLAN #73).
+            final BlockPos middle = center.above(topDome);
+            final IslandPlan.JigsawSite inTheMiddle = new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(),
+                    jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
+                    jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty());
+            // Both sides of a portal have to line up, and a ladder shaft comes up in the middle.
+            final boolean anywhere = mayMove && BuildingSpot.mayMove(jc) && theme.ladderShaft().isEmpty() && theme.twin().isEmpty()
+                    && (rare == null || rare.twin().isEmpty()) && cfg.shape().clusterOffsets().isEmpty();
+            // Dice of its own, so that the rest of the island comes out the same wherever the building stands.
+            final BlockPos move = !anywhere ? BlockPos.ZERO : BuildingSpot.choose(level, buffers, inTheMiddle, middle.getY(),
+                    RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L ^ jc.pool().value().hashCode()));
+            final BlockPos spot = middle.offset(move);
+            final int gy = spot.getY();
             // A stilted (bayou) build skips the levelled pad entirely — no solid "footing" disc under the centre that
             // would displace the swamp water; the village stands on stilts over the open pond instead. But it must still
             // drop the island's surface decoration: the village is LIFTED, so a tree/plant rooted on the surface below
@@ -547,23 +570,12 @@ public final class IslandGenerator {
                 // sinking it would fill that courtyard with the pad's surface layer. `excavate` instead drops the whole
                 // pad to the sunk floor level, setting the structure into the ground with its interior left clear.
                 final int padY = jc.excavate() ? gy - jc.sink() : gy;
-                levelStructurePad(buffers.blockMap(), buffers.surfaceList(), center, padY, jc.pad(), cfg.surface(), cfg.fill());
+                levelStructurePad(buffers.blockMap(), buffers.surfaceList(), spot, padY, jc.pad(), cfg.surface(), cfg.fill());
             }
-            // JigsawPlacement lands the start piece's anchor block at origin.y - 1, so pass gy + 1 to seat the floor flush
-            // on the pad; `sink` buries it further. The cap: a fixed cap_count, or — when cap_min is set below it — a
-            // target rolled in [cap_min, cap_count] now, so a trade post lands a reproducible-but-varied 2–4 shops.
-            final int cap = jc.capMin() > 0 && jc.capMin() < jc.capCount()
-                    ? jc.capMin() + random.nextInt(jc.capCount() - jc.capMin() + 1)
-                    : jc.capCount();
-            // A stilted (bayou) build seats stilt_height blocks ABOVE the pad, so its floors clear the swamp water
-            // and PathSurfacer.supportStilts can hang the legs down to the bed (BWGSWAMPVILLAGEPLAN #73).
-            jigsaws.add(new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(), jc.ironGolems(),
-                    new BlockPos(center.getX(), gy + 1 - jc.sink() + jc.stiltHeight(), center.getZ()), jc.reach(),
-                    jc.capPrefix(), cap, jc.capFiller(), jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(),
-                    Optional.empty()));
+            jigsaws.add(inTheMiddle.at(inTheMiddle.origin().offset(move)));
             // An Animal Island (or a rare structure's mobs): roll one weighted pack onto the pad, a block above its floor.
             if (!animalPacks.isEmpty()) {
-                MobPlanner.rollAnimals(animalPacks, new BlockPos(center.getX(), gy, center.getZ()), animals, random);
+                MobPlanner.rollAnimals(animalPacks, spot, animals, random);
             }
         }
         return new StructurePlan(jigsaws, animals);
