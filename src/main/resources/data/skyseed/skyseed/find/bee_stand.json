@@ -1,0 +1,16 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/bee_stand/hives_3", "weight": 2 },
+    { "structure": "skyseed:find/bee_stand/hives_2", "weight": 2 },
+    { "structure": "skyseed:find/bee_stand/hives_1" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:poppy": "minecraft:lily_of_the_valley", "minecraft:dandelion": "minecraft:azure_bluet", "minecraft:cornflower": "minecraft:oxeye_daisy", "minecraft:oxeye_daisy": "minecraft:white_tulip", "minecraft:allium": "minecraft:azure_bluet" } },
+      { "swap": { "minecraft:poppy": "minecraft:orange_tulip", "minecraft:dandelion": "minecraft:dandelion", "minecraft:cornflower": "minecraft:poppy", "minecraft:oxeye_daisy": "minecraft:orange_tulip", "minecraft:allium": "minecraft:dandelion" } },
+      { "swap": { "minecraft:poppy": "minecraft:pink_tulip", "minecraft:dandelion": "minecraft:allium", "minecraft:cornflower": "minecraft:blue_orchid", "minecraft:oxeye_daisy": "minecraft:cornflower", "minecraft:allium": "minecraft:pink_tulip" } }
+    ]
+  ]
+}

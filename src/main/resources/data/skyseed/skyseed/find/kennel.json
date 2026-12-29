@@ -1,0 +1,26 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/kennel/kennel" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:red_carpet": "minecraft:light_blue_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:orange_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:green_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:yellow_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:purple_carpet" } }
+    ],
+    [
+      { "terrains": ["forest", "meadow", "badlands", "lush", "mushroom", "aquatic"] },
+      { "terrains": ["frozen"], "guest": { "variant": "minecraft:snowy" } },
+      { "terrains": ["frozen", "rocky"], "guest": { "variant": "minecraft:ashen" } },
+      { "terrains": ["rocky"], "guest": { "variant": "minecraft:chestnut" } },
+      { "terrains": ["ancient"], "guest": { "variant": "minecraft:black" } },
+      { "terrains": ["desert"], "guest": { "variant": "minecraft:striped" } },
+      { "terrains": ["desert"], "guest": { "variant": "minecraft:spotted" } }
+    ]
+  ],
+  "names": ["Bello", "Luna", "Max", "Kira", "Rex", "Bella", "Rocky", "Lola", "Buddy", "Nala", "Charlie", "Bobby"]
+}

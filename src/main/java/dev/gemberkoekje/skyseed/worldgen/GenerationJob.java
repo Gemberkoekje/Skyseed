@@ -8,6 +8,7 @@ import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.SleepingBags;
+import dev.gemberkoekje.skyseed.worldgen.find.FindGuests;
 import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.Traps;
@@ -345,6 +346,7 @@ public final class GenerationJob {
             case 1 -> {
                 attempt("spawning its mobs", this::spawnMobs);
                 attempt("spawning its animals", this::spawnEnclosureAnimals);
+                attempt("bringing who belongs to its finds", () -> plan.finds().forEach(find -> FindGuests.arrive(level, find)));
                 attempt("filling its bee nests", this::populateHives);
                 attempt("growing its crops", this::growCrops);
                 attempt("starting its water", this::kickFluids);
@@ -802,8 +804,8 @@ public final class GenerationJob {
     }
 
     /**
-     * The finds stand there already, since their blocks came with the ground. What is left is to fill the chests, and to put
-     * back what a tree took: some mods' trees plant themselves right through whatever stands there.
+     * The finds stand there already, since their blocks came with the ground. What is left is to fill the chests, to write on
+     * the signs, and to put back what a tree took: some mods' trees plant themselves right through whatever stands there.
      */
     private void finishFinds() {
         plan.finds().forEach(find -> {
@@ -815,6 +817,7 @@ public final class GenerationJob {
             });
             find.contents().forEach((pos, contents) -> BlockEntities.load(level, pos, contents));
             find.bed().ifPresent(this::makeBed);
+            FindGuests.writeName(level, find);
         });
     }
 

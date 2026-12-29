@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batch 1 is built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 and 2 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -15,7 +15,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | Batch | What | State | Pull request |
 |---|---|---|---|
 | 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built | [#111](https://github.com/Gemberkoekje/Skyseed/pull/111) |
-| 2 | Cat on a barrel, dog with a bowl and a bed, travelling trader's rest, bee stand, armour stand with one odd piece | | |
+| 2 | Cat on a barrel, dog with a kennel, travelling trader's rest, bee stand, armour stand with one odd piece | built | [#117](https://github.com/Gemberkoekje/Skyseed/pull/117) |
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | | |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | | |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | | |
@@ -31,6 +31,9 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
    lowest layer takes the place of the ground. Every later batch gets a class of its own, called from `DevStructureGenerator`.
 2. Write its file in `data/skyseed/skyseed/find/` (see "Finds" in the [readme](README.md)) and its name in `en_us.json` if the
    file name isn't good enough.
+   - **Somebody at home?** Put them in the structure file as an entity, as
+     [LivingFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/LivingFindTemplates.java) does. They
+     look south, like the front of the find, and turn along with it. What differs per island goes in `guest`, names in `names`.
 3. That is all. The debug menu, the island check (`theme@biome@seed@@find`) and the tests pick it up by themselves.
 
 ### Batch 1: decisions
@@ -87,6 +90,58 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `debugmenu/`, `en_us.json` | the list "To find" |
 | `island-check/` | `theme@biome@seed@@find`, with a close-up in `find.png` |
 | `gametest_common/FindRules` | the tests, for both versions. Every find gets two of its own by itself |
+
+### Batch 2: decisions
+
+- **The cat and the dog sit and wait until somebody tames them** (as in the pictures Arie approved, 29 December 2026). They don't
+  run away, don't hunt, and don't disappear, and nobody can push them off their place. Fish or bones to tame them with are in the
+  barrel, always enough for a few tries. They get up when they are hurt, angry or in the water, and when somebody takes them
+  along on a lead or in a boat.
+- **The trader is a real one with the game's own two days.** His llama is on his lead, so they leave together. He doesn't go
+  further than five blocks from his stall. The stall and what is in its barrel stay.
+- **The dog has its name on the kennel,** picked from the list in `kennel.json`. Its coat fits the island: a snowy or ashen dog
+  in the snow, a striped or spotted one in the desert, and otherwise the one the game has for that biome. The game also picks
+  the cat.
+- **Hives start with three bees each,** as a nest on a tree does.
+- **No emeralds in the trader's barrel.** One emerald makes a Hamlet seed, so a few of them would be a step up. The test now
+  watches for them.
+- **Hives, golden boots and a turtle shell are lucky side steps.** The test of what you can make with a find also counts what an
+  armour stand wears and holds.
+- **Somebody who stands beside the blocks needs room too.** The two blocks a llama or a dog stands in count as part of the find,
+  and the ground under them is made level.
+
+### Batch 2: pitfalls
+
+- An animal that isn't tame doesn't sit when it is told to on 1.21.1, and it forgets what it was doing when it is saved. So the
+  mark `skyseed.waits` is saved with it, and `WaitingAnimals` tells it again every time it is loaded.
+- **A wild dog that has picked a sheep counts as angry,** and an angry dog gets up. The game picks what an animal hunts apart from
+  what it does (`targetSelector` and `goalSelector`), so it has to be kept from both, from its first tick on: a new animal
+  isn't "on the ground" yet in its second tick, and an animal that only waits on the ground can pick a sheep right then. And a
+  sheep that walked by pushed the cat off its barrel. All tests passed; only the pictures of really grown islands showed it.
+- Loading an animal from a few lines of NBT puts everything else back to zero: a llama would always be creamy and weak.
+  `Entities.change` puts the lines on top of what the animal already is.
+- The structure files are written on 1.21.1. What an armour stand wears is saved differently on 26.1.2, but the game translates
+  that when it reads the file, as long as it stands in the structure file and not in the `guest` of a version.
+- **On a small, full island only a narrow version of something may fit,** such as a lantern on one side of its post. A throw tried
+  each find in one version only, so now and then a Poultry throw brought nothing (2 of 400 measured). Now everything gets
+  another turn if nothing fitted, and a chest may also hang under a coop. The test throws the four fullest islands 200 times each.
+- The game looks at the biome of the world for the coat of a wolf. A debug seed can grow a savanna island in any biome, so
+  `FindGuests.suited` asks for the coat of the island's own biome.
+- A test can't see a mob in the tick the island grew in, nor in a chunk that isn't loaded.
+- **Not explained:** in one run out of dozens `find_trader_rest_stands_well` missed a llama. About 900 llamas that were followed
+  one by one all stayed, and the tests don't disturb each other. If it comes back, the message says whether the chunk was awake.
+- The awning of the stall hangs over the trader's head, so he stands in front of it.
+
+### Batch 2: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/LivingFindTemplates` | the five designs, and who is in them |
+| `worldgen/find/FindGuests` | brings whoever belongs to a find, and writes the name on the sign |
+| `entity/WaitForFriendGoal`, `event/WaitingAnimals` | sitting and waiting until somebody tames them |
+| `compat/Entities` | giving a mob its data on both versions |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the five finds and what is in their barrels |
+| `gametest_common/LivingFindRules` | the tests of who is there |
 
 ## Why throws look alike today
 
