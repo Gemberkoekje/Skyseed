@@ -1,0 +1,454 @@
+# Map of Skyseed
+
+What is where, and what is connected to what. Made for language models and people who don't know the project yet: read this
+first, then open the files it points to. What the mod does for a player is in [README.md](README.md), what to work on next in
+[TODO.md](TODO.md).
+
+**How to read it**
+
+- A class stands here without its folder; its place is under [Every class](#every-class).
+- `data/…` and `assets/…` are in `src/main/resources/`.
+- `<theme>` is the name of an island, such as `forest`. Most islands have sizes: `forest`, `forest_large`, `huge_forest`.
+- `A → B, C` means that A uses B and C. Search this file for a name: its own line says what it uses, the other lines with it are
+  the ones that use it.
+
+**Keep it up to date.** After adding, moving, renaming or removing a class, a building or a folder, run `python tools/map.py`. It
+writes the connections; you write what the new thing is for. Also correct the sentences here that your change made untrue: the
+script can't see that. A pull request with a map that doesn't match the code can't be merged.
+
+## From a throw to an island
+
+1. **The throw.** `IslandSeedItem` works out the aim on the player's side and sends a `ThrowSeedPayload`. `SkyseedNetwork` checks it
+   on the server and spawns an `IslandSeedEntity`. The seed for testing, `DebugSeedItem`, goes the same way, with a `DebugForce` that
+   says what to grow.
+2. **Which island.** `IslandSeedEntity.germinate` runs when the seed comes to rest. `ExploreThemes` turns an Explore or Wild seed
+   into the island that fits the biome. `Themes.resolve` reads that island's file and adds the `theme_override` files of other mods.
+   `IslandGenerator.formValidFor` says whether it may grow in this dimension and biome.
+3. **Where.** `IslandSeedEntity.findClearSpot` looks for room with `IslandClearance` and `IslandPlacement`. No room or not allowed
+   means a fizzle: the player gets the seed back.
+4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. In this
+   order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building, `PondCarver` (water
+   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for buildings, `DecorationPlanner` (trees and plants), `MobPlanner`,
+   `ShaftPlanner` (ladder), and then tidying up what would fall. All of them share one source of random numbers, so another order or
+   one roll more gives other islands for the same seed; a test compares a few islands with a stored result.
+5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick: blocks, trees, plants, then the buildings
+   (`Jigsaw` puts the pieces together, `Traps`, `PathSurfacer` makes roads and bridges, villagers go to their beds), then mobs,
+   animals, crops and running water, and snow last. `Footprint` and `BuildingSites` keep plants and buildings apart.
+6. **After a crash.** `SkyseedWorldData` keeps a `PendingIsland` for everything that is still growing; `CrashRecovery` finishes it.
+   A ruined portal also grows its other half in the other dimension, through `TwinPlacer`.
+
+**A new world** is empty: `data/skyseed/worldgen/world_preset/skyblock.json` uses the void of
+`data/skyseed/worldgen/noise_settings/` and `SkyseedVoidChunkGenerator`. `WorldSetupEvents` places the `StartIsland`, and
+`PlayerEvents` puts new players on it and gives them the guide.
+
+## From code to a building
+
+1. A `<name>Templates` class in `worldgen/structure/` builds it block by block, with the help of `StructureParts`.
+2. `DevStructureGenerator` writes that to `data/skyseed/structure/<building>/` when a development game or test server starts, but only
+   files that are missing. **So after changing the class, delete its `.nbt` files, start a test run and commit the new ones.**
+3. `data/skyseed/worldgen/template_pool/<building>/` lists the pieces and how often each comes up.
+4. An island's file names that pool: under `jigsaw` as its own building, or under `rare_structures` as a surprise.
+
+[Every building](#every-building) shows which class and which islands belong together.
+
+## Where to change what
+
+| To change | Look at |
+|---|---|
+| What an island is made of, its ores, plants, mobs and buildings | `data/skyseed/skyseed/theme/<theme>.json`, in every size. The fields are the records in `worldgen/theme/`; the README explains them |
+| Something of another mod on an existing island | `data/skyseed/skyseed/theme_override/<mod>_<theme>.json`. A name that doesn't exist without the mod is only safe in some fields, `ores` for one |
+| How islands are shaped or filled | The classes of step 4 above |
+| A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
+| Which island an Explore or Wild seed picks | `ExploreThemes` |
+| Loot in our own chests | `data/skyseed/loot_table/chests/` |
+| Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
+| Recipes | `recipes/`, written in the form of 26.1.2. `build.gradle` makes the 1.21.1 form from it |
+| The guide book | `assets/skyseed/patchouli_books/guide/`. `build.gradle` makes the Modonomicon edition from it; `SkyseedGuide` picks the book that fits the installed mods |
+| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name |
+| Texts in the game | `assets/skyseed/lang/en_us.json` |
+| The menu of the debug seed | `debugmenu/`. It reads the islands' files, so a new island shows up in it by itself |
+| Settings for players | `SkyseedClientConfig` (how to throw) and `SkyseedCommonConfig` (chance of a wild meteor) |
+| Something that differs between Minecraft versions | `compat/`. See the next part |
+| The modpacks | `Modpack-growyourownworld/` and `modpack-vanilla/`, with `modpack-tools/pack.py`; see `modpack-tools/README.md` |
+| What GitHub builds, tests and publishes | `.github/workflows/build.yml` (the mod), `.github/workflows/modpack.yml` and `.github/workflows/modpack-updates.yml` |
+
+**A new seed** needs all of these, each with the seed's name in it: the list in `ModItems`, `data/skyseed/skyseed/theme/`, `recipes/`,
+`assets/skyseed/models/item/`, `assets/skyseed/textures/item/`, the name in `assets/skyseed/lang/en_us.json`,
+`data/skyseed/tags/item/skyseeds.json`, three files in `data/skyseed/advancement/` and a place in the guide. Tests check most of it.
+
+## Two Minecraft versions from one source
+
+- `settings.gradle` lists the versions, 1.21.1 and 26.1.2. Stonecutter makes a copy of the source for each.
+- Code for one version stands between comments such as `//? if >=26.1.2 {` and `//?}`. What belongs to the version that isn't active
+  is commented out in the file, but it is real code.
+- Keep such differences in `compat/` where possible: `Id`, `Ids`, `Lookup`, `Entities`, `Jigsaw` and `Players` hide them from the rest.
+- Tests: `gametest/` runs only on 1.21.1, `gametest_26_1_2/` only on 26.1.2, `gametest_common/` on both. A test of a rule belongs in
+  the last one. None of them is in the released jar, and neither is `islandcheck/`.
+- `build.gradle` also makes files for one version only, such as the item definitions of 26.1.2.
+- Each version has its own changelog: `CHANGELOG_1.21.1.md` and `CHANGELOG_26.1.md`.
+
+## Every folder
+
+| Folder | What is in it |
+|---|---|
+| `src/` | The mod |
+| `src/main/java/` | The code, see [Every class](#every-class) |
+| `src/main/resources/` | The data and pictures that ship with the mod |
+| `src/main/templates/` | The mod's description for NeoForge: name, version, which mods it works with |
+| `assets/skyseed/blockstates/`, `assets/skyseed/models/` | How our block and items look |
+| `assets/skyseed/textures/` | Their pictures |
+| `assets/skyseed/lang/` | Every text in the game |
+| `assets/skyseed/patchouli_books/`, `data/skyseed/patchouli_books/` | The guide: its pages, and the book itself |
+| `data/skyseed/` | Our own data; the next rows are in it |
+| `data/skyseed/skyseed/` | The islands: `data/skyseed/skyseed/theme/`, and what other mods add to them in `data/skyseed/skyseed/theme_override/` |
+| `data/skyseed/structure/` | The files of the buildings, written by our code |
+| `data/skyseed/worldgen/` | Everything the game itself reads for making worlds and buildings: |
+| `data/skyseed/worldgen/template_pool/` | which pieces a building is made of |
+| `data/skyseed/worldgen/processor_list/` | changes to a piece while it is placed, such as worn bricks |
+| `data/skyseed/worldgen/noise_settings/`, `data/skyseed/worldgen/world_preset/` | the empty worlds |
+| `data/skyseed/worldgen/configured_feature/`, `data/skyseed/worldgen/placed_feature/`, `data/skyseed/neoforge/` | the central island of the End |
+| `data/skyseed/advancement/` | Hidden advancements that open pages of the guide |
+| `data/skyseed/loot_table/`, `data/skyseed/loot_modifiers/` | Loot of our own, and additions to the game's loot |
+| `data/skyseed/tags/` | Groups of items and blocks, such as all seeds |
+| `data/minecraft/`, `data/neoforge/` | The few files that change something of the game or NeoForge |
+| `data/skyseed_islands/` | The empty test area of the island check; not in the released jar |
+| `recipes/` | The recipes, for both versions |
+| `tools/` | `tools/map.py`, which keeps this map up to date |
+| `island-check/` | Grows real islands on a test server and makes a report and pictures |
+| `Modpack-growyourownworld/`, `modpack-vanilla/` | The two modpacks: mod lists, settings, quests |
+| `modpack-tools/` | Checks, builds and updates the modpacks |
+| `images/` | Pictures for the project pages and the plans |
+| `gradle/`, `.github/` | The build tool, and what GitHub does by itself |
+
+Plans and decisions are in the `.md` files at the top level; [PLANOFPLANS.md](PLANOFPLANS.md) says which plan holds what.
+
+## Every class
+
+In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because nearly everything uses them: `Skyseed`, `Id`, `Ids` and
+`Lookup`, and for the buildings `Built` and `StructureParts`. Tests use nearly everything, so they have no arrow.
+
+<!-- classes: tools/map.py writes the names and what comes after the arrows, people write the sentences -->
+
+### `/` — The start of the mod
+
+- **Skyseed** — The mod's entry point: registers everything, and holds the mod's id and the log. → DevStructureGenerator, ModBlocks, ModChunkGenerators, ModCreativeTabs, ModDataComponents, ModEntities, ModFeatures, ModItems, ModLoot, ModRecipes, SkyseedClientConfig, SkyseedCommonConfig, SkyseedNetwork, SkyseedRegistries
+- **SkyseedClientConfig** — A player's own setting: throw precisely or in an arc.
+- **SkyseedCommonConfig** — Setting for the world: the chance of a wild meteor.
+
+### `item/` — What the player holds
+
+- **DebugSeedItem** — The seed for testing: left-click opens a menu, and then it grows exactly what was chosen. → DebugChoice, DebugForce, DebugTexts, IslandSeedEntity, IslandSeedItem, ModDataComponents, Players
+- **IslandSeedItem** — Every normal seed: hold to wind up, release to throw. → IslandSeedEntity, Players, SkyseedClientConfig, ThrowSeedPayload
+- **SkyseedGuide** — Makes the guide book: Modonomicon's, else Patchouli's, else a plain written book. → ModonomiconCompat, PatchouliCompat
+
+### `entity/` — The seed in the air
+
+- **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → DebugForce, ExploreThemes, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedRegistries, Themes, TwinPlacer
+
+### `network/` — Messages from the player's game to the server
+
+- **ChooseDebugSeedPayload** — What was chosen in the menu of the debug seed. → DebugChoice
+- **SkyseedNetwork** — Registers and handles both messages; the server decides. → ChooseDebugSeedPayload, DebugSeedItem, IslandSeedEntity, IslandSeedItem, ThrowSeedPayload
+- **ThrowSeedPayload** — A throw: which way of throwing, how long it was wound up, the target and the hand.
+
+### `worldgen/` — Working out an island and growing it in the world
+
+- **BuildingSites** — Keeps an island's own plants out of its buildings. → IslandPlan, Jigsaw
+- **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
+- **CrashRecovery** — Finishes islands that were still growing when the server crashed. → GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
+- **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
+- **DebugForce** — What a debug seed forces: a rare building, no building, the waterfall of a Ladder island, or a height.
+- **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, TreeEntry
+- **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
+- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, mobs, snow. → BuildingSites, Entities, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, SkyseedWorldData, Traps
+- **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, CaveCarver, DebugForce, DecorationPlanner, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
+- **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
+- **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world.
+- **MeteorPlacer** — A crater with a meteor of Applied Energistics 2 in it. → MeteoriteCoreBlock, ModBlocks
+- **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MobEntry, Pond
+- **OrePlanner** — Ore veins through the inside of an island. → OreDepth, OreEntry
+- **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce
+- **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
+- **RimNoise** — The irregular edge of an island or pond.
+- **Scatter** — A block that is mixed into the surface, with its chance.
+- **ShaftPlanner** — The ladder down through a Ladder island. → DebugForce, LadderShaft
+- **ShapeBuilder** — The ground: outline, dome, layers and the drop-shaped underside. → RimNoise, Scatter, Shape, TerrainBuffers
+- **SkyseedVoidChunkGenerator** — Keeps the empty worlds empty: no natural buildings anywhere, and no plants in the overworld and Nether.
+- **SkyseedWorldData** — What is saved per world: the start island, which players had the guide, islands that are still growing. → DebugForce, PendingIsland
+- **StartIsland** — The first island of a world, built block by block so that nobody can get stuck.
+- **TerrainBuffers** — The blocks and columns that the steps of the plan pass on to each other.
+- **TwinPlacer** — Grows the other half of a ruined portal in the other dimension, so that the two link. → DebugForce, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland
+- **WorldSetupEvents** — Places the start island when a world is made. → SkyseedWorldData, StartIsland
+
+### `worldgen/theme/` — The fields of an island's file, one record each
+
+- **AnimalPack** — A group of animals for an Animal island or a rare building.
+- **BiomeOverride** — What is different in some biomes, heights or dimensions. → GroundEntry, JigsawConfig, MobEntry, OreEntry, Pond, Shape, Variant
+- **Caves** — How many caves, how large, and how they open up. → IntRange
+- **Decoration** — Trees, ground plants and what hangs underneath. → GroundEntry, MobEntry, TreeEntry
+- **ExploreThemes** — Which island an Explore or Wild seed grows in which biome.
+- **FizzleRule** — Biomes where a seed refuses to grow.
+- **GroundEntry** — A plant or block on the ground, with its chance. → IntRange
+- **IntRange** — A lowest and a highest number, and a random one in between.
+- **IslandTheme** — The whole file of one island; brings all the others together. → AnimalPack, BiomeOverride, Caves, FizzleRule, JigsawConfig, LadderShaft, Lava, Meteor, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
+- **JigsawConfig** — The building of an island: which pool, how many pieces, how large a pad.
+- **LadderShaft** — The ladder down: how deep, how large the landing is, and the chance of a waterfall instead.
+- **Lava** — Extra lava: veins and lakes, by height. → IntRange, Pond
+- **Meteor** — The size of a meteor and what its core gives. → IntRange
+- **MobEntry** — A mob on the island: its chance and number. → IntRange
+- **OreDepth** — Whether an ore sits anywhere or only deep down.
+- **OreEntry** — One ore: chance, number of veins, size, depth. → IntRange, OreDepth
+- **Palette** — The blocks an island is made of: surface, fill and core. → GroundEntry
+- **Pond** — Water on the island: a pond or a river. → GroundEntry, MobEntry
+- **RareStructure** — A rare building: which pool, how often, in which biomes, and which mods it needs. → AnimalPack, JigsawConfig
+- **Shape** — Size and outline. → IntRange, Underside
+- **ThemeOverride** — What another mod's file adds to an island. → AnimalPack, BiomeOverride, Caves, FizzleRule, IslandTheme, JigsawConfig, LadderShaft, Lava, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
+- **Themes** — Finds an island's file by name and adds the overrides to it. → IslandTheme, SkyseedRegistries, ThemeOverride
+- **TreeEntry** — A kind of tree: how many, and how far apart.
+- **Underside** — The kinds of underside.
+- **Variant** — One look of an island; each island rolls one, such as oak or birch. → Decoration
+
+### `worldgen/structure/` — The code that builds the buildings
+
+- **AeRuinsTemplates** — A gutted lab of Applied Energistics 2.
+- **AncientCityTemplates** — The Ancient City.
+- **AnimalTemplates** — The pens, stable, coop and aquarium of the Animal islands.
+- **BastionTemplates** — The bastion in three kinds, and the smaller remnant.
+- **Built** — A finished piece: its blocks, what is in them, and names of blocks from other mods.
+- **BwgVillageTemplates** — The villages in the woods of Biomes We've Gone. Also holds `BwgVillageTemplates.Mat`, the kind of block that all villages describe their look with. → PathSurfacer, VillageHomes, VillageLandmarks, VillageLots, VillageShop
+- **CatacombsTemplates** — A crypt with the Dead King of Iron's Spells.
+- **CitadelTemplates** — The Mage's Sanctum, our own version of the Citadel of Iron's Spells.
+- **CommonRuinsTemplates** — The small, common finds without other mods, such as a tool shed, a graveyard and a fishing camp.
+- **CreateRuinsTemplates** — Windmill, watermill, train shed and drill rig, with Create.
+- **DebugStreetTemplates** — Test pieces for streets that connect by themselves; can be picked in the debug menu. → PathSurfacer
+- **DesertTempleTemplates** — The desert temple, buried under the sand. → StructureWriter
+- **DevStructureGenerator** — Has every building written to its file during development. → every *Templates class, StructureWriter
+- **DragonTrophyTemplates** — The Dragon Monument, a place for the dragon egg. → ReturnPortalTemplates
+- **DungeonComplexTemplates** — The sprawling dungeon: many rooms and corridors.
+- **DungeonTemplates** — The single dungeon room, open or buried.
+- **EndCityTemplates** — The End City, in stacked pieces.
+- **FarmersRuinsTemplates** — An overgrown cook's homestead, with Farmer's Delight.
+- **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
+- **HamletTemplates** — The cottages of a Hamlet.
+- **IeRuinsTemplates** — A factory and a fallen power line, with Immersive Engineering.
+- **IronsRuinsTemplates** — Wizard's hut, wizard's tower and cursed obelisk, with Iron's Spells.
+- **JungleTempleTemplates** — The jungle temple. → StructureWriter
+- **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
+- **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
+- **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
+- **NetherFortressTemplates** — The Nether fortress, in pieces.
+- **OceanMonumentTemplates** — The ocean monument, in two sizes.
+- **OutpostTemplates** — The pillager outpost and its camp. → StructureWriter
+- **PathSurfacer** — Turns the marked streets of a building into roads on land and bridges over the void, and puts supports under floors. → Footprint
+- **PiglinTradingPostTemplates** — The market hall of the piglins. → BastionTemplates
+- **PortalChamberTemplates** — The End portal temple.
+- **RareStructureTemplates** — Igloo, abandoned cottage, ocean ruin and impaled boat.
+- **ReturnPortalTemplates** — The shrine with the way home from the End.
+- **RuinedPortalTemplates** — The ruined Nether portal.
+- **StructureParts** — Shared parts for all buildings: the anchor, connections, chests, spawners and roofs. → StructureWriter
+- **StructureWriter** — Writes a building as a file that the game can read.
+- **TradePostTemplates** — The Trade Post, a small village with streets, in four styles. The Village Center grows from the same pieces. → BwgVillageTemplates, PathSurfacer, VillageLandmarks, VillageLots, VillageShop
+- **TrailRuinsTemplates** — The half dug out trail ruins.
+- **Traps** — Puts back trap parts, such as tripwire, after the building stands. Coloured wool marks their places.
+- **TrialChamberTemplates** — The trial chamber: a hub and the rooms around it.
+- **VillageCenterTemplates** — The old Village Center, a square with four halls. No island uses it any more, see TradePostTemplates.
+- **VillageHomes** — The four plain homes of a village. → BwgVillageTemplates, VillageLandmarks, VillageShop
+- **VillageLandmarks** — The two large buildings of a village: forge and great hall. → BwgVillageTemplates, VillageShop
+- **VillageLots** — The open places of a village: square, green, garden and the end of a street. → BwgVillageTemplates
+- **VillageShop** — One shop house for every trade. Its `VillageShop.Skin` is the look of a village; the homes use it too. → BwgVillageTemplates
+- **WarBarrowTemplates** — The War Barrow, our own version of the Ancient Battleground of Iron's Spells.
+- **WitchHutTemplates** — The witch hut. → StructureWriter
+- **WitherArenaTemplates** — The arena for fighting the Wither.
+- **WoodlandMansionTemplates** — The woodland mansion: a core and its wings.
+
+### `worldgen/feature/` — Our own piece of the game's world generation
+
+- **CentralEndIslandFeature** — Puts the central island back into the empty End.
+
+### `event/` — Reacts to what happens in the game
+
+- **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → ModonomiconCompat, Players, SkyseedCommands, SkyseedGuide, SkyseedWorldData
+- **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
+
+### `registry/` — Makes our things known to the game
+
+- **ModBlocks** — The one block of our own. → MeteoriteCoreBlock
+- **ModChunkGenerators** — The generator of the empty worlds. → SkyseedVoidChunkGenerator
+- **ModCreativeTabs** — The tab with all seeds in creative mode. → ModItems, SkyseedGuide
+- **ModDataComponents** — What an item remembers: the choice in a debug seed. → DebugChoice
+- **ModEntities** — The thrown seed. → IslandSeedEntity
+- **ModFeatures** — The central End island. → CentralEndIslandFeature
+- **ModItems** — The list of all seeds, the debug seed and the parts for the End portal. A new seed starts here. → Ae2Compat, DebugSeedItem, IslandSeedItem, ThemeScanner
+- **ModLoot** — The kind of loot change we use. → AddDropModifier
+- **ModRecipes** — The recipe for the guide. → GuideRecipe
+- **SkyseedRegistries** — Makes the game read the islands' files and overrides. → IslandTheme, ThemeOverride
+- **ThemeScanner** — Reads our islands' files straight from the jar, for the debug menu and for the old debug seeds in existing worlds.
+
+### `block/` — Our own block
+
+- **MeteoriteCoreBlock** — The core of a meteor, which gives the presses of Applied Energistics 2.
+
+### `recipe/` — Recipes that need code
+
+- **GuideRecipe** — Any seed becomes the guide. → ModItems, ModRecipes, SkyseedGuide
+
+### `loot/` — Changes to the game's loot
+
+- **AddDropModifier** — Adds an item to a chest or drop, with a chance.
+
+### `client/` — Only in the player's game
+
+- **DebugSeedScreen** — The screen of the debug seed's menu. → ChooseDebugSeedPayload, DebugChoice, DebugIslands, DebugMenu, DebugMenuView, DebugSeedItem, DebugTexts, ScreenCanvas
+- **ScreenCanvas** — Draws that menu on the screen. → Canvas, ModItems
+- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, ModEntities, SkyseedClientConfig, SkyseedKeyMappings
+- **SkyseedKeyMappings** — The key that switches between ways of throwing.
+
+### `debugmenu/` — The menu of the debug seed, without a screen, so that tests can use it too
+
+- **Canvas** — What the menu draws on: a screen, or a sheet in a test.
+- **DebugChoice** — What was chosen; kept on the item. → DebugForce, DebugIslands, HeightBand, IslandTheme, RareStructure, Themes
+- **DebugIslands** — Every island with its sizes, biomes, rare buildings and heights, read from the islands' files. → BiomeOverride, DebugChoice, DebugTexts, HeightBand, IslandTheme, RareStructure, ThemeOverride, ThemeScanner
+- **DebugMenu** — What is chosen, what the lists show and what a click does. → DebugChoice, DebugIslands, DebugTexts
+- **DebugMenuView** — Where everything stands and what it looks like. → Canvas, DebugMenu, DebugTexts
+- **DebugTexts** — The names and sentences in the menu. → DebugChoice, DebugIslands, DebugMenu
+- **HeightBand** — A height from which an island is different. → BiomeOverride
+
+### `command/` — Commands
+
+- **SkyseedCommands** — `/emptynether` and `/emptyend`: empty the Nether or End of a world from before those were empty. → Players
+
+### `compat/` — Differences between Minecraft versions, and optional mods
+
+- **Ae2Compat** — Tells whether Applied Energistics 2 is there.
+- **Entities** — Making and placing mobs.
+- **Id** — A name such as `minecraft:stone`, kept as text.
+- **Ids** — Turns names into the game's own kind of name, and back.
+- **Jigsaw** — Puts a building together from its pieces, and places it.
+- **Lookup** — Finds blocks, items, biomes and the like by name.
+- **ModonomiconCompat** — Everything that touches the guide mod Modonomicon.
+- **PatchouliCompat** — Everything that touches the guide mod Patchouli.
+- **Players** — Messages to players.
+
+### `islandcheck/` — Development only: the island check
+
+- **IslandExport** — Grows islands on the test server and writes down every block, mob and bed; `island-check/check.py` reads that. → DebugForce, Entities, GenerationJob, IslandGenerator, IslandPlan, IslandTheme, RareStructure, Themes
+
+### `gametest_common/` — Tests for both versions
+
+- **DebugMenuRules** — The debug seed and its menu.
+- **GuideRules** — The guide as Modonomicon sees it.
+- **Sheet** — A sheet to draw the menu on without a game.
+- **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
+
+### `gametest/` — Tests on 1.21.1
+
+- **IslandCheck** — Starts the island check on 1.21.1.
+- **ModDataTests** — Whether what our files say about other mods is right.
+- **SkyseedGameTests** — The large suite: islands, buildings, seeds, recipes, loot, and the stored results of a few islands.
+- **StructureFileTests** — Whether the files of the buildings still match their code.
+- **WorldRulesTests** — Starts the tests for both versions on 1.21.1.
+
+### `gametest_26_1_2/` — Tests on 26.1.2
+
+- **SkyseedTest** — One test, in the form that 26.1.2 wants.
+- **SkyseedTests** — The large suite of 26.1.2; also starts the tests for both versions there.
+
+<!-- end of classes -->
+
+## Every building
+
+The folder in `data/skyseed/structure/`, the class that makes it, and where it grows. The last rows are buildings of other mods,
+placed as they are.
+
+<!-- buildings: written by tools/map.py, don't change it by hand -->
+
+| Building | Made by | Its own island | A rare find on | Only with |
+|---|---|---|---|---|
+| abandoned | RareStructureTemplates | – | hamlet, piglin_trading_post | – |
+| ae2_lab | AeRuinsTemplates | – | ancient (all sizes), rocky (all sizes) | ae2 |
+| ancient_city | AncientCityTemplates | – | huge_ancient | – |
+| animal | AnimalTemplates | aquarium, pasture, poultry, stable, wool_farm | – | – |
+| bandit_camp | CommonRuinsTemplates | – | badlands (all sizes) | – |
+| bastion | BastionTemplates | bastion | nether_forest_large, nether_rocky_large, nether_soul_large | – |
+| cairn | CommonRuinsTemplates | – | ancient, ancient_large, rocky (all sizes) | – |
+| catacombs | CatacombsTemplates | – | huge_ancient | – |
+| citadel | CitadelTemplates | – | huge_rocky | – |
+| collapsed_cabin | CommonRuinsTemplates | – | frozen, frozen_large | – |
+| cook_homestead | FarmersRuinsTemplates | – | forest (all sizes), meadow (all sizes) | farmersdelight |
+| cursed_obelisk | IronsRuinsTemplates | – | ancient (all sizes), badlands (all sizes) | irons_spellbooks |
+| debug_streets | DebugStreetTemplates | debug_streets | – | – |
+| desert_temple | DesertTempleTemplates | desert_temple | badlands, badlands_large, desert (all sizes) | – |
+| distillery | MultiModRuinsTemplates | – | badlands (all sizes) | immersiveengineering and irons_spellbooks |
+| dragon_trophy | DragonTrophyTemplates | dragon_trophy | – | – |
+| drill_rig | CreateRuinsTemplates | – | badlands (all sizes), desert (all sizes) | create |
+| dungeon | DungeonTemplates | dungeon | ancient_large, frozen_large, lush_large, mushroom_large, rocky_large | – |
+| dungeon_complex | DungeonComplexTemplates | dungeon_large | huge_mushroom, huge_rocky | – |
+| end_city | EndCityTemplates | end_city | – | – |
+| end_portal | PortalChamberTemplates | end_portal | – | – |
+| essence_farm | MultiModRuinsTemplates | – | meadow (all sizes) | create and mysticalagriculture |
+| evoker_cell | RareStructureTemplates | – | forest, meadow, meadow_large | – |
+| farmstead | CommonRuinsTemplates | – | meadow (all sizes) | – |
+| fishing_camp | CommonRuinsTemplates | – | aquatic, aquatic_large | – |
+| fossil_dig | CommonRuinsTemplates | – | badlands (all sizes), desert (all sizes) | – |
+| freight_depot | MultiModRuinsTemplates | – | rocky (all sizes) | create and immersiveengineering |
+| frozen_warren | FrozenWarrenTemplates | – | huge_frozen | – |
+| graveyard | CommonRuinsTemplates | – | forest (all sizes) | – |
+| hamlet | HamletTemplates | hamlet | – | – |
+| hunters_blind | CommonRuinsTemplates | – | forest (all sizes) | – |
+| ie_factory | IeRuinsTemplates | – | badlands (all sizes), rocky (all sizes) | immersiveengineering |
+| igloo | RareStructureTemplates | – | frozen (all sizes) | – |
+| impaled_boat | RareStructureTemplates | – | aquatic_large, frozen_large | – |
+| inferium_plot | MysticalRuinsTemplates | – | hamlet, meadow (all sizes) | mysticalagriculture |
+| jungle_temple | JungleTempleTemplates | jungle_temple | forest_large, lush_large | – |
+| magitech_workshop | MultiModRuinsTemplates | – | rocky (all sizes) | create and irons_spellbooks |
+| mine_head | CommonRuinsTemplates | – | rocky (all sizes) | – |
+| mineshaft | MineshaftTemplates | – | huge_lush, huge_rocky | – |
+| mineshaft_mesa | MineshaftTemplates | – | huge_badlands | – |
+| nether_fortress | NetherFortressTemplates | nether_fortress | nether_basalt_large, nether_forest_large, nether_lava_large, nether_rocky_large, nether_soul_large | – |
+| ocean_monument | OceanMonumentTemplates | ocean_monument | aquatic_large, huge_aquatic | – |
+| ocean_ruin | RareStructureTemplates | – | aquatic | – |
+| outpost | OutpostTemplates | outpost | badlands_large, huge_meadow, meadow_large, trade_post | – |
+| overgrown_well | CommonRuinsTemplates | – | lush, lush_large, mushroom, mushroom_large | – |
+| piglin_trading_post | PiglinTradingPostTemplates | piglin_trading_post | – | – |
+| powerline | IeRuinsTemplates | – | desert (all sizes), meadow (all sizes) | immersiveengineering |
+| prospectors_camp | CommonRuinsTemplates | – | desert (all sizes) | – |
+| return_portal | ReturnPortalTemplates | return_portal | – | – |
+| ruined_chapel | RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
+| ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
+| substation | MultiModRuinsTemplates | – | rocky (all sizes) | immersiveengineering and ae2 |
+| tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |
+| trade_post | TradePostTemplates | hamlet, trade_post, village_center | – | – |
+| trade_post_desert | TradePostTemplates | hamlet, trade_post, village_center | – | – |
+| trade_post_savanna | TradePostTemplates | hamlet, trade_post, village_center | – | – |
+| trade_post_spruce | TradePostTemplates | hamlet, trade_post, village_center | – | – |
+| trail_ruins | TrailRuinsTemplates | – | ancient_large, badlands_large, explore, forest, frozen_large, lush, lush_large, meadow_large, mushroom_large, rocky | – |
+| train_shed | CreateRuinsTemplates | – | rocky (all sizes) | create |
+| trial_chamber | TrialChamberTemplates | trial_chamber | huge_badlands | – |
+| vault_cell | RareStructureTemplates | – | ancient | – |
+| village_center | VillageCenterTemplates | none, not in use | – | – |
+| village_forgotten | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
+| village_pumpkin_patch | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
+| village_red_rock | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
+| village_salem | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
+| village_skyris | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
+| village_swamp | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
+| war_barrow | WarBarrowTemplates | – | huge_badlands | – |
+| watermill | CreateRuinsTemplates | – | aquatic (all sizes) | create |
+| windmill | CreateRuinsTemplates | – | hamlet, meadow (all sizes) | create |
+| witch_hut | WitchHutTemplates | witch_hut | aquatic_large, forest_large, mushroom, mushroom_large | – |
+| wither_arena | WitherArenaTemplates | wither_arena | – | – |
+| wizard_hut | IronsRuinsTemplates | – | forest (all sizes), meadow (all sizes) | irons_spellbooks |
+| wizard_tower | IronsRuinsTemplates | – | ancient (all sizes), rocky (all sizes) | irons_spellbooks |
+| woodland_mansion | WoodlandMansionTemplates | woodland_mansion | huge_forest | – |
+| biomeswevegone:bog_trial | the other mod | trial_chamber | – | biomeswevegone |
+| irons_spellbooks:evoker_fort | the other mod | – | huge_forest | irons_spellbooks |
+| irons_spellbooks:impaled_icebreaker_pool | the other mod | – | huge_aquatic | irons_spellbooks |
+| irons_spellbooks:mangrove_hut_pool | the other mod | – | lush_large | irons_spellbooks |
+| irons_spellbooks:mountain_tower_pool | the other mod | – | huge_rocky | irons_spellbooks |
+| irons_spellbooks:pyromancer_tower | the other mod | – | huge_desert | irons_spellbooks |
+| aspen_manor | the other mod | woodland_mansion | – | biomeswevegone |
+| prairie_house | the other mod | hamlet | – | biomeswevegone |
+
+<!-- end of buildings -->

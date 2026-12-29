@@ -199,16 +199,8 @@ A near-pure function `planIsland(ServerLevel, BlockPos center, IslandTheme, Hold
 
 ## Architecture
 
-`dev.gemberkoekje.skyseed`:
-
-- **`Skyseed`** — `@Mod` entry point; registers everything below. `MODID = "skyseed"`.
-- **`registry/`** — `DeferredRegister`s for the per-theme seed items (`ModItems.SEED_THEMES`), throwable entity type, creative tab; and `SkyseedRegistries` (the `skyseed:theme` **and** `skyseed:theme_override` datapack registries, via `DataPackRegistryEvent`).
-- **`item/`** — `IslandSeedItem` (charge-to-throw, one per theme) and `SkyseedGuide` (builds the guide book: Modonomicon first via `compat/ModonomiconCompat` — the preferred backend on every version — then Patchouli via `compat/PatchouliCompat` as a legacy fallback, else a vanilla written book).
-- **`entity/IslandSeedEntity`** — `ThrowableItemProjectile` carrying the theme; arms `ARM_DURATION = 40` ticks (~2 s), rests on block-hit, then `germinate()`s (overlap loop → enqueue plan).
-- **`worldgen/`** — `IslandGenerator` (the algorithm) → `IslandPlan`; `GenerationJob` + `IslandGrowth` (the tick-budget scheduler on `ServerTickEvent.Post`); `StartIsland`; `SkyseedWorldData` (`SavedData`); `WorldSetupEvents`; `event/PlayerEvents`.
-- **`worldgen/theme/`** — the codec records: `IslandTheme`, `Shape`, `Palette`, `OreEntry`, `Variant`, `Decoration`, `TreeEntry`, `GroundEntry`, `Pond`, `BiomeOverride`, `MobEntry`, `JigsawConfig`, `AnimalPack`, `RareStructure`, `Lava`, `Caves`, `FizzleRule`, `LadderShaft`, `ThemeOverride`, `Themes`, plus `IntRange`, `OreDepth`, `Underside`.
-- **`worldgen/structure/`** — code-authored structure templates (`*Templates.java`, one per structure — hamlet, dungeon, ruined portal, nether fortress, …) written to `.nbt` at dev time via `DevStructureGenerator` (it only writes files that are missing, so delete one to make it again; the gametest `structureFilesMatchTheirCode` fails if a file no longer matches), plus the shared `StructureParts` helpers (jigsaw anchors, loot chests, mob spawners, pitched `gableRoof`s, fence-linking).
-- **`client/SkyseedClientEvents`** — renderers and the world-type default hook.
+[MAP.md](MAP.md) is the map of the project: how a throw becomes an island, where to change what, what every class is for and what it
+uses, and which class makes which building.
 
 ---
 
@@ -285,7 +277,10 @@ mod or NeoForge. This is the pattern to copy for a real placement test of any ot
 
 CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 
-A pull request or merge that only touches the modpacks, `modpack-tools/`, `island-check/`, `graphify-out/`, `images/` or a top-level `.md` file skips the build and the gametests (except the tests with other mods, if the modpack got another version of one); the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
+A pull request or merge that only touches the modpacks, `modpack-tools/`, `island-check/`, `tools/`, `images/` or a top-level `.md` file skips the build and the gametests (except the tests with other mods, if the modpack got another version of one); the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
+
+Every pull request also needs a [MAP.md](MAP.md) that matches the code; otherwise `build` fails. `python tools/map.py` brings it up to
+date and says what you still have to write yourself.
 
 ### Publishing
 
@@ -322,10 +317,6 @@ The build compiles with `-Xlint:all` (warnings stay visible in the log; the buil
 
 ## Repository layout
 
-- `src/main/java/dev/gemberkoekje/skyseed/` — mod sources (`Skyseed.java` is the `@Mod` entry point).
-- `src/main/resources/data/skyseed/skyseed/theme/` — the ~85 theme JSONs (all 10 biome themes + the Wild/Explore adaptive seeds + large/huge tiers, the Nether/End seeds, villages, structures, animal islands, …); the sibling `theme_override/` directory holds the first-party compat overrides (BWG, Mystical Agriculture, Create, Immersive Engineering, Applied Energistics 2, Quark, Farmer's Delight + its End's/My Nether's add-ons).
-- `src/main/resources/` — assets, recipes, advancements, the Patchouli book, and the world preset.
-- `src/main/templates/` — `META-INF/neoforge.mods.toml` source (Patchouli is an *optional* dep).
-- `gradle.properties` — mod id/version and Minecraft/NeoForge versions.
+Every folder is in [MAP.md](MAP.md#every-folder).
 
 Scaffolded from the [NeoForge ModDevGradle MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle).

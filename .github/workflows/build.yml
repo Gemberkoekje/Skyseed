@@ -43,12 +43,23 @@ jobs:
       contents: read
     outputs:
       mod: ${{ steps.compare.outputs.mod }}
+      map: ${{ steps.map.outputs.map }}
       content: ${{ steps.compare.outputs.content }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 2   # a pull request is checked out merged into main, so its first parent is main
+
+      # MAP.md has to match the code in every pull request, also in one that can't change the mod. This job isn't a required
+      # check, so it only passes the answer on; `build` fails on it.
+      - name: Check the map of the code
+        id: map
+        if: github.event_name == 'pull_request'
+        run: |
+          if python3 tools/map.py --check > "$RUNNER_TEMP/map.txt" 2>&1; then map=ok; else map=stale; fi
+          cat "$RUNNER_TEMP/map.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "map=$map" >> "$GITHUB_OUTPUT"
 
       - name: Compare
         id: compare
@@ -66,7 +77,7 @@ jobs:
           # --no-renames: a file that moves out of src/ counts as a change there. Exit code 0 = no differences.
           if [ -n "$base" ] && git diff --quiet --no-renames "$base" HEAD -- . \
               ':(exclude)Modpack-growyourownworld' ':(exclude)modpack-vanilla' ':(exclude)modpack-tools' \
-              ':(exclude)island-check' ':(exclude)graphify-out' ':(exclude)images' ':(exclude,glob)*.md' \
+              ':(exclude)island-check' ':(exclude)tools' ':(exclude)images' ':(exclude,glob)*.md' \
               ':(exclude).github/workflows/modpack.yml' ':(exclude).github/workflows/modpack-updates.yml' \
               ':(exclude).github/dependabot.yml'; then
             mod=false
@@ -85,14 +96,21 @@ jobs:
 
   build:
     needs: changes
-    # Runs unless `changes` clearly said "false", so also when that job failed.
-    if: ${{ !cancelled() && needs.changes.outputs.mod != 'false' }}
+    # Runs unless `changes` clearly said "false", so also when that job failed. Also runs, and stops at once, when MAP.md is
+    # out of date.
+    if: ${{ !cancelled() && (needs.changes.outputs.mod != 'false' || needs.changes.outputs.map == 'stale') }}
     runs-on: ubuntu-latest
     # Expose the mod version so the curseforge job can download this job's jar artifact by its
     # versioned name (skyseed-jars-<version>) without re-parsing gradle.properties.
     outputs:
       version: ${{ steps.modver.outputs.version }}
     steps:
+      - name: Stop if the map of the code is out of date
+        if: needs.changes.outputs.map == 'stale'
+        run: |
+          echo "::error file=MAP.md::MAP.md doesn't match the code. Run 'python tools/map.py' and commit MAP.md. The job 'What changed' shows what is off."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@v7
 

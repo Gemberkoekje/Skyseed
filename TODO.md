@@ -15,25 +15,27 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
-3. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
-4. **More settings and translations.**
-5. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+3. **More settings and translations.**
+4. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
-6. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
+5. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - The Trial Chamber comes first, because the gain is probably the easiest to see there. It has 8 rooms and 6 halls to pick from.
    - Others with few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each kind), the
      Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
-   - Buildings that are one single piece belong to 5: they need a second design instead of more pieces.
-7. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
+   - Buildings that are one single piece belong to 4: they need a second design instead of more pieces.
+6. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
    and the Quark and bee quests.
 
 ## Done
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- Code cleanup ([#110](https://github.com/Gemberkoekje/Skyseed/pull/110)): our own tests are no longer in the released jar, which
+  makes it a tenth smaller, and the build stops if game code ever needs them. Graphify and its 2,700 files are gone. In its place
+  [MAP.md](MAP.md) says what is where and what is connected to what, and GitHub refuses a pull request that leaves it out of date.
 - The six small "epics" look better too ([#109](https://github.com/Gemberkoekje/Skyseed/pull/109)): the Ruined Chapel, the
   Substation, the Magitech Workshop, the Distillery, the Freight Depot and the Essence Farm. They were the last buildings of the
   overhaul. Their large versions for huge islands stay for later.
