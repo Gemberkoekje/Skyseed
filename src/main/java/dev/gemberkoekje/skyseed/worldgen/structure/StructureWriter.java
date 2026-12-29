@@ -58,7 +58,8 @@ public final class StructureWriter {
      * <b>analog</b> of the same block class used for the shape math and property serialisation (BWG blocks subclass
      * the vanilla {@code StairBlock}/{@code SlabBlock}/{@code FenceBlock}/… so the property schema matches). This is
      * how Skyseed authors BWG-styled village templates in code without BWG on the classpath — the emitted {@code .nbt}
-     * carries {@code biomeswevegone:} names and is only ever loaded when a village assembles over a BWG biome.
+     * carries {@code biomeswevegone:} names and is only ever loaded when a village assembles over a BWG biome. A mod
+     * name may end in properties the analog doesn't have, as in {@code farmersdelight:skillet[support=true]}.
      */
     public static void write(Map<BlockPos, BlockState> blocks, Map<BlockPos, String> modNames,
                              Map<BlockPos, CompoundTag> blockEntities, Map<BlockPos, CompoundTag> entities,
@@ -110,7 +111,7 @@ public final class StructureWriter {
         for (PaletteKey key : palette) {
             final CompoundTag entry = NbtUtils.writeBlockState(key.state());
             if (key.modName() != null) {
-                entry.putString("Name", key.modName()); // keep the analog's Properties, swap in the BWG block id
+                rename(entry, key.modName()); // keep the analog's Properties, swap in the BWG block id
             }
             paletteTag.add(entry);
         }
@@ -138,5 +139,24 @@ public final class StructureWriter {
 
         Files.createDirectories(file.getParent());
         NbtIo.writeCompressed(root, file);
+    }
+
+    /** Give a palette entry its mod block id, and the properties written behind it: {@code mod:block[key=value,…]}. */
+    private static void rename(CompoundTag entry, String modName) {
+        final int bracket = modName.indexOf('[');
+        if (bracket < 0) {
+            entry.putString("Name", modName);
+            return;
+        }
+        entry.putString("Name", modName.substring(0, bracket));
+        final CompoundTag properties = new CompoundTag();
+        if (entry.get("Properties") instanceof CompoundTag analog) {
+            properties.merge(analog);
+        }
+        for (final String property : modName.substring(bracket + 1, modName.length() - 1).split(",")) {
+            final int equals = property.indexOf('=');
+            properties.putString(property.substring(0, equals), property.substring(equals + 1));
+        }
+        entry.put("Properties", properties);
     }
 }

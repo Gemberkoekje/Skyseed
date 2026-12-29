@@ -183,69 +183,85 @@ public final class IeRuinsTemplates {
     }
 
     /**
-     * The <b>Fallen Powerline</b> (B18) — a toppled transmission pylon, <em>not a box</em> by nature: a lattice
-     * alu-scaffolding mast on a cobble footing, cross-arms of alu-fence hung with HV connectors + razor wire, a
-     * transformer husk at its foot — and a whole span <em>snapped off and lying across the ground</em> (a run of
-     * scaffolding, a toppled capacitor "transformer", scattered connectors + wire). A warning lantern, cobblestone
-     * rubble and cobwebs are the vanilla clutter; the scrap chest holds wire/redstone. Fits any open theme (Meadow /
-     * Rocky); the theme's {@code mobs} pack (a creeper) lurks in the wreck.
+     * The <b>Fallen Powerline</b> (B18) — a transmission pylon out of service, <em>not a box</em> by nature: four concrete
+     * feet carry lattice legs under a sloping cap, and a single mast rises from it to two pairs of arms. The insulators
+     * hang under the arms with what is left of the lines (chains), one of them right down to the ground; razor wire keeps
+     * climbers off the mast and a warning lantern burns on top. One lower arm has broken off and lies in the grass with a
+     * toppled capacitor. The transformer sits on one leg, and the scrap chest, with wire and redstone, stands dry between
+     * the feet. Fits any open theme (Meadow / Desert); the theme's {@code mobs} pack (a creeper) lurks in the wreck. Laid
+     * out round its anchor at (0, 0), the arms along X, the chest looking to −Z.
      */
     private static Built powerline() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, String> mods = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
+        pylonTower(m, mods);
+        pylonArms(m, mods);
 
-        // Cobble footings under the mast (vanilla base).
-        for (final int[] c : new int[][]{{1, 1}, {2, 1}, {3, 1}}) {
-            m.put(new BlockPos(c[0], 0, c[1]), Blocks.COBBLESTONE.defaultBlockState());
-        }
-        // The lattice mast: alu-scaffolding stacked five tall at (2, *, 1).
-        for (int y = 1; y <= 5; y++) {
-            set(m, mods, new BlockPos(2, y, 1), cube(), IE + "alu_scaffolding_standard");
-        }
-        // Two cross-arms of alu-fence: a lower arm (y3) and a wide upper arm (y5), the mast top splitting the upper arm.
-        for (final int[] a : new int[][]{{1, 3}, {3, 3}}) {
-            set(m, mods, new BlockPos(a[0], a[1], 1), Blocks.OAK_FENCE.defaultBlockState(), IE + "alu_fence");
-        }
-        for (final int ax : new int[]{0, 1, 3, 4}) {
-            set(m, mods, new BlockPos(ax, 5, 1), Blocks.OAK_FENCE.defaultBlockState(), IE + "alu_fence");
-        }
-        // HV connectors (the insulators) on the arm tips + razor wire draped over the top.
-        set(m, mods, new BlockPos(0, 6, 1), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), IE + "connector_hv"); // DOWN = mounted on the block below, dish up (facing=up would flip it upside-down)
-        set(m, mods, new BlockPos(4, 6, 1), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), IE + "connector_hv"); // DOWN = mounted on the block below, dish up (facing=up would flip it upside-down)
-        set(m, mods, new BlockPos(1, 6, 1), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), IE + "razor_wire");
-        set(m, mods, new BlockPos(3, 6, 1), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), IE + "razor_wire");
-        // The transformer at the mast foot — a post-transformer husk + a capacitor.
-        set(m, mods, new BlockPos(3, 1, 1), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), IE + "post_transformer");
-        set(m, mods, new BlockPos(1, 1, 1), cube(), IE + "capacitor_hv");
+        // The transformer on its leg, over a capacitor.
+        lay(m, mods, cube(), IE + "concrete", 2, 0, 1);
+        lay(m, mods, cube(), IE + "capacitor_hv", 2, 1, 1);
+        lay(m, mods, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST),
+                IE + "post_transformer", 2, 2, 1);
+        // The arm that came down.
+        lay(m, mods, cube(), IE + "alu_scaffolding_standard", 0, 1, 3, 1, 1, 3);
+        lay(m, mods, Blocks.OAK_FENCE.defaultBlockState(), IE + "alu_fence", 2, 1, 3);
+        lay(m, mods, cube(), IE + "capacitor_hv", -1, 1, 3);
+        lay(m, mods, Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN), // DOWN = standing on the block below
+                IE + "connector_hv", 0, 2, 3);
+        lay(m, mods, Blocks.COBBLESTONE.defaultBlockState(), null, 3, 1, 2);
+        lay(m, mods, Blocks.COBBLESTONE_SLAB.defaultBlockState(), null, 3, 1, 1);
+        lay(m, mods, Blocks.COBWEB.defaultBlockState(), null, 1, 2, 3, 0, 3, 1);
 
-        // THE FALLEN SPAN, snapped off and lying across the ground toward z4: a run of scaffolding, a toppled
-        // capacitor "transformer", scattered connectors + razor wire.
-        set(m, mods, new BlockPos(2, 1, 3), cube(), IE + "alu_scaffolding_standard");
-        set(m, mods, new BlockPos(2, 1, 4), cube(), IE + "alu_scaffolding_standard");
-        set(m, mods, new BlockPos(1, 1, 4), cube(), IE + "capacitor_hv"); // the toppled transformer
-        set(m, mods, new BlockPos(1, 1, 3), Blocks.END_ROD.defaultBlockState()
-                .setValue(BlockStateProperties.FACING, Direction.DOWN), IE + "connector_hv"); // DOWN = mounted on the block below, dish up (facing=up would flip it upside-down)
-        set(m, mods, new BlockPos(3, 1, 4), Blocks.CARVED_PUMPKIN.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), IE + "razor_wire");
-
-        // Vanilla ruin clutter (+ the gametest's assertable shell): a warning lantern atop the mast, cobblestone rubble,
-        // cobwebs, and the wire/redstone scrap chest on open ground (air above at (4,2,4)).
-        m.put(new BlockPos(2, 6, 1), Blocks.LANTERN.defaultBlockState());
-        m.put(new BlockPos(0, 1, 4), Blocks.COBBLESTONE.defaultBlockState());
-        m.put(new BlockPos(0, 1, 3), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(2, 2, 4), Blocks.COBWEB.defaultBlockState());
-        m.put(new BlockPos(4, 1, 4), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(4, 1, 4), StructureParts.lootChest(SCRAP));
-
+        lay(m, mods, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), null, 0, 1, 0);
+        bes.put(new BlockPos(0, 1, 0), StructureParts.lootChest(SCRAP));
         StructureParts.linkFences(m);
-        StructureParts.anchor(m, bes, new BlockPos(2, 0, 2), "minecraft:cobblestone");
-        return built(m, bes, mods);
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:gravel");
+        return shifted(built(m, bes, mods), 3, 2);
+    }
+
+    /** The bare ground, four concrete feet with a lattice leg each, the sloping cap over them, and the mast. */
+    private static void pylonTower(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState gravel = Blocks.GRAVEL.defaultBlockState();
+        final BlockState[] ground = {gravel, Blocks.COARSE_DIRT.defaultBlockState(), gravel, gravel};
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (Math.abs(x) + Math.abs(z) < 4) {
+                    lay(m, mods, ground[scatter(x, 0, z, ground.length)], null, x, 0, z);
+                }
+            }
+        }
+        for (final int x : new int[]{-1, 1}) {
+            for (final int z : new int[]{-1, 1}) {
+                lay(m, mods, cube(), IE + "concrete", x, 0, z, x, 1, z);
+                lay(m, mods, cube(), IE + "alu_scaffolding_standard", x, 2, z, x, 3, z);
+            }
+        }
+        final Map<BlockPos, BlockState> cap = new HashMap<>();
+        steps(cap, Blocks.STONE_STAIRS, 4, 1, (x, z) -> Math.abs(x) <= 1 && Math.abs(z) <= 1, false);
+        cap.forEach((p, stair) -> set(m, mods, p, stair, IE + "stairs_alu_scaffolding_standard"));
+        for (int y = 4; y <= 10; y++) {
+            lay(m, mods, cube(), IE + "alu_scaffolding_standard", 0, y, 0);
+        }
+        lay(m, mods, Blocks.LANTERN.defaultBlockState(), null, 0, 11, 0);
+        final BlockState wire = Blocks.CARVED_PUMPKIN.defaultBlockState();
+        lay(m, mods, wire.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), IE + "razor_wire", -1, 5, 0);
+        lay(m, mods, wire.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), IE + "razor_wire", 1, 5, 0);
+        lay(m, mods, wire.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), IE + "razor_wire", 0, 5, -1);
+    }
+
+    /** The two pairs of arms, one arm broken short, with the insulators and the loose ends of the lines under them. */
+    private static void pylonArms(Map<BlockPos, BlockState> m, Map<BlockPos, String> mods) {
+        final BlockState arm = Blocks.OAK_FENCE.defaultBlockState();
+        lay(m, mods, arm, IE + "alu_fence", -3, 10, 0, -2, 10, 0, -1, 10, 0, 1, 10, 0, 2, 10, 0, 3, 10, 0);
+        lay(m, mods, arm, IE + "alu_fence", -2, 7, 0, -1, 7, 0, 1, 7, 0);
+        lay(m, mods, Blocks.END_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP), // UP = hanging from the block above
+                IE + "connector_hv", -3, 9, 0, 3, 9, 0, -2, 6, 0);
+        for (int y = 3; y <= 8; y++) {
+            lay(m, mods, chain(), null, -3, y, 0);
+        }
+        lay(m, mods, chain(), null, 3, 7, 0, 3, 8, 0, -2, 5, 0);
+        lay(m, mods, chain().setValue(BlockStateProperties.AXIS, Direction.Axis.Z), null, -3, 1, 1, -3, 1, 2);
     }
 
     // ------------------------------------------------------------------------------------------------------------

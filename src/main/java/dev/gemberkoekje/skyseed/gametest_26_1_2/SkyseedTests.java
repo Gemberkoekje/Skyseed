@@ -324,6 +324,10 @@ public final class SkyseedTests {
         reg(event, "monument_water_stays_in_the_basin", BIG_REGION, 200, SkyseedTests::monumentWaterStaysInTheBasin);
         reg(event, "guardians_start_in_open_water", BIG_REGION, SkyseedTests::guardiansStartInOpenWater);
         reg(event, "trail_ruins_keep_their_finds", REGION, SkyseedTests::trailRuinsKeepTheirFinds);
+        reg(event, "outpost_spawner_has_a_dark_room", BIG_REGION, 1200, SkyseedTests::outpostSpawnerHasADarkRoom);
+        reg(event, "illager_banners_show_their_patterns", BIG_REGION, SkyseedTests::illagerBannersShowTheirPatterns);
+        reg(event, "crypt_spawners_stay_in_the_dark", BIG_REGION, 1200, SkyseedTests::cryptSpawnersStayInTheDark);
+        reg(event, "crypt_skulls_look_into_the_room", BIG_REGION, SkyseedTests::cryptSkullsLookIntoTheRoom);
         reg(event, "ocean_monument_water_sits_flush", REGION, SkyseedTests::oceanMonumentWaterSitsFlush);
         reg(event, "sunk_tank_animals_spawn_submerged", REGION, SkyseedTests::sunkTankAnimalsSpawnSubmerged);
         reg(event, "ancient_city_places", BIG_REGION, SkyseedTests::ancientCityPlaces);
@@ -2991,7 +2995,7 @@ public final class SkyseedTests {
         helper.assertTrue(contains(helper, o, 14, 18, 14, Blocks.DARK_OAK_FENCE), "outpost lost its golem cage");
         helper.assertTrue(contains(helper, o, 14, 18, 14, Blocks.CHEST), "outpost lost its loot chest");
         // The cage (and railing) fences must link up — a cage-edge fence connects to its neighbour posts.
-        final BlockState cageFence = helper.getLevel().getBlockState(o.offset(6, 1, 5));
+        final BlockState cageFence = helper.getLevel().getBlockState(o.offset(7, 1, 5));
         helper.assertTrue(cageFence.is(Blocks.DARK_OAK_FENCE)
                         && (cageFence.getValue(BlockStateProperties.EAST) || cageFence.getValue(BlockStateProperties.WEST)),
                 "the golem-cage fences are not linked");
@@ -3005,7 +3009,7 @@ public final class SkyseedTests {
         final BlockPos o = place(helper, "skyseed:outpost/tower");
         final IronGolem golem = Entities.create(EntityType.IRON_GOLEM, helper.getLevel());
         helper.assertTrue(golem != null, "could not create an iron golem");
-        Entities.place(golem, o.getX() + 6.5, o.getY() + 1, o.getZ() + 6.5, 0.0F, 0.0F);
+        Entities.place(golem, o.getX() + 7.5, o.getY() + 1, o.getZ() + 6.5, 0.0F, 0.0F);
         helper.getLevel().addFreshEntity(golem);
         helper.assertTrue(!golem.isInWall(), "the outpost golem is suffocating in its cage");
         helper.succeed();
@@ -4290,7 +4294,7 @@ public final class SkyseedTests {
         boolean cobble = false, lantern = false, web = false, chest = false;
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
-                for (int y = 1; y <= 12; y++) {
+                for (int y = 1; y <= 20; y++) { // the lantern is on top of the mast
                     final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
                     if (s.is(Blocks.COBBLESTONE)) cobble = true;
                     else if (s.is(Blocks.LANTERN)) lantern = true;
@@ -5032,12 +5036,15 @@ public final class SkyseedTests {
             "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard",
             "fossil_dig/dig", "windmill/mill",
             "watermill/mill", "ancient_city/plaza", "frozen_warren/warren", "return_portal/shrine", "dragon_trophy/monument",
-            "ae2_lab/lab", "trail_ruins/ruins", "ocean_monument/monument", "ocean_monument/grand", "ie_factory/factory");
+            "ae2_lab/lab", "trail_ruins/ruins", "ocean_monument/monument", "ocean_monument/grand", "ie_factory/factory",
+            "train_shed/shed", "drill_rig/rig", "powerline/pylon", "catacombs/crypt",
+            "evoker_cell/cell", "outpost/tower", "cook_homestead/homestead");
 
     /** Whether {@code name} is built of the blocks of a mod that is not here: its floor and walls are air then. */
     private static boolean lacksItsMod(String name) {
         return name.startsWith("ae2_lab/") && !ModList.get().isLoaded("ae2")
-                || name.startsWith("ie_factory/") && !ModList.get().isLoaded("immersiveengineering");
+                || (name.startsWith("ie_factory/") || name.startsWith("powerline/")) && !ModList.get().isLoaded("immersiveengineering")
+                || name.startsWith("cook_homestead/") && !ModList.get().isLoaded("farmersdelight");
     }
 
     /** A rebuilt piece must hold together in a real world: every block able to stay where it is (a lantern under a slab,
@@ -5069,7 +5076,7 @@ public final class SkyseedTests {
             }
             final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
             final int ground = name.equals("fossil_dig/dig") ? 2 : name.equals("trail_ruins/ruins") ? 3 : name.equals("frozen_warren/warren") ? 10 : 0; // starts below the surface
-            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, ground, size.getZ() - 1))) {
+            for (final BlockPos p : BlockPos.betweenClosed(corner.below(), corner.offset(size.getX() - 1, ground, size.getZ() - 1))) {
                 level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); // the island's pad
             }
             template.placeInWorld(level, corner, corner, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -5165,7 +5172,8 @@ public final class SkyseedTests {
                 final boolean standing = room.stream().anyMatch(c -> room.contains(c.above()) && !isOpen(level, c.below()));
                 final boolean lit = room.stream().anyMatch(c -> java.util.Arrays.stream(Direction.values())
                         .anyMatch(d -> level.getBlockState(c.relative(d)).getLightEmission(level, c.relative(d)) > 0));
-                if (standing && !lit) {
+                final boolean cage = name.equals("outpost/tower") && room.contains(corner.offset(7, 1, 6)); // its golem fills it
+                if (standing && !lit && !cage) {
                     wrong.add(name + " has a dark closed room of " + room.size() + " at " + p.subtract(corner).toShortString());
                 }
             }
@@ -5608,6 +5616,20 @@ public final class SkyseedTests {
                 new Way("ocean_monument/monument", 5, 6, 4, 5, 6, 6, -1),
                 new Way("ocean_monument/grand", 6, 9, 7, -1, 9, 5, 5),
                 new Way("ocean_monument/grand", 6, 9, 5, 5, 9, 7, -1),
+                new Way("train_shed/shed", 0, -1, 1, 4, 8, 1, 6),
+                new Way("train_shed/shed", 0, 5, 1, -1, 2, 1, 6),
+                new Way("drill_rig/rig", 0, 3, 1, -1, 3, 1, 1),
+                new Way("drill_rig/rig", 0, 3, 1, -1, 2, 1, 3),
+                new Way("powerline/pylon", 0, 3, 1, -1, 3, 1, 1),
+                new Way("catacombs/crypt", 16, 10, 17, -1, 7, 8, 8),
+                new Way("catacombs/crypt", 16, 10, 17, -1, 8, 1, 10),
+                new Way("catacombs/crypt", 16, 8, 1, 10, 10, 17, -1),
+                new Way("evoker_cell/cell", 0, 4, 1, -1, 4, 1, 5),
+                new Way("evoker_cell/cell", 0, 4, 1, -1, 3, 1, 3),
+                new Way("outpost/tower", 0, 7, 1, 14, 6, 1, 8),
+                new Way("outpost/tower", 0, 7, 1, 14, 1, 1, 5),
+                new Way("outpost/tower", 0, 7, 1, 14, 13, 1, 7),
+                new Way("cook_homestead/homestead", 0, 4, 1, 9, 4, 1, 4),
                 new Way("citadel/keep", 5, 10, 6, -1, 9, 6, 10),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 2, 6, 3),
                 new Way("woodland_mansion/core_square", 0, 5, 1, 3, 8, 6, 3),
@@ -5767,6 +5789,106 @@ public final class SkyseedTests {
             }
         }
         helper.assertTrue(wrong.isEmpty(), "no room to swim: " + String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** The pillagers' spawner stands behind lit rooms, so its light needs watching: a pillager appears at block light 8 or less.
+     *  Its room must have space for them too. */
+    static void outpostSpawnerHasADarkRoom(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(6, 3, 6));
+        placeOnPad(helper, "outpost/tower", corner, 0);
+        final BlockPos spawner = corner.offset(7, 5, 6);
+        helper.assertTrue(level.getBlockState(spawner).is(Blocks.SPAWNER), "the spawner must stand in the middle of the watch room");
+        helper.startSequence().thenWaitUntil(() -> { // the light spreads on its own thread, behind that of all other tests
+            final int lookout = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, corner.offset(7, 9, 6));
+            helper.assertTrue(lookout >= 9, "the lookout must be lit (light " + lookout + ")");
+        }).thenIdle(40).thenExecute(() -> {
+            int spots = 0;
+            for (final BlockPos spot : BlockPos.betweenClosed(spawner.offset(-4, -1, -4), spawner.offset(4, 1, 4))) { // where a spawner puts its mobs
+                if (level.getBlockState(spot).isAir() && level.getBlockState(spot.above()).isAir()
+                        && level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), Direction.UP)) {
+                    spots++;
+                    final int light = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, spot);
+                    helper.assertTrue(light <= 8, "light " + light + " at " + spot.subtract(corner).toShortString() + " keeps pillagers away");
+                }
+            }
+            helper.assertTrue(spots >= 14, "the spawner needs room for its pillagers (got " + spots + ")");
+        }).thenSucceed();
+    }
+
+    /** The illagers' banners on the outpost and the evoker's porch must come out as vanilla's own: eight patterns and the name. */
+    static void illagerBannersShowTheirPatterns(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(4, 3, 4));
+        for (final var piece : java.util.Map.of("outpost/tower", 5, "evoker_cell/cell", 2).entrySet()) {
+            final var size = placeOnPad(helper, piece.getKey(), corner, 0).getSize();
+            int banners = 0;
+            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size))) {
+                if (level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
+                    banners++;
+                    final var layers = banner.getPatterns().layers();
+                    helper.assertTrue(layers.size() == 8 && layers.get(0).color() == net.minecraft.world.item.DyeColor.CYAN,
+                            "a banner of " + piece.getKey() + " has " + layers.size() + " patterns");
+                    helper.assertTrue(banner.components().has(net.minecraft.core.component.DataComponents.ITEM_NAME), "an illager banner lost its name");
+                }
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            helper.assertTrue(banners == piece.getValue(), "expected " + piece.getValue() + " banners on " + piece.getKey() + " (got " + banners + ")");
+        }
+        helper.succeed();
+    }
+
+    /** The crypt's candles and soul fires must leave the two zombie spawners in the dark: a monster needs block light 0 where
+     *  it appears. The king's hall below, which has no spawner, must be lit, or this would pass on a crypt without lights. */
+    static void cryptSpawnersStayInTheDark(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(12, 1, 12));
+        final var size = placeOnPad(helper, "catacombs/crypt", corner, 16).getSize();
+        helper.startSequence().thenWaitUntil(() -> { // the light spreads on its own thread, behind that of all other tests
+            final int hall = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, corner.offset(10, 2, 10));
+            helper.assertTrue(hall >= 4, "the king's hall must be lit (light " + hall + " on his tomb)");
+        }).thenIdle(40).thenExecute(() -> {
+            int spawners = 0;
+            for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size))) {
+                if (!level.getBlockState(p).is(Blocks.SPAWNER)) {
+                    continue;
+                }
+                spawners++;
+                int spots = 0;
+                for (final BlockPos spot : BlockPos.betweenClosed(p.offset(-4, -1, -4), p.offset(4, 1, 4))) { // where a spawner puts its mobs
+                    if (level.getBlockState(spot).isAir() && level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), Direction.UP)) {
+                        spots++;
+                        final int light = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, spot);
+                        helper.assertTrue(light == 0, "light " + light + " at " + spot.subtract(corner).toShortString() + " keeps a spawner from working");
+                    }
+                }
+                helper.assertTrue(spots >= 20, "a spawner needs room for its zombies (got " + spots + ")");
+            }
+            helper.assertTrue(spawners == 2, "expected two spawners (got " + spawners + ")");
+        }).thenSucceed();
+    }
+
+    /** A skull in a niche, on a coffin or on a plinth must look at something other than a wall. Unlike a sign, a skull at
+     *  rotation 0 looks north, which is easy to get the wrong way round and hard to see in a picture. */
+    static void cryptSkullsLookIntoTheRoom(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(12, 1, 12));
+        final var size = placeOnPad(helper, "catacombs/crypt", corner, 16).getSize();
+        final var wrong = new java.util.ArrayList<String>();
+        int skulls = 0;
+        for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size))) {
+            final BlockState skull = level.getBlockState(p);
+            if (skull.getBlock() instanceof net.minecraft.world.level.block.SkullBlock) {
+                skulls++;
+                final Direction looks = Direction.from2DDataValue(skull.getValue(net.minecraft.world.level.block.SkullBlock.ROTATION) / 4 + 2);
+                if (level.getBlockState(p.relative(looks)).isFaceSturdy(level, p.relative(looks), looks.getOpposite())) {
+                    wrong.add(p.subtract(corner).toShortString() + " looks " + looks);
+                }
+            }
+        }
+        helper.assertTrue(skulls >= 20, "expected skulls all over the crypt (got " + skulls + ")");
+        helper.assertTrue(wrong.isEmpty(), "skulls that look at a wall: " + String.join("; ", wrong));
         helper.succeed();
     }
 

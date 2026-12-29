@@ -1074,28 +1074,11 @@ public final class CommonRuinsTemplates {
         return new Built(m, bes);
     }
 
-    /**
-     * An A-frame tent of wool, five wide and three long: open at {@code door}, closed at the far end, with a bedroll
-     * along its left side. The canvas runs {@code canvas}, {@code stripe}, {@code canvas} from front to back.
-     *
-     * @param door   the ground cell in the middle of the open end
-     * @param inward the way you walk in
-     */
+    /** A {@link StructureParts#tent tent} with a bedroll along its left side. */
     private static void tent(Map<BlockPos, BlockState> m, BlockPos door, Direction inward, Block canvas, Block stripe,
                              Block bed, Block pillow) {
-        final Direction across = inward.getClockWise();
-        for (int depth = 0; depth <= 2; depth++) {
-            final BlockPos middle = door.relative(inward, depth);
-            for (int side = -2; side <= 2; side++) {
-                m.put(middle.relative(across, side).above(3 - Math.abs(side)), (depth == 1 ? stripe : canvas).defaultBlockState());
-            }
-        }
-        final BlockPos back = door.relative(inward, 2);
-        for (int side = -1; side <= 1; side++) {
-            m.put(back.relative(across, side).above(), canvas.defaultBlockState());
-        }
-        m.put(back.above(2), canvas.defaultBlockState());
-        final BlockPos feet = door.relative(across, -1).above();
+        StructureParts.tent(m, door, inward, canvas, stripe);
+        final BlockPos feet = door.relative(inward.getClockWise(), -1).above();
         m.put(feet, bed.defaultBlockState());
         m.put(feet.relative(inward), pillow.defaultBlockState());
     }

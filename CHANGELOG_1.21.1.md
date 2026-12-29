@@ -149,6 +149,29 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
 - **The Dilapidated IE Factory has a sawtooth roof and a chimney.** Brick between concrete pillars, copper roofs with green
   glass, and a mast behind the hall. The conveyor belt inside still runs under a press to the crates. It has three HV
   connectors (was 1), a blast furnace, a radiator and an engineering block. Same loot and zombies.
+- **The Abandoned Train Shed is an engine shed.** Brick piers and oak posts carry a slate roof that has come down over the
+  engine. The half-built engine has wheels, a copper boiler, a firebox and a cab you can climb into, and the track runs on to
+  a buffer stop. Same loot, scrap and spider.
+- **You can work the Rusted Drill Rig.** Turn the hand crank and the drill cuts out the coal ore under it. The derrick is now a
+  tall timber one on stone feet, with scaffolding and a board to climb to and a burst tank that leaked its oil. Same loot and
+  husk.
+- **The Fallen Powerline stands on concrete feet.** Lattice legs under a taller mast with two pairs of arms, the insulators
+  hanging under them with the loose ends of the lines, and razor wire against climbers. One arm lies in the grass. Same loot
+  and creeper.
+- **The Catacombs have bones, candles and soul fire.** Skulls look out of niches along the upper halls, the Dead King has a
+  throne of bone between two soul fires, and above ground bone ribs arch over a ruin that the moss is taking back. The rooms,
+  the way down, the loot and the mobs are the same, and the two spawners still stand in the dark. His throne no longer faces
+  the wall, and the lanterns and candles no longer float.
+- **The Evoker Cell looks like the Woodland Mansion's little sister.** Birch panels in a dark oak frame, a steep roof, a porch
+  with the illagers' banners and a smoking chimney. Inside is a study up to the rafters with a barred corner. It has eight
+  bookshelves (was 2) and a cartography table. Same chest and evoker.
+- **The Pillager Outpost has a proper lookout and camp.** A gallery with a railing runs round the top, the gap under the roof
+  is closed, and the illagers' banner hangs on every side. In the camp are two tents you can walk into, a signal fire and a
+  shooting range. Same golem, spawner and loot; the upstairs chest now stands in a corner, clear of the spawner.
+- **The Overgrown Cook's Homestead has a brook.** It springs up under the rice, runs round the corner and goes under the
+  doorstep, past vegetable beds and a scarecrow. The cottage has a dark, mossy roof with one corner fallen in, a chimney with a
+  skillet on its hearth, and a door with a path to it. The rice used to be a loose spring in the middle of the vegetables.
+  Same loot.
 - **Horses and spiders no longer start with their head in a wall.** A mob wider than a block now gets a spot where its head is
   free, if there is one within two blocks. Horses in the Stable used to start stuck in the wall and lose health until they got
   out. So did the spider of the Tool Shed; the shed is too narrow for it, so it now waits on the ridge.
@@ -170,7 +193,9 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   farmstead, the igloo, the impaled boat, the fishing camp, the wizard's hut, the jungle temple, the
   ruined portal, the citadel, the mansion, the trading post, the bastion, the forge, the
   great hall, the village homes, the square, the garden, the fossil dig, both mills, the ancient city, the frozen
-  warren, the return portal, the dragon monument, the AE2 lab, the IE factory, the trail ruins and both ocean monuments. The
+  warren, the return portal, the dragon monument, the AE2 lab, the IE factory, the trail ruins, both ocean monuments, the train
+  shed, the drill rig, the powerline, the catacombs down to the king, the evoker cell, the outpost with its tents and the
+  cook's homestead. The
   second grows twelve End Cities and wants exactly one ship each.
   `netherFortressAssemblesABoundedBridge` now checks twelve layouts and wants a bridge in each.
 - **Gametests `monumentWaterStaysInTheBasin`, `guardiansStartInOpenWater` and `trailRuinsKeepTheirFinds`, on both nodes.** The
@@ -182,6 +207,12 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   place at the next rewrite. The file, and so the building, was right.
 - **Gametests `namesOfOtherModsInDataExist` and `blocksOfOtherModsInStructuresExist` (1.21.1, with other mods).** A block, item
   or tag of another mod that our data or buildings name must exist in the version of that mod in the modpack.
+- **Gametests `cryptSpawnersStayInTheDark` and `cryptSkullsLookIntoTheRoom`, on both nodes.** The first measures the light
+  wherever the Catacombs' two spawners may put a zombie and wants none; the second fails if a skull looks at a wall.
+  `drillRigDrillsWhenCranked` (1.21.1, with Create) turns the rig's crank until the coal under the drill is gone.
+- **Gametests `outpostSpawnerHasADarkRoom` and `illagerBannersShowTheirPatterns`, on both nodes.** The first wants light 8 or
+  less wherever the outpost's spawner may put a pillager; the second wants eight patterns and the name on every illager banner.
+  `homesteadBrookRunsFromTheRice` (1.21.1, with Farmer's Delight) lets the brook flow and fails if it leaves its bed.
 - **Gametest `dungeonStairsNeedNoJump`, on both nodes:** walks up the Cobblestone Dungeon's stairs in half-block steps and
   fails if you would bump your head. `sprawlingDungeonAssembles` and `abandonedMineshaftAssembles` now count only what lies
   beyond the hub.

@@ -411,87 +411,149 @@ public final class RareStructureTemplates {
     }
 
     /**
-     * The <b>Evoker Cell</b> — a mini woodland mansion (not a wooden box) holding one evoker, spawned via the rare
-     * structure's {@code mobs} pack into the centre; on its death it drops the bootstrap <b>Totem of Undying</b>.
-     * Cobblestone corner pillars and a foundation course, dark-oak plank walls with white-framed glass windows
-     * (and the illagers' red windows flanking a dark-oak front door), a pitched dark-oak stair roof, and a
-     * woodland-mansion chest with bookshelves inside. Rare on a Forest grown in a {@code dark_forest} biome.
+     * The <b>Evoker Cell</b> — the little sister of the {@link WoodlandMansionTemplates woodland mansion}, holding one
+     * evoker, spawned via the rare structure's {@code mobs} pack into the centre; on its death it drops the bootstrap
+     * <b>Totem of Undying</b>. Birch panels in a dark oak frame between cobblestone corner pillars, a steep roof, a porch
+     * with the illagers' banners, a chimney over a burning hearth; inside a study with a woodland-mansion chest, open to
+     * the rafters, and the barred corner that gives it its name. Rare on a Forest grown in a {@code dark_forest} biome and
+     * on a Meadow. Laid out round its anchor at (0, 0), the door to the north; the nine cells round the anchor stay clear
+     * for the evoker.
      */
     private static Built evokerCell() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState plank = Blocks.DARK_OAK_PLANKS.defaultBlockState();
-        final BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
-        final BlockState glass = Blocks.GLASS_PANE.defaultBlockState();
-        final BlockState white = Blocks.WHITE_WOOL.defaultBlockState();
-        final BlockState red = Blocks.RED_WOOL.defaultBlockState();
-        final int max = 6, mid = 3; // 7×7, 5×5 interior
+        cellWalls(m);
+        cellRoof(m);
+        cellPorch(m, bes);
+        cellHearth(m);
+        cellStudy(m, bes);
+        final BlockState bush = Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        put(m, bush, 3, 1, -4, -3, 1, -4, 4, 1, 2, 4, 1, -2, 2, 1, 4);
 
-        for (int x = 0; x <= max; x++) {
-            for (int z = 0; z <= max; z++) {
-                m.put(new BlockPos(x, 0, z), plank); // floor
-                final boolean corner = (x == 0 || x == max) && (z == 0 || z == max);
-                final boolean perim = x == 0 || x == max || z == 0 || z == max;
-                if (corner) {
-                    for (int h = 1; h <= 4; h++) {
-                        m.put(new BlockPos(x, h, z), cobble); // cobblestone corner pillars
+        StructureParts.anchor(m, bes, new BlockPos(0, 0, 0), "minecraft:dark_oak_planks");
+        return shifted(new Built(m, bes), 4, 5);
+    }
+
+    /** Seven by seven: a cobblestone foot and corner pillars, birch panels between dark oak posts, a beam on top. */
+    private static void cellWalls(Map<BlockPos, BlockState> m) {
+        final BlockState log = Blocks.DARK_OAK_LOG.defaultBlockState();
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                put(m, Math.max(Math.abs(x), Math.abs(z)) == 3 ? oldCobble(x, 0, z) : Blocks.DARK_OAK_PLANKS.defaultBlockState(), x, 0, z);
+            }
+        }
+        for (int t = -3; t <= 3; t++) {
+            for (final int[] c : new int[][]{{t, -3}, {t, 3}, {-3, t}, {3, t}}) {
+                final int x = c[0], z = c[1];
+                if (Math.abs(t) == 3) {
+                    for (int y = 1; y <= 5; y++) {
+                        put(m, oldCobble(x, y, z), x, y, z);
                     }
-                } else if (perim) {
-                    m.put(new BlockPos(x, 1, z), cobble); // cobblestone foundation course
-                    m.put(new BlockPos(x, 2, z), plank);  // dark-oak wall
-                    m.put(new BlockPos(x, 3, z), plank);
+                    continue;
+                }
+                put(m, oldCobble(x, 1, z), x, 1, z);
+                fill(m, x, x, 2, 4, z, z, Math.abs(t) == 1 ? log : Blocks.BIRCH_PLANKS.defaultBlockState());
+                put(m, along(Blocks.DARK_OAK_LOG, Math.abs(z) == 3 ? Direction.Axis.X : Direction.Axis.Z), x, 5, z);
+            }
+        }
+        // The illagers' red windows beside the door, tall ones in the back, the east wall and beside the chimney.
+        for (int y = 2; y <= 3; y++) {
+            put(m, Blocks.RED_STAINED_GLASS_PANE.defaultBlockState(), -2, y, -3, 2, y, -3);
+            put(m, Blocks.GLASS_PANE.defaultBlockState(), 0, y, 3, 3, y, 0, -3, y, -2, -3, y, 2);
+        }
+        put(m, log, 0, 4, 3, 3, 4, 0);
+        door(m, Blocks.DARK_OAK_DOOR, new BlockPos(0, 1, -3), Direction.SOUTH, false);
+        put(m, along(Blocks.DARK_OAK_LOG, Direction.Axis.X), 0, 3, -3);
+    }
+
+    /** A steep roof with its ridge from west to east, one block over the walls, birch in both gables. */
+    private static void cellRoof(Map<BlockPos, BlockState> m) {
+        for (int i = 0; i < 4; i++) {
+            fill(m, -4, 4, 5 + i, 5 + i, -4 + i, -4 + i, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.BOTTOM));
+            fill(m, -4, 4, 5 + i, 5 + i, 4 - i, 4 - i, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM));
+        }
+        fill(m, -4, 4, 9, 9, 0, 0, Blocks.DARK_OAK_SLAB.defaultBlockState());
+        for (final int x : new int[]{-3, 3}) {
+            for (int y = 6; y <= 8; y++) {
+                fill(m, x, x, y, y, y - 8, 8 - y, Blocks.BIRCH_PLANKS.defaultBlockState());
+                put(m, Blocks.DARK_OAK_LOG.defaultBlockState(), x, y, 0);
+            }
+        }
+        put(m, Blocks.RED_STAINED_GLASS_PANE.defaultBlockState(), 3, 7, 0);
+    }
+
+    /** The porch: two posts with the illagers' banners, a gable of its own and a lantern over the step. */
+    private static void cellPorch(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
+        for (final int x : new int[]{-1, 1}) {
+            fill(m, x, x, 1, 3, -4, -4, Blocks.DARK_OAK_LOG.defaultBlockState());
+            illagerBanner(m, bes, new BlockPos(x, 3, -5), Direction.NORTH);
+        }
+        fill(m, -1, 1, 4, 4, -4, -4, along(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+        for (int i = 0; i < 2; i++) {
+            fill(m, i - 2, i - 2, 4 + i, 4 + i, -5, -4, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, Half.BOTTOM));
+            fill(m, 2 - i, 2 - i, 4 + i, 4 + i, -5, -4, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, Half.BOTTOM));
+        }
+        fill(m, 0, 0, 6, 6, -5, -4, Blocks.DARK_OAK_SLAB.defaultBlockState());
+        put(m, Blocks.BIRCH_PLANKS.defaultBlockState(), 0, 5, -4);
+        put(m, hangingLantern(), 0, 3, -4);
+        put(m, Blocks.STONE_BRICKS.defaultBlockState(), 0, 0, -4);
+        put(m, Blocks.GRAVEL.defaultBlockState(), 0, 0, -5);
+    }
+
+    /** The hearth in the west wall, and its chimney up along the outside. */
+    private static void cellHearth(Map<BlockPos, BlockState> m) {
+        for (int y = 1; y <= 2; y++) {
+            for (int z = -1; z <= 1; z++) {
+                put(m, oldCobble(-4, y, z), -4, y, z);
+            }
+        }
+        put(m, stair(Blocks.COBBLESTONE_STAIRS, Direction.SOUTH, Half.BOTTOM), -4, 3, -1);
+        put(m, stair(Blocks.COBBLESTONE_STAIRS, Direction.NORTH, Half.BOTTOM), -4, 3, 1);
+        for (int y = 3; y <= 10; y++) {
+            put(m, oldCobble(-4, y, 0), -4, y, 0);
+        }
+        put(m, Blocks.COBBLESTONE_WALL.defaultBlockState(), -4, 11, 0);
+        for (final int z : new int[]{-1, 1}) {
+            put(m, oldCobble(-3, 2, z), -3, 2, z, -3, 3, z);
+        }
+        put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), -3, 1, 0);
+        put(m, Blocks.AIR.defaultBlockState(), -3, 2, 0);
+        put(m, Blocks.STONE_BRICKS.defaultBlockState(), -3, 3, 0);
+    }
+
+    /** One room up to the rafters: a runner to the lectern between the shelves, the chest, and the barred corner. */
+    private static void cellStudy(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                for (int y = 1; y <= 8; y++) {
+                    m.putIfAbsent(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
                 }
             }
         }
-        // White-framed glass windows in the middle of the back and both side walls.
-        window(m, new BlockPos(2, 0, max), new BlockPos(mid, 0, max), new BlockPos(4, 0, max), glass, white);
-        window(m, new BlockPos(0, 0, 2), new BlockPos(0, 0, mid), new BlockPos(0, 0, 4), glass, white);
-        window(m, new BlockPos(max, 0, 2), new BlockPos(max, 0, mid), new BlockPos(max, 0, 4), glass, white);
-        // Front wall: a dark-oak door framed by wood, with the illagers' red windows out at the edges (next to
-        // the cobblestone pillars) rather than crowding the door.
-        // FACING=SOUTH sits the closed door flush with the −Z (front) face; FACING=NORTH recessed it inward (#72).
-        m.put(new BlockPos(mid, 1, 0), Blocks.DARK_OAK_DOOR.defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        m.put(new BlockPos(mid, 2, 0), Blocks.DARK_OAK_DOOR.defaultBlockState()
-                .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).setValue(DoorBlock.FACING, Direction.SOUTH));
-        for (final int wx : new int[]{1, 5}) {
-            m.put(new BlockPos(wx, 2, 0), red);
-            m.put(new BlockPos(wx, 3, 0), glass);
+        for (final int z : new int[]{-1, 1}) { // tie beams
+            fill(m, -2, 2, 5, 5, z, z, along(Blocks.DARK_OAK_LOG, Direction.Axis.X));
         }
+        put(m, chain(), 0, 8, 0, 0, 7, 0, 0, 6, 0);
+        put(m, hangingLantern(), 0, 5, 0);
 
-        // Pitched dark-oak roof: an eaves course of stairs around the rim over a sealed plank ceiling, then a
-        // smaller stepped course capped with planks — a hip roof, not a flat lid. Corner pillars show through.
-        for (int x = 0; x <= max; x++) {
-            for (int z = 0; z <= max; z++) {
-                final boolean corner = (x == 0 || x == max) && (z == 0 || z == max);
-                final boolean edge = x == 0 || x == max || z == 0 || z == max;
-                if (corner) {
-                    // leave the cobblestone pillar top
-                } else if (edge) {
-                    m.put(new BlockPos(x, 4, z), hipRoofStair(Blocks.DARK_OAK_STAIRS, x, z, 0, max)); // eaves
-                } else {
-                    m.put(new BlockPos(x, 4, z), plank);                   // sealed ceiling
-                }
-                final boolean ring2 = (x == 1 || x == max - 1 || z == 1 || z == max - 1)
-                        && (x >= 1 && x <= max - 1 && z >= 1 && z <= max - 1);
-                if (ring2) {
-                    m.put(new BlockPos(x, 5, z), hipRoofStair(Blocks.DARK_OAK_STAIRS, x, z, 1, max - 1)); // second step
-                } else if (x >= 2 && x <= max - 2 && z >= 2 && z <= max - 2) {
-                    m.put(new BlockPos(x, 5, z), plank);                       // ridge cap
-                }
-            }
+        put(m, Blocks.RED_CARPET.defaultBlockState(), 0, 1, -2, 0, 1, -1, 0, 1, 1, -1, 1, 1, 1, 1, 1);
+        put(m, Blocks.LECTERN.defaultBlockState(), 0, 1, 2);
+        for (final int x : new int[]{-2, -1, 1, 2}) {
+            fill(m, x, x, 1, 2, 2, 2, Blocks.BOOKSHELF.defaultBlockState());
         }
-        // Inside — a red-carpet runner, bookshelves and a woodland-mansion chest; the centre stays clear for the evoker.
-        for (final int[] c : new int[][]{{3, 1}, {3, 2}, {3, 4}, {3, 5}, {2, 5}, {4, 5}}) {
-            m.put(new BlockPos(c[0], 1, c[1]), Blocks.RED_CARPET.defaultBlockState());
-        }
-        m.put(new BlockPos(1, 1, 5), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(1, 2, 5), Blocks.BOOKSHELF.defaultBlockState());
-        m.put(new BlockPos(1, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
-        bes.put(new BlockPos(1, 1, 1), StructureParts.lootChest("minecraft:chests/woodland_mansion"));
+        put(m, candles(Blocks.RED_CANDLE, 3), -2, 3, 2);
+        put(m, candles(Blocks.RED_CANDLE, 2), 2, 3, 2);
+        put(m, Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), 2, 1, 1);
+        put(m, candles(Blocks.RED_CANDLE, 1), 2, 2, 1);
+        m.put(new BlockPos(-2, 1, -2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        bes.put(new BlockPos(-2, 1, -2), StructureParts.lootChest("minecraft:chests/woodland_mansion"));
 
-        StructureParts.anchor(m, bes, new BlockPos(mid, 0, mid), "minecraft:dark_oak_planks");
-        return new Built(m, bes);
+        // The barred corner, with what is left of its last guest.
+        fill(m, 1, 1, 1, 3, -2, -2, Blocks.IRON_BARS.defaultBlockState());
+        fill(m, 2, 2, 1, 3, -1, -1, Blocks.IRON_BARS.defaultBlockState());
+        put(m, Blocks.DARK_OAK_SLAB.defaultBlockState(), 1, 4, -2, 2, 4, -1, 2, 4, -2);
+        put(m, skull(Blocks.SKELETON_SKULL, Direction.WEST), 2, 1, -2);
+        put(m, chain(), 2, 3, -2);
     }
 
     /**
@@ -615,16 +677,6 @@ public final class RareStructureTemplates {
             return Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
         }
         return Blocks.STONE_BRICKS.defaultBlockState();
-    }
-
-    /** A 2-tall framed window: {@code b} is the central glass pane, {@code a}/{@code c} the wool frame (y2–y3). */
-    private static void window(Map<BlockPos, BlockState> m, BlockPos a, BlockPos b, BlockPos c,
-                               BlockState glass, BlockState frame) {
-        for (int y = 2; y <= 3; y++) {
-            m.put(a.above(y), frame);
-            m.put(b.above(y), glass);
-            m.put(c.above(y), frame);
-        }
     }
 
     /** Squared integer distance helper for the igloo dome. */
