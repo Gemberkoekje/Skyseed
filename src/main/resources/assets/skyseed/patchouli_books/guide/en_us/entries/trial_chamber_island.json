@@ -3,7 +3,7 @@
   "category": "skyseed:ruins",
   "advancement": "skyseed:reveal_trial_chamber",
   "icon": "minecraft:trial_key",
-  "sortnum": 6,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:text",

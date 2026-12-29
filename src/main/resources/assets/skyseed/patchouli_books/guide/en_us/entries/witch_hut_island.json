@@ -3,7 +3,7 @@
   "category": "skyseed:ruins",
   "advancement": "skyseed:reveal_witch_hut",
   "icon": "minecraft:cauldron",
-  "sortnum": 4,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",

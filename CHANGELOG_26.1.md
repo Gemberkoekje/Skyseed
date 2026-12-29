@@ -9,6 +9,12 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
+## [Unreleased]
+
+### Fixed
+- **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore
+  and Meteorite seeds come after the huge seeds instead of in between.
+
 ## [0.232.0] - 2026-12-29
 
 ### In short

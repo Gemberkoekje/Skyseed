@@ -3,7 +3,7 @@
   "category": "skyseed:nether",
   "advancement": "skyseed:reveal_nether_lava_large",
   "icon": "minecraft:magma_block",
-  "sortnum": 3,
+  "sortnum": 5,
   "pages": [
     {
       "type": "patchouli:text",

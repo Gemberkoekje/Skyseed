@@ -5,6 +5,12 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
+## [Unreleased]
+
+### Fixed
+- **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore
+  and Meteorite seeds come after the huge seeds instead of in between.
+
 ## [0.232.0] - 2026-12-29
 
 ### In short

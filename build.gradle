@@ -235,6 +235,10 @@ def generateGuide = tasks.register('generateGuide') {
             byCat[slurper.parse(f).category] << f
         }
         byCat.each { cat, files ->
+            // Two pages with the same number would come out in the order of the folder listing, which differs per system.
+            files.groupBy { slurper.parse(it).sortnum ?: 0 }.each { number, same ->
+                if (same.size() > 1) throw new GradleException("Guide pages ${same*.name.sort()} in ${cat} share sortnum ${number}; give each its own")
+            }
             files.sort { slurper.parse(it).sortnum ?: 0 }.eachWithIndex { f, i ->
                 def e = slurper.parse(f)
                 def pages = e.pages.findAll { pp ->
