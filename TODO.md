@@ -63,14 +63,14 @@ Since 0.231.0, on 28 December 2026:
 - Impossible quests in Grow Your Own World are fixed ([#71](https://github.com/Gemberkoekje/Skyseed/pull/71)).
 - The [island check](island-check/README.md): see how an island turns out without opening the game ([#90](https://github.com/Gemberkoekje/Skyseed/pull/90)).
 - No water runs off the Ocean Monument's island, no cactus pops off next to a building, and no dripstone comes loose in the caves of
-  huge islands. The same check covers all plants on all islands.
+  huge islands. The same check covers all plants on all islands ([#100](https://github.com/Gemberkoekje/Skyseed/pull/100)).
 - Zinc, inferium and prosperity grow at every height and in every biome that should have them, and an Immersive Engineering
-  Excavator finds veins in the void.
+  Excavator finds veins in the void ([#100](https://github.com/Gemberkoekje/Skyseed/pull/100)).
 - The older in-game checks are done, most of them by tests. [SIGNOFFPLAN.md](SIGNOFFPLAN.md) says what was checked, and what
-  only a person can judge.
+  only a person can judge ([#100](https://github.com/Gemberkoekje/Skyseed/pull/100)).
 - GitHub also tests with Iron's Spells and Biomes We've Gone, checks that structure files match their code, and checks that every
-  name of another mod that we use exists.
-- `PLANOFPLANS.md` only lists what is really open.
+  name of another mod that we use exists ([#100](https://github.com/Gemberkoekje/Skyseed/pull/100)).
+- `PLANOFPLANS.md` only lists what is really open ([#100](https://github.com/Gemberkoekje/Skyseed/pull/100)).
 - The tests with other mods take their versions from the modpack and also run on a modpack update. A weekly GitHub issue lists what's
-  new for the modpacks, and Dependabot leaves mods alone ([modpack-tools/README.md](modpack-tools/README.md)).
+  new for the modpacks, and Dependabot leaves mods alone ([modpack-tools/README.md](modpack-tools/README.md), [#100](https://github.com/Gemberkoekje/Skyseed/pull/100)).
 - Test runs fail when a mod doesn't load, and GitHub tests the mods on the modpack's NeoForge version ([#90](https://github.com/Gemberkoekje/Skyseed/pull/90)).
