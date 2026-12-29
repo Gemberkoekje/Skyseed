@@ -5,11 +5,25 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
-## [Unreleased]
+## [0.232.0] - 2026-12-29
 
-Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Only newly grown islands change.
+### In short
+- **More than fifty buildings look better,** from the Witch Hut and the village shops to the Citadel and the End ship. What
+  lives there and what you find is nearly the same.
+- **New islands leave your builds alone.** Villages and portal islands also make room for everything they will build. If there is
+  no room, you get the seed back with a message. Seeds respect spawn protection, the world border and claimed land.
+- **An error in one island no longer crashes the server.** The part that fails is skipped, and the island grows on.
+- **Villages work better.** Every villager has a bed, and the Biomes We've Gone villages have all their shops.
+- **Things stay where they belong.** No water runs off the Ocean Monument's island, and plants, snow and dripstone no longer come
+  loose.
+- **With other mods:** Create's zinc and Mystical Agriculture's ores now grow at every height, and an Immersive Engineering
+  Excavator finds mineral veins in the void.
+
+Islands you already have stay as they are. All details are below.
 
 ### Changed
+The buildings are batches 2 to 17 of [BUILDINGLOOKPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/BUILDINGLOOKPLAN.md).
+
 - **The Witch Hut stands on stilts.** It is a crooked swamp hut with a steep patched roof, a porch you climb to by ladder,
   a mossy chimney and vines, where it used to be a small plank box on the ground. The witch and her cat spawn on the
   raised floor. Its seed's smallest island is one block wider (radius 6–7, was 5–7).

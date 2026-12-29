@@ -6183,14 +6183,14 @@ public final class SkyseedGameTests {
 
     /** The pillagers' spawner stands behind lit rooms, so its light needs watching: a pillager appears at block light 8 or less.
      *  Its room must have space for them too. */
-    @GameTest(template = BIG_REGION, timeoutTicks = 1200)
+    @GameTest(template = BIG_REGION, timeoutTicks = 12000)
     public static void outpostSpawnerHasADarkRoom(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos corner = helper.absolutePos(new BlockPos(6, 3, 6));
         placeOnPad(helper, "outpost/tower", corner, 0);
         final BlockPos spawner = corner.offset(7, 5, 6);
         helper.assertTrue(level.getBlockState(spawner).is(Blocks.SPAWNER), "the spawner must stand in the middle of the watch room");
-        helper.startSequence().thenWaitUntil(() -> { // the light spreads on its own thread, behind that of all other tests
+        helper.startSequence().thenWaitUntil(() -> { // the light has its own thread, and 1200 ticks can pass before it gets a turn
             final int lookout = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, corner.offset(7, 9, 6));
             helper.assertTrue(lookout >= 9, "the lookout must be lit (light " + lookout + ")");
         }).thenIdle(40).thenExecute(() -> {
@@ -6268,12 +6268,12 @@ public final class SkyseedGameTests {
 
     /** The crypt's candles and soul fires must leave the two zombie spawners in the dark: a monster needs block light 0 where
      *  it appears. The king's hall below, which has no spawner, must be lit, or this would pass on a crypt without lights. */
-    @GameTest(template = BIG_REGION, timeoutTicks = 1200)
+    @GameTest(template = BIG_REGION, timeoutTicks = 12000)
     public static void cryptSpawnersStayInTheDark(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos corner = helper.absolutePos(new BlockPos(12, 1, 12));
         final var size = placeOnPad(helper, "catacombs/crypt", corner, 16).getSize();
-        helper.startSequence().thenWaitUntil(() -> { // the light spreads on its own thread, behind that of all other tests
+        helper.startSequence().thenWaitUntil(() -> { // the light has its own thread, and 1200 ticks can pass before it gets a turn
             final int hall = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, corner.offset(10, 2, 10));
             helper.assertTrue(hall >= 4, "the king's hall must be lit (light " + hall + " on his tomb)");
         }).thenIdle(40).thenExecute(() -> {
