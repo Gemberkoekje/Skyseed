@@ -14,7 +14,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 
 | Batch | What | State | Pull request |
 |---|---|---|---|
-| 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built, not merged | |
+| 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built | [#111](https://github.com/Gemberkoekje/Skyseed/pull/111) |
 | 2 | Cat on a barrel, dog with a bowl and a bed, travelling trader's rest, bee stand, armour stand with one odd piece | | |
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | | |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | | |
