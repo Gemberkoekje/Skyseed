@@ -4,6 +4,15 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [0.232.0]
+
+### Fixed
+- **Excavators find mineral veins in worlds you already have.** The empty overworld and Nether had no veins at all. New land has
+  them now, and land that was already there gets them the first time you come near it. No need to travel: check the ground at
+  home again with a Core Sample Drill.
+- **Casting a spell no longer switches how you throw seeds.** Both were on V, so a spell also switched between Precise and
+  Classic. V now only casts; the throw mode is on J. Still on V after the update? Change "Toggle Throw Mode" under Controls.
+
 ## [0.231.0]
 
 ### Fixed
