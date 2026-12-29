@@ -81,7 +81,7 @@ iris-neoforge-1.8.14-beta.1+mc1.21.1.jar
 irons_lib-1.21.1-2.5.0.jar
 irons_spellbooks-1.21.1-3.16.5.jar
 irons_spells_js-7.2-3.16-r2.jar
-Jade-1.21.1-NeoForge-15.10.6.jar
+Jade-1.21.1-NeoForge-15.11.0.jar
 jei-1.21.1-neoforge-19.76.1.484.jar
 JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar
 kotlinforforge-5.14.0-all.jar
@@ -122,7 +122,7 @@ silent-gear-1.21.1-neoforge-4.2.6.jar
 silent-lib-1.21.1-neoforge-10.6.0.jar
 silentgear_jade_tiers-1.11.2-1.21.1.jar
 silentgearjei-1.2.7.jar
-skyseed-1.21.1_0.231.0.jar
+skyseed-1.21.1_0.232.0.jar
 sophisticated_jei_index-1.2.5-1.21.1.jar
 sophisticatedbackpacks-1.21.1-3.26.28.2310.jar
 sophisticatedbackpackscreateintegration-1.21.1-0.2.3.194.jar
