@@ -41,8 +41,9 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 Since 0.231.0, on 28 and 29 December 2026:
 
-- Buildings no longer always stand in the middle of their island, but anywhere with enough dry and level ground. On a small island
-  that is a few steps away at most. Villages, portals and buildings that need the whole island stay in the middle.
+- Buildings no longer always stand in the middle of their island, but anywhere with enough dry and level ground
+  ([#113](https://github.com/Gemberkoekje/Skyseed/pull/113)). On a small island that is a few steps away at most. Villages, portals
+  and buildings that need the whole island stay in the middle.
 - Settings in the game's own Mods menu ([#112](https://github.com/Gemberkoekje/Skyseed/pull/112)), with four new ones: how often rare
   buildings come, how fast islands grow, the guide for new players, and Skyblock as the first choice for a new world. The short
   texts are in six more languages: Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese. The throw mode
