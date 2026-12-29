@@ -31,9 +31,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-//? if <26.1.2 {
 import net.minecraft.nbt.CompoundTag;
-//?}
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 //? if >=26.1.2 {
@@ -55,7 +53,6 @@ import net.minecraft.world.level.storage.TagValueOutput;*/
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -67,8 +64,8 @@ import java.util.stream.Stream;
 /**
  * Tests of the debug seed with the menu. Written once for both Minecraft versions, see {@link WorldRules#TESTS}.
  *
- * <p>The menu has to be able to do everything that the generated debug seeds can: {@link #theMenuCoversEveryDebugSeed}
- * compares it with the scan those seeds are made from.
+ * <p>The menu has to be able to do everything that the old debug seeds could, one for every biome and building:
+ * {@link #theMenuCoversEveryDebugSeed} compares it with the scan those were made from.
  */
 public final class DebugMenuRules {
     private static final Id STREETS = Id.of("skyseed:debug_streets");
@@ -78,12 +75,16 @@ public final class DebugMenuRules {
     // --- What the menu offers ---------------------------------------------------------------------------------------
 
     public static void theMenuCoversEveryDebugSeed(GameTestHelper helper) {
-        // Every generated debug seed must have a combination of clicks that grows exactly the same. It is checked as if
-        // all mods were there, because those seeds exist without them too.
+        // Every old debug seed must have a combination of clicks that grows exactly the same. It is checked as if all mods
+        // were there, because those seeds existed without them too.
         final ServerLevel level = helper.getLevel();
         final Set<DebugChoice> clickable = clickable(DebugIslands.all(everything(level)));
         final List<DebugSeedSpec> specs = ThemeScanner.scan();
         helper.assertTrue(specs.size() > 500, "the scan only finds " + specs.size() + " debug seeds");
+        // It must find every kind, also what a theme_override adds (the biomes of Biomes We've Gone are only in those).
+        helper.assertTrue(specs.stream().anyMatch(s -> s.forcedRare() >= 0) && specs.stream().anyMatch(DebugSeedSpec::forcedWaterfall)
+                        && specs.stream().anyMatch(s -> s.forcedBiome() != null && s.forcedBiome().namespace().equals("biomeswevegone")),
+                "the scan misses a kind of debug seed");
         final Set<String> gaps = new TreeSet<>();
         for (final DebugSeedSpec spec : specs) {
             final Id theme = Id.of("skyseed:" + spec.baseTheme());
@@ -102,7 +103,7 @@ public final class DebugMenuRules {
                 gaps.add(spec.id());
             }
         }
-        // And the seeds that aren't generated: the street test, and every normal seed that has an island of its own. (Wild,
+        // And what the scan doesn't list: the street test, and every normal seed that has an island of its own. (Wild,
         // for one, only picks one of the others.)
         Stream.concat(ModItems.SEEDS.keySet().stream().map(name -> Id.of("skyseed:" + name)), Stream.of(STREETS))
                 .filter(theme -> Themes.resolve(level.registryAccess(), theme) != null)
@@ -523,6 +524,24 @@ public final class DebugMenuRules {
                     "a seed in the air is " + it.getTheme() + ", " + it.getForcedBiome() + ", " + it.debugForce());
         }
         helper.assertTrue(DebugSeedItem.choice(seed).equals(Optional.of(choice)), "the seed forgets its choice when it is thrown");
+        helper.succeed();
+    }
+
+    public static void anOldDebugSeedBecomesTheNewOne(GameTestHelper helper) {
+        // Every biome and building had a debug seed of its own once. This is how such a stack stands in a saved chest.
+        final ServerLevel level = helper.getLevel();
+        final var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        final CompoundTag chest = new CompoundTag();
+        chest.putInt("count", 3);
+        for (final String old : List.of("debug_streets", "debug_forest_taiga", "debug_forest_graveyard", "debug_ladder_small_waterfall",
+                "debug_forest_aspen_boreal")) {
+            chest.putString("id", "skyseed:" + old + "_skyseed");
+            final ItemStack loaded = ItemStack.CODEC.parse(ops, chest).result().orElse(ItemStack.EMPTY);
+            helper.assertTrue(loaded.is(ModItems.DEBUG_SEED.get()) && loaded.getCount() == 3 && DebugSeedItem.choice(loaded).isEmpty(),
+                    "an old " + old + " is loaded as " + loaded);
+        }
+        chest.putString("id", "skyseed:debug_nothing_skyseed");
+        helper.assertTrue(ItemStack.CODEC.parse(ops, chest).result().isEmpty(), "any name loads, so this tests nothing");
         helper.succeed();
     }
 

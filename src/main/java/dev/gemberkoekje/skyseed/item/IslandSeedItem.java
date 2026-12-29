@@ -43,53 +43,15 @@ public class IslandSeedItem extends Item {
     public static final double MAX_DISTANCE = 40.0; // Precise: a full charge places it this far
 
     private final Id theme;
-    private final Id forcedBiome;
-    private final int forcedRareIndex;
-    private final boolean forcedWaterfall;
-    private final String debugLabel;
 
     public IslandSeedItem(Properties properties, Id theme) {
-        this(properties, theme, null);
-    }
-
-    public IslandSeedItem(Properties properties, Id theme, Id forcedBiome) {
-        this(properties, theme, forcedBiome, -1, false, null);
-    }
-
-    /**
-     * Full constructor for an auto-generated debug seed: {@code forcedRareIndex} (an index into the theme's
-     * {@code rare_structures}, or -1) forces a chance-gated structure, {@code forcedWaterfall} forces the ladder
-     * shaft's waterfall variant, and {@code debugLabel} (non-null) gives it a composed, lang-free display name. See
-     * {@link dev.gemberkoekje.skyseed.registry.ThemeScanner}.
-     */
-    public IslandSeedItem(Properties properties, Id theme, Id forcedBiome,
-                          int forcedRareIndex, boolean forcedWaterfall, String debugLabel) {
         super(properties);
         this.theme = theme;
-        this.forcedBiome = forcedBiome;
-        this.forcedRareIndex = forcedRareIndex;
-        this.forcedWaterfall = forcedWaterfall;
-        this.debugLabel = debugLabel;
     }
 
     /** The island theme this seed germinates into (a {@code skyseed:theme} datapack-registry id). */
     public Id theme() {
         return theme;
-    }
-
-    /** A biome this (debug) seed forces its island to germinate as, ignoring where it's thrown; null = normal. */
-    public Id forcedBiome() {
-        return forcedBiome;
-    }
-
-    /** A rare-structure index this (debug) seed forces its island to germinate, bypassing the chance roll; -1 = none. */
-    public int forcedRareIndex() {
-        return forcedRareIndex;
-    }
-
-    /** Whether this (debug) seed forces the ladder shaft's waterfall variant (bypassing its chance). */
-    public boolean forcedWaterfall() {
-        return forcedWaterfall;
     }
 
     /**
@@ -99,17 +61,7 @@ public class IslandSeedItem extends Item {
      */
     public boolean load(IslandSeedEntity seed, ItemStack stack, Player thrower, ServerLevel level) {
         seed.setTheme(theme);
-        seed.setForcedBiome(forcedBiome);
-        seed.setForcedRare(forcedRareIndex);
-        seed.setForcedWaterfall(forcedWaterfall);
         return true;
-    }
-
-    @Override
-    public net.minecraft.network.chat.Component getName(ItemStack stack) {
-        return debugLabel != null
-                ? net.minecraft.network.chat.Component.literal("Debug: " + debugLabel)
-                : super.getName(stack);
     }
 
     //? if >=26.1.2 {

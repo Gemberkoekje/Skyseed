@@ -334,10 +334,6 @@ public final class SkyseedTests {
         // batch c — debug seeds / dungeon / mineshaft / End-form theme config:
         reg(event, "debug_forced_rare_germinates_its_structure", REGION, SkyseedTests::debugForcedRareGerminatesItsStructure);
         reg(event, "debug_forced_waterfall_germinates_water_column", REGION, SkyseedTests::debugForcedWaterfallGerminatesWaterColumn);
-        reg(event, "auto_debug_seeds_cover_overrides_and_rares", REGION, SkyseedTests::autoDebugSeedsCoverOverridesAndRares);
-        reg(event, "every_auto_debug_seed_has_a_model", REGION, SkyseedTests::everyAutoDebugSeedHasAModel);
-        reg(event, "every_rare_structure_has_a_debug_seed", REGION, SkyseedTests::everyRareStructureHasADebugSeed);
-        reg(event, "debug_seeds_are_grouped_by_theme_biomes_first", REGION, SkyseedTests::debugSeedsAreGroupedByThemeBiomesFirst);
         reg(event, "every_test_instance_serializes_for_client_sync", REGION, SkyseedTests::everyTestInstanceSerializesForClientSync);
         reg(event, "seed_state_round_trips_through_nbt", REGION, SkyseedTests::seedStateRoundTripsThroughNbt);
         reg(event, "sprawling_dungeon_assembles", BIG_REGION, SkyseedTests::sprawlingDungeonAssembles);
@@ -1153,7 +1149,7 @@ public final class SkyseedTests {
 
     static void blazeRoomRollsOnLargeNetherSeeds(GameTestHelper helper) {
         // The surprise blaze spawner room (SKYNETHERPLAN): a 5% rare_structures roll on each of the 5 Large Nether
-        // seeds. (Its on-demand debug seed is auto-generated from these hosts now, not a hand-made theme.)
+        // seeds.
         final ServerLevel overworld = helper.getLevel();
         for (String t : new String[] { "nether_rocky_large", "nether_lava_large", "nether_forest_large",
                 "nether_soul_large", "nether_basalt_large" }) {
@@ -1162,7 +1158,7 @@ public final class SkyseedTests {
                             rs -> rs.jigsaw().pool().path().equals("nether_fortress/blaze_room")),
                     t + " should carry the 5% blaze spawner room rare structure");
         }
-        // forcedRare germinates it on demand on a host theme — the same path the auto debug seed drives.
+        // forcedRare germinates it on demand on a host theme — the same path the debug seed uses.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
         final Holder<Biome> wastes = biome(nether, Biomes.NETHER_WASTES);
@@ -1179,7 +1175,7 @@ public final class SkyseedTests {
     static void bastionRemnantRollsOnBastionBiomeLargeSeeds(GameTestHelper helper) {
         // A ruined bastion remnant (crying obsidian + cracked polished blackstone) is a 5% rare_structures roll on the
         // three bastion-biome Large Nether seeds — the Nether-wastes Rocky, the crimson/warped Forest and the soul-sand
-        // Soul — but NOT the basalt deltas or the lava sea (the vanilla rule). Its on-demand debug seed is auto-generated.
+        // Soul — but NOT the basalt deltas or the lava sea (the vanilla rule).
         final ServerLevel overworld = helper.getLevel();
         for (String t : new String[] { "nether_rocky_large", "nether_forest_large", "nether_soul_large" }) {
             helper.assertTrue(theme(overworld, t).rareStructures().stream().anyMatch(
@@ -1191,7 +1187,7 @@ public final class SkyseedTests {
                             rs -> rs.jigsaw().pool().path().equals("bastion/remnant")),
                     t + " must not carry the bastion remnant (no bastions in the basalt deltas or the lava sea)");
         }
-        // forcedRare germinates it on demand on a host theme — the same path the auto debug seed drives.
+        // forcedRare germinates it on demand on a host theme — the same path the debug seed uses.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
         final Holder<Biome> wastes = biome(nether, Biomes.NETHER_WASTES);
@@ -6694,92 +6690,6 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    static void everyRareStructureHasADebugSeed(GameTestHelper helper) {
-        // Stronger than the "some exist" check: EVERY rare structure on EVERY seed theme must have an auto debug seed
-        // (ThemeScanner), so every building — the biome-forced ones and the Iron's ones alike — is throw-testable in
-        // creative. Add a rare structure and, if its debug seed didn't generate, this fails. The debug seed carries the
-        // host theme as its theme() and the rare slot as forcedRareIndex().
-        final var access = helper.getLevel().registryAccess();
-        int checked = 0;
-        for (final String themePath : ModItems.SEED_THEMES) {
-            final IslandTheme theme = Themes.resolve(access, Id.of("skyseed:" + themePath));
-            if (theme == null) {
-                continue;
-            }
-            final String themeId = "skyseed:" + themePath;
-            for (int i = 0; i < theme.rareStructures().size(); i++) {
-                final int idx = i;
-                final boolean has = ModItems.DEBUG_SEEDS.values().stream().anyMatch(h -> {
-                    final var it = h.get();
-                    return it.forcedRareIndex() == idx && it.theme() != null && themeId.equals(it.theme().value());
-                });
-                helper.assertTrue(has, "rare structure #" + idx + " on theme '" + themePath + "' has no auto debug seed");
-                checked++;
-            }
-        }
-        helper.assertTrue(checked >= 10, "expected many rare structures to be covered, only checked " + checked);
-        helper.succeed();
-    }
-
-    static void everyAutoDebugSeedHasAModel(GameTestHelper helper) {
-        // Every auto debug seed must ship a generated item model (generateDebugSeedModels, which mirrors ThemeScanner)
-        // so the client never logs "Unable to load model" for it. Fails if the Gradle generator drifts from the runtime
-        // scan. (The debug seeds are the same on both nodes, so this 26.1.2 check also covers the 1.21.1 build's models.)
-        int missing = 0;
-        String first = null;
-        for (final String id : ModItems.AUTO_DEBUG_BASE.keySet()) {
-            if (!resourceExists("/assets/skyseed/models/item/" + id + ".json")) {
-                missing++;
-                if (first == null) {
-                    first = id;
-                }
-            }
-        }
-        helper.assertTrue(missing == 0, missing + " auto debug seed(s) have no item model (first: " + first
-                + ") — generateDebugSeedModels has drifted from ThemeScanner");
-        helper.succeed();
-    }
-
-    static void autoDebugSeedsCoverOverridesAndRares(GameTestHelper helper) {
-        // The debug seeds are derived at construction by ThemeScanner from the theme JSON — one per biome override and
-        // per rare structure. Confirm the scan actually produced both kinds (not a silent empty result).
-        int biomeForced = 0, rareForced = 0;
-        for (var holder : ModItems.DEBUG_SEEDS.values()) {
-            final var item = holder.get();
-            if (item.forcedRareIndex() >= 0) {
-                rareForced++;
-            } else if (item.forcedBiome() != null) {
-                biomeForced++;
-            }
-        }
-        helper.assertTrue(biomeForced > 10, "auto scan should make many biome-override debug seeds (got " + biomeForced + ")");
-        helper.assertTrue(rareForced > 0, "auto scan should make rare-structure debug seeds (got " + rareForced + ")");
-        helper.succeed();
-    }
-
-    static void debugSeedsAreGroupedByThemeBiomesFirst(GameTestHelper helper) {
-        // The debug creative tab shows AUTO_DEBUG_SEEDS in order, so they must be grouped by theme (a theme's seeds
-        // contiguous) with biome overrides before structure overrides — so a specific one (huge_badlands's War Barrow)
-        // is easy to find. Assert the scan's ordering holds for every consecutive pair.
-        String prevTheme = "";
-        int prevKind = -1;
-        final java.util.Set<String> seenThemes = new java.util.HashSet<>();
-        for (final var s : ModItems.AUTO_DEBUG_SEEDS) {
-            final int k = s.forcedBiome() != null ? 0 : (s.forcedRare() >= 0 ? 1 : 2);
-            if (!s.baseTheme().equals(prevTheme)) {
-                helper.assertTrue(seenThemes.add(s.baseTheme()),
-                        "debug seeds for theme '" + s.baseTheme() + "' are split, not contiguous");
-                prevKind = -1;
-            }
-            helper.assertTrue(k >= prevKind,
-                    "in theme '" + s.baseTheme() + "' a biome override follows a structure override (want biomes first)");
-            prevTheme = s.baseTheme();
-            prevKind = k;
-        }
-        helper.assertTrue(seenThemes.size() >= 5, "expected many themes in the debug tab, saw " + seenThemes.size());
-        helper.succeed();
-    }
-
     static void debugForcedRareGerminatesItsStructure(GameTestHelper helper) {
         // forcedRare bypasses the chance roll: huge_ancient's rare structure #0 (the Ancient City) must land in the plan.
         final ServerLevel level = helper.getLevel();
@@ -7567,11 +7477,9 @@ public final class SkyseedTests {
                         "seed '" + theme + "' entry is not gated by its reveal advancement");
             }
         }
-        for (var e : ModItems.DEBUG_SEEDS.entrySet()) {
-            final String theme = e.getKey();
-            helper.assertTrue(!resourceExists(entryPath(theme)), "debug seed '" + theme + "' must not have a field-notes entry");
-            helper.assertTrue(!resourceExists(gatheredPath(theme)), "debug seed '" + theme + "' must not have a gathered advancement");
-            helper.assertTrue(!resourceExists(revealPath(theme)), "debug seed '" + theme + "' must not have a reveal advancement");
+        // The debug seed is only for testing, so a player never finds or hears of it.
+        for (final String path : java.util.List.of(entryPath("debug"), gatheredPath("debug"), revealPath("debug"))) {
+            helper.assertTrue(!resourceExists(path), "the debug seed must not have " + path);
         }
         helper.succeed();
     }

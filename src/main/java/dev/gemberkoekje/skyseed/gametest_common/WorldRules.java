@@ -146,6 +146,7 @@ public final class WorldRules {
         TESTS.put("the_menu_fits_every_window", DebugMenuRules::theMenuFitsEveryWindow);
         TESTS.put("a_debug_seed_only_takes_a_real_choice", DebugMenuRules::aDebugSeedOnlyTakesARealChoice);
         TESTS.put("a_debug_seed_remembers_its_choice", DebugMenuRules::aDebugSeedRemembersItsChoice);
+        TESTS.put("an_old_debug_seed_becomes_the_new_one", DebugMenuRules::anOldDebugSeedBecomesTheNewOne);
         TESTS.put("a_debug_seed_grows_what_it_was_told", DebugMenuRules::aDebugSeedGrowsWhatItWasTold);
         TESTS.put("a_debug_seed_breaks_and_hurts_nothing", DebugMenuRules::aDebugSeedBreaksAndHurtsNothing);
     }

@@ -5,7 +5,6 @@ import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
-import dev.gemberkoekje.skyseed.registry.ModItems;
 import net.minecraft.client.Minecraft;
 //? if <26.1.2 {
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -49,19 +48,12 @@ public final class SkyseedClientEvents {
 
     @SubscribeEvent
     static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        // Auto debug seeds ship no model file; point each at its base theme's seed model so the icon reuses that texture.
         // 26.1.2 reworked the model bake: getModels() (a Map<ModelResourceLocation, BakedModel>) became
         // getBakingResult().itemStackModels(), a mutable Map keyed by the item's plain Identifier — ModelResourceLocation
         // is gone, and inventory item models are now looked up by item id directly.
         //? if >=26.1.2 {
         /*final var itemModels = event.getBakingResult().itemStackModels();
-        ModItems.AUTO_DEBUG_BASE.forEach((itemId, baseTheme) -> {
-            final var baseModel = itemModels.get(Ids.mod(baseTheme + "_skyseed"));
-            if (baseModel != null) {
-                itemModels.put(Ids.mod(itemId), baseModel);
-            }
-        });
-        // The debug seed with the menu looks like the seed of the island it was told to grow.
+        // The debug seed looks like the seed of the island it was told to grow.
         final var plain = itemModels.get(Ids.mod("debug_skyseed"));
         if (plain != null) {
             itemModels.put(Ids.mod("debug_skyseed"), (output, stack, resolver, context, level, owner, seed) ->
@@ -76,13 +68,7 @@ public final class SkyseedClientEvents {
         if (guide != null) {
             models.put(ModelResourceLocation.inventory(Ids.mod("guide")), guide);
         }
-        ModItems.AUTO_DEBUG_BASE.forEach((itemId, baseTheme) -> {
-            final var baked = models.get(ModelResourceLocation.inventory(Ids.mod(baseTheme + "_skyseed")));
-            if (baked != null) {
-                models.put(ModelResourceLocation.inventory(Ids.mod(itemId)), baked);
-            }
-        });
-        // The debug seed with the menu looks like the seed of the island it was told to grow.
+        // The debug seed looks like the seed of the island it was told to grow.
         final BakedModel plain = models.get(ModelResourceLocation.inventory(Ids.mod("debug_skyseed")));
         if (plain != null) {
             models.put(ModelResourceLocation.inventory(Ids.mod("debug_skyseed")), new BakedModelWrapper<>(plain) {

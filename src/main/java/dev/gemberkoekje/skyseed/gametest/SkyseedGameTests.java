@@ -1836,7 +1836,7 @@ public final class SkyseedGameTests {
     @GameTest(template = REGION)
     public static void blazeRoomRollsOnLargeNetherSeeds(GameTestHelper helper) {
         // The surprise blaze spawner room (SKYNETHERPLAN): a 5% rare_structures roll on each of the 5 Large Nether
-        // seeds. (Its on-demand debug seed is auto-generated from these hosts now, not a hand-made theme.)
+        // seeds.
         final ServerLevel overworld = helper.getLevel();
         for (String t : new String[] { "nether_rocky_large", "nether_lava_large", "nether_forest_large",
                 "nether_soul_large", "nether_basalt_large" }) {
@@ -1845,7 +1845,7 @@ public final class SkyseedGameTests {
                             rs -> rs.jigsaw().pool().path().equals("nether_fortress/blaze_room")),
                     t + " should carry the 5% blaze spawner room rare structure");
         }
-        // forcedRare germinates it on demand on a host theme — the same path the auto debug seed drives.
+        // forcedRare germinates it on demand on a host theme — the same path the debug seed uses.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
         final var wastes = nether.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.NETHER_WASTES);
@@ -1863,7 +1863,7 @@ public final class SkyseedGameTests {
     public static void bastionRemnantRollsOnBastionBiomeLargeSeeds(GameTestHelper helper) {
         // A ruined bastion remnant (crying obsidian + cracked polished blackstone) is a 5% rare_structures roll on the
         // three bastion-biome Large Nether seeds — the Nether-wastes Rocky, the crimson/warped Forest and the soul-sand
-        // Soul — but NOT the basalt deltas or the lava sea (the vanilla rule). Its on-demand debug seed is auto-generated.
+        // Soul — but NOT the basalt deltas or the lava sea (the vanilla rule).
         final ServerLevel overworld = helper.getLevel();
         for (String t : new String[] { "nether_rocky_large", "nether_forest_large", "nether_soul_large" }) {
             helper.assertTrue(theme(overworld, t).rareStructures().stream().anyMatch(
@@ -1875,7 +1875,7 @@ public final class SkyseedGameTests {
                             rs -> rs.jigsaw().pool().path().equals("bastion/remnant")),
                     t + " must not carry the bastion remnant (no bastions in the basalt deltas or the lava sea)");
         }
-        // forcedRare germinates it on demand on a host theme — the same path the auto debug seed drives.
+        // forcedRare germinates it on demand on a host theme — the same path the debug seed uses.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
         final var wastes = nether.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.NETHER_WASTES);
@@ -3346,12 +3346,10 @@ public final class SkyseedGameTests {
                         "seed '" + theme + "' entry is not gated by its reveal advancement");
             }
         }
-        for (var e : ModItems.DEBUG_SEEDS.entrySet()) {
-            final String theme = e.getKey();
-            helper.assertTrue(!craftable.contains(e.getValue().get()), "debug seed '" + theme + "' must not be craftable");
-            helper.assertTrue(!resourceExists(entryPath(theme)), "debug seed '" + theme + "' must not have a field-notes entry");
-            helper.assertTrue(!resourceExists(gatheredPath(theme)), "debug seed '" + theme + "' must not have a gathered advancement");
-            helper.assertTrue(!resourceExists(revealPath(theme)), "debug seed '" + theme + "' must not have a reveal advancement");
+        // The debug seed is only for testing, so a player never finds or hears of it.
+        helper.assertTrue(!craftable.contains(ModItems.DEBUG_SEED.get()), "the debug seed must not be craftable");
+        for (final String path : java.util.List.of(entryPath("debug"), gatheredPath("debug"), revealPath("debug"))) {
+            helper.assertTrue(!resourceExists(path), "the debug seed must not have " + path);
         }
         helper.succeed();
     }
@@ -6520,83 +6518,6 @@ public final class SkyseedGameTests {
         helper.assertTrue(soulFire, "the ancient city should keep its blue soul fire");
         helper.assertTrue(catalyst, "the ancient city should have a sculk catalyst");
         helper.assertTrue(soil, "the soul fire should burn on soul soil, or it goes out at the first update");
-        helper.succeed();
-    }
-
-    @GameTest(template = REGION)
-    public static void autoDebugSeedsCoverOverridesAndRares(GameTestHelper helper) {
-        // The debug seeds are derived at construction by ThemeScanner from the theme JSON — one per biome override and
-        // per rare structure. Confirm the scan actually produced both kinds (not a silent empty result).
-        int biomeForced = 0, rareForced = 0;
-        for (var holder : ModItems.DEBUG_SEEDS.values()) {
-            final var item = holder.get();
-            if (item.forcedRareIndex() >= 0) {
-                rareForced++;
-            } else if (item.forcedBiome() != null) {
-                biomeForced++;
-            }
-        }
-        helper.assertTrue(biomeForced > 10, "auto scan should make many biome-override debug seeds (got " + biomeForced + ")");
-        helper.assertTrue(rareForced > 0, "auto scan should make rare-structure debug seeds (got " + rareForced + ")");
-        // The scan also covers theme_override-added biome bands (attributed to the override's target theme): the BWG
-        // wood biomes live in theme_override, not the base forest theme, so a biomeswevegone:-forced seed must exist.
-        final boolean fromOverride = ModItems.DEBUG_SEEDS.values().stream().anyMatch(h -> {
-            final var fb = h.get().forcedBiome();
-            return fb != null && "biomeswevegone".equals(fb.namespace());
-        });
-        helper.assertTrue(fromOverride, "ThemeScanner should derive debug seeds from theme_override biome bands too (e.g. BWG wood biomes)");
-        helper.succeed();
-    }
-
-    @GameTest(template = REGION)
-    public static void everyRareStructureHasADebugSeed(GameTestHelper helper) {
-        // Stronger than the "some exist" check above: EVERY rare structure on EVERY seed theme must have an auto debug
-        // seed (ThemeScanner), so every building — the biome-forced ones and the Iron's ones alike — is throw-testable in
-        // creative. Add a rare structure and, if its debug seed didn't generate, this fails. The debug seed carries the
-        // host theme as its theme() and the rare slot as forcedRareIndex().
-        final var access = helper.getLevel().registryAccess();
-        int checked = 0;
-        for (final String themePath : ModItems.SEED_THEMES) {
-            final IslandTheme theme = Themes.resolve(access, Id.of("skyseed:" + themePath));
-            if (theme == null) {
-                continue;
-            }
-            final String themeId = "skyseed:" + themePath;
-            for (int i = 0; i < theme.rareStructures().size(); i++) {
-                final int idx = i;
-                final boolean has = ModItems.DEBUG_SEEDS.values().stream().anyMatch(h -> {
-                    final var it = h.get();
-                    return it.forcedRareIndex() == idx && it.theme() != null && themeId.equals(it.theme().value());
-                });
-                helper.assertTrue(has, "rare structure #" + idx + " on theme '" + themePath + "' has no auto debug seed");
-                checked++;
-            }
-        }
-        helper.assertTrue(checked >= 10, "expected many rare structures to be covered, only checked " + checked);
-        helper.succeed();
-    }
-
-    @GameTest(template = REGION)
-    public static void debugSeedsAreGroupedByThemeBiomesFirst(GameTestHelper helper) {
-        // The debug creative tab shows AUTO_DEBUG_SEEDS in order, so they must be grouped by theme (a theme's seeds
-        // contiguous) with biome overrides before structure overrides — so a specific one (huge_badlands's War Barrow)
-        // is easy to find. Assert the scan's ordering holds for every consecutive pair.
-        String prevTheme = "";
-        int prevKind = -1;
-        final Set<String> seenThemes = new HashSet<>();
-        for (final var s : ModItems.AUTO_DEBUG_SEEDS) {
-            final int k = s.forcedBiome() != null ? 0 : (s.forcedRare() >= 0 ? 1 : 2);
-            if (!s.baseTheme().equals(prevTheme)) {
-                helper.assertTrue(seenThemes.add(s.baseTheme()),
-                        "debug seeds for theme '" + s.baseTheme() + "' are split, not contiguous");
-                prevKind = -1;
-            }
-            helper.assertTrue(k >= prevKind,
-                    "in theme '" + s.baseTheme() + "' a biome override follows a structure override (want biomes first)");
-            prevTheme = s.baseTheme();
-            prevKind = k;
-        }
-        helper.assertTrue(seenThemes.size() >= 5, "expected many themes in the debug tab, saw " + seenThemes.size());
         helper.succeed();
     }
 

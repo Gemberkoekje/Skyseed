@@ -297,104 +297,23 @@ def generateGuide = tasks.register('generateGuide') {
 sourceSets.main.resources.srcDir(generatedGuideDir)
 tasks.withType(ProcessResources).configureEach { dependsOn(generateGuide) }
 
-// --- Auto debug-seed item models (so the client doesn't warn "Unable to load model" for the ~150 creative-tab debug
-// seeds). They ship no per-seed model file by design; instead each reuses its base theme's seed texture. This mirrors
-// ThemeScanner.scan() — KEEP THE TWO IN SYNC — and writes one model per derived debug seed pointing at
-// skyseed:item/island_seed_<baseTheme>. (The runtime ModelEvent hook fixes the rendered icon but not the load warning,
-// which fires earlier; these generated models satisfy the load so the warning never appears.) The everyAutoDebugSeed-
-// HasAModel gametest fails if the two ever diverge. gametest/* themes are skipped in both. ---
-def themeSrcDir = rootProject.file('src/main/resources/data/skyseed/skyseed/theme')
-def themeOverrideSrcDir = rootProject.file('src/main/resources/data/skyseed/skyseed/theme_override')
-def seedModelDir = rootProject.file('src/main/resources/assets/skyseed/models/item')
-def generatedDebugModelsDir = layout.buildDirectory.dir('generated/debug_seed_models')
-def generateDebugSeedModels = tasks.register('generateDebugSeedModels') {
-    inputs.dir(themeSrcDir).optional()
-    inputs.dir(themeOverrideSrcDir).optional()
-    inputs.dir(seedModelDir).optional()
-    outputs.dir(generatedDebugModelsDir)
-    doLast {
-        def slurper = new groovy.json.JsonSlurper()
-        def outDir = new File(generatedDebugModelsDir.get().asFile, 'assets/skyseed/models/item')
-        outDir.deleteDir(); outDir.mkdirs()
-        if (!themeSrcDir.exists()) return
-        def themes = new TreeMap() // theme id -> parsed json, sorted (mirrors ThemeScanner's TreeMap walk order)
-        themeSrcDir.eachFileRecurse { f ->
-            if (f.name.endsWith('.json')) {
-                def rel = themeSrcDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
-                themes[rel.substring(0, rel.length() - '.json'.length())] = slurper.parse(f)
-            }
-        }
-        def ids = new HashSet()
-        def unique = { base -> def safe = base.replaceAll('[^a-z0-9_]', '_'); def id = safe; def n = 2; while (!ids.add(id)) id = safe + '_' + (n++); id }
-        def firstConcreteBiome = { biomes ->            // -> the biome path (e.g. "plains"), or null
-            for (b in biomes) {
-                def s = b as String
-                if (s.startsWith('#')) {
-                    s = s.substring(1); def cc = s.indexOf(':')
-                    def ns = cc < 0 ? 'minecraft' : s.substring(0, cc); def path = cc < 0 ? s : s.substring(cc + 1)
-                    if (!path.startsWith('is_')) continue
-                    s = ns + ':' + path.substring('is_'.length())
-                }
-                def cc = s.indexOf(':'); return cc < 0 ? s : s.substring(cc + 1)
-            }
-            return null
-        }
-        def rareTag = { rare, i ->                       // jigsaw pool's first path segment, else rare<i>
-            if (rare.jigsaw?.pool) { def p = rare.jigsaw.pool as String; def cc = p.indexOf(':'); p = cc < 0 ? p : p.substring(cc + 1); def sl = p.indexOf('/'); return sl < 0 ? p : p.substring(0, sl) }
-            return 'rare' + i
-        }
-        def emit = { id, theme ->
-            // Inherit the base theme's seed model (parent), so the debug seed reuses whatever texture that seed uses
-            // (e.g. the *_large seeds share island_seed_large). Skip if the base seed model is missing (non-seed theme).
-            if (!new File(seedModelDir, "${theme}_skyseed.json").exists()) return
-            new File(outDir, "${id}_skyseed.json").text = groovy.json.JsonOutput.toJson([parent: "skyseed:item/${theme}_skyseed"])
-        }
-        def scanForModels = { theme, root ->
-            if (theme.startsWith('gametest/')) return
-            root.biome_overrides?.each { ov -> if (ov.biomes) { def bp = firstConcreteBiome(ov.biomes); if (bp != null) emit(unique("debug_${theme}_${bp}"), theme) } }
-            root.rare_structures?.eachWithIndex { rare, i -> emit(unique("debug_${theme}_${rareTag(rare, i)}"), theme) }
-            if (root.ladder_shaft && (root.ladder_shaft.waterfall_chance == null || root.ladder_shaft.waterfall_chance > 0)) emit(unique("debug_${theme}_waterfall"), theme)
-        }
-        themes.each { theme, root -> scanForModels(theme, root) }
-        // theme_overrides (Create / MA / BWG ...): mirror ThemeScanner.scanOverride — a patch's added biome bands get
-        // debug-seed models too, attributed to the override's `target` theme (scanned after the base themes, same order
-        // and shared `unique`/`ids`, so the derived ids match ThemeScanner exactly). KEEP IN SYNC with ThemeScanner.
-        if (themeOverrideSrcDir.exists()) {
-            def overrides = new TreeMap()
-            themeOverrideSrcDir.eachFileRecurse { f ->
-                if (f.name.endsWith('.json')) {
-                    def rel = themeOverrideSrcDir.toPath().relativize(f.toPath()).toString().replace('\\', '/')
-                    overrides[rel.substring(0, rel.length() - '.json'.length())] = slurper.parse(f)
-                }
-            }
-            overrides.each { name, root -> if (root.target) { def t = root.target as String; def cc = t.indexOf(':'); scanForModels(cc < 0 ? t : t.substring(cc + 1), root) } }
-        }
-        println "generated debug-seed models: ${outDir.listFiles()?.length ?: 0}"
-    }
-}
-sourceSets.main.resources.srcDir(generatedDebugModelsDir)
-tasks.withType(ProcessResources).configureEach { dependsOn(generateDebugSeedModels) }
-
 // --- Item-model DEFINITIONS for modern (1.21.5+) nodes. On 1.21.5+ every item needs an assets/<ns>/items/<id>.json
 // definition or the client logs "Missing item model" and renders the missing-texture checkerboard; the older
 // models/item/<id>.json file is no longer enough by itself, and the runtime bake hook can't help because there's no
 // baked base model to copy. Skyseed ships none (1.21.1 uses the old system). Generate one per existing
-// models/item/<id>.json — the committed seed/relic/edge/guide models AND the generated debug-seed models — each
-// pointing minecraft:model at skyseed:item/<id>. Modern-node-only (1.21.1 ignores assets/<ns>/items/ entirely). ---
+// models/item/<id>.json (the seed/relic/edge/guide models), each pointing minecraft:model at skyseed:item/<id>.
+// Modern-node-only (1.21.1 ignores assets/<ns>/items/ entirely). ---
+def seedModelDir = rootProject.file('src/main/resources/assets/skyseed/models/item')
 def generatedItemDefsDir = layout.buildDirectory.dir('generated/item_definitions')
 def generateItemModelDefinitions = tasks.register('generateItemModelDefinitions') {
-    dependsOn(generateDebugSeedModels)
     inputs.dir(seedModelDir).optional()
-    inputs.dir(generatedDebugModelsDir).optional()
     outputs.dir(generatedItemDefsDir)
     doLast {
         def outDir = new File(generatedItemDefsDir.get().asFile, 'assets/skyseed/items')
         outDir.deleteDir(); outDir.mkdirs()
         def ids = new TreeSet()
-        [seedModelDir, new File(generatedDebugModelsDir.get().asFile, 'assets/skyseed/models/item')].each { dir ->
-            if (dir != null && dir.exists()) {
-                dir.eachFile { f -> if (f.name.endsWith('.json')) ids << f.name.substring(0, f.name.length() - '.json'.length()) }
-            }
+        if (seedModelDir.exists()) {
+            seedModelDir.eachFile { f -> if (f.name.endsWith('.json')) ids << f.name.substring(0, f.name.length() - '.json'.length()) }
         }
         ids.each { id ->
             new File(outDir, "${id}.json").text = groovy.json.JsonOutput.toJson([model: [type: 'minecraft:model', model: "skyseed:item/${id}"]])
