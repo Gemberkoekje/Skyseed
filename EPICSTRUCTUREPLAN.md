@@ -1,7 +1,7 @@
 # EPICSTRUCTUREPLAN — Band 4: grand epic structures on huge islands (#74)
 
-> **Status: PLAN-FIRST, unbuilt. Decisions D1–D2 locked with the user (2026-07-05); design + sequencing below are
-> ready to build.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
+> **Status: being built since 2026-12-29, one batch at a time, each after an approved mock. Batch A (the chapel) is built. Decisions D1–D2 are from
+> 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
 > (same code-authored `.nbt`, `modNames` inert-safety, D4 loot gating, regen/gametest hygiene). Child of
 > [`Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md`](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (#68) and a
 > sibling of the retired STRUCTURELONGTAILPLAN (shipped; history in the changelogs + git), whose `theme_override`
@@ -27,7 +27,7 @@ A **huge island is radius 24–30** (Ø 48–60) and comfortably hosts the pad-1
 epics are pad-5/6 single-storey boxes with a hole in the roof — they use a fraction of the real estate. They read as
 sheds because they *are* shed-sized.
 
-**Goal:** author a **grand version** of each of the six, sized to the huge island (pad ~14, ~24×24, 2–3 storeys, 16–22
+**Goal:** author a **grand version** of each of the six, sized to the huge island (pad 16, ~24×24, 2–3 storeys, 16–22
 tall), and wire it on the **huge** tiers only. They must not be boxes: dramatic silhouette (towers, spires, gantries,
 snapped pylons), real verticality (collapsed roofs that reveal an upper floor, caved floors that drop to an undercroft),
 and a ruined/emptied/haunted mood. The three **Create** builds get a **genuinely-spinning water wheel** (fed by a
@@ -48,6 +48,65 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
   *flowing* water; a windmill needs player right-click assembly, so worldgen sails stay static. So every Create build
   (Magitech, Essence Farm, Freight Depot) gets a water wheel on a walled flowing-water race that actually rotates.
   Windmill sails, where used for silhouette, are decorative/static only.
+- **D3 — The five mod buildings are the capstone of their mods** (Arie, 2026-12-29: "I want these on huge islands, and I want
+  these to be capstones of these mods. They can also have working parts and machinery within reason."). So:
+  - Huge islands only, as D1 already said.
+  - Each one shows its two mods at their best: machines that really run and that work together, not a row of dead props. This
+    replaces "husks", "dead contraption", "seized" and "drives nothing" in the designs below.
+  - It loosens rule D4 (no ready-made machine that is a real step up). A working machine is allowed "within reason". What that
+    means is decided per building: every mock lists which machines work, what a player gains from them and what it would have
+    cost to make them, and Arie says yes or no before it is built.
+  - The Ruined Chapel has no mods. It is a purely vanilla showpiece.
+- **D5 — One fixed core, with parts that differ** (Arie suggested a jigsaw on 2026-12-29 and said yes to this form the same day,
+  with the mock of batch A). The part that tells the story stays the same on every island. Round it, a few parts each come in
+  three looks. For the chapel: the tower, the east arm, the side room of the crypt and the churchyard, so 81 different chapels.
+  The other five get the same form.
+  - The game drops a piece that overlaps another one beside it, but a piece that lies completely inside the box of its parent may
+    overwrite the parent. So a part can share its walls with the core, as long as the parts don't overlap each other.
+  - The builder makes the whole building for a look and cuts the part's box out of it. A look may not change a cell outside its
+    box. `LookWriter` does the cutting and checks all of this when the files are written.
+- **D6 — A large building comes beside its small one, not in its place** (Arie, 2026-12-29). The small ones stay on the huge
+  islands too. A large one gets weight 3, three times its small one. Every different building on an island raises the chance of
+  one by 1.5% (`IslandGenerator.buildingChance`), so the others hardly get rarer: a huge island that can have a large chapel gets
+  one in 70 to 100 throws.
+
+---
+
+## Progress
+
+To understand this, start by reading D3, D5 and D6 above, then `worldgen/structure/GrandChapelTemplates.java` (the building),
+`worldgen/structure/LookWriter.java` (how one building becomes a core with parts), `gametest_common/LargeBuildingRules.java` (what
+is tested) and `island-check/README.md` (how to look at a grown island).
+
+**Batch A, the Ruined Chapel: built.** Arie approved the mock on 2026-12-29. It comes on huge Meadow, Rocky, Lush and Mushroom
+islands, beside the small chapel.
+
+- *What it is.* 24 by 29 blocks and 23 high: a nave without a roof, a choir on a raised floor, a gallery, a bell tower and a crypt.
+  The spire fell through the nave floor, so you can climb down over it into the crypt. A tree grew where the south wall came down.
+- *What differs.* The tower (one side of the spire still stands, its bare arches with a lookout, or no top at all), the east arm
+  (a stump, only the end wall, or masons who began to repair it), the side room of the crypt (bones with a skeleton spawner,
+  a treasure room, or somebody's hiding place) and the churchyard (graves, an open grave, or a herb garden).
+- *What is in it.* Three chests with the loot of the small chapel, a fourth in the treasure room, two zombies and two skeletons.
+
+What we learned, also for the next batches:
+
+- **Plot: `pad` 16 for a building of 24 by 29.** The corners reach 17.8 blocks from the anchor. With 14 and 15 a corner had no
+  ground under it on 3 to 5 of 48 islands, and on Lush a bit of hill lay in the outer corners. With 16 it still went wrong on 3 of
+  48, but only at the very farthest column of the tower, so the two buttresses on that corner now stand on corbels in the wall.
+  After that, 160 of 160 islands were good (40 of each kind). A building that stays within 17 blocks of its anchor needs no such trick.
+- **Keep air over everything that stands outside**, not only in the rooms: outside the levelled ground the island may be higher.
+- **Water runs into a cellar.** On one of the first eight islands the pond of the Lush island filled the whole crypt. Anything with
+  a cellar needs `suppress_pond` in its entry; that keeps lava lakes away too. The test on a grown island counts wet places.
+- **Caves are fine, holes are not.** A huge island is hollow in a ring, so a crypt nearly always has a cave under
+  its floor or beside its walls. One only sees that from inside the cave. What the test refuses: a wall over the edge, a wall that ends above the ground where one can see it from
+  outside, a crypt that comes out underneath, a hill inside the building, and water that can run in.
+- **A test puts itself somewhere else in every run**, and an island's shape follows from its place. So the islands of
+  `large_buildings_stand_on_their_island` have a fixed place (`ISLANDS_AT`), or the test would fail once in a while.
+- **The villager of the island check gives up early** on an island this size: it called a crypt out of reach that wasn't. The test
+  walks by itself, from outside into every room and back.
+- **The menu of the debug seed needs a name of its own** for a large building (`skyseed.debug_menu.building.<pool, with dots>`),
+  or it carries the same name as the small one.
+- **Growing eight huge islands at once takes over two minutes**, most of it looking round. Ask for four at a time.
 
 ---
 
@@ -97,7 +156,7 @@ New helpers (add to `StructureParts` or the new templates class), reused across 
   walled on all sides and floor-sealed *inside the footprint* so nothing waterfalls off the island rim, with or without
   Create. Verified in-world (spin + zero leak) at throw-test.
 
-**Sizing rule.** Target footprint ≤ 27×27 and height ≤ 22 (fits `pad 14` on a radius-24–30 huge island with rim
+**Sizing rule.** Target footprint ≤ 27×27 and height ≤ 22 (fits `pad 16` on a radius-24–30 huge island with rim
 margin, and stays inside the 48×24×48 `big_region` for the gametest). Anchor the jigsaw at the footprint centre
 (e.g. `(13,0,13)`), all coordinates ≥ 0 (NBT can't hold negatives — no inset overhangs past 0).
 
@@ -174,10 +233,9 @@ Shell: rail siding, signal gantry, aqueduct water+stone, crane frame, chest.
 
 ## Wiring (huge tiers only — small builds untouched)
 
-For each grand build, in the **huge** theme(s) where the small epic already rolls, **swap the epic entry's** `pool`
-(`.../<name>` → `.../grand`) and `pad` (5–6 → **14**, add `sink` if a build wants to seat lower), and **bump the `mobs`
-adults** (enemies ≈ loot, now that the reward is bigger — +1–2 adults, optionally a `mobSpawner` for haunt). Weight
-stays `w1`; `requires` unchanged. Base + large tiers keep the small entries verbatim.
+For each large building, in the **huge** theme(s) where its small one already comes, **add an entry** under it (D6): `pool`
+`skyseed:<dir>/grand`, `depth` 1 (enough for one layer of parts), `pad` 16 for this size (batch A), `weight` 3, the same `requires`,
+and one or two mobs more than the small one. The normal and large islands keep only the small ones.
 
 | Grand build | Huge theme file(s) to edit |
 |---|---|
@@ -188,12 +246,14 @@ stays `w1`; `requires` unchanged. Base + large tiers keep the small entries verb
 | Alchemist's Distillery | `huge_badlands.json` |
 | Sky-Freight Depot | `huge_rocky.json` |
 
-Swapping a pool changes the placed blocks on hit-seeds ⇒ **re-capture the golden master** for each touched huge theme
-on the **1.21.1 node only**. RNG draw-count is unchanged (weighted-gate draws the same floats), so no weight drift.
+The golden master only locks five test themes (`gametest/*`), so there is nothing to capture again.
 
 ---
 
 ## Cross-wiring: reuse each build across more seeds & biomes
+
+> **Not decided. This is Arie's call (open decision 1), so no batch does any of it.** What it says below about capturing the golden
+> master again is out of date: that only locks five test themes.
 
 A structure is one `.nbt` + a one-line pool; **wiring it onto another theme costs only a theme entry + a golden-master
 re-capture — no new build.** That's the whole economy of the surprise engine (VARIETYSTRUCTUREPLAN §4). The catalog is
@@ -253,7 +313,7 @@ just entries.
 
 ---
 
-## Sequencing (batches — each = version bump + CHANGELOG + both nodes green)
+## Sequencing (batches — each = an approved mock first, then the changelogs and all tests green on both versions)
 
 Follows the standing #30 rule and the [[skyseed-structure-staging]] **regen dance** (edit `*Templates.java`, delete only
 the new `.nbt` from repo-root `src`, regen on the **1.21.1** node `runGameTestServer`, then green 26.1.2 which loads the
@@ -262,27 +322,23 @@ never touched.
 
 1. **Batch A — Grand Ruined Chapel (vanilla).** Lowest risk, no mods; builds the grand toolkit (multi-storey,
    collapse-to-undercroft, tower/spire, buttresses, barrel-vault ribs) that B/C reuse. Wire on its huge themes; regen;
-   golden-master re-capture; assembly gametest both suites; throw-test.
+   the tests of `LargeBuildingRules`; islands grown with `island-check`.
 2. **Batch B — the `waterWheelRace` mover + the 3 Create movers** (Magitech, Essence Farm, Freight Depot). Shared
-   spinning-wheel race. Per build: D4 loot audit (no deny-column item), regen, golden master, gametest both suites.
+   spinning-wheel race. Per build: what a player gains (D3), regen, tests, grown islands.
 3. **Batch C — Substation + Distillery** (IE + AE2 / IE + Iron's — verticals, no mover). Substation is the sharpest D4
-   (keep the controller pit empty). Regen, golden master, gametests.
-
-Within each batch, once a build is green, **also apply its § Cross-wiring spread** — add the extra theme entries for its
-grand (huge) and small (base/large) siblings and re-capture those themes' golden masters — so coverage lands together
-with the build instead of a separate pass.
+   (keep the controller pit empty, unless Arie says otherwise under D3). The same steps.
 
 ---
 
 ## Verification
 
-- **Assembly gametest per build (both suites).** Place `skyseed:<dir>/grand` on the `big_region` pad via
-  `Jigsaw.placeCapped` (mirror `magitechWorkshopAssembles`), scan the 48×48 region **up to y≈22** (grand builds are
-  taller than the old y≤12 loops), assert the vanilla shell **+ a signature grand feature** (tower/spire height, a
-  buttress, the undercroft floor + second chest, the aqueduct water). This is the no-box + no-float guard in CI.
-- **Inert golden-master gametest.** For each touched huge theme, assert byte-identical generation **without** the
-  build's mods (the determinism-parity guard — the small epics already prove the pattern).
-- **In-world throw-test (human sign-off), mods present, on a huge island.** Confirm: (a) seats on `pad 14` with rim
+- **`gametest_common/LargeBuildingRules`, written once for both versions.** A new building only needs a line in its table: how many
+  parts and looks it has, and which places somebody must be able to get to. The tests put it together in every look and see
+  that nothing hangs loose, that every floor can be reached and left, that chests open and spawners are in the dark, and that
+  it stands well on every kind of island it can come on.
+- **Harmless without its mods.** A test for each of the five with mods: without them the entry is skipped, and the island comes out
+  the same as before.
+- **In-world throw-test (human sign-off), mods present, on a huge island.** Confirm: (a) seats on `pad 16` with rim
   margin, no floating/burying/clipping; (b) **the water wheel actually spins**; (c) **zero water escapes to the void**;
   (d) every chest opens (air-cell rule [[skyseed-structure-chest-openable]]); (e) it reads as *epic* — silhouette,
   verticality, haunt. Both nodes green before any commit.
@@ -301,15 +357,13 @@ with the build instead of a separate pass.
 - **Height vs pad region / dome.** Keep ≤22 tall (big_region is 24; huge dome 12–20). A ~18–20 spire/pylon is fine.
 - **Negative coords / chest jam / portal-twin anchor.** All coords ≥0; air cell above every chest; anchor at footprint
   centre.
-- **Golden-master churn.** Re-capture only the touched huge themes, 1.21.1 only.
 
 ## Open decisions
 
-1. **Chapel on thin huge themes.** Recommend keeping the grand chapel on `huge_lush`/`huge_mushroom` (the small one is
-   wired there today, and it fits at huge radius) — preserves the thin-theme Explore reward floor.
-2. **Mob bump amounts.** Recommend +1–2 adults per grand entry, plus an optional vanilla `mobSpawner` in the
-   undercroft/haunted core for the "haunted" builds (Chapel, Distillery) — keeps enemies ≈ loot for the bigger reward.
-3. **Cross-wiring target list (§ Cross-wiring).** Confirm the indicative spread table before wiring it — especially
+Decided on 2026-12-29 with the mock of batch A: the large chapel comes on all four huge islands that have the small one, and gets
+one mob more than the small one, with a spawner in one of the three side rooms of its crypt. The other five: per mock.
+
+1. **Cross-wiring target list (§ Cross-wiring).** Confirm the indicative spread table before wiring it — especially
    whether the mod epics should reach **Ancient** (Magitech/Substation) and the arid/rocky terrains (Freight/Distillery),
    and whether to also use **vehicle 2** (a biome-keyed seed override) to make the grand Chapel a *guaranteed* cathedral
    somewhere. Also confirm whether to include the lower-priority Band-2 spreads or leave them out of this pass.
