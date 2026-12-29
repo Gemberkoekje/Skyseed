@@ -30,6 +30,14 @@ the version-number sequence, so a version can appear in one changelog and not th
   texts have been checked. No native speaker has read the others yet, so corrections are very welcome.
 
 ### Changed
+- **The Trial Chamber has a great hall and real rooms.** It used to be a warren of small chambers and long corridors. Now you come
+  out on the gallery of one great hall, with the breeze on the floor far below. There are three halls: one with a bridge, one
+  with a wide double stair, and a round one with waterfalls. Around it are three large rooms out of eight, and most have their
+  own way of fighting: a crypt, a shooting range, a spider nest, a wind room over a drop, a twin hall, an altar, a treasury and
+  a fallen room. No chamber has the same room twice. Corners link them, so you can walk all the way round. You go in by the stair of a gatehouse or down a cave-in,
+  no longer by a ladder. On average there are as many spawners and vaults as before.
+- **On Huge Badlands the Trial Chamber stays in the mesa.** Its outer rooms stuck out of the slope. It is a little smaller there
+  than on its own island, and where the slope is too low, the mesa grows round it.
 - **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
   over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
   buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.
@@ -59,6 +67,12 @@ same.
   Explore and Meteorite seeds come after the huge seeds instead of in between.
 
 ### Internal
+- A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
+  island is too thin for that, it grows (`RockCasing`). Off by default.
+- Five new gametests about the Trial Chamber: `trial_chambers_are_whole_and_varied`, `trial_chambers_lie_in_the_rock`,
+  `you_can_walk_through_a_trial_chamber`, `you_can_walk_through_a_trial_chamber_in_the_mesa` and
+  `the_water_in_a_trial_chamber_stays_put`. They replace seven about its old pieces. `rebuiltBuildingsHoldTogether` covers all 22
+  new pieces.
 - `rareBuildings` is saved with an island that is still growing, so it comes out the same after a crash even if the setting has
   changed. A building with a chance of 1 isn't luck and doesn't follow the setting.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,

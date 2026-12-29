@@ -11,6 +11,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    languages and the page order of the guide are waiting for it. Before that, somebody has to look in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
    - at the finds. Choose one under "To find" in the menu of the debug seed.
+   - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
@@ -23,7 +24,6 @@ release comes along with it, and then somebody has to look at it in the game too
 
 - **The second batch of finds:** a cat on a barrel, a dog with a kennel, a travelling trader, a bee stand and an armour stand with one
   odd piece. Built, in its last tests. Part of 2 below.
-- **A Trial Chamber with a great hall** and large rooms round it, instead of many tiny ones. Being built and tested. Part of 4 below.
 - **The large Ruined Chapel** for huge islands. Being built and tested. Part of 5 below.
 
 ## Later
@@ -37,10 +37,9 @@ release comes along with it, and then somebody has to look at it in the game too
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
-   - The Trial Chamber comes first, because the gain is probably the easiest to see there. It has 8 rooms and 6 halls to pick from.
-     On Huge Badlands its outer rooms can stick out of the slope, so that needs a look too.
-   - Others with few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each kind), the
-     Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
+   - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber is done.
+   - Next, because they have few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each
+     kind), the Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
    - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
@@ -54,6 +53,8 @@ release comes along with it, and then somebody has to look at it in the game too
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- The Trial Chamber has one great hall with three large rooms round it, instead of a warren of small ones. On Huge Badlands it
+  no longer sticks out of the slope. It is the first batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - Buildings no longer always stand in the middle of their island, but anywhere with enough dry and level ground
   ([#113](https://github.com/Gemberkoekje/Skyseed/pull/113)). On a small island that is a few steps away at most. Villages, portals
   and buildings that need the whole island stay in the middle.

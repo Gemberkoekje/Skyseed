@@ -1,0 +1,9 @@
+{
+  "fallback": "minecraft:empty",
+  "_comment": "The rooms on the west side of the small halls. No room is in the list of another side too, so no chamber has the same one twice.",
+  "elements": [
+    { "weight": 3, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/room_range", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 3, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/room_nest", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/room_altar", "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}
