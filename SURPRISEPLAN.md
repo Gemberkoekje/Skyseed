@@ -162,7 +162,7 @@ world first knows them, so they mix in among the others instead of all coming at
 
 The island offers the largest free, level spot that isn't in a pond or on the pad of a building. If a size doesn't fit, the next
 one down is tried, and tiny always fits. Seeds with a building of their own, such as a village, get a tiny one at the edge or
-underneath.
+underneath. For more than one on large and huge islands, see part G.
 
 ### Versions: one design, many finds
 
@@ -425,6 +425,99 @@ Nobody has run the machine yet. Before anything is drawn, a rough version has to
 The droppers, the frog and the arm are the parts most likely to go wrong: droppers need a beat of redstone, the frog needs an address
 and the arm remembers its places. All of that has to come along in the building file.
 
+## G. More on big islands
+
+A huge island has about thirteen times the ground of a small one, but gets one find and at most one building, often a small one.
+Asked for on 29 December 2026: **use the small finds and small houses again on large and huge islands, several at a time, and not
+always in the middle.** The last part is built: finds never had to be in the middle, and since
+[#113](https://github.com/Gemberkoekje/Skyseed/pull/113) `BuildingSpot` looks for a spot for the building too. The rest is a design.
+
+### How much
+
+| Island | Finds | Small house |
+|---|---|---|
+| Small | one, as in part A | none |
+| Large | one, and a second one on about half of them | on one in four, if there is no other building |
+| Huge | three to five | on about half, and now and then two |
+| Hills, such as Huge Rocky | one or two, and tiny ones | only on the top, if there is no other building |
+
+These amounts are a proposal. At least four blocks stay free between two things on a large island and six on a huge one, and two
+along the edge. What doesn't fit becomes a size smaller, or doesn't come.
+
+### Does it fit?
+
+Calculated with the shapes from the island files, 400 islands of each kind, with the building still in the middle. The number says
+on how many of them it fits.
+
+| Island | What is in the middle | One small find | Two small finds | House and small find | House, medium and two small finds |
+|---|---|---|---|---|---|
+| Large Meadow | nothing | 100% | 90% | 47% | |
+| Large Forest | nothing | 100% | 100% | 81% | |
+| Large Forest | a small building | 63% | 40% | 0% | |
+| Large Rocky | nothing | 100% | 2% | 0% | |
+| Huge Meadow | nothing, or a small building | 100% | 100% | 100% | 100% |
+| Huge Forest | a pond | 100% | 100% | 86% | 84% |
+| Huge Lush | a pond | 100% | 100% | 76% | 70% |
+| Huge Rocky | nothing | 100% | 84% | 47% | 1% |
+
+- **Huge islands have plenty of room.** One building, one house and three finds together cover about a seventh of the ground.
+- **Hills are the exception.** Large and Huge Rocky have hardly any level ground beside the top. Tiny finds always fit.
+
+### One new thing, and old acquaintances
+
+- **Only one find per throw may be new.** The extra ones come from those this world has had before. Otherwise the big islands would
+  use up everything new too quickly:
+
+| Extra finds | Throw 1-25 | 26-50 | 51-100 | 101-200 |
+|---|---|---|---|---|
+| none, as in part A | 94% | 71% | 46% | 11% |
+| **only ones the world has had** | **98%** | **88%** | 48% | 4% |
+| any | 90% | 57% | 13% | 0% |
+
+_Share of throws with something new. Simulated with 75 finds, where one throw in three is a large island with one extra, and one in
+three a huge island with three._
+
+- They share the memory of part A: an extra find starts again at zero too. That is why new ones even come sooner.
+- Never the same find twice on one island. Its version differs from last time where possible.
+- A world that hasn't had many finds yet just gets fewer extras.
+
+### Small houses
+
+- **Buildings that exist already,** up to about ten blocks wide: tool shed, collapsed cabin, farmstead, hunter's blind, cairn,
+  overgrown well, fishing camp, prospectors' camp, igloo, abandoned cottage and the cottages of the hamlet. The cabin, the well and
+  the fishing camp don't come on any huge island today.
+- Each one only on the terrain it belongs to.
+- **It is a house, not a treasure.** As an extra it comes without monsters or villagers, and its chest holds food or decoration. So
+  the buildings with real loot stay as special as part B makes them, and an extra house doesn't count for their chance.
+- No machines, spawners or bosses as extras.
+
+### Not always in the middle
+
+- **Buildings:** done, see `BuildingSpot`. They stand anywhere with enough dry and level ground. Villages, portals, ladder shafts and
+  the big buildings that need the whole island stay in the middle, and on a hill a building stays near the top.
+- **It even makes room:** by the same calculation, with the building off to one side a small find fits next to it on 94% of the
+  large Forest islands instead of 63%.
+- **Still to do:** spread several things over the island, so that they don't end up side by side.
+
+### How it could be built
+
+- An island plan already holds a **list** of building sites, each with its own spot. The check for free space and the moving of
+  trees already go through that list. Today there is never more than one on it.
+- `BuildingSpot` can look for the spot of an extra house as well: it levels the plot at the height of the ground there. It has to
+  learn to keep off what stands there already.
+- `PendingIsland` stores a list of finds already, but only one building. The extra houses have to be added, in a way that islands
+  saved before keep working.
+- The dice of their own from part A decide this too, so the rest of the island comes out as before.
+- The debug seed's menu gets a choice for the extras: none, as usual, or as many as fit.
+
+### Tests it needs
+
+- Nothing stands in or on something else, in a pond, over a cave opening or closer together than the table says.
+- Two hundred huge throws: never more than one new find per throw, never the same one twice on an island.
+- Extras hold no treasure, monsters or villagers.
+- Portals still line up on both sides, and ladder shafts stay free.
+- Growing a huge island doesn't take noticeably longer.
+
 ## What I tried
 
 Grown on a real server with the [island check](island-check/README.md), in a copy of the project:
@@ -467,6 +560,7 @@ Grown on a real server with the [island check](island-check/README.md), in a cop
 | 2 | Finds: the engine, the memory, the setting and the first 25 | large | every throw has something |
 | 3 | Shapes (C), without the ones that need more room | medium | islands stop looking alike |
 | 4 | Finds up to 75, a batch at a time with pictures first | large | most of the first 50 throws bring something new |
+| 4b | More on big islands (G), once there are about 25 finds | medium | big islands have more to discover |
 | 5 | Finds and versions from mods | medium | in the modpack nearly all of the first 50 do |
 | 6 | Looks (D) | medium | more colour within a biome |
 | 7 | Neighbours and needle, then part E | medium | |

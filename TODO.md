@@ -14,10 +14,23 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
+   After Skyseed itself come both modpacks with the new version, and the texts of the three CurseForge pages.
+
+## Being worked on
+
+Each in a session and on a branch of its own. The pull request that brings one takes its line out here. What is merged before the
+release comes along with it, and then somebody has to look at it in the game too.
+
+- **The second batch of finds:** a cat on a barrel, a dog with a kennel, a travelling trader, a bee stand and an armour stand with one
+  odd piece. Built, in its last tests. Part of 2 below.
+- **A Trial Chamber with a great hall** and large rooms round it, instead of many tiny ones. Being built and tested. Part of 4 below.
+- **The large Ruined Chapel** for huge islands. Being built and tested. Part of 5 below.
+
 ## Later
 
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
-   chance that grows with the number of buildings. At the end of it comes the Wool Carousel, a machine that runs in circles for
+   chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
+   small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
    batch has the building chance and six finds.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
