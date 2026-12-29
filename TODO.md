@@ -15,8 +15,8 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 
 ## Before 0.232.0
 
-4. **Buildings:** finish the list in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) as one large overhaul. Left are the train
-   shed, pylon, drill rig, catacombs, evoker cell, outpost and cook's homestead.
+4. **Buildings:** the overhaul of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) is done, except the six small "epics" (numbers
+   53 to 55). Decision D1 keeps those as they are. Decide whether they stay that way.
 
 ## Releases
 
@@ -61,8 +61,8 @@ Since 0.231.0, on 28 December 2026:
 - The Mansion library's chest opens, and its carpets no longer pop off ([#87](https://github.com/Gemberkoekje/Skyseed/pull/87)).
 - What the island check showed in the rebuilt buildings is repaired: Biomes We've Gone villages have their shops, trees stay out of
   buildings, and you can walk up to the Citadel ([#92](https://github.com/Gemberkoekje/Skyseed/pull/92)).
-- Buildings: batches 2 to 15 ([#74](https://github.com/Gemberkoekje/Skyseed/pull/74) to [#87](https://github.com/Gemberkoekje/Skyseed/pull/87),
-  [#94](https://github.com/Gemberkoekje/Skyseed/pull/94) to [#96](https://github.com/Gemberkoekje/Skyseed/pull/96), and [#97](https://github.com/Gemberkoekje/Skyseed/pull/97)).
+- Buildings: batches 2 to 17 ([#74](https://github.com/Gemberkoekje/Skyseed/pull/74) to [#87](https://github.com/Gemberkoekje/Skyseed/pull/87),
+  [#94](https://github.com/Gemberkoekje/Skyseed/pull/94) to [#97](https://github.com/Gemberkoekje/Skyseed/pull/97), and [#99](https://github.com/Gemberkoekje/Skyseed/pull/99)).
 - Sugar cane no longer grows where it would pop off ([#78](https://github.com/Gemberkoekje/Skyseed/pull/78)).
 - Both modpacks are uploaded to CurseForge with Skyseed 0.231.0, and are now released from the repo ([#85](https://github.com/Gemberkoekje/Skyseed/pull/85), [#89](https://github.com/Gemberkoekje/Skyseed/pull/89)).
 - Impossible quests in Grow Your Own World are fixed ([#71](https://github.com/Gemberkoekje/Skyseed/pull/71)).

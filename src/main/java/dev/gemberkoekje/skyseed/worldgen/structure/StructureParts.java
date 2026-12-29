@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
@@ -186,6 +187,84 @@ public final class StructureParts {
     /** {@code count} lit candles of the given block. */
     static BlockState candles(Block candle, int count) {
         return candle.defaultBlockState().setValue(BlockStateProperties.LIT, true).setValue(BlockStateProperties.CANDLES, count);
+    }
+
+    /** A head standing on the block below it and looking {@code to}. Unlike a sign, a head at rotation 0 looks north. */
+    static BlockState skull(Block head, Direction to) {
+        return head.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, switch (to) {
+            case EAST -> 4;
+            case SOUTH -> 8;
+            case WEST -> 12;
+            default -> 0;
+        });
+    }
+
+    /** Old masonry: cobblestone, here and there mossy or patched with stone brick; the same cell always gets the same block. */
+    static BlockState oldCobble(int x, int y, int z) {
+        return switch (scatter(x, y, z, 6)) {
+            case 1 -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+            case 3 -> Blocks.STONE_BRICKS.defaultBlockState();
+            default -> Blocks.COBBLESTONE.defaultBlockState();
+        };
+    }
+
+    /** A wooden door, both halves, hinge on the left. Closed, it fills the side of its cell opposite {@code facing}. */
+    static void door(Map<BlockPos, BlockState> m, Block door, BlockPos foot, Direction facing, boolean open) {
+        final BlockState leaf = door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+                .setValue(BlockStateProperties.OPEN, open);
+        m.put(foot, leaf.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));
+        m.put(foot.above(), leaf.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+    }
+
+    /**
+     * The canvas of an A-frame tent, five wide and three long: open at {@code door}, closed at the far end. It runs
+     * {@code canvas}, {@code stripe}, {@code canvas} from front to back.
+     *
+     * @param door   the ground cell in the middle of the open end
+     * @param inward the way you walk in
+     */
+    static void tent(Map<BlockPos, BlockState> m, BlockPos door, Direction inward, Block canvas, Block stripe) {
+        final Direction across = inward.getClockWise();
+        for (int depth = 0; depth <= 2; depth++) {
+            final BlockPos middle = door.relative(inward, depth);
+            for (int side = -2; side <= 2; side++) {
+                m.put(middle.relative(across, side).above(3 - Math.abs(side)), (depth == 1 ? stripe : canvas).defaultBlockState());
+            }
+        }
+        final BlockPos back = door.relative(inward, 2);
+        for (int side = -1; side <= 1; side++) {
+            m.put(back.relative(across, side).above(), canvas.defaultBlockState());
+        }
+        m.put(back.above(2), canvas.defaultBlockState());
+    }
+
+    /** The illagers' own banner on the wall behind it, hanging {@code facing} away from that wall. */
+    static void illagerBanner(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes, BlockPos p, Direction facing) {
+        m.put(p, Blocks.WHITE_WALL_BANNER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        bes.put(p, illagerBanner());
+    }
+
+    /**
+     * What makes a white banner the illagers' own: the eight patterns and the name, as vanilla's watchtower stores them.
+     */
+    static CompoundTag illagerBanner() {
+        final ListTag patterns = new ListTag();
+        for (final String[] layer : new String[][]{{"rhombus", "cyan"}, {"stripe_bottom", "light_gray"}, {"stripe_center", "gray"},
+                {"border", "light_gray"}, {"stripe_middle", "black"}, {"half_horizontal", "light_gray"}, {"circle", "light_gray"},
+                {"border", "black"}}) {
+            final CompoundTag pattern = new CompoundTag();
+            pattern.putString("pattern", "minecraft:" + layer[0]);
+            pattern.putString("color", layer[1]);
+            patterns.add(pattern);
+        }
+        final CompoundTag components = new CompoundTag();
+        components.put("minecraft:hide_additional_tooltip", new CompoundTag());
+        components.putString("minecraft:item_name", "{\"color\":\"gold\",\"translate\":\"block.minecraft.ominous_banner\"}");
+        final CompoundTag be = new CompoundTag();
+        be.putString("id", "minecraft:banner");
+        be.put("patterns", patterns);
+        be.put("components", components);
+        return be;
     }
 
     /** A lantern on the underside of the block above it. */

@@ -1,5 +1,6 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
+import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
@@ -44,6 +45,9 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
@@ -92,6 +96,7 @@ public final class WorldRules {
         TESTS.put("loot_tables_in_structures_exist", WorldRules::lootTablesInStructuresExist);
         TESTS.put("snow_stays_on_stair_roofs", WorldRules::snowStaysOnStairRoofs);
         TESTS.put("a_big_mob_gets_room_to_stand", WorldRules::aBigMobGetsRoomToStand);
+        TESTS.put("a_villager_comes_back_from_behind_the_green", WorldRules::aVillagerComesBackFromBehindTheGreen);
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -467,7 +472,51 @@ public final class WorldRules {
         helper.succeed();
     }
 
+    public static void aVillagerComesBackFromBehindTheGreen(GameTestHelper helper) {
+        // A hamlet's trough can be climbed: onto its post, over the hedge and down behind it. In the desert the hedge was a
+        // wall, too high to climb from the other side. With a shop left and right of the green, a villager stayed there all
+        // night, locked out of its bed.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(6, 3, 5)); // the green is 3 wide and 6 deep
+        final BlockPos green = corner.offset(1, 1, 2);
+        final BlockPos behind = corner.offset(1, 1, 7);
+        final Villager walker = Entities.create(EntityType.VILLAGER, level);
+        final List<String> styles = new ArrayList<>(List.of("trade_post", "trade_post_desert", "trade_post_savanna", "trade_post_spruce"));
+        if (Lookup.modLoaded("biomeswevegone")) {
+            styles.addAll(List.of("village_forgotten", "village_pumpkin_patch", "village_red_rock", "village_salem", "village_skyris"));
+        }
+        final List<String> locked = new ArrayList<>();
+        int climbed = 0;
+        for (final String style : styles) {
+            for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -3), corner.offset(3, 6, 9))) {
+                final BlockPos d = p.subtract(corner);
+                final boolean solid = d.getY() == 0 || d.getY() <= 4 && (d.getX() == -1 || d.getX() == 3 || d.getZ() == -3 || d.getZ() == 9);
+                level.setBlock(p, (solid ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            level.getStructureManager().get(Ids.mod(style + "/hamlet_hub")).orElseThrow().placeInWorld(level, corner, corner,
+                    new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
+            final boolean there = canWalk(walker, green, behind);
+            final boolean back = canWalk(walker, behind, green);
+            climbed += there ? 1 : 0;
+            if (there && !back) {
+                locked.add(style);
+            }
+        }
+        walker.discard();
+        helper.assertTrue(locked.isEmpty(), "a villager can climb over the trough, but not back, in " + locked);
+        helper.assertTrue(climbed > 0, "no trough could be climbed, so this test proves nothing");
+        helper.succeed();
+    }
+
     // ===== helpers =====
+
+    /** Whether the game's own path finding gets {@code walker} from one place to another. */
+    private static boolean canWalk(Villager walker, BlockPos from, BlockPos to) {
+        Entities.place(walker, from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0, 0);
+        walker.setOnGround(true);
+        final Path path = walker.getNavigation().createPath(to, 0);
+        return path != null && path.canReach();
+    }
 
     /** An empty place high in the sky and far from the other tests, another one for each {@code n}. */
     private static BlockPos farAway(GameTestHelper helper, int n) {

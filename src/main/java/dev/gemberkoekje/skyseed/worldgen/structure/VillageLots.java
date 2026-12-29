@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 
@@ -196,8 +197,11 @@ final class VillageLots {
             b.lay(x, 1, 4, new Mat(along(s.post().block(), Direction.Axis.X), s.post().id()));
             b.flower(x, 3, x / 2);
         }
+        // Mobs climb onto the trough's posts and over what stands behind it. A wall can't be climbed from the other side, and
+        // with a shop left and right a villager would stay there, locked out of its bed. So here a wall is a low block.
+        final Mat behind = s.hedge().block() instanceof WallBlock ? s.foot() : s.hedge();
         for (int x = 0; x <= 2; x++) {
-            b.hedge(x, 5, 1);
+            b.lay(x, 1, 5, behind);
         }
         // Leaves, walls and trapdoors hold back the water next to them, as they can stand in it themselves.
         b.lay(1, 1, 4, Blocks.WATER.defaultBlockState());

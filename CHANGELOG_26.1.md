@@ -21,12 +21,14 @@ the version-number sequence, so a version can appear in one changelog and not th
   Woodland Mansion, the Citadel, the Ruined Portal, the Piglin Trading Post, the Bastion, the village forges, the Great
   Hall, the Biomes We've Gone homes, the village squares and gardens, the Fossil Dig, the Broken Windmill,
   the Derelict Watermill, the Ancient City, the Frozen Warren, the Return Portal, the Dragon Monument, the Trail Ruins,
-  both Ocean Monuments, the AE2 Lab and the IE Factory are rebuilt.
+  both Ocean Monuments, the AE2 Lab, the IE Factory, the Abandoned Train Shed, the Rusted Drill Rig, the Fallen Powerline,
+  the Catacombs, the Evoker Cell, the Pillager Outpost and the Overgrown Cook's Homestead are rebuilt.
   The mansion's long hall gets all four of its wings, checked by the
   gametest `mansionHasAWingAtEveryDoorway`. Mob entries get
   an optional `height`, and the gametests `witchSpawnsOnTheHutFloor`, `chickensStayInTheCoop`, `aquariumKeepsItsAnimals`, `buildingsLeaveRoomForTheirMobs`, `rebuiltBuildingsCanBeWalkedInto`,
   `endCityAlwaysHasItsShip`, `dungeonStairsNeedNoJump`, `mobsNeverStartInsideABlock`, `animalsStayInTheirPens`,
-  `monumentWaterStaysInTheBasin`, `guardiansStartInOpenWater` and `trailRuinsKeepTheirFinds` are new.
+  `monumentWaterStaysInTheBasin`, `guardiansStartInOpenWater`, `trailRuinsKeepTheirFinds`, `cryptSpawnersStayInTheDark`,
+  `cryptSkullsLookIntoTheRoom`, `outpostSpawnerHasADarkRoom` and `illagerBannersShowTheirPatterns` are new.
 
 ### Fixed
 - **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): an error in one growing
