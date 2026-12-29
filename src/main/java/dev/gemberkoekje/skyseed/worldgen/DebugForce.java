@@ -1,18 +1,46 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 /**
- * Debug-seed forcing flags threaded into island generation so an auto debug seed can pin an otherwise chance-based
+ * Debug-seed forcing flags threaded into island generation so a debug seed can pin an otherwise chance-based
  * variant: {@code rareIndex} &ge; 0 forces the rare structure at that index into the theme's {@code rare_structures}
- * (bypassing the chance roll), and {@code waterfall} forces the ladder shaft's water-column variant
- * ({@code ladder_shaft.waterfall_chance}). {@link #NONE} is the no-forcing default for ordinary seeds. Add a field
- * here for each new chance-based variant the debug scan ({@link dev.gemberkoekje.skyseed.registry.ThemeScanner})
- * learns to cover.
+ * (bypassing the chance roll) and {@link #NO_BUILDING} keeps every rare structure away, {@code waterfall} forces the
+ * ladder shaft's water-column variant ({@code ladder_shaft.waterfall_chance}), and {@code height} has the island planned
+ * as if it grew at that Y. {@link #NONE} is the no-forcing default for ordinary seeds. Add a field here for each new
+ * chance-based variant the debug scan ({@link dev.gemberkoekje.skyseed.registry.ThemeScanner}) learns to cover.
  */
-public record DebugForce(int rareIndex, boolean waterfall) {
-    public static final DebugForce NONE = new DebugForce(-1, false);
+public record DebugForce(int rareIndex, boolean waterfall, int height) {
+    /** The {@code rareIndex} for the ordinary chance roll. */
+    public static final int BY_CHANCE = -1;
+    /** The {@code rareIndex} for an island without its chance-based building (or waterfall). */
+    public static final int NO_BUILDING = -2;
+    /** The {@code height} for an island that goes by the height it grows at. */
+    public static final int REAL_HEIGHT = Integer.MIN_VALUE;
+
+    public static final DebugForce NONE = new DebugForce(BY_CHANCE, false);
+
+    /** How this is saved with an island that is still growing. A new field needs a default, for the islands saved before it. */
+    public static final MapCodec<DebugForce> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.INT.optionalFieldOf("ForcedRare", BY_CHANCE).forGetter(DebugForce::rareIndex),
+            Codec.BOOL.optionalFieldOf("ForcedWaterfall", false).forGetter(DebugForce::waterfall),
+            Codec.INT.optionalFieldOf("ForcedHeight", REAL_HEIGHT).forGetter(DebugForce::height)
+    ).apply(i, DebugForce::new));
+
+    /** Force a rare structure and/or the waterfall, at the height the island grows at. */
+    public DebugForce(int rareIndex, boolean waterfall) {
+        this(rareIndex, waterfall, REAL_HEIGHT);
+    }
 
     /** Force the rare structure at {@code index} (and nothing else). */
     public static DebugForce rare(int index) {
         return new DebugForce(index, false);
+    }
+
+    /** The Y the theme's height bands are read at, for an island that grows at {@code y}. */
+    public int heightAt(int y) {
+        return height == REAL_HEIGHT ? y : height;
     }
 }

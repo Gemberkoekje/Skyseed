@@ -2622,7 +2622,7 @@ public final class SkyseedTests {
         d.addForcedChunk("minecraft:the_nether", 3, -7);
         d.addForcedChunk("minecraft:overworld", 0, 0);
         final PendingIsland p = new PendingIsland("minecraft:the_nether", "skyseed:desert", 10, 64, -20,
-                "minecraft:desert", 3, true, 100, 5, 2, 100, 1);
+                "minecraft:desert", new DebugForce(3, true, 70), 100, 5, 2, 100, 1);
         d.putPendingIsland(p);
         final var encoded = SkyseedWorldData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
         final SkyseedWorldData loaded = SkyseedWorldData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
@@ -2641,7 +2641,7 @@ public final class SkyseedTests {
         final IslandPlan plan = IslandGenerator.planIsland(level, center, theme(level, "forest"),
                 level.getBiome(center), RandomSource.create(7L));
         final PendingIsland desc =
-                PendingIsland.fresh(Lookup.dimensionId(level.dimension()), "skyseed:forest", center, "", -1, false);
+                PendingIsland.fresh(Lookup.dimensionId(level.dimension()), "skyseed:forest", center, "", DebugForce.NONE);
         final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
         data.removePendingIsland(desc.key()); // clear any stale entry from a prior run of this test
         final GenerationJob job = GenerationJob.resume(level, plan, desc);
@@ -2671,7 +2671,7 @@ public final class SkyseedTests {
             blocks.add(i, new IslandPlan.BlockPlacement(blocks.get(i).pos(), null));
         }
         final PendingIsland desc =
-                PendingIsland.fresh(Lookup.dimensionId(level.dimension()), "skyseed:gametest/island", center, "", -1, false);
+                PendingIsland.fresh(Lookup.dimensionId(level.dimension()), "skyseed:gametest/island", center, "", DebugForce.NONE);
         final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
         IslandGrowth.enqueue(new GenerationJob(level, withParts(good, blocks, good.jigsaws()), desc));
         helper.succeedWhen(() -> {

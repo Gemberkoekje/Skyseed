@@ -4,6 +4,7 @@ import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Ae2Compat;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.item.IslandSeedItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -141,6 +142,21 @@ public final class ModItems {
             //?}
             AUTO_DEBUG_BASE.put(s.id() + "_skyseed", s.baseTheme());
         }
+    }
+
+    /** The debug seed with a menu: one item that can grow what all the {@link #DEBUG_SEEDS} together can. */
+    //? if >=26.1.2 {
+    /*public static final DeferredItem<DebugSeedItem> DEBUG_SEED = ITEMS.registerItem("debug_skyseed",
+            DebugSeedItem::new, () -> new Item.Properties().stacksTo(16));*/
+    //?} else {
+    public static final DeferredItem<DebugSeedItem> DEBUG_SEED = ITEMS.registerItem("debug_skyseed",
+            DebugSeedItem::new, new Item.Properties().stacksTo(16));
+    //?}
+
+    /** The seed whose picture stands for the island {@code theme}. */
+    public static Item seedOf(Id theme) {
+        final DeferredItem<IslandSeedItem> debug = DEBUG_SEEDS.getOrDefault(theme.path(), DEFAULT_SEED);
+        return SEEDS.getOrDefault(theme.path(), debug).get();
     }
 
     private static void registerSeeds(List<String> themes, Map<String, DeferredItem<IslandSeedItem>> into) {

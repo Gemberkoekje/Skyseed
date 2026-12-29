@@ -112,14 +112,13 @@ public final class CrashRecovery {
         }
         // Re-validate: a datapack change between the crash and restart could make the theme fizzle here now — don't
         // grow an island the live gate would reject. Matches germinate + findClearSpot's per-spot validity check.
-        if (!IslandGenerator.formValidFor(theme, biome, center.getY(), Lookup.dimensionId(level.dimension()))) {
+        if (!IslandGenerator.formValidFor(theme, biome, p.force().heightAt(center.getY()), Lookup.dimensionId(level.dimension()))) {
             return false;
         }
         // Deterministic re-plan — identical inputs (worldSeed ^ centre RNG, theme, biome, force) → identical plan, so the
         // saved progress indices line up with the blocks already on disk from the last world-save.
         final RandomSource random = RandomSource.create(level.getSeed() ^ center.asLong());
-        final IslandPlan plan = IslandGenerator.planIsland(level, center, theme, biome, random,
-                new DebugForce(p.forcedRare(), p.forcedWaterfall()));
+        final IslandPlan plan = IslandGenerator.planIsland(level, center, theme, biome, random, p.force());
         IslandGrowth.enqueue(GenerationJob.resume(level, plan, p));
         return true;
     }

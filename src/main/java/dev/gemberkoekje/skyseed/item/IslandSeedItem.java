@@ -4,6 +4,7 @@ import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
 import dev.gemberkoekje.skyseed.network.ThrowSeedPayload;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 //? if >=26.1.2 {
 /*import net.minecraft.world.InteractionResult;*/
@@ -89,6 +90,19 @@ public class IslandSeedItem extends Item {
     /** Whether this (debug) seed forces the ladder shaft's waterfall variant (bypassing its chance). */
     public boolean forcedWaterfall() {
         return forcedWaterfall;
+    }
+
+    /**
+     * Put into a thrown seed what it is going to grow.
+     *
+     * @return false if this seed can't grow anything; the thrower has been told why
+     */
+    public boolean load(IslandSeedEntity seed, ItemStack stack, Player thrower, ServerLevel level) {
+        seed.setTheme(theme);
+        seed.setForcedBiome(forcedBiome);
+        seed.setForcedRare(forcedRareIndex);
+        seed.setForcedWaterfall(forcedWaterfall);
+        return true;
     }
 
     @Override

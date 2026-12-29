@@ -51,7 +51,7 @@ public final class ThemeScanner {
         try {
             // Base themes: a debug seed's baseTheme is the file's own theme id (no rare-index offset — base
             // rare_structures sit at indices 0..n-1 in the resolved theme).
-            final java.util.Map<String, String> baseThemes = gather("theme");
+            final java.util.Map<String, String> baseThemes = files("theme");
             baseThemes.forEach((theme, json) -> scanTheme(theme, json, out, ids, 0));
             // First-party theme_overrides (Create / MA / BWG ...): the biome_overrides (and rare_structures) a patch
             // ADDS get debug seeds too, attributed to the override's `target` theme — so e.g. the BWG wood bands, which
@@ -61,7 +61,7 @@ public final class ThemeScanner {
             // Track the running rare-structure count per target theme so a SECOND override adding rare_structures to the
             // same theme is offset past the first override's too (resolved list = base ++ ov1.rares ++ ov2.rares).
             final java.util.Map<String, Integer> rareOffsetByTheme = new java.util.HashMap<>();
-            gather("theme_override").forEach((file, json) -> scanOverride(json, baseThemes, rareOffsetByTheme, out, ids));
+            files("theme_override").forEach((file, json) -> scanOverride(json, baseThemes, rareOffsetByTheme, out, ids));
         } catch (Exception e) {
             Skyseed.LOGGER.warn("[skyseed] debug-seed scan skipped: {}", e.toString());
         }
@@ -75,8 +75,9 @@ public final class ThemeScanner {
     }
 
     /** Every {@code .json} under {@code data/skyseed/skyseed/<subdir>/} from the mod's own file, as a sorted
-     *  (relative-name -&gt; raw JSON) map so the derived debug-seed ids stay stable across runs. */
-    private static java.util.Map<String, String> gather(String subdir) throws java.io.IOException {
+     *  (relative-name -&gt; raw JSON) map so the derived debug-seed ids stay stable across runs. The debug seed's menu
+     *  reads the same files. */
+    public static java.util.Map<String, String> files(String subdir) throws java.io.IOException {
         final java.util.Map<String, String> files = new java.util.TreeMap<>();
         final String prefix = "data/skyseed/skyseed/" + subdir + "/";
         //? if >=26.1.2 {

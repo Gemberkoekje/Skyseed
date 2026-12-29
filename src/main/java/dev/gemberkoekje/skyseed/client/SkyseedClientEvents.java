@@ -3,11 +3,18 @@ package dev.gemberkoekje.skyseed.client;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
 import dev.gemberkoekje.skyseed.registry.ModItems;
 import net.minecraft.client.Minecraft;
 //? if <26.1.2 {
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
 //?}
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -22,6 +29,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -52,7 +60,14 @@ public final class SkyseedClientEvents {
             if (baseModel != null) {
                 itemModels.put(Ids.mod(itemId), baseModel);
             }
-        });*/
+        });
+        // The debug seed with the menu looks like the seed of the island it was told to grow.
+        final var plain = itemModels.get(Ids.mod("debug_skyseed"));
+        if (plain != null) {
+            itemModels.put(Ids.mod("debug_skyseed"), (output, stack, resolver, context, level, owner, seed) ->
+                    DebugSeedItem.choice(stack).map(choice -> itemModels.get(Ids.mod(choice.theme().path() + "_skyseed")))
+                            .orElse(plain).update(output, stack, resolver, context, level, owner, seed));
+        }*/
         //?} else {
         final var models = event.getModels();
         // Bridge the side-loaded guide model (registered 'standalone' in onRegisterAdditionalModels) to the inventory
@@ -67,6 +82,22 @@ public final class SkyseedClientEvents {
                 models.put(ModelResourceLocation.inventory(Ids.mod(itemId)), baked);
             }
         });
+        // The debug seed with the menu looks like the seed of the island it was told to grow.
+        final BakedModel plain = models.get(ModelResourceLocation.inventory(Ids.mod("debug_skyseed")));
+        if (plain != null) {
+            models.put(ModelResourceLocation.inventory(Ids.mod("debug_skyseed")), new BakedModelWrapper<>(plain) {
+                @Override
+                public ItemOverrides getOverrides() {
+                    return new ItemOverrides() {
+                        @Override
+                        public BakedModel resolve(BakedModel model, ItemStack stack, ClientLevel level, LivingEntity entity, int seed) {
+                            return DebugSeedItem.choice(stack).map(choice -> models.get(ModelResourceLocation.inventory(
+                                    Ids.mod(choice.theme().path() + "_skyseed")))).orElse(plain);
+                        }
+                    };
+                }
+            });
+        }
         //?}
     }
 
@@ -91,6 +122,22 @@ public final class SkyseedClientEvents {
     @SubscribeEvent
     static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(SkyseedKeyMappings.TOGGLE_THROW_MODE);
+    }
+
+    /**
+     * Left-click with the debug seed opens its menu, whatever the player looks at. The game asks this before it swings,
+     * hits or breaks anything, so none of that happens.
+     */
+    @SubscribeEvent
+    static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (!event.isAttack() || mc.player == null || mc.player.isSpectator()
+                || !(mc.player.getMainHandItem().getItem() instanceof DebugSeedItem)) {
+            return;
+        }
+        event.setSwingHand(false);
+        event.setCanceled(true);
+        mc.setScreen(new DebugSeedScreen(mc.player.getMainHandItem(), mc.player.level().registryAccess()));
     }
 
     /** Toggle Classic <-> Precise throw mode on keypress, persist it, and confirm via the actionbar. */

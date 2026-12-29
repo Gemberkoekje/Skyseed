@@ -273,6 +273,9 @@ Grown on a real server with the [island check](island-check/README.md), in a cop
 - **Dice of its own:** the find and the shape get their own dice, based on the world, the position and the number of the throw.
   Everything else on the island then comes out as before, and the fixed test islands stay valid.
 - **The building chance** is a small change in `rollWeighted`, which already collects the buildings that fit.
+- **The debug seed's menu** has room for both. A shape is a button next to the sizes (`DebugMenu.switches()`), a find a list of its
+  own (`DebugMenu.columns()`). What is chosen gets a field in `DebugChoice` and in `DebugForce`, each with a default, so that debug
+  seeds and half-grown islands from before keep working.
 
 ## Order
 

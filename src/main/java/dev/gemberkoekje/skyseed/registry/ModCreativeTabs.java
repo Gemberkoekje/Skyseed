@@ -25,14 +25,17 @@ public final class ModCreativeTabs {
                     })
                     .build());
 
-    /** A separate tab for the hidden debug seeds (one per chance-only rare structure) — creative testing only. */
+    /** A separate tab for the debug seeds: the one with the menu, and one per biome or chance-only rare structure of every
+     *  theme — creative testing only. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SKYSEED_DEBUG_TAB =
             CREATIVE_MODE_TABS.register("skyseed_debug", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.skyseed.debug"))
                     .icon(() -> ModItems.DEBUG_SEEDS.get("debug_streets").get().getDefaultInstance())
                     .withTabsBefore(SKYSEED_TAB.getId())
-                    .displayItems((parameters, output) ->
-                            ModItems.DEBUG_SEEDS.values().forEach(seed -> output.accept(seed.get().getDefaultInstance())))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.DEBUG_SEED.get());
+                        ModItems.DEBUG_SEEDS.values().forEach(seed -> output.accept(seed.get().getDefaultInstance()));
+                    })
                     .build());
 
     private ModCreativeTabs() {}

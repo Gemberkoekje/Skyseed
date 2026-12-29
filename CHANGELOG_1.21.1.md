@@ -7,6 +7,16 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 
 ## [Unreleased]
 
+### Added
+- **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a rare
+  building or none, and for some islands a height. Then throw it like any other seed: it grows exactly that, again and again. You
+  can search for an island, a biome, a building or a biome with a building, such as "taiga graveyard". What the normal game never
+  grows together can be chosen too, and says so. The old debug seeds are still there.
+
+### Changed
+- The old debug seed for Explore's building now grows that building on Explore's own island. It used to grow the island of the
+  biome, with any building.
+
 ### Fixed
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore
   and Meteorite seeds come after the huge seeds instead of in between.
