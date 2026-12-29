@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
@@ -559,124 +560,190 @@ public final class RareStructureTemplates {
     /**
      * The <b>Ruined Chapel</b> (VARIETYSTRUCTUREPLAN Band 3, B25) — a vanilla <em>epic</em> showpiece so a mod-light pack
      * still occasionally gets a "wow" build, and the shared reward-bearing {@code explorable} floor for the thin themes
-     * (Lush/Mushroom). A small stone-brick chapel fallen to ruin, <em>not a box</em>: a long nave whose roof has caved
-     * in almost entirely (a couple of surviving eave rafters, the rest open to the sky, fallen blocks strewn across the
-     * floor), arched side windows with shattered glass, a tall front bell-cote gable holding a hanging <b>bell</b> over a
-     * broken doorway, and — at the raised chancel — a chiseled altar with a soul-lantern, candles and the reliquary chest
-     * behind a broken rose window. The 2–3 undead of the theme's {@code mobs} pack haunt the open nave. All vanilla.
+     * (Lush/Mushroom). A small gothic chapel fallen to ruin, <em>not a box</em>: a tall gabled front with a portal, a round
+     * window and a <b>bell</b> in its cote; buttressed side walls with pointed windows; and the pointed arches that carried
+     * the roof, one standing free over the open nave and one over the choir, which still has a slope of slates. The middle
+     * of the east wall lies in the grass. Inside, a worn carpet runs between what is left of the pews to the reliquary
+     * chest and the altar with its candles, under a soul lantern and three lights of stained glass. Two graves lie on the
+     * west side. The 2–3 undead of the theme's {@code mobs} pack haunt the nave. Laid out round its anchor at (0, 0), the
+     * portal to −Z. All vanilla.
      */
     private static Built ruinedChapel() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState sb = Blocks.STONE_BRICKS.defaultBlockState();
-        final BlockState glassRemnant = Blocks.GLASS_PANE.defaultBlockState();
-        final int xMax = 6, zMax = 8; // 7 wide × 9 long
+        chapelNave(m);
+        chapelFront(m);
+        chapelChoirWall(m);
+        chapelCollapse(m);
+        chapelInside(m);
+        chapelYard(m);
 
-        // -- Floor: a weathered stone-brick mix (cracked / mossy patches, cobblestone rubble). ----------------------
-        for (int x = 0; x <= xMax; x++) {
-            for (int z = 0; z <= zMax; z++) {
-                m.put(new BlockPos(x, 0, z), chapelStone(x, z));
-            }
-        }
-
-        // -- Side walls (x0 / x6), three courses, ruined: arched windows at z2 (a glass remnant) and z5 (blown open),
-        //    and a few blocks missing off the top for a jagged silhouette. -----------------------------------------
-        for (final int wx : new int[]{0, xMax}) {
-            for (int z = 1; z <= zMax - 1; z++) {
-                m.put(new BlockPos(wx, 1, z), chapelStone(wx, z));
-                if (z == 2) {
-                    m.put(new BlockPos(wx, 2, z), glassRemnant);          // a surviving window pane
-                } else if (z == 5) {
-                    // blown-open window — leave y2 empty
-                } else {
-                    m.put(new BlockPos(wx, 2, z), chapelStone(wx, z + 1));
-                }
-                final boolean brokenTop = (wx == 0 && (z == 3 || z == 7)) || (wx == xMax && z == 6);
-                if (!brokenTop) {
-                    m.put(new BlockPos(wx, 3, z), chapelStone(wx + z, z));
-                }
-            }
-        }
-
-        // -- Back (chancel) wall z8 with a broken rose window of stained glass. -------------------------------------
-        for (int x = 0; x <= xMax; x++) {
-            m.put(new BlockPos(x, 1, zMax), chapelStone(x, zMax));
-            if (x < 2 || x > 4) {
-                m.put(new BlockPos(x, 2, zMax), chapelStone(x, zMax));
-                m.put(new BlockPos(x, 3, zMax), chapelStone(x, zMax));
-            }
-        }
-        m.put(new BlockPos(2, 2, zMax), Blocks.PURPLE_STAINED_GLASS_PANE.defaultBlockState());
-        m.put(new BlockPos(3, 2, zMax), Blocks.RED_STAINED_GLASS_PANE.defaultBlockState());
-        m.put(new BlockPos(4, 2, zMax), Blocks.YELLOW_STAINED_GLASS_PANE.defaultBlockState());
-        m.put(new BlockPos(3, 3, zMax), Blocks.ORANGE_STAINED_GLASS_PANE.defaultBlockState()); // (2,3)/(4,3) blown out
-
-        // -- Front wall z0: a broken doorway at the centre, flanked by wall, rising into a bell-cote gable. ---------
-        for (int x = 0; x <= xMax; x++) {
-            if (x == 3) {
-                m.put(new BlockPos(x, 3, 0), sb); // door lintel (y1/y2 are the broken opening)
-            } else {
-                for (int y = 1; y <= 3; y++) {
-                    m.put(new BlockPos(x, y, 0), chapelStone(x, y));
-                }
-            }
-        }
-        // The bell-cote: two pillars (x2 / x4) up to y5 with a lintel, a hanging bell in the arch between them.
-        for (int y = 4; y <= 5; y++) {
-            m.put(new BlockPos(2, y, 0), sb);
-            m.put(new BlockPos(4, y, 0), sb);
-        }
-        m.put(new BlockPos(3, 5, 0), sb); // cote lintel over the arch
-        m.put(new BlockPos(3, 4, 0), Blocks.BELL.defaultBlockState()
-                .setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING)
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-
-        // -- The caved roof: a couple of surviving cross-beams rest wall-to-wall — each end carried on a side-wall top
-        //    at z2 / z5 (both unbroken courses) so nothing floats; the rest is open sky, fallen blocks strewn across the
-        //    nave. A soul-lantern hangs from the front beam. -------------------------------------------------------
-        for (int x = 0; x <= xMax; x++) {
-            m.put(new BlockPos(x, 4, 2), sb);
-            m.put(new BlockPos(x, 4, 5), sb);
-        }
-        m.put(new BlockPos(3, 3, 2), Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-        for (final int[] r : new int[][]{{1, 1, 4}, {5, 1, 3}, {2, 1, 6}}) {          // fallen roof rubble
-            m.put(new BlockPos(r[0], r[1], r[2]), Blocks.COBBLESTONE.defaultBlockState());
-        }
-        m.put(new BlockPos(4, 1, 5), Blocks.STONE_BRICK_STAIRS.defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
-                .setValue(BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP)); // a fallen rafter
-
-        // -- The chancel altar (raised step at the back) + the reliquary chest. ------------------------------------
-        for (int x = 2; x <= 4; x++) {
-            m.put(new BlockPos(x, 1, 7), Blocks.STONE_BRICK_SLAB.defaultBlockState()); // the dais step
-        }
-        m.put(new BlockPos(3, 2, 7), Blocks.CHISELED_STONE_BRICKS.defaultBlockState()); // the altar block
-        m.put(new BlockPos(3, 3, 7), Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, false));
-        m.put(new BlockPos(2, 2, 7), Blocks.CANDLE.defaultBlockState()
-                .setValue(BlockStateProperties.CANDLES, 2).setValue(BlockStateProperties.LIT, false));
-        // The reliquary chest in front of the altar — air above (3,2,6) so it opens ([[skyseed-structure-chest-openable]]).
-        m.put(new BlockPos(3, 1, 6), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-        bes.put(new BlockPos(3, 1, 6), StructureParts.lootChest("skyseed:chests/ruined_chapel"));
-
-        // -- Decay: cobwebs in the surviving corners. --------------------------------------------------------------
-        for (final int[] c : new int[][]{{1, 3, 1}, {5, 2, 7}, {1, 2, 7}}) {
-            m.put(new BlockPos(c[0], c[1], c[2]), Blocks.COBWEB.defaultBlockState());
-        }
-
-        StructureParts.anchor(m, bes, new BlockPos(3, 0, 3), "minecraft:stone_bricks");
-        return new Built(m, bes);
+        // The reliquary chest before the altar: air above it, so it opens ([[skyseed-structure-chest-openable]]).
+        m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        bes.put(new BlockPos(0, 1, 2), StructureParts.lootChest("skyseed:chests/ruined_chapel"));
+        StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:polished_andesite");
+        return shifted(new Built(m, bes), 5, 6);
     }
 
-    /** A weathered chapel stone: mostly stone brick, with cracked + mossy patches keyed off the position. */
-    private static BlockState chapelStone(int a, int b) {
-        final int k = Math.floorMod(a * 3 + b * 5, 7);
-        if (k == 0) {
-            return Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+    /** The floor, the side walls with their buttresses and pointed windows, the two arches, and what is left of the slates. */
+    private static void chapelNave(Map<BlockPos, BlockState> m) {
+        final Block stairs = Blocks.STONE_BRICK_STAIRS;
+        final BlockState[] floor = {Blocks.STONE_BRICKS.defaultBlockState(), Blocks.COBBLESTONE.defaultBlockState(),
+                Blocks.MOSS_BLOCK.defaultBlockState(), Blocks.STONE_BRICKS.defaultBlockState(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState()};
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -4; z <= 4; z++) {
+                m.put(new BlockPos(x, 0, z), Math.abs(x) == 3 || Math.abs(z) == 4 ? chapelStone(x, 0, z)
+                        : x == 0 ? Blocks.POLISHED_ANDESITE.defaultBlockState() : floor[scatter(x, 0, z, floor.length)]);
+            }
         }
-        if (k == 1 || k == 4) {
-            return Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+        for (final int side : new int[]{-1, 1}) {
+            final Direction inward = side > 0 ? Direction.WEST : Direction.EAST;
+            for (int z = -3; z <= 3; z++) {
+                chapelWall(m, 3 * side, 1, 4, z);
+            }
+            for (final int z : new int[]{-3, 0}) { // two panes wide under a pointed head
+                fill(m, 3 * side, 3 * side, 2, 3, z, z + 1, Blocks.GLASS_PANE.defaultBlockState());
+                put(m, stair(stairs, Direction.NORTH, Half.TOP), 3 * side, 4, z);
+                put(m, stair(stairs, Direction.SOUTH, Half.TOP), 3 * side, 4, z + 1);
+            }
+            for (final int z : new int[]{-1, 2}) {
+                chapelWall(m, 4 * side, 1, 2, z);
+                put(m, stair(stairs, inward, Half.BOTTOM), 4 * side, 3, z);
+                for (int i = 0; i < 3; i++) { // the arch leans in from the buttress to its keystone
+                    put(m, stair(stairs, inward, Half.BOTTOM), side * (3 - i), 5 + i, z);
+                    if (i < 2) {
+                        put(m, stair(stairs, inward.getOpposite(), Half.TOP), side * (2 - i), 5 + i, z);
+                    }
+                }
+                put(m, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 0, 7, z);
+                put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), 0, 8, z);
+            }
         }
-        return Blocks.STONE_BRICKS.defaultBlockState();
+        final BlockState west = stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST, Half.BOTTOM);
+        put(m, west, -4, 4, 3, -3, 5, 3, -2, 6, 3, -1, 7, 3, -4, 4, -3, -3, 5, -3, -2, 6, -3);
+        put(m, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.WEST, Half.BOTTOM), 2, 6, 3, 1, 7, 3, 3, 5, -3);
+        put(m, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), 0, 8, 3);
+    }
+
+    /** The gable with its round window, the bell-cote on top and the portal before it. */
+    private static void chapelFront(Map<BlockPos, BlockState> m) {
+        final Block stairs = Blocks.STONE_BRICK_STAIRS;
+        final BlockState brick = Blocks.STONE_BRICKS.defaultBlockState();
+        for (int y = 1; y <= 7; y++) {
+            final int half = Math.min(3, 8 - y);
+            for (int x = -half; x <= half; x++) {
+                chapelWall(m, x, y, y, -4);
+            }
+            if (y > 5) {
+                put(m, stair(stairs, Direction.EAST, Half.BOTTOM), -half - 1, y, -4);
+                put(m, stair(stairs, Direction.WEST, Half.BOTTOM), half + 1, y, -4);
+            }
+        }
+        put(m, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), 0, 4, -4, 0, 6, -4, -1, 5, -4, 1, 5, -4);
+        put(m, Blocks.YELLOW_STAINED_GLASS.defaultBlockState(), 0, 5, -4);
+        for (final int side : new int[]{-1, 1}) {
+            final Direction outward = side < 0 ? Direction.WEST : Direction.EAST;
+            put(m, stair(stairs, outward, Half.BOTTOM), side, 4, -4);      // the round of the window
+            put(m, stair(stairs, outward, Half.TOP), side, 6, -4);
+            put(m, brick, side, 8, -4, side, 9, -4);                       // the cote
+            put(m, stair(stairs, outward.getOpposite(), Half.BOTTOM), side, 10, -4, side, 3, -5);
+            chapelWall(m, side, 1, 2, -5);                                 // the portal
+        }
+        put(m, brick, 0, 10, -4, 0, 0, -5);
+        put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), 0, 11, -4);
+        put(m, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING), 0, 9, -4);
+        put(m, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 0, 3, -5);
+        clear(m, 0, 1, -4, 0, 2, -4);
+    }
+
+    /** The wall behind the altar: three lights of stained glass under one arch, its east shoulder gone. */
+    private static void chapelChoirWall(Map<BlockPos, BlockState> m) {
+        final Block stairs = Blocks.STONE_BRICK_STAIRS;
+        for (int y = 1; y <= 6; y++) {
+            final int half = Math.min(3, 7 - y);
+            for (int x = -half; x <= half; x++) {
+                chapelWall(m, x, y, y, 4);
+            }
+        }
+        chapelWall(m, 0, 7, 7, 4);
+        put(m, stair(stairs, Direction.EAST, Half.BOTTOM), -3, 5, 4, -2, 6, 4, -1, 7, 4);
+        put(m, stair(stairs, Direction.WEST, Half.TOP), -1, 5, 4);
+        put(m, stair(stairs, Direction.EAST, Half.TOP), 1, 5, 4);
+        put(m, stair(stairs, Direction.WEST, Half.BOTTOM), 2, 5, 4);
+        put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), 1, 6, 4);
+        put(m, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), -1, 2, 4, -1, 3, 4, -1, 4, 4);
+        put(m, Blocks.RED_STAINED_GLASS.defaultBlockState(), 0, 4, 4, 0, 5, 4);
+        put(m, Blocks.YELLOW_STAINED_GLASS.defaultBlockState(), 0, 3, 4);
+        put(m, Blocks.ORANGE_STAINED_GLASS.defaultBlockState(), 0, 2, 4, 1, 2, 4, 1, 3, 4);
+        clear(m, 1, 4, 4, 3, 4, 4);
+    }
+
+    /** The middle of the east wall, fallen outward with a few slates. */
+    private static void chapelCollapse(Map<BlockPos, BlockState> m) {
+        final Block stairs = Blocks.STONE_BRICK_STAIRS;
+        final BlockState slab = Blocks.STONE_BRICK_SLAB.defaultBlockState();
+        clear(m, 3, 2, 0, 3, 3, 0, 3, 4, 0, 3, 1, 1, 3, 2, 1, 3, 3, 1, 3, 4, 1, 4, 3, 2);
+        chapelWall(m, 3, 4, 4, -3);
+        put(m, stair(stairs, Direction.NORTH, Half.BOTTOM), 3, 2, 0);
+        put(m, stair(stairs, Direction.WEST, Half.BOTTOM), 4, 2, 2, 4, 1, 1);
+        put(m, stair(Blocks.MOSSY_STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM), 5, 1, 2);
+        put(m, slab, 3, 1, 1, 4, 1, -2, 2, 2, 1);
+        put(m, Blocks.COBBLESTONE.defaultBlockState(), 4, 1, 0);
+        put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), 5, 1, 0);
+        put(m, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 5, 1, 1);
+        put(m, Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), 2, 1, 1);
+        put(m, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState(), 2, 1, 0);
+        put(m, stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.EAST, Half.BOTTOM), 2, 1, -1);
+    }
+
+    /** The carpet and the pews, the step up to the altar with its candles, the soul lantern in the arch, and webs. */
+    private static void chapelInside(Map<BlockPos, BlockState> m) {
+        final BlockState candle = Blocks.CANDLE.defaultBlockState();
+        put(m, Blocks.RED_CARPET.defaultBlockState(), 0, 1, -3, 0, 1, -2, 0, 1, -1, 0, 1, 1);
+        put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, Half.BOTTOM), -2, 1, -2, -1, 1, -2, -2, 1, 0, 2, 1, -2);
+        put(m, Blocks.STONE_BRICK_SLAB.defaultBlockState(), -2, 1, 2, -1, 1, 2, 1, 1, 2, 2, 1, 2);
+        chapelWall(m, -2, 1, 1, 3);
+        chapelWall(m, 2, 1, 1, 3);
+        put(m, Blocks.CHISELED_STONE_BRICKS.defaultBlockState(), 0, 1, 3);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.TOP), -1, 1, 3);
+        put(m, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.TOP), 1, 1, 3);
+        put(m, candle, 0, 2, 3);
+        put(m, candle.setValue(BlockStateProperties.CANDLES, 2), 1, 2, 3);
+        put(m, candle.setValue(BlockStateProperties.CANDLES, 3), -1, 2, 3);
+        put(m, chain(), 0, 6, 2, 0, 5, 2);
+        put(m, Blocks.SOUL_LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), 0, 4, 2);
+        put(m, Blocks.POTTED_DEAD_BUSH.defaultBlockState(), -2, 2, 3);
+        put(m, Blocks.COBWEB.defaultBlockState(), 2, 2, 3, -2, 4, -3, 1, 5, 2);
+    }
+
+    /** What grows on the walls, the shrubs, and a corner of the churchyard with two graves. */
+    private static void chapelYard(Map<BlockPos, BlockState> m) {
+        put(m, vine(Direction.EAST), -4, 1, 3, -4, 2, 3, -4, 3, 3, -4, 4, 3, -4, 4, 2, -4, 4, -1);
+        put(m, vine(Direction.SOUTH), 2, 3, -5, 2, 4, -5);
+        put(m, Blocks.MOSS_CARPET.defaultBlockState(), -3, 5, 0, -3, 5, 1, 3, 5, -2);
+        put(m, Blocks.AZALEA.defaultBlockState(), 4, 1, 3, -2, 1, -5);
+        put(m, Blocks.FERN.defaultBlockState(), 2, 1, -5);
+        put(m, Blocks.GRAVEL.defaultBlockState(), 0, 0, -6);
+        put(m, Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState(), -5, 1, 2);
+        put(m, Blocks.STONE_BRICK_WALL.defaultBlockState(), -5, 1, -1);
+        put(m, Blocks.COARSE_DIRT.defaultBlockState(), -5, 0, 1, -5, 0, -2);
+        put(m, Blocks.POPPY.defaultBlockState(), -5, 1, 1);
+    }
+
+    /** A column of weathered chapel stone from {@code y0} up to {@code y1}. */
+    private static void chapelWall(Map<BlockPos, BlockState> m, int x, int y0, int y1, int z) {
+        for (int y = y0; y <= y1; y++) {
+            m.put(new BlockPos(x, y, z), chapelStone(x, y, z));
+        }
+    }
+
+    /** A weathered chapel stone: mostly stone brick, here and there cracked or mossy; the same cell always gets the same one. */
+    private static BlockState chapelStone(int x, int y, int z) {
+        return switch (scatter(x, y, z, 6)) {
+            case 2 -> Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
+            case 4 -> Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+            default -> Blocks.STONE_BRICKS.defaultBlockState();
+        };
     }
 
     /** Squared integer distance helper for the igloo dome. */

@@ -30,15 +30,15 @@ _To understand this, start by reading "The ten best quick wins" below, then
 | 15 | AE2 lab (47), trail ruins (48), ocean monument and grand monument (49), Immersive Engineering factory (50) | built, [pull request 97](https://github.com/Gemberkoekje/Skyseed/pull/97) |
 | 16 | Train shed (51), powerline pylon and drill rig (52), catacombs (56) | built, [pull request 99](https://github.com/Gemberkoekje/Skyseed/pull/99) |
 | 17 | Evoker cell (57), outpost (58), cook's homestead (59) | built, [pull request 99](https://github.com/Gemberkoekje/Skyseed/pull/99) |
-| open | Substation (53), ruined chapel (54), magitech workshop, distillery, freight depot and essence farm (55) | decision D1 keeps them as they are; ask first |
+| 18 | Substation (53), ruined chapel (54), magitech workshop, distillery, freight depot and essence farm (55) | built, [pull request 109](https://github.com/Gemberkoekje/Skyseed/pull/109) |
 
 **Scope: one large overhaul now, bigger things later**
 
 The user decided on 28 December 2026: the next version gets one large overhaul, and bigger, better and more varied buildings
 come in later versions.
 
-- **This overhaul:** the buildings that exist today, down the ranked list. After batch 17 every one of them is done except
-  buildings 53 to 55, which fall under decision D1. Ask before touching those.
+- **This overhaul:** the buildings that exist today, down the ranked list. With batch 18 every one of them is done. Buildings 53
+  to 55 came last, because decision D1 kept them as they were until the user changed it on 29 December 2026.
 - **Later versions:** new buildings, several designs for one building, and buildings that need more room than their island
   gives today. An idea like that goes on the list below and does not make this round larger.
 
@@ -300,6 +300,29 @@ in [OutpostTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/struc
   trough's post and over the wall behind it, and could not get back to its bed. Where the hedge is a wall, the row behind the
   trough is now a low block (`VillageLots.hamletGreen`). `a_villager_comes_back_from_behind_the_green` walks it in every style.
 
+**Decided while building batch 18**
+
+_To understand this, start by reading `ruinedChapel` in
+[RareStructureTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/RareStructureTemplates.java), then
+[MultiModRuinsTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/MultiModRuinsTemplates.java): one method
+per building, each made of one method per part._
+
+- These are the small versions, on the islands they already had. The large ones for huge islands stay in
+  [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+- Everything keeps its pad, its loot and its mobs. The new height is up, not out: chimneys, a mast, a crane and a bell-cote.
+- No gate got easier (rule D4 in the javadoc of each builder). New are eleven Create tracks where six rails lay, a second
+  harvester where a drill hung, and six high-voltage connectors where there was one.
+- The five with mod blocks only grow when both their mods are there, so mod blocks may hold up a vanilla roof. The plain gametests
+  see only the vanilla shell. Run them with `-PwithContentMods` too.
+- The farm has **one** spring, in the tub. It falls through the spout and gets one lower with every block of the ditch, down to 7
+  at the end. `the_essence_farm_keeps_its_water` lets it run for four seconds and compares every cell.
+- A Create press needs one free block between itself and its bed, and its shaft lies along the way it faces.
+  `workshopPressWorksWhenCranked` turns the crank until the iron on the bed is a sheet (`-PwithCreate`).
+- Create's `track` starts out as `zo`. Along X it must say so: `create:track[shape=xo,turn=false]`.
+- An Immersive Engineering connector that faces down stands on the block below; one that faces up hangs from the block above.
+- `roofStairsClimbTowardTheRidge` now compares stairs of one block only. It took the shoulder of the forge's brick chimney and the
+  dark roof beside it for one roof.
+
 ## The verdict
 
 You are right: most of them can look better cheaply. The same five weaknesses come back almost everywhere.
@@ -339,7 +362,7 @@ The six mock pictures were made from edited scratch copies of the `.nbt`. They s
 ## All buildings, ranked by improvement per effort
 
 "Seeds" is how many seed themes can grow it. **[D1]** marks the six small "epics" that
-[EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) says must stay exactly as they are. Changing one means reversing that decision.
+[EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) used to keep exactly as they were. The user changed that, and batch 18 rebuilt them.
 
 ### Tier A — clear wins
 
