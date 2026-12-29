@@ -1,6 +1,9 @@
 {
   "fallback": "minecraft:empty",
+  "_comment": "The great hall in the middle, one of three. It draws a way in, three rooms and one small room at its floor.",
   "elements": [
-    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/hub", "processors": "minecraft:empty", "projection": "rigid" } }
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/hall_bridge",  "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/hall_nave",    "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/hall_rotunda", "processors": "minecraft:empty", "projection": "rigid" } }
   ]
 }

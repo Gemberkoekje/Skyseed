@@ -1,0 +1,556 @@
+package dev.gemberkoekje.skyseed.gametest_common;
+
+import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.compat.Jigsaw;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
+import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
+import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
+import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
+import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The large buildings of the huge islands (EPICSTRUCTUREPLAN): a core that is always the same, with parts that come in several
+ * looks. A new one needs its own line in {@link #LARGE}, with the places somebody must be able to get to.
+ */
+final class LargeBuildingRules {
+    /** How often a building is put together to see all its looks; the chance that one of twelve never comes is one in a million. */
+    private static final int TRIES = 40;
+    /** How many islands of every kind get each of their large buildings. */
+    private static final int ISLANDS = 6;
+    /**
+     * Where they grow. Always the same place, because the shape of an island follows from it: a test's own place is another
+     * one in every run. It is farther out than the game ever puts a test.
+     */
+    private static final BlockPos ISLANDS_AT = new BlockPos(20_000_000, 120, 0);
+    private static final double JUMP = 1.25;
+    private static final double TALL = 1.8;
+    /** How deep the walls of a large building go without a cellar. The island has no caves up to here either. */
+    private static final int SKIN = 4;
+    private static final Pattern PIECE = Pattern.compile("skyseed:([a-z0-9_/]+)");
+
+    /** A place somebody must be able to get to, seen from the anchor, and the piece it is in ("" for the core). */
+    private record Place(String name, String piece, BlockPos at) {}
+
+    /**
+     * What to know about a large building.
+     *
+     * @param parts   how many parts it has besides its core
+     * @param looks   how many pieces there are for those parts
+     * @param outside where somebody comes in, seen from the anchor
+     */
+    private record Large(int parts, int looks, BlockPos outside, List<Place> places) {}
+
+    private static final Map<String, Large> LARGE = Map.of(
+            "ruined_chapel/grand", new Large(4, 12, new BlockPos(0, 1, -13), List.of(
+                    new Place("the nave", "", new BlockPos(0, 1, 0)),
+                    new Place("the organ loft", "", new BlockPos(0, 7, -9)),
+                    new Place("the chest on the loft", "", new BlockPos(5, 7, -9)),
+                    new Place("the west gallery", "", new BlockPos(-6, 7, -4)),
+                    new Place("the choir's chest", "", new BlockPos(0, 3, 10)),
+                    new Place("the crypt", "", new BlockPos(0, -5, 5)),
+                    new Place("the founder's chest", "", new BlockPos(0, -4, 10)),
+                    new Place("the east arm", "", new BlockPos(8, 1, 4)),
+                    new Place("the side room of the crypt", "", new BlockPos(-6, -5, -2)),
+                    new Place("the ringers' floor", "", new BlockPos(-5, 7, -9)),
+                    new Place("the belfry", "", new BlockPos(-5, 13, -8)),
+                    new Place("the churchyard", "", new BlockPos(-9, 1, 11)),
+                    new Place("the lookout", "tower_crown", new BlockPos(-7, 18, -11)),
+                    new Place("the scaffold", "arm_masons", new BlockPos(9, 5, 5)),
+                    new Place("the top of the scaffold", "arm_masons", new BlockPos(9, 9, 4)))));
+
+    private LargeBuildingRules() {}
+
+    static Map<String, Consumer<GameTestHelper>> tests() {
+        final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
+        tests.put("large_buildings_come_in_every_look", LargeBuildingRules::largeBuildingsComeInEveryLook);
+        tests.put("large_buildings_hold_together", LargeBuildingRules::largeBuildingsHoldTogether);
+        tests.put("large_buildings_stand_on_their_island", LargeBuildingRules::largeBuildingsStandOnTheirIsland);
+        return tests;
+    }
+
+    // ------------------------------------------------------------------------------------------------- putting it together
+
+    /** A large building that has been put together: where its anchor is, and which way it is turned. */
+    private record Built(String name, Jigsaw.Assembly assembly, BlockPos anchor) {
+        List<PoolElementStructurePiece> pieces() {
+            return assembly.pieces();
+        }
+
+        BoundingBox box() {
+            return pieces().get(0).getBoundingBox();
+        }
+
+        /** The files of its parts, without the folder. */
+        Set<String> looks() {
+            final Set<String> looks = new TreeSet<>();
+            pieces().stream().skip(1).forEach(piece -> looks.add(file(piece).substring(name.length() + 1)));
+            return looks;
+        }
+
+        BlockPos at(BlockPos seenFromTheAnchor) {
+            return anchor.offset(seenFromTheAnchor.rotate(pieces().get(0).getRotation()));
+        }
+
+        BlockPos seenFromTheAnchor(BlockPos p) {
+            return p.subtract(anchor).rotate(switch (pieces().get(0).getRotation()) {
+                case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+                case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+                default -> pieces().get(0).getRotation();
+            });
+        }
+    }
+
+    private static String file(PoolElementStructurePiece piece) {
+        final Matcher file = PIECE.matcher(piece.getElement().toString());
+        return file.find() ? file.group(1) : piece.getElement().toString();
+    }
+
+    private static Built build(ServerLevel level, String name, int depth, BlockPos origin, long seed) {
+        final Jigsaw.Assembly assembly = Jigsaw.assembleCapped(level, Lookup.templatePool(level.registryAccess(), Ids.mod(name)),
+                Id.of("minecraft:bottom"), depth, origin, "", 0, null, seed);
+        final BlockPos anchor = level.getStructureManager().get(Ids.mod(name)).orElseThrow()
+                .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW).stream()
+                .filter(jigsaw -> jigsaw.nbt().toString().contains("minecraft:bottom")).findFirst().orElseThrow().pos();
+        return new Built(name, assembly, origin.atY(assembly.pieces().get(0).getBoundingBox().minY() + anchor.getY()));
+    }
+
+    /** Every large building, with one of the entries it has on an island. */
+    private static Map<String, RareStructure> entries(ServerLevel level) {
+        final Map<String, RareStructure> entries = new TreeMap<>();
+        islands(level).forEach((island, theme) -> theme.rareStructures().stream().filter(rare -> LARGE.containsKey(rare.jigsaw().pool().path()))
+                .forEach(rare -> entries.put(rare.jigsaw().pool().path(), rare)));
+        return entries;
+    }
+
+    private static Map<String, IslandTheme> islands(ServerLevel level) {
+        final Map<String, IslandTheme> islands = new TreeMap<>();
+        for (final var key : Lookup.registry(level.registryAccess(), SkyseedRegistries.THEME).keySet()) {
+            islands.put(Id.of(key.toString()).path(), Themes.resolve(level.registryAccess(), Id.of(key.toString())));
+        }
+        return islands;
+    }
+
+    private static void fill(ServerLevel level, BoundingBox box, int top, BlockState state) {
+        for (final BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), top, box.maxZ())) {
+            level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    private static Iterable<BlockPos> cells(BoundingBox box) {
+        return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+    }
+
+    // ------------------------------------------------------------------------------------------------------- the tests
+
+    /** Every part is there every time, inside its building, and every look comes at some time. Only huge islands have one. */
+    public static void largeBuildingsComeInEveryLook(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        islands(level).forEach((island, theme) -> theme.rareStructures().stream().map(rare -> rare.jigsaw().pool().path())
+                .filter(pool -> LARGE.containsKey(pool) && !island.startsWith("huge_")).forEach(pool -> wrong.add(pool + " on " + island)));
+        final var entries = entries(level);
+        helper.assertTrue(entries.keySet().equals(LARGE.keySet()), "large buildings without an island: " + entries.keySet());
+        entries.forEach((name, entry) -> {
+            final Large large = LARGE.get(name);
+            final Set<String> looks = new TreeSet<>();
+            for (int n = 0; n < TRIES; n++) {
+                final Built built = build(level, name, entry.jigsaw().depth(), WorldRules.farAway(helper, 40).offset(64 * n, 0, 0), n);
+                looks.addAll(built.looks());
+                if (built.pieces().size() != 1 + large.parts()) {
+                    wrong.add(name + " has " + built.looks());
+                }
+                built.pieces().stream().skip(1).filter(part -> !contains(built.box(), part.getBoundingBox()))
+                        .forEach(part -> wrong.add(file(part) + " sticks out"));
+            }
+            if (looks.size() != large.looks()) {
+                wrong.add(name + " only comes with " + looks);
+            }
+        });
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    private static boolean contains(BoundingBox outer, BoundingBox inner) {
+        return inner.minX() >= outer.minX() && inner.maxX() <= outer.maxX() && inner.minY() >= outer.minY()
+                && inner.maxY() <= outer.maxY() && inner.minZ() >= outer.minZ() && inner.maxZ() <= outer.maxZ();
+    }
+
+    /**
+     * Every look of every part, built for real: nothing in it can fall or pop off, its chests open, its mobs have room, its
+     * spawners are in the dark, and there is a way in and out again to every floor.
+     */
+    public static void largeBuildingsHoldTogether(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int place = 0;
+        for (final var entry : entries(level).entrySet()) {
+            final Set<String> seen = new HashSet<>();
+            for (int n = 0; n < TRIES; n++) {
+                final Built built = build(level, entry.getKey(), entry.getValue().jigsaw().depth(),
+                        WorldRules.farAway(helper, 41).offset(0, 0, 64 * place), n);
+                if (!seen.addAll(built.looks())) {
+                    continue; // nothing new
+                }
+                place++;
+                final BoundingBox box = built.box();
+                fill(level, box.inflatedBy(1), built.anchor().getY(), Blocks.DIRT.defaultBlockState());
+                built.assembly().place(level, false);
+                GenerationJob.linkConnections(level, built.anchor().above());
+                faults(level, built, entry.getValue()).forEach(fault -> wrong.add(entry.getKey() + " " + built.looks() + ": " + fault));
+                fill(level, box.inflatedBy(1), box.maxY() + 1, Blocks.AIR.defaultBlockState());
+            }
+            if (seen.size() != LARGE.get(entry.getKey()).looks()) {
+                wrong.add(entry.getKey() + " was only looked at with " + seen);
+            }
+        }
+        wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] large building: {}", fault));
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+        helper.succeed();
+    }
+
+    private static Set<String> faults(ServerLevel level, Built built, RareStructure entry) {
+        final Set<String> out = new TreeSet<>();
+        final Set<BlockPos> spawners = new HashSet<>();
+        for (final BlockPos p : cells(built.box())) {
+            final BlockState state = level.getBlockState(p);
+            final String where = Lookup.blockId(state.getBlock()) + " at " + seen(built, p);
+            if (!state.canSurvive(level, p)) {
+                out.add(where + " has nothing to hold it");
+            } else if (WorldRules.hangsLoose(level, p)) {
+                out.add(where + " hangs loose");
+            } else if (state.is(Blocks.JIGSAW)) {
+                out.add(where + " was left behind");
+            } else if (state.is(Blocks.CHEST) && (full(level, p.above()) || full(level, p.relative(state.getValue(ChestBlock.FACING))))) {
+                out.add(where + " can't be opened");
+            } else if (state.is(Blocks.SPAWNER)) {
+                spawners.add(p.immutable());
+            }
+        }
+        final AABB around = new AABB(built.box().minX(), built.box().minY(), built.box().minZ(), built.box().maxX() + 1, built.box().maxY() + 1,
+                built.box().maxZ() + 1).inflate(2);
+        level.getEntitiesOfClass(ItemEntity.class, around).forEach(item -> out.add(item.getItem() + " came off"));
+
+        entry.mobs().stream().flatMap(pack -> pack.entries().stream()).filter(mob -> Lookup.hasEntityType(mob.entity())).forEach(mob -> {
+            final EntityType<?> type = Lookup.entityType(mob.entity());
+            for (final BlockPos ground : BlockPos.betweenClosed(built.anchor().offset(-1, 0, -1), built.anchor().offset(1, 0, 1))) {
+                final BlockPos feet = GenerationJob.freeStandSpot(level, type, ground.immutable());
+                final VoxelShape there = shape(level, feet); // a carpet is fine
+                if (!there.isEmpty() && there.max(Direction.Axis.Y) > 0.5 || !shape(level, feet.above()).isEmpty()) {
+                    out.add("no room for a " + mob.entity() + " at " + seen(built, ground));
+                }
+            }
+        });
+
+        if (!spawners.isEmpty()) {
+            final Map<BlockPos, Integer> light = light(level, built.box());
+            for (final BlockPos spawner : spawners) {
+                int spots = 0;
+                for (final BlockPos p : BlockPos.betweenClosed(spawner.offset(-4, -1, -4), spawner.offset(4, 1, 4))) {
+                    if (level.getBlockState(p).isAir() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
+                        spots += light.getOrDefault(p, 0) == 0 ? 1 : 0;
+                    }
+                }
+                if (spots < 12) {
+                    out.add("the spawner at " + seen(built, spawner) + " has only " + spots + " dark places for its mobs");
+                }
+            }
+        }
+
+        final Large large = LARGE.get(built.name());
+        final Set<Spot> reached = walk(level, built.box().inflatedBy(1), built.at(large.outside()));
+        for (final Place place : large.places()) {
+            final BlockPos at = built.at(place.at());
+            if ((place.piece().isEmpty() || built.looks().contains(place.piece())) && reached.stream().noneMatch(spot ->
+                    Math.abs(spot.x() - at.getX()) <= 1 && Math.abs(spot.z() - at.getZ()) <= 1 && Math.abs(spot.y() - at.getY()) <= 1)) {
+                out.add("no way to " + place.name());
+            }
+        }
+        return out;
+    }
+
+    /** A place in the building as its builder sees it, whichever way it is turned. */
+    private static String seen(Built built, BlockPos p) {
+        final BlockPos q = p.subtract(built.anchor());
+        return (switch (built.pieces().get(0).getRotation()) {
+            case NONE -> q;
+            case CLOCKWISE_90 -> new BlockPos(q.getZ(), q.getY(), -q.getX());
+            case CLOCKWISE_180 -> new BlockPos(-q.getX(), q.getY(), -q.getZ());
+            case COUNTERCLOCKWISE_90 -> new BlockPos(-q.getZ(), q.getY(), q.getX());
+        }).toShortString();
+    }
+
+    private static boolean full(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        return state.canOcclude() && state.isCollisionShapeFullBlock(level, p);
+    }
+
+    /** How much light the blocks in {@code box} give. Worked out here, since the game does that in its own time. */
+    private static Map<BlockPos, Integer> light(ServerLevel level, BoundingBox box) {
+        final Map<BlockPos, Integer> light = new HashMap<>();
+        final Deque<BlockPos> todo = new ArrayDeque<>();
+        for (final BlockPos p : cells(box)) {
+            final int own = level.getBlockState(p).getLightEmission(level, p);
+            if (own > 0) {
+                light.put(p.immutable(), own);
+                todo.add(p.immutable());
+            }
+        }
+        while (!todo.isEmpty()) {
+            final BlockPos p = todo.poll();
+            final int next = light.get(p) - 1;
+            for (final Direction way : Direction.values()) {
+                final BlockPos q = p.relative(way);
+                if (next > light.getOrDefault(q, 0) && box.isInside(q) && !full(level, q)) {
+                    light.put(q, next);
+                    todo.add(q);
+                }
+            }
+        }
+        return light;
+    }
+
+    // -------------------------------------------------------------------------------------------------------- the way
+
+    /** Where somebody can stand: a column and the height of their feet. */
+    private record Spot(int x, double y, int z) {}
+
+    /** Every spot in {@code box} that can be reached from {@code start} and left again: with steps, jumps and ladders. */
+    private static Set<Spot> walk(ServerLevel level, BoundingBox box, BlockPos start) {
+        final Set<Spot> seen = new HashSet<>();
+        final Deque<Spot> todo = new ArrayDeque<>();
+        todo.add(new Spot(start.getX(), start.getY(), start.getZ()));
+        while (!todo.isEmpty()) {
+            final Spot at = todo.poll();
+            if (!box.isInside(new BlockPos(at.x(), box.minY(), at.z())) || !seen.add(at)) {
+                continue;
+            }
+            for (final int step : new int[]{1, -1}) {
+                final Spot next = new Spot(at.x(), Math.floor(at.y()) + step, at.z());
+                if ((ladder(level, at) || ladder(level, next)) && free(level, next, Math.max(at.y(), next.y()))) {
+                    todo.add(next);
+                }
+            }
+            for (final Direction way : Direction.Plane.HORIZONTAL) {
+                final int x = at.x() + way.getStepX();
+                final int z = at.z() + way.getStepZ();
+                final Spot onLadder = new Spot(x, Math.floor(at.y() + 0.01), z);
+                if (ladder(level, onLadder) && free(level, onLadder, at.y())) {
+                    todo.add(onLadder);
+                }
+                for (int y = (int) Math.floor(at.y()) - 3; y <= at.y() + JUMP; y++) {
+                    final BlockPos p = new BlockPos(x, y, z);
+                    final VoxelShape shape = shape(level, p);
+                    if (shape.isEmpty()) {
+                        continue;
+                    }
+                    final Spot next = new Spot(x, y + shape.max(Direction.Axis.Y), z);
+                    final double feet = Math.max(at.y(), next.y());
+                    if (Math.abs(next.y() - at.y()) <= JUMP && free(level, next, feet) && free(level, at, feet)) {
+                        todo.add(next);
+                    }
+                }
+            }
+        }
+        return seen;
+    }
+
+    private static boolean ladder(ServerLevel level, Spot spot) {
+        return level.getBlockState(BlockPos.containing(spot.x(), spot.y() + 0.01, spot.z())).getBlock() instanceof LadderBlock;
+    }
+
+    /** Whether a player fits in this column, from the feet at {@code spot} to a head above feet at {@code feet}. */
+    private static boolean free(ServerLevel level, Spot spot, double feet) {
+        for (int y = (int) Math.floor(spot.y()) - 1; y < feet + TALL; y++) { // a fence is higher than its own block
+            final VoxelShape shape = shape(level, new BlockPos(spot.x(), y, spot.z()));
+            if (!shape.isEmpty() && y + shape.max(Direction.Axis.Y) > spot.y() + 0.01 && y + shape.min(Direction.Axis.Y) < feet + TALL) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static VoxelShape shape(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        return state.getBlock() instanceof LadderBlock || state.getBlock() instanceof DoorBlock ? Shapes.empty() : state.getCollisionShape(level, p);
+    }
+
+    // ------------------------------------------------------------------------------------------------------ the island
+
+    /**
+     * On every island a large building can come on: no wall stands over the edge or ends above the ground, its cellar doesn't
+     * come out underneath, no hill comes in and no water. A cellar may break into a cave.
+     */
+    public static void largeBuildingsStandOnTheirIsland(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        final List<String> found = new ArrayList<>();
+        int place = 0;
+        for (final var island : islands(level).entrySet()) {
+            final List<RareStructure> buildings = island.getValue().rareStructures();
+            for (int rare = 0; rare < buildings.size(); rare++) {
+                final String name = buildings.get(rare).jigsaw().pool().path();
+                for (int n = 0; n < ISLANDS && LARGE.containsKey(name); n++) {
+                    final BlockPos center = ISLANDS_AT.offset(0, 0, 96 * place++);
+                    final IslandPlan plan = IslandGenerator.planIsland(level, center, island.getValue(),
+                            Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains")), RandomSource.create(n), DebugForce.rare(rare));
+                    if (plan.jigsaws().isEmpty()) {
+                        continue; // its mod isn't there
+                    }
+                    final IslandPlan.JigsawSite site = plan.jigsaws().get(0);
+                    final Stand stand = stand(level, plan, build(level, name, site.depth(), site.origin(), level.getSeed()));
+                    final String what = name + " on " + island.getKey() + " " + n + ": " + stand;
+                    found.add(what);
+                    if (stand.wrong()) {
+                        wrong.add(what);
+                    }
+                }
+            }
+        }
+        found.forEach(what -> Skyseed.LOGGER.info("[skyseed] {}", what));
+        helper.assertTrue(!found.isEmpty() && wrong.isEmpty(), wrong.size() + " of " + found.size() + " stand wrong: "
+                + wrong.stream().limit(4).toList());
+        helper.succeed();
+    }
+
+    /**
+     * How a building stands on its island, in numbers of blocks.
+     *
+     * @param edge   columns with a wall in them, over the edge of the island
+     * @param low    columns with a wall that ends above the ground, where one can see it from outside
+     * @param under  blocks of a cellar that come out of the island underneath, or have the open air next to them there
+     * @param cave   columns with a wall that ends in a cave, which is fine
+     * @param buried cells between its walls that have the island in them
+     * @param wet    places where water or lava can run in
+     * @param where  the columns that are over the edge or too low, seen from the anchor, and how far above the ground they end
+     */
+    private record Stand(int edge, int low, int under, int cave, int buried, int wet, List<String> where) {
+        boolean wrong() {
+            return edge + low + under + buried + wet > 0;
+        }
+    }
+
+    private static Stand stand(ServerLevel level, IslandPlan plan, Built built) {
+        final Set<BlockPos> ground = new HashSet<>();
+        plan.blocks().stream().filter(b -> !plan.scatterPositions().contains(b.pos()) && b.state().isCollisionShapeFullBlock(level, b.pos()))
+                .forEach(b -> ground.add(b.pos()));
+        final Map<BlockPos, Integer> bottoms = new HashMap<>();
+        plan.ground().bottom().forEach(p -> bottoms.merge(p.atY(0), p.getY(), Math::min));
+        final Set<BlockPos> water = new HashSet<>();
+        plan.blocks().stream().filter(b -> !b.state().getFluidState().isEmpty()).forEach(b -> water.add(b.pos()));
+        final BoundingBox box = built.box();
+        final BlockState marker = Blocks.STRUCTURE_VOID.defaultBlockState(); // to tell the air of the building from the air around it
+        fill(level, box, box.maxY(), marker);
+        built.assembly().place(level, false);
+        final int floor = built.anchor().getY();
+        int edge = 0;
+        int low = 0;
+        int under = 0;
+        int cave = 0;
+        int buried = 0;
+        int wet = 0;
+        final List<String> where = new ArrayList<>();
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                final int bottom = bottoms.getOrDefault(new BlockPos(x, 0, z), Integer.MAX_VALUE);
+                boolean first = true;
+                boolean stands = false;
+                for (int y = box.minY(); y <= box.maxY(); y++) {
+                    final BlockPos p = new BlockPos(x, y, z);
+                    final BlockState state = level.getBlockState(p);
+                    if (state.is(marker.getBlock())) {
+                        buried += y > floor + 1 && y < floor + 6 && !first && ground.contains(p) ? 1 : 0;
+                        continue;
+                    }
+                    if (!stands && y <= floor + 1 && !shape(level, p).isEmpty() && !state.is(BlockTags.LEAVES)) {
+                        stands = true;
+                        int gap = 0;
+                        while (gap < box.getYSpan() && !ground.contains(p.below(gap + 1))) {
+                            gap++;
+                        }
+                        final boolean over = bottom == Integer.MAX_VALUE;
+                        final boolean seen = !over && gap > 0 && y >= floor - SKIN && besideOpenSky(level, p.below(), ground, box, marker);
+                        edge += over ? 1 : 0;
+                        low += seen ? 1 : 0;
+                        cave += !over && gap > 0 && !seen ? 1 : 0;
+                        if (over || seen) {
+                            where.add(built.seenFromTheAnchor(p).toShortString() + (over ? " over the edge" : " by " + gap));
+                        }
+                    }
+                    if (!full(level, p)) {
+                        for (final Direction way : Direction.values()) {
+                            wet += water.contains(p.relative(way)) && (!box.isInside(p.relative(way))
+                                    || level.getBlockState(p.relative(way)).is(marker.getBlock())) ? 1 : 0;
+                        }
+                    }
+                    if (y < floor - SKIN && bottom != Integer.MAX_VALUE) {
+                        under += y <= bottom ? 1 : 0;
+                        for (final Direction way : Direction.Plane.HORIZONTAL) {
+                            final BlockPos q = p.relative(way);
+                            under += y < bottoms.getOrDefault(q.atY(0), Integer.MAX_VALUE) && !box.isInside(q) ? 1 : 0;
+                        }
+                    }
+                    first = false;
+                }
+            }
+        }
+        fill(level, box, box.maxY(), Blocks.AIR.defaultBlockState());
+        return new Stand(edge, low, under, cave, buried, wet, where);
+    }
+
+    /** Whether the open sky is right beside a gap, so that one can see it from outside. */
+    private static boolean besideOpenSky(ServerLevel level, BlockPos gap, Set<BlockPos> ground, BoundingBox box, BlockState marker) {
+        for (final Direction way : Direction.Plane.HORIZONTAL) {
+            BlockPos p = gap.relative(way);
+            while (p.getY() <= box.maxY() && !ground.contains(p)
+                    && (level.getBlockState(p).isAir() || level.getBlockState(p).is(marker.getBlock()))) {
+                p = p.above();
+            }
+            if (p.getY() > box.maxY()) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

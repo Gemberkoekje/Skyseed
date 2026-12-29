@@ -1,0 +1,7 @@
+{
+  "fallback": "minecraft:empty",
+  "_comment": "The rooms on the south side of the small halls. No room is in the list of another side too, so no chamber has the same one twice. Always the fallen one.",
+  "elements": [
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/room_ruined", "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}

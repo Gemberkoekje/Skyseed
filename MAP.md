@@ -28,8 +28,8 @@ script can't see that. A pull request with a map that doesn't match the code can
    means a fizzle: the player gets the seed back.
 4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. In this
    order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building, `PondCarver` (water
-   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room,
-   `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
+   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room
+   (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
    a few islands with a stored result. `BuildingSpot` has random numbers of its own, and so has `Finds.forThrow`, which adds
    something small to find at the end.
@@ -48,7 +48,8 @@ script can't see that. A pull request with a map that doesn't match the code can
 1. A `<name>Templates` class in `worldgen/structure/` builds it block by block, with the help of `StructureParts`.
 2. `DevStructureGenerator` writes that to `data/skyseed/structure/<building>/` when a development game or test server starts, but only
    files that are missing. **So after changing the class, delete its `.nbt` files, start a test run and commit the new ones.**
-3. `data/skyseed/worldgen/template_pool/<building>/` lists the pieces and how often each comes up.
+3. `data/skyseed/worldgen/template_pool/<building>/` lists the pieces and how often each comes up. A large building is called
+   `grand` there: a core, with a pool for each part that comes in several looks (`LookWriter`).
 4. An island's file names that pool: under `jigsaw` as its own building, or under `rare_structures` as a surprise.
 
 [Every building](#every-building) shows which class and which islands belong together.
@@ -169,7 +170,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
 - **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
-- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, Footprint, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
 - **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → PlacedFind
@@ -179,6 +180,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandPlan, PlacedFind
 - **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
 - **RimNoise** — The irregular edge of an island or pond.
+- **RockCasing** — Rock round a building in the ground, where the island is too thin, too low or too narrow for it. → Scatter, ShapeBuilder, TerrainBuffers
 - **Scatter** — A block that is mixed into the surface, with its chance.
 - **ShaftPlanner** — The ladder down through a Ladder island. → DebugForce, LadderShaft
 - **ShapeBuilder** — The ground: outline, dome, layers and the drop-shaped underside. → RimNoise, Scatter, Shape, TerrainBuffers
@@ -251,11 +253,13 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FarmersRuinsTemplates** — An overgrown cook's homestead, with Farmer's Delight.
 - **FindTemplates** — What there is to find on an island: a camp, a cart, a well and so on.
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
+- **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
 - **HamletTemplates** — The cottages of a Hamlet.
 - **IeRuinsTemplates** — A factory and a fallen power line, with Immersive Engineering.
 - **IronsRuinsTemplates** — Wizard's hut, wizard's tower and cursed obelisk, with Iron's Spells.
 - **JungleTempleTemplates** — The jungle temple. → StructureWriter
 - **LivingFindTemplates** — The finds with somebody at home: a cat, a dog, a trader, bees and an armour stand. → FindTemplates, WaitingAnimals
+- **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
@@ -274,7 +278,10 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **TradePostTemplates** — The Trade Post, a small village with streets, in four styles. The Village Center grows from the same pieces. → BwgVillageTemplates, PathSurfacer, VillageLandmarks, VillageLots, VillageShop
 - **TrailRuinsTemplates** — The half dug out trail ruins.
 - **Traps** — Puts back trap parts, such as tripwire, after the building stands. Coloured wool marks their places.
-- **TrialChamberTemplates** — The trial chamber: a hub and the rooms around it.
+- **TrialChamberHalls** — The three great halls of the trial chamber, each for its own island and a lower one for Huge Badlands. → TrialChamberStyle
+- **TrialChamberRooms** — The rooms, corners, cellars and ways in round the great hall of a trial chamber. → TrialChamberStyle
+- **TrialChamberStyle** — The materials of the trial chamber and the small things all its pieces share: pillars, lamps, doorways.
+- **TrialChamberTemplates** — The trial chamber: writes the files of its halls and rooms. → TrialChamberHalls, TrialChamberRooms
 - **VillageCenterTemplates** — The old Village Center, a square with four halls. No island uses it any more, see TradePostTemplates.
 - **VillageHomes** — The four plain homes of a village. → BwgVillageTemplates, VillageLandmarks, VillageShop
 - **VillageLandmarks** — The two large buildings of a village: forge and great hall. → BwgVillageTemplates, VillageShop
@@ -366,11 +373,13 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugMenuRules** — The debug seed and its menu.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **GuideRules** — The guide as Modonomicon sees it.
+- **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.
+- **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 
 ### `gametest/` — Tests on 1.21.1
@@ -446,7 +455,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | powerline | IeRuinsTemplates | – | desert (all sizes), meadow (all sizes) | immersiveengineering |
 | prospectors_camp | CommonRuinsTemplates | – | desert (all sizes) | – |
 | return_portal | ReturnPortalTemplates | return_portal | – | – |
-| ruined_chapel | RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
+| ruined_chapel | GrandChapelTemplates, RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
 | ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
 | substation | MultiModRuinsTemplates | – | rocky (all sizes) | immersiveengineering and ae2 |
 | tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |

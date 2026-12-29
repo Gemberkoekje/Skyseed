@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen.theme;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.gemberkoekje.skyseed.compat.Id;
 
@@ -30,19 +31,21 @@ import java.util.Optional;
  * and an empty {@code capFiller} drops the surplus instead. Finally {@code centerpiece} is an optional block stamped
  * at the very centre of the assembled structure (at the origin — the centre of the start piece's floor, where its
  * lantern sits), with any centre guard golem posted a couple of blocks aside: the Village Center's anvil capstone.
+ * And {@code encase} is for a building that lies in the ground: how many blocks of rock there are at least round every
+ * piece of it. Where the island is too thin or too low for that it grows, see {@code RockCasing}; {@code 0} is off.
  * See {@code PLANOFPLANS.md}.
  */
 public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolems,
                            int sink, int reach, String capPrefix, int capCount, int capMin, String capFiller,
                            Optional<Id> centerpiece, boolean trestles, int stiltHeight, boolean excavate,
-                           boolean traps) {
+                           boolean traps, int encase) {
     public static final Codec<JigsawConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Id.CODEC.fieldOf("pool").forGetter(JigsawConfig::pool),
             Id.CODEC.optionalFieldOf("target", Id.of("minecraft:bottom")).forGetter(JigsawConfig::target),
             Codec.INT.optionalFieldOf("depth", 1).forGetter(JigsawConfig::depth),
             Codec.INT.optionalFieldOf("pad", 6).forGetter(JigsawConfig::pad),
             Codec.INT.optionalFieldOf("iron_golems", 0).forGetter(JigsawConfig::ironGolems),
-            Codec.INT.optionalFieldOf("sink", 0).forGetter(JigsawConfig::sink),
+            Depth.CODEC.forGetter(jc -> new Depth(jc.sink, jc.encase)),
             Codec.INT.optionalFieldOf("reach", 0).forGetter(JigsawConfig::reach),
             Codec.STRING.optionalFieldOf("cap_prefix", "").forGetter(JigsawConfig::capPrefix),
             Codec.INT.optionalFieldOf("cap_count", 0).forGetter(JigsawConfig::capCount),
@@ -67,11 +70,22 @@ public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolem
             // wool: a structure that places wool as DECORATION (a bandit-camp bedroll, a village bed) near its origin
             // would otherwise have it clobbered into a trap block. Only the desert/jungle temples set this.
             Codec.BOOL.optionalFieldOf("traps", false).forGetter(JigsawConfig::traps)
-    ).apply(i, JigsawConfig::new));
+    ).apply(i, (pool, target, depth, pad, ironGolems, ground, reach, capPrefix, capCount, capMin, capFiller, centerpiece,
+                trestles, stiltHeight, excavate, traps) -> new JigsawConfig(pool, target, depth, pad, ironGolems, ground.sink(),
+                reach, capPrefix, capCount, capMin, capFiller, centerpiece, trestles, stiltHeight, excavate, traps, ground.encase())));
+
+    /** {@code sink} and {@code encase}, combined into one slot because a group can't have more than 16. Both stay ordinary
+     *  fields in the JSON. */
+    private record Depth(int sink, int encase) {
+        static final MapCodec<Depth> CODEC = RecordCodecBuilder.mapCodec(c -> c.group(
+                Codec.INT.optionalFieldOf("sink", 0).forGetter(Depth::sink),
+                Codec.INT.optionalFieldOf("encase", 0).forGetter(Depth::encase)
+        ).apply(c, Depth::new));
+    }
 
     /** A copy with a different {@code pool}, every other field preserved — for swapping in a dimension's pool variant. */
     public JigsawConfig withPool(Id newPool) {
         return new JigsawConfig(newPool, target, depth, pad, ironGolems, sink, reach,
-                capPrefix, capCount, capMin, capFiller, centerpiece, trestles, stiltHeight, excavate, traps);
+                capPrefix, capCount, capMin, capFiller, centerpiece, trestles, stiltHeight, excavate, traps, encase);
     }
 }
