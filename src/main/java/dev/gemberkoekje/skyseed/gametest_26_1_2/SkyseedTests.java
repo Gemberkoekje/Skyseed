@@ -226,13 +226,6 @@ public final class SkyseedTests {
         // --- structure templates (guard the template de-duplication) ---
         reg(event, "outpost_has_spawner_and_cage", REGION, SkyseedTests::outpostHasSpawnerAndCage);
         reg(event, "outpost_golem_fits_in_cage", REGION, SkyseedTests::outpostGolemFitsInCage);
-        reg(event, "trial_hub_has_boss_and_ominous_vault", REGION, SkyseedTests::trialHubHasBossAndOminousVault);
-        reg(event, "trial_warren_wiring", REGION, SkyseedTests::trialWarrenWiring);
-        reg(event, "trial_descent_drops_a_level", REGION, SkyseedTests::trialDescentDropsALevel);
-        reg(event, "trial_end_room_has_ominous_vault", REGION, SkyseedTests::trialEndRoomHasOminousVault);
-        reg(event, "trial_crossing_crosses_four_ways", REGION, SkyseedTests::trialCrossingCrossesFourWays);
-        reg(event, "trial_alcove_corridor_spurs_a_chamber", REGION, SkyseedTests::trialAlcoveCorridorSpursAChamber);
-        reg(event, "trial_vaulted_chamber_is_a_multi_cell_vault", REGION, SkyseedTests::trialVaultedChamberIsAMultiCellVault);
         reg(event, "bastion_courtyard_chains_the_pool", REGION, SkyseedTests::bastionCourtyardChainsThePool);
         reg(event, "ocean_monument_has_prismarine_and_treasure", REGION, SkyseedTests::oceanMonumentHasPrismarineAndTreasure);
         reg(event, "ocean_monument_plans_submerged_guardian", REGION, SkyseedTests::oceanMonumentPlansSubmergedGuardian);
@@ -3011,132 +3004,6 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    static void trialHubHasBossAndOminousVault(GameTestHelper helper) {
-        final BlockPos o = place(helper, "skyseed:trial_chamber/hub");
-        helper.assertTrue(contains(helper, o, 13, 12, 15, Blocks.TRIAL_SPAWNER), "trial atrium lost its breeze boss spawner");
-        helper.assertTrue(contains(helper, o, 13, 12, 15, Blocks.VAULT), "trial atrium lost its ominous vault");
-        helper.assertTrue(contains(helper, o, 13, 12, 15, Blocks.WAXED_COPPER_BULB), "trial atrium lost its copper-bulb lighting (#24)");
-        helper.assertTrue(contains(helper, o, 13, 12, 15, Blocks.DECORATED_POT), "trial atrium lost its greebling (#25)");
-        helper.succeed();
-    }
-
-    static void trialWarrenWiring(GameTestHelper helper) {
-        // #61: the warren flows atrium → PASSAGES (halls pool) → junctions → CHAMBERS (rooms pool), so you walk
-        // corridors between rooms rather than finding chambers bolted onto the atrium. Verify the connector wiring.
-        final ServerLevel level = helper.getLevel();
-        helper.assertTrue(countJig(level, "trial_chamber/hub", "hall", "skyseed:trial_chamber/halls") == 4,
-                "the atrium should open onto 4 PASSAGES (edge connectors drawing the halls pool), not chambers");
-        helper.assertTrue(countName(level, "trial_chamber/corridor", "hall_end") == 1
-                        && countJig(level, "trial_chamber/corridor", "hall", "skyseed:trial_chamber/halls") == 1,
-                "the corridor should mate a hall and chain the halls pool");
-        helper.assertTrue(countName(level, "trial_chamber/junction", "hall_end") == 1
-                        && countJig(level, "trial_chamber/junction", "hall", "skyseed:trial_chamber/halls") >= 2
-                        && countJig(level, "trial_chamber/junction", "chamber_edge", "skyseed:trial_chamber/rooms") == 1,
-                "the junction should branch ≥2 passages AND spur a chamber (rooms pool)");
-        helper.assertTrue(countName(level, "trial_chamber/room_small", "room_door") == 1,
-                "the small cell should mate a chamber spur (a room_door entrance)");
-        helper.succeed();
-    }
-
-    /** Count jigsaws in template {@code loc} whose {@code name} is {@code skyseed:<name>}. */
-    private static int countName(ServerLevel level, String loc, String name) {
-        final StructureTemplate t = level.getServer().getStructureManager().get(skyseed(loc)).orElseThrow();
-        int n = 0;
-        for (final var j : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {
-            if (j.nbt() != null && j.nbt().getStringOr("name", "").equals("skyseed:" + name)) {
-                n++;
-            }
-        }
-        return n;
-    }
-
-    /** Count jigsaws in template {@code loc} named {@code skyseed:<name>} that draw {@code pool}. */
-    private static int countJig(ServerLevel level, String loc, String name, String pool) {
-        final StructureTemplate t = level.getServer().getStructureManager().get(skyseed(loc)).orElseThrow();
-        int n = 0;
-        for (final var j : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {
-            if (j.nbt() != null && j.nbt().getStringOr("name", "").equals("skyseed:" + name)
-                    && j.nbt().getStringOr("pool", "").equals(pool)) {
-                n++;
-            }
-        }
-        return n;
-    }
-
-    static void trialDescentDropsALevel(GameTestHelper helper) {
-        // Multi-story: the descent's entrance (hall_end) sits ABOVE its exit (chamber_edge) — so the jigsaw seats the
-        // next piece a storey lower — and the exit draws the ROOMS pool so a staircase down always lands in a trial room.
-        final ServerLevel level = helper.getLevel();
-        final StructureTemplate t = level.getServer().getStructureManager().get(skyseed("trial_chamber/descent")).orElseThrow();
-        int entranceY = -1, exitY = -1;
-        boolean exitRedrawsRooms = false;
-        for (final var j : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {
-            if (j.nbt() == null) {
-                continue;
-            }
-            if (j.nbt().getStringOr("name", "").equals("skyseed:hall_end")) {
-                entranceY = j.pos().getY();
-            }
-            if (j.nbt().getStringOr("name", "").equals("skyseed:chamber_edge")) {
-                exitY = j.pos().getY();
-                exitRedrawsRooms = j.nbt().getStringOr("pool", "").equals("skyseed:trial_chamber/rooms");
-            }
-        }
-        helper.assertTrue(entranceY >= 0 && exitY >= 0, "descent needs a hall_end entrance AND a chamber_edge exit");
-        helper.assertTrue(entranceY > exitY, "the descent exit must sit BELOW its entrance (drops a level): entrance y="
-                + entranceY + " exit y=" + exitY);
-        helper.assertTrue(exitRedrawsRooms, "the descent exit should draw the rooms pool (a staircase always lands in a trial room)");
-        helper.succeed();
-    }
-
-    static void trialEndRoomHasOminousVault(GameTestHelper helper) {
-        // Phase 2: the climactic end room caps a branch with an ominous vault + a trial spawner.
-        final BlockPos o = place(helper, "skyseed:trial_chamber/end");
-        helper.assertTrue(contains(helper, o, 8, 8, 8, Blocks.VAULT), "the end room should have a vault");
-        helper.assertTrue(contains(helper, o, 8, 8, 8, Blocks.TRIAL_SPAWNER), "the end room should have a trial spawner");
-        helper.assertTrue(contains(helper, o, 8, 8, 8, Blocks.WAXED_COPPER_BULB), "the end room should be copper-bulb lit");
-        helper.assertTrue(contains(helper, o, 8, 8, 8, Blocks.WAXED_OXIDIZED_CHISELED_COPPER),
-                "the end room should carry the framed-panel MOSAIC (phase-2 texturer rollout, #61)");
-        helper.succeed();
-    }
-
-    static void trialCrossingCrossesFourWays(GameTestHelper helper) {
-        // #33: a 4-way intersection — mates a hall and continues THREE more passages, so halls CROSS, not just branch.
-        final ServerLevel level = helper.getLevel();
-        helper.assertTrue(countName(level, "trial_chamber/crossing", "hall_end") == 1
-                        && countJig(level, "trial_chamber/crossing", "hall", "skyseed:trial_chamber/halls") == 3,
-                "the crossing should mate a hall and continue 3 more passages (a 4-way)");
-        final BlockPos o = place(helper, "skyseed:trial_chamber/crossing");
-        helper.assertTrue(contains(helper, o, 6, 6, 6, Blocks.WAXED_OXIDIZED_CHISELED_COPPER),
-                "the crossing should carry the framed-panel mosaic + its floor cross (#33)");
-        helper.assertTrue(contains(helper, o, 6, 6, 6, Blocks.WAXED_COPPER_BULB), "the crossing should be copper-bulb lit");
-        helper.succeed();
-    }
-
-    static void trialAlcoveCorridorSpursAChamber(GameTestHelper helper) {
-        // #33: a straight passage that ALSO drops a chamber off a side alcove — a room off a hall, not only off a junction.
-        final ServerLevel level = helper.getLevel();
-        helper.assertTrue(countName(level, "trial_chamber/alcove_corridor", "hall_end") == 1
-                        && countJig(level, "trial_chamber/alcove_corridor", "hall", "skyseed:trial_chamber/halls") == 1
-                        && countJig(level, "trial_chamber/alcove_corridor", "chamber_edge", "skyseed:trial_chamber/rooms") == 1,
-                "the alcove corridor should pass a hall through AND spur a chamber (rooms pool)");
-        helper.succeed();
-    }
-
-    static void trialVaultedChamberIsAMultiCellVault(GameTestHelper helper) {
-        // #33: the grand climactic room — multiple spawner/vault cells + a central ominous vault under a stepped vault.
-        final ServerLevel level = helper.getLevel();
-        helper.assertTrue(countName(level, "trial_chamber/vaulted_chamber", "room_door") == 1,
-                "the vaulted chamber should hang off a chamber spur (a room_door entrance)");
-        final BlockPos o = place(helper, "skyseed:trial_chamber/vaulted_chamber");
-        helper.assertTrue(contains(helper, o, 9, 9, 9, Blocks.TRIAL_SPAWNER), "the vaulted chamber should have trial spawners");
-        helper.assertTrue(contains(helper, o, 9, 9, 9, Blocks.VAULT), "the vaulted chamber should have vaults");
-        helper.assertTrue(contains(helper, o, 9, 9, 9, Blocks.WAXED_COPPER_BULB), "the vaulted chamber should be copper-bulb lit");
-        helper.assertTrue(contains(helper, o, 9, 9, 9, Blocks.WAXED_OXIDIZED_CHISELED_COPPER),
-                "the vaulted chamber should carry the framed-panel mosaic (#33)");
-        helper.succeed();
-    }
-
     static void bastionCourtyardChainsThePool(GameTestHelper helper) {
         // Phase 5: the courtyard mates a bastion wall (a court_door connector) AND re-draws the courtyard pool from its
         // far end, so bastions sprawl into chained yards instead of landing as one fixed unit. Checked on the template.
@@ -4975,7 +4842,8 @@ public final class SkyseedTests {
         for (final var id : mgr.listTemplates().filter(t -> t.getNamespace().equals(Skyseed.MODID)
                 && t.getPath().startsWith("trial_chamber/")).toList()) {
             final StructureTemplate template = mgr.get(id).orElseThrow();
-            final var stairs = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
+            final var stairs = new java.util.ArrayList<>(template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS));
+            stairs.addAll(template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.WAXED_CUT_COPPER_STAIRS));
             if (stairs.isEmpty()) {
                 continue;
             }
@@ -5014,8 +4882,13 @@ public final class SkyseedTests {
             "dungeon/lair_zombie", "dungeon/lair_skeleton", "dungeon/lair_spider",
             "dungeon/buried_zombie", "dungeon/buried_skeleton", "dungeon/buried_spider",
             "nether_fortress/keep", "nether_fortress/blaze_room", "nether_fortress/end", "animal/aquarium", "graveyard/plot",
-            "trial_chamber/room_zombie", "trial_chamber/room_skeleton", "trial_chamber/room_spider",
-            "trial_chamber/room_breeze", "trial_chamber/room_treasure", "trial_chamber/end",
+            "trial_chamber/hall_bridge", "trial_chamber/hall_nave", "trial_chamber/hall_rotunda",
+            "trial_chamber/hall_bridge_small", "trial_chamber/hall_nave_small", "trial_chamber/hall_rotunda_small",
+            "trial_chamber/room_crypt", "trial_chamber/room_range", "trial_chamber/room_nest", "trial_chamber/room_wind",
+            "trial_chamber/room_twins", "trial_chamber/room_altar", "trial_chamber/room_treasury", "trial_chamber/room_ruined",
+            "trial_chamber/cellar_jail", "trial_chamber/cellar_cistern", "trial_chamber/cellar_guardroom",
+            "trial_chamber/corner_lamp", "trial_chamber/corner_rubble", "trial_chamber/corner_cell",
+            "trial_chamber/entrance_stairs", "trial_chamber/entrance_cave_in",
             "overgrown_well/well", "cairn/shrine",
             "dungeon_complex/start", "dungeon_complex/corridor", "dungeon_complex/corner", "dungeon_complex/cross",
             "dungeon_complex/cell_block", "dungeon_complex/flooded_room", "dungeon_complex/lava_room",

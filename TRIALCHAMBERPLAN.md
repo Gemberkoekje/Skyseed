@@ -1,5 +1,8 @@
 # Trial Chamber feel/fit — open items only
 
+> **Replaced in December 2026.** The Trial Chamber got a great hall and new rooms, see [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
+> The pieces below are gone; this is only kept to look things up.
+
 > **Structure SHIPPED:** the corridor-warren (v0.194) + the framed-panel wall mosaic + laid-floor tiler + corner
 > posts rolled out to every piece (v0.196–v0.203), plus 3 new variants (crossing / alcove corridor / vaulted chamber,
 > v0.227). Both nodes green. See the changelogs + git. **#61 is signed off:** Arie found it as intended in the game (July 2026).

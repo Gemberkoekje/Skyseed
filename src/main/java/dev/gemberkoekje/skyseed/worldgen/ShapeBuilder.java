@@ -91,12 +91,12 @@ final class ShapeBuilder {
     }
 
     /** The band block for a given world Y: strata {@code thickness} tall, cycling through the list. */
-    private static BlockState bandAt(List<BlockState> bands, int y, int thickness) {
+    static BlockState bandAt(List<BlockState> bands, int y, int thickness) {
         return bands.get(Math.floorMod(Math.floorDiv(y, thickness), bands.size()));
     }
 
     /** The surface block for a column: the default, unless a surface-scatter entry rolls in. */
-    private static BlockState scatterSurface(BlockState surface, List<Scatter> scatter, RandomSource random) {
+    static BlockState scatterSurface(BlockState surface, List<Scatter> scatter, RandomSource random) {
         if (scatter.isEmpty()) {
             return surface;
         }
