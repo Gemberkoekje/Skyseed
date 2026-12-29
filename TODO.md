@@ -39,9 +39,10 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 Since 0.231.0, on 28 and 29 December 2026:
 
-- Settings in the game's own Mods menu, with four new ones: how often rare buildings come, how fast islands grow, the guide for new
-  players, and Skyblock as the first choice for a new world. The short texts are in six more languages: Dutch, German, French,
-  Spanish, Brazilian Portuguese and Simplified Chinese. The throw mode you choose with the key is now really saved.
+- Settings in the game's own Mods menu ([#112](https://github.com/Gemberkoekje/Skyseed/pull/112)), with four new ones: how often rare
+  buildings come, how fast islands grow, the guide for new players, and Skyblock as the first choice for a new world. The short
+  texts are in six more languages: Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese. The throw mode
+  you choose with the key is now really saved.
 - Code cleanup ([#110](https://github.com/Gemberkoekje/Skyseed/pull/110)): our own tests are no longer in the released jar, which
   makes it a tenth smaller, and the build stops if game code ever needs them. Graphify and its 2,700 files are gone. In its place
   [MAP.md](MAP.md) says what is where and what is connected to what, and GitHub refuses a pull request that leaves it out of date.
