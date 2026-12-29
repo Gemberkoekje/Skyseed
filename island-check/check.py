@@ -3,8 +3,9 @@
     python island-check/check.py hamlet                            one island, in plains, with seed 1
     python island-check/check.py village_center@minecraft:desert@7 this biome and seed
     python island-check/check.py huge_rocky@@1@ie_factory          with this rare structure
+    python island-check/check.py forest@@1@@camp                   with this small thing to find; "any" for whichever comes
     python island-check/check.py hamlet dungeon --seeds 3          seeds 1, 2 and 3 of both
-    python island-check/check.py --list                            all island themes with their rare structures
+    python island-check/check.py --list                            all island themes with their rare structures, and all finds
 
 Asking for the same island again gives the same layout. Each island gets a folder with report.txt and pictures.
 """
@@ -51,18 +52,22 @@ def list_themes():
             only = structure.get('biomes', [])
             print('    ' + structure['jigsaw']['pool'] + (f' (needs {", ".join(needs)})' if needs else '')
                   + (f' (in {", ".join(only)})' if only else ''))
+    print('finds')
+    for file in sorted((DATA / 'find').glob('*.json')):
+        needs = json.loads(file.read_text('utf-8')).get('requires', [])
+        print('    ' + file.stem + (f' (needs {", ".join(needs)})' if needs else ''))
 
 
 def requests(islands, seeds):
     known, lines = themes(), []
     for island in islands:
-        theme, biome, seed, rare = (island.split('@') + [''] * 3)[:4]
+        theme, biome, seed, rare, find = (island.split('@') + [''] * 4)[:5]
         if theme not in known:
             close = [name for name in known if theme in name] or difflib.get_close_matches(theme, known, 3, .5)
             sys.exit(f"There is no island theme '{theme}'." + (f' Did you mean {", ".join(close)}?' if close else '')
                      + ' See --list.')
         for number in [seed] if seed else range(1, seeds + 1):
-            lines.append(f'{theme}|{biome}|{int(number)}|{rare}')
+            lines.append(f'{theme}|{biome}|{int(number)}|{rare}|{find}')
     return list(dict.fromkeys(lines))
 
 
@@ -157,7 +162,11 @@ def describe(file, minecraft, mods, folder, pool):
     this = (file, minecraft, mods)
     drawings = [pool.submit(draw, *this, folder / 'day.png', ('SE', 'NW'), 'Day, seen from {}'),
                 pool.submit(draw, *this, folder / 'night.png', ('SE', 'NW'), 'Night, seen from {}', night=True)]
-    sx, _, sz = scene.size
+    sx, sy, sz = scene.size
+    if scene.data.get('find'):
+        x0, y0, z0, x1, y1, z1 = (int(v) for v in scene.data['find_box'])
+        box = (max(x0 - 4, 0), max(y0 - 2, 0), max(z0 - 4, 0), min(x1 + 4, sx - 1), min(y1 + 2, sy - 1), min(z1 + 4, sz - 1))
+        drawings.append(pool.submit(draw, *this, folder / 'find.png', ('SE', 'NW'), 'What there is to find, seen from {}', box))
     for y, places in floors(scene):
         xs, zs = [p[0] for p in places], [p[2] for p in places]
         box = (max(min(xs) - 2, 0), y - 1, max(min(zs) - 2, 0), min(max(xs) + 2, sx - 1), y + 1, min(max(zs) + 2, sz - 1))
@@ -168,7 +177,7 @@ def describe(file, minecraft, mods, folder, pool):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('islands', nargs='*', help='theme[@biome[@seed[@rare structure]]]')
+    parser.add_argument('islands', nargs='*', help='theme[@biome[@seed[@rare structure[@find]]]]')
     parser.add_argument('--seeds', type=int, default=1, help='grow this many of each island that names no seed')
     parser.add_argument('--minecraft', default='1.21.1', choices=list(JAVA))
     parser.add_argument('--mods', default='', help='mod ids, comma separated; their jars come from the modpack profile')

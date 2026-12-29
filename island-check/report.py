@@ -96,7 +96,8 @@ def report(scene, blocks):
     data, (sx, sy, sz) = scene.data, scene.size
     lines = [f'# {data["name"]}',
              f'{data["theme"]} in {data["biome"]} ({data["dimension"]}), seed {data["seed"]}'
-             + (f', rare structure {data["rare"]}' if data['rare'] else ''),
+             + (f', rare structure {data["rare"]}' if data['rare'] else '')
+             + (', find {} at {}, {}, {}'.format(data['find'], *data['find_box'][:3]) if data['find'] else ''),
              f'Size {sx} x {sy} x {sz} (x east, height, z south). All positions count from its north-west bottom corner.', '']
 
     names = Counter(name for name, _ in scene.blocks.values())

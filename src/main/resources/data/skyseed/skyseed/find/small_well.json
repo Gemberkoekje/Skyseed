@@ -1,0 +1,7 @@
+{
+  "size": "medium",
+  "designs": [
+    { "structure": "skyseed:find/small_well/well" },
+    { "structure": "skyseed:find/small_well/bench" }
+  ]
+}

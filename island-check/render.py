@@ -189,7 +189,12 @@ HEADS = {'wither_skeleton': 'skeleton/wither_skeleton', 'skeleton': 'skeleton/sk
          'creeper': 'creeper/creeper'}
 CHESTS = {'chest': 'normal', 'trapped_chest': 'trapped', 'ender_chest': 'ender'}
 # Plants whose texture is grey: the game colours them by biome. These are the plains colours.
-TINTS = {'spruce_leaves': (97, 153, 97), 'birch_leaves': (128, 167, 85), 'lily_pad': (32, 128, 48), 'vine': (72, 181, 24)}
+TINTS = {'spruce_leaves': (97, 153, 97), 'birch_leaves': (128, 167, 85), 'lily_pad': (32, 128, 48), 'vine': (72, 181, 24),
+         # Sophisticated Backpacks: the leather and the border of a backpack; a sleeping bag can have any colour, and is always green here.
+         'backpack': ((204, 97, 58), (98, 46, 26)), 'sleeping_bag': (94, 124, 22)}
+# Models that a mod puts together in code, by the files it takes for that.
+TOGETHER = {'sophisticatedbackpacks:block/backpack': [f'sophisticatedbackpacks:block/backpack_{part}'
+                                                      for part in ('base', 'straps', 'front_pouch', 'left_pouch', 'right_pouch')]}
 GRASS, LEAVES = (124, 189, 107), (119, 171, 47)
 MOBS = {'villager': (190, 140, 95), 'cow': (90, 60, 40), 'pig': (240, 160, 160), 'sheep': (235, 235, 235),
         'chicken': (250, 250, 250), 'horse': (150, 100, 60), 'donkey': (120, 100, 85), 'cat': (230, 150, 60),
@@ -298,7 +303,7 @@ class Blocks:
 
     def _modelled(self, name, state):
         block, quads = name.split(':')[1], []
-        for part in self._parts(name, state):
+        for part in [{**part, 'model': model} for part in self._parts(name, state) for model in TOGETHER.get(part['model'], [part['model']])]:
             textures, elements = self._model(part['model'])
             turn = _turn('y', -part.get('y', 0)) @ _turn('x', -part.get('x', 0))
             for element in elements or []:
@@ -323,6 +328,8 @@ class Blocks:
                     uv, spin = [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], face.get('rotation', 0) // 90
                     uv = [(uv[(i + spin) % 4][0] / 16, uv[(i + spin) % 4][1] / 16) for i in range(4)]
                     tint = TINTS.get(block, LEAVES if 'leaves' in block else GRASS) if 'tintindex' in face else None
+                    if tint and isinstance(tint[0], tuple):
+                        tint = tint[min(face['tintindex'], len(tint) - 1)]
                     hidden = None
                     if face.get('cullface') in OUTWARD:
                         hidden = tuple(int(round(v)) for v in turn @ np.array(OUTWARD[face['cullface']], float))

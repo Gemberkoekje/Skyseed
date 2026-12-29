@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.compat.Jigsaw;
+import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,8 +21,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Keeps an island's own plants out of its buildings. A building's file stores no air for its rooms, so whatever grew
- * there first stays: a trunk on the carpet, leaves hanging from the ceiling, a tuft of grass that pops off the new floor.
+ * Keeps an island's own plants out of its buildings, and its trees away from its find. A building's file stores no air for
+ * its rooms, so whatever grew there first stays: a trunk on the carpet, leaves hanging from the ceiling, a tuft of grass
+ * that pops off the new floor.
  *
  * <p>The buildings are put together before the trees are planted ({@link Jigsaw.Assembly}), so it is known where they
  * will stand: a tree planned there moves to the nearest free ground ({@link #clearOfBuildings}). The ground cover inside
@@ -48,6 +50,8 @@ final class BuildingSites {
         this.level = level;
         this.plan = plan;
         buildings.forEach(building -> boxes.addAll(boxes(building)));
+        // A find is smaller than a tree, so trees leave a little more room there, and most for a large one such as a balloon.
+        plan.finds().stream().map(PlacedFind::box).forEach(box -> boxes.add(box.inflatedBy(box.getXSpan() > 5 || box.getZSpan() > 5 ? 3 : 1)));
     }
 
     private static List<BoundingBox> boxes(Jigsaw.Assembly building) {
@@ -133,7 +137,7 @@ final class BuildingSites {
 
     // ----------------------------------------------------------------------------------------------------- branches
 
-    private static boolean isGrowth(BlockState state) {
+    static boolean isGrowth(BlockState state) {
         return state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(BlockTags.WART_BLOCKS)
                 || state.is(BlockTags.CLIMBABLE) || state.is(Blocks.SHROOMLIGHT) || state.is(Blocks.MANGROVE_ROOTS)
                 || state.getBlock() instanceof HugeMushroomBlock;

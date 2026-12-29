@@ -106,6 +106,7 @@ public final class DevStructureGenerator {
         WarBarrowTemplates.generateInto(base.resolve("war_barrow"));       // IRONSTRUCTUREREBUILDPLAN §Battleground — Ancient Battleground rebuild
         CitadelTemplates.generateInto(base.resolve("citadel"));            // IRONSTRUCTUREREBUILDPLAN §Citadel — Citadel rebuild (Mage's Sanctum)
         CatacombsTemplates.generateInto(base.resolve("catacombs"));         // IRONSCONTENTGAPPLAN §Catacombs — grand crypt + Dead King
+        FindTemplates.generateInto(base.resolve("find")); // SURPRISEPLAN part A — small things to come across
         writeGameTestRegion(base.resolve("gametest").resolve("region.nbt"));
         writeBigGameTestRegion(base.resolve("gametest").resolve("big_region.nbt"));
     }

@@ -11,6 +11,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class SkyseedCommonConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue WILD_METEOR_CHANCE;
+    public static final ModConfigSpec.BooleanValue FINDS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -21,6 +22,10 @@ public final class SkyseedCommonConfig {
                         "standalone way to find your first sky stone for the Meteorite Skyseed. Set 0 to disable — the",
                         "modpack does, gating the meteor behind the dedicated seed instead.")
                 .defineInRange("wildMeteorChance", 0.01, 0.0, 1.0);
+        FINDS = builder
+                .comment("Whether every new Overworld island has something small to find on it: a camp somebody left, a cart",
+                        "that lost its load, a lantern on a post. Set false for islands without them.")
+                .define("finds", true);
         SPEC = builder.build();
     }
 
@@ -32,6 +37,15 @@ public final class SkyseedCommonConfig {
             return WILD_METEOR_CHANCE.get();
         } catch (IllegalStateException notLoaded) {
             return 0.0;
+        }
+    }
+
+    /** Whether islands get something to find; not before the config has loaded. */
+    public static boolean finds() {
+        try {
+            return FINDS.get();
+        } catch (IllegalStateException notLoaded) {
+            return false;
         }
     }
 }

@@ -10,7 +10,7 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 | Plan | Still open |
 |---|---|
 | [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) | The building overhaul for 0.232.0, and ideas for later versions |
-| [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, a building chance that grows. Designed, not built |
+| [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, a building chance that grows. In batches; the plan has a table of what is done |
 | [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. Planned, not built, and the plan still has open questions |
 | [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
 | [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |
@@ -40,8 +40,8 @@ Mystical Agriculture, portal twins, structure long tail, Wild seed and the first
 - **Other mods' own structures** are reached the same way, through a biome band on an existing seed.
 - **Immersive Engineering is the tech mod.** Mekanism is out, for its looks.
 - **Rare buildings:** one roll of 5% per throw on every size, then a pick by weight, aimed at 50% common, 35% rare and 15% epic.
-  Buildings with machines stay derelict and never hold an item that a mod uses as a gate. The 5% may grow with the number of
-  buildings; see SURPRISEPLAN.
+  Buildings with machines stay derelict and never hold an item that a mod uses as a gate. The 5% is the least: every different
+  building that can come adds 1.5%, up to 20%; see SURPRISEPLAN.
 - **Iron's Spells:** its world generation stays off. Its buildings and loot come through throwing seeds.
 - **Quests:** an item task on a tag doesn't work with the smart filter. Use an advancement task.
 

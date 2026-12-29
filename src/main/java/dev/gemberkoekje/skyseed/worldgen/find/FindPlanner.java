@@ -1,0 +1,419 @@
+package dev.gemberkoekje.skyseed.worldgen.find;
+
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.worldgen.Footprint;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlan.BlockPlacement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+/**
+ * Looks for a place for a find on one planned island, and works the find into the plan. The island is not in the world yet:
+ * all of this happens before the first block is placed. Everything follows from the plan, the find and a seed, so an island
+ * that was interrupted gets the same find in the same place.
+ *
+ * <p>A find on the ground gets level ground of its own: a block that sticks out is taken away and a hole of one block is
+ * filled up. It stays away from water, buildings and trees that are part of the terrain. Ordinary trees are planted later
+ * and keep out of its way.
+ */
+final class FindPlanner {
+    /** How many places are looked at. Enough for every column of an ordinary island. */
+    private static final int MOST_PLACES = 300;
+    /** How far a tree must stay from a find; one that is closer has to move. */
+    private static final int TREE_ROOM = 3;
+    /** From this much snow on, nobody left bare earth. */
+    private static final float SNOWY = 0.5f;
+
+    // What a place costs that isn't perfect.
+    private static final int MOVE_EARTH = 3;
+    private static final int MOVE_TREE = 4;
+
+    private final ServerLevel level;
+    private final IslandPlan plan;
+    private final String terrain;
+    private final Surroundings surroundings;
+    /** What is taken already: the buildings, and the finds that came before, with a block of room on every side of those. */
+    private final List<BoundingBox> taken = new ArrayList<>();
+
+    private final Map<BlockPos, BlockState> blocks = new HashMap<>();
+    /** The top and the bottom block of every column of the terrain, without what grows on it or hangs from it. */
+    private final Map<Long, BlockPos> tops = new LinkedHashMap<>();
+    private final Map<Long, BlockPos> bottoms = new LinkedHashMap<>();
+    /** The columns with water or lava one can see, and those beside them. */
+    private final Set<Long> wet = new HashSet<>();
+    /** The columns with a ladder, and those in front of one: whoever climbs there needs the room. */
+    private final Set<Long> climbed = new HashSet<>();
+
+    FindPlanner(ServerLevel level, IslandPlan plan, String terrain, Holder<Biome> biome) {
+        this.level = level;
+        this.plan = plan;
+        this.terrain = terrain;
+        plan.blocks().forEach(bp -> blocks.put(bp.pos(), bp.state()));
+        plan.ground().surface().stream().filter(this::isGround).forEach(p -> tops.put(column(p), p));
+        plan.ground().bottom().forEach(p -> bottoms.put(column(p), bottom(p)));
+        blocks.forEach(this::addWater);
+        blocks.forEach((p, state) -> {
+            if (state.is(Blocks.LADDER)) {
+                climbed.add(column(p));
+                climbed.add(column(p.relative(state.getValue(LadderBlock.FACING))));
+            }
+        });
+        taken.addAll(Footprint.of(level, plan).room());
+        plan.finds().forEach(find -> taken.add(find.box().inflatedBy(1, 0, 1)));
+        this.surroundings = Surroundings.of(terrain, biome, ground(), plan.snow() >= SNOWY);
+    }
+
+    private static long column(BlockPos p) {
+        return column(p.getX(), p.getZ());
+    }
+
+    private static long column(int x, int z) {
+        return BlockPos.asLong(x, 0, z);
+    }
+
+    /** Whether something can stand here: the ground is still there, and nothing but ground cover is on it. */
+    private boolean isGround(BlockPos p) {
+        final BlockState state = blocks.getOrDefault(p, Blocks.AIR.defaultBlockState());
+        return state.isFaceSturdy(EmptyBlockGetter.INSTANCE, p, Direction.UP) && state.getFluidState().isEmpty() && isFree(p.above());
+    }
+
+    /** Whether there is nothing here, or nothing but ground cover. */
+    private boolean isFree(BlockPos p) {
+        return !blocks.containsKey(p) || plan.scatterPositions().contains(p);
+    }
+
+    /** Sand gets something solid under it at the very end, so the lowest block may be lower than it was at first. */
+    private BlockPos bottom(BlockPos p) {
+        BlockPos at = p;
+        while (blocks.containsKey(at.below()) && blocks.get(at.below()).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, at.below())) {
+            at = at.below();
+        }
+        return at;
+    }
+
+    private void addWater(BlockPos p, BlockState state) {
+        final BlockPos top = tops.get(column(p));
+        if (state.getFluidState().isEmpty() || top != null && p.getY() < top.getY() - 1) {
+            return; // deep inside the island it is no concern of ours
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                wet.add(column(p.getX() + dx, p.getZ() + dz));
+            }
+        }
+    }
+
+    /** What most of the island is covered with. */
+    private BlockState ground() {
+        return tops.values().stream().map(blocks::get).collect(Collectors.groupingBy(BlockState::getBlock, Collectors.counting()))
+                .entrySet().stream().max(Map.Entry.<Block, Long>comparingByValue()
+                        .thenComparing(e -> Lookup.blockId(e.getKey()))).map(e -> e.getKey().defaultBlockState())
+                .orElse(Blocks.GRASS_BLOCK.defaultBlockState());
+    }
+
+    // --- The design -------------------------------------------------------------------------------------------------
+
+    /** One of the designs of {@code find} in one of its versions, made of what there is around. Not turned yet. */
+    private Optional<FindDesign> design(Find find, long seed) {
+        final RandomSource dice = RandomSource.create(seed);
+        int roll = dice.nextInt(Math.max(1, find.designs().stream().mapToInt(Find.Design::weight).sum()));
+        Optional<FindDesign> design = Optional.empty();
+        for (final Find.Design one : find.designs()) {
+            if (roll >= 0 && roll < one.weight()) {
+                design = FindDesign.read(level, one.structure());
+            }
+            roll -= one.weight();
+        }
+        final Map<Id, Id> swap = new HashMap<>();
+        for (final List<Find.Version> part : find.vary()) {
+            final List<Find.Version> here = part.stream().filter(v -> Find.isOn(v.terrains(), terrain)).toList();
+            if (!here.isEmpty()) {
+                swap.putAll(here.get(dice.nextInt(here.size())).swap());
+            }
+        }
+        return design.map(d -> d.with(state -> {
+            final Id id = Id.of(Lookup.blockId(state.getBlock()));
+            return surroundings.adapt(swap.containsKey(id) ? Surroundings.swapped(state, swap.get(id)) : state, find.staysOak());
+        }));
+    }
+
+    // --- The place --------------------------------------------------------------------------------------------------
+
+    private record Spot(BlockPos corner, Rotation turn, FindDesign design, int cost) {}
+
+    /**
+     * Where {@code find} can stand, or nothing if there is no room for it.
+     *
+     * @param free whether a block of the world is still free, for what may be next to the island
+     */
+    Optional<FindSite> site(Id id, Find find, long seed, Predicate<BlockPos> free) {
+        final RandomSource dice = RandomSource.create(seed ^ id.value().hashCode());
+        return design(find, seed).flatMap(design -> {
+            final List<Spot> spots = new ArrayList<>();
+            for (final Rotation turn : Rotation.values()) {
+                spots.addAll(find.place() == Find.Place.UNDER ? under(design.turned(turn), turn) : onGround(design.turned(turn), turn));
+            }
+            // The most suitable places in any order, and then the rest. The first where the world leaves room gets it.
+            final int best = spots.stream().mapToInt(Spot::cost).min().orElse(0);
+            final Map<Spot, Integer> order = new HashMap<>();
+            spots.forEach(spot -> order.put(spot, dice.nextInt()));
+            spots.sort(Comparator.<Spot>comparingInt(spot -> spot.cost() <= best + 1 ? 0 : spot.cost()).thenComparing(order::get));
+            return spots.stream().filter(spot -> spot.design().cells().stream().allMatch(c -> c.pos().getY() == 0 && find.place() == Find.Place.GROUND
+                            || free.test(c.pos().offset(spot.corner()))))
+                    .findFirst().map(spot -> new FindSite(id, seed, spot.corner(), spot.turn()));
+        });
+    }
+
+    /** Up to {@link #MOST_PLACES} of {@code all}, spread evenly over them. */
+    private static List<BlockPos> some(Collection<BlockPos> all) {
+        final List<BlockPos> list = List.copyOf(all);
+        final int step = Math.max(1, (list.size() + MOST_PLACES - 1) / MOST_PLACES);
+        final List<BlockPos> out = new ArrayList<>();
+        for (int i = 0; i < list.size(); i += step) {
+            out.add(list.get(i));
+        }
+        return out;
+    }
+
+    /** The columns, from zero, that must be ground: where the find touches it. */
+    private static Set<Long> feet(FindDesign design) {
+        return design.cells().stream().map(FindDesign.Cell::pos).filter(p -> p.getY() <= 1).map(FindPlanner::column).collect(Collectors.toSet());
+    }
+
+    private List<Spot> onGround(FindDesign design, Rotation turn) {
+        final Set<Long> feet = feet(design);
+        final List<Spot> out = new ArrayList<>();
+        for (final BlockPos middle : some(tops.values())) {
+            final BlockPos corner = middle.offset(-(design.size().getX() / 2), 0, -(design.size().getZ() / 2));
+            final int cost = cost(design, feet, corner);
+            if (cost >= 0) {
+                out.add(new Spot(corner, turn, design, cost));
+            }
+        }
+        return out;
+    }
+
+    /** What it takes to put the design here, or -1 if it can't be done. */
+    private int cost(FindDesign design, Set<Long> feet, BlockPos corner) {
+        int cost = 0;
+        int lowest = corner.getY();
+        for (int dx = 0; dx < design.size().getX(); dx++) {
+            for (int dz = 0; dz < design.size().getZ(); dz++) {
+                final BlockPos top = tops.get(column(corner.getX() + dx, corner.getZ() + dz));
+                final int step = top == null ? 0 : Math.abs(top.getY() - corner.getY());
+                if (!feet.contains(column(dx, dz))) {
+                    cost += top == null || step > 1 ? 2 : step;
+                } else if (top == null || step > 1 || wet.contains(column(top))) {
+                    return -1;
+                } else {
+                    lowest = Math.min(lowest, top.getY());
+                    cost += step * MOVE_EARTH;
+                }
+            }
+        }
+        if (isTaken(design, corner, lowest, corner.getY() + design.size().getY(), 1)) {
+            return -1;
+        }
+        for (final FindDesign.Cell cell : design.cells()) {
+            final BlockPos p = cell.pos().offset(corner);
+            if (cell.pos().getY() > 0) {
+                final BlockPos top = tops.get(column(p));
+                final boolean takenAway = p.equals(top) && feet.contains(column(cell.pos()));
+                if (!isFree(p) && !takenAway || climbed.contains(column(p))) {
+                    return -1;
+                }
+            } else if (!cell.state().getFluidState().isEmpty() && !holdsWater(p)) {
+                return -1;
+            }
+        }
+        for (final IslandPlan.TreeSite tree : plan.trees()) {
+            final BlockPos root = tree.pos().subtract(corner);
+            if (root.getX() > -TREE_ROOM && root.getX() < design.size().getX() - 1 + TREE_ROOM
+                    && root.getZ() > -TREE_ROOM && root.getZ() < design.size().getZ() - 1 + TREE_ROOM) {
+                cost += MOVE_TREE;
+            }
+        }
+        return cost;
+    }
+
+    /**
+     * Whether a building or another find stands where the design would come, from height to height, or less than {@code apart}
+     * blocks beside it. What stands on the ground needs that, so that a door stays free. What hangs below the island doesn't,
+     * and it is often the only thing there is room for.
+     */
+    private boolean isTaken(FindDesign design, BlockPos corner, int from, int to, int apart) {
+        final BoundingBox box = new BoundingBox(corner.getX() - apart, from, corner.getZ() - apart,
+                corner.getX() + design.size().getX() - 1 + apart, to, corner.getZ() + design.size().getZ() - 1 + apart);
+        return taken.stream().anyMatch(box::intersects);
+    }
+
+    /** Whether water in the ground here would stay there. */
+    private boolean holdsWater(BlockPos p) {
+        final BlockPos below = p.below();
+        return blocks.containsKey(below) && blocks.get(below).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, below)
+                && Direction.Plane.HORIZONTAL.stream().allMatch(side -> tops.containsKey(column(p.relative(side))));
+    }
+
+    private static BlockPos hook(FindDesign design) {
+        return design.cells().stream().map(FindDesign.Cell::pos).max(Comparator.comparingInt(BlockPos::getY)).orElse(BlockPos.ZERO);
+    }
+
+    private List<Spot> under(FindDesign design, Rotation turn) {
+        final BlockPos hook = hook(design);
+        final List<Spot> out = new ArrayList<>();
+        for (final BlockPos rock : some(bottoms.values())) {
+            final BlockPos top = tops.get(column(rock));
+            final BlockPos corner = rock.below().subtract(hook);
+            if (top != null && top.getY() - rock.getY() >= 2 && isRock(rock) && !wet.contains(column(rock))
+                    && design.cells().stream().map(cell -> cell.pos().offset(corner)).allMatch(this::isUnder)
+                    && !isTaken(design, corner, corner.getY(), rock.getY(), 0)) {
+                out.add(new Spot(corner, turn, design, 0));
+            }
+        }
+        return out;
+    }
+
+    private boolean isRock(BlockPos p) {
+        return blocks.containsKey(p) && blocks.get(p).isFaceSturdy(EmptyBlockGetter.INSTANCE, p, Direction.DOWN);
+    }
+
+    /** Whether this is open air below the island. What hangs there by nature makes room. */
+    private boolean isUnder(BlockPos p) {
+        final Optional<BlockPos> rock = Optional.ofNullable(bottoms.get(column(p)));
+        final boolean open = !blocks.containsKey(p)
+                || tops.containsKey(column(p)) && !blocks.get(p).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, p);
+        return open && rock.filter(r -> p.getY() >= r.getY()).isEmpty() && !wet.contains(column(p)) && !climbed.contains(column(p));
+    }
+
+    // --- Into the plan ----------------------------------------------------------------------------------------------
+
+    /** Nobody camps between these. A cactus would also come off as soon as something stands right beside it. */
+    private static boolean hurts(BlockState state) {
+        return state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH);
+    }
+
+    /** The plan with {@code find} on it, or the plan as it is if the find can't be built any more. */
+    IslandPlan add(Find find, FindSite site) {
+        final Optional<FindDesign> plain = design(find, site.seed());
+        if (plain.isEmpty()) {
+            return plan;
+        }
+        final FindDesign design = plain.get().turned(site.rotation());
+        final BlockPos corner = site.corner();
+        final Map<BlockPos, BlockState> earth = new LinkedHashMap<>(); // blocks of the island that become something else
+        final Set<BlockPos> gone = new HashSet<>();
+        if (find.place() == Find.Place.GROUND) {
+            for (final long foot : feet(design)) {
+                final BlockPos top = tops.get(column(corner.getX() + BlockPos.getX(foot), corner.getZ() + BlockPos.getZ(foot)));
+                if (top != null) {
+                    level(top, corner.getY(), earth, gone);
+                }
+            }
+        } else {
+            final Set<Long> columns = design.cells().stream().map(c -> column(c.pos().offset(corner))).collect(Collectors.toSet());
+            blocks.keySet().stream().filter(p -> columns.contains(column(p)) && isUnder(p)).forEach(gone::add);
+        }
+
+        final Map<BlockPos, BlockState> own = new LinkedHashMap<>();
+        final Map<BlockPos, CompoundTag> contents = new HashMap<>();
+        design.cells().stream().sorted(Comparator.comparing(FindDesign.Cell::pos)).forEach(cell -> {
+            final BlockPos p = cell.pos().offset(corner);
+            if (cell.pos().getY() > 0 || find.place() == Find.Place.UNDER || !isTrodden(cell.state()) || showsTracks(earth.getOrDefault(p, blocks.get(p)))) {
+                own.put(p, cell.state());
+                cell.contents().ifPresent(nbt -> contents.put(p, nbt));
+            }
+        });
+        gone.addAll(own.keySet());
+        if (find.place() == Find.Place.GROUND) {
+            plan.scatterPositions().stream().filter(p -> hurts(blocks.get(p))
+                    && p.getX() >= corner.getX() - 1 && p.getX() <= corner.getX() + design.size().getX()
+                    && p.getZ() >= corner.getZ() - 1 && p.getZ() <= corner.getZ() + design.size().getZ()).forEach(gone::add);
+        }
+        plan.scatterPositions().stream().filter(p -> otherHalf(p).filter(gone::contains).isPresent()).toList().forEach(gone::add);
+
+        final List<BlockPlacement> out = new ArrayList<>();
+        for (final BlockPlacement bp : plan.blocks()) {
+            if (earth.containsKey(bp.pos()) && !own.containsKey(bp.pos())) {
+                out.add(new BlockPlacement(bp.pos(), earth.remove(bp.pos())));
+            } else if (!gone.contains(bp.pos())) {
+                out.add(bp);
+            }
+        }
+        earth.forEach((p, state) -> {
+            if (!own.containsKey(p)) {
+                out.add(new BlockPlacement(p, state));
+            }
+        });
+        own.forEach((p, state) -> out.add(new BlockPlacement(p, state)));
+        final Set<BlockPos> cover = plan.scatterPositions().stream().filter(p -> !gone.contains(p)).collect(Collectors.toSet());
+
+        final BoundingBox box = new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + design.size().getX() - 1,
+                corner.getY() + design.size().getY() - 1, corner.getZ() + design.size().getZ() - 1);
+        final Optional<PlacedFind.Bed> bed = find.bedroll().map(roll -> new PlacedFind.Bed(
+                plain.get().turned(roll.pillow(), site.rotation()).offset(corner), plain.get().turned(roll.feet(), site.rotation()).offset(corner),
+                plain.get().turned(roll.backpack(), site.rotation()).offset(corner)));
+        return plan.with(out, cover, new PlacedFind(site, box, own, contents, bed));
+    }
+
+    /** Bring one column to the height {@code y}, with the same surface as before and nothing on it. */
+    private void level(BlockPos top, int y, Map<BlockPos, BlockState> earth, Set<BlockPos> gone) {
+        final BlockState surface = blocks.get(top);
+        gone.add(top.above());
+        if (top.getY() > y) {
+            gone.add(top);
+            earth.put(top.below(), surface);
+        } else if (top.getY() < y) {
+            earth.put(top, surface.is(Blocks.GRASS_BLOCK) || surface.is(Blocks.PODZOL) || surface.is(Blocks.MYCELIUM)
+                    ? Blocks.DIRT.defaultBlockState() : surface);
+            earth.put(top.above(), surface);
+        }
+    }
+
+    /** Ground that somebody walked on. */
+    private static boolean isTrodden(BlockState state) {
+        return state.is(Blocks.COARSE_DIRT) || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH);
+    }
+
+    private boolean showsTracks(BlockState ground) {
+        return plan.snow() < SNOWY && (ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.DIRT) || ground.is(Blocks.PODZOL)
+                || ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.MYCELIUM) || ground.is(Blocks.ROOTED_DIRT) || ground.is(Blocks.MOSS_BLOCK));
+    }
+
+    /** The other half of a tall plant. */
+    private Optional<BlockPos> otherHalf(BlockPos p) {
+        final BlockState state = blocks.get(p);
+        if (state == null || !(state.getBlock() instanceof DoublePlantBlock)) {
+            return Optional.empty();
+        }
+        return Optional.of(DoublePlantBlock.HALF).map(state::getValue)
+                .map(half -> half == DoubleBlockHalf.LOWER ? p.above() : p.below());
+    }
+}
