@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1 and 2 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1, 2 and 3 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -16,7 +16,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 |---|---|---|---|
 | 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built | [#111](https://github.com/Gemberkoekje/Skyseed/pull/111) |
 | 2 | Cat on a barrel, dog with a kennel, travelling trader's rest, bee stand, armour stand with one odd piece | built | [#117](https://github.com/Gemberkoekje/Skyseed/pull/117) |
-| 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | | |
+| 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | | |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | | |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
@@ -142,6 +142,43 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `compat/Entities` | giving a mob its data on both versions |
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the five finds and what is in their barrels |
 | `gametest_common/LivingFindRules` | the tests of who is there |
+
+### Batch 3: decisions
+
+- **Built as in the pictures Arie approved** (29 December 2026). Each is something somebody was doing for fun and walked away from.
+- **The music corner plays when you walk past it.** Each plate plays the note block right behind it, so a walk along the planks
+  from left to right gives the first four notes of "Frère Jacques". It comes as a banjo, a guitar or chimes. The jukebox is
+  empty, and there is always one record in the barrel, never one of the rare ones.
+- **The board game can be finished.** It is noughts and crosses with candles against flower pots, in three states: just begun,
+  one move to win for whoever takes the front corner, and won. The barrel has candles in every colour the board can have, and pots.
+- **The workbench has a cart, a boat or a kennel on it that isn't finished,** with sticks and iron nuggets ("nails") in the
+  barrel. Its stonecutter is a lucky side step: one iron ingot and three stone make one. No find of this batch brings another
+  seed within reach.
+- **The telescope is only for show.** It is made of waxed copper stairs, so it keeps its colours. The barrel has an empty map.
+- **No find may have a lightning rod.** The first drawing of the telescope had one as its eyepiece. A rod draws in lightning from
+  128 blocks around, on islands full of wood. The test of what a find may not bring now watches for it.
+
+### Batch 3: pitfalls
+
+- **A note block stays silent with anything on top of it.** On a snowy island two of the four had snow on them. All tests
+  passed; the pictures of really grown islands showed it. Snow now keeps off every note block, and a branch right above one of a
+  find is taken away. The test covers the whole corner in snow before somebody walks past.
+- The instrument of a note block is saved in the block and only changes when the block below or above it does. A structure file
+  brings no such change, so every instrument has a design of its own.
+- A barrel spreads what is in it over several stacks. A test that counts has to add them up.
+- Cake needs a whole block or a top slab under it, a carpet isn't enough.
+- An island check stops at the first island without room for the find that was asked for. Small rocky islands have none in about
+  1 of 12 throws; choose another seed then.
+
+### Batch 3: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/PastimeFindTemplates` | the fifteen designs of the five finds |
+| `worldgen/structure/PathSurfacer`, `worldgen/GenerationJob` | keep snow and branches off a note block |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the five finds and what is in their barrels |
+| `gametest_common/PastimeFindRules` | somebody walks past and hears the tune; a game can be finished |
+| `gametest_common/FindRules` | no lightning rods |
 
 ## Why throws look alike today
 

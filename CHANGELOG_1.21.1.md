@@ -17,6 +17,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Five more finds, with somebody at home.** A cat on a barrel, and a dog with its name on the kennel: both sit and wait until
   you tame them. A travelling trader who rests at a stall with a llama, and moves on after two days. A stand with one to three
   hives full of bees. And a niche with an armour stand that wears one odd piece, which you can take.
+- **Five more finds, of what somebody was doing for fun.** A picnic with most of the cake still there. A telescope, with the
+  stars laid out in candles or a chart on the table. A board game you can finish: candles against flower pots, with the
+  spare pieces in the barrel. A music corner that plays a tune when you walk past it, with a record for its jukebox. And a
+  workbench with half a cart, half a boat or half a kennel on it.
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga

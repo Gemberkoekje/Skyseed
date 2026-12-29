@@ -126,6 +126,7 @@ final class FindRules {
         out.put("a_camp_has_a_bed_that_stays", FindRules::aCampHasABedThatStays);
         out.put("a_building_and_a_find_keep_apart", FindRules::aBuildingAndAFindKeepApart);
         out.putAll(LivingFindRules.tests());
+        out.putAll(PastimeFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 14 + n++;
@@ -427,6 +428,9 @@ final class FindRules {
                     }
                 })));
                 names.stream().filter(name -> STEP_UP.matcher(Id.of(name).path()).find()).forEach(name -> wrong.add(entry.getKey() + " has " + name));
+                if (names.contains("minecraft:lightning_rod")) { // it looks like the end of a telescope, but wooden islands burn
+                    wrong.add(entry.getKey() + " attracts lightning");
+                }
                 final Set<String> with = new TreeSet<>(names);
                 with.addAll(FIRST_ISLANDS);
                 final List<String> more = makeable(recipes, with).stream().filter(item -> !without.contains(item)).toList();

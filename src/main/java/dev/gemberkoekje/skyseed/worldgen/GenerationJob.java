@@ -814,6 +814,9 @@ public final class GenerationJob {
                 if (!there.is(state.getBlock()) && !spared.contains(pos.asLong()) && (there.isAir() || BuildingSites.isGrowth(there))) {
                     level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
+                if (state.is(Blocks.NOTE_BLOCK) && BuildingSites.isGrowth(level.getBlockState(pos.above()))) { // a branch would silence it
+                    level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
             });
             find.contents().forEach((pos, contents) -> BlockEntities.load(level, pos, contents));
             find.bed().ifPresent(this::makeBed);
