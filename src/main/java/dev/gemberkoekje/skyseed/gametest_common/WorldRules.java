@@ -37,6 +37,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 //? if >=26.1.2 {
 /*import net.minecraft.world.entity.npc.villager.Villager;
@@ -667,6 +668,7 @@ public final class WorldRules {
         helper.assertTrue(unguarded.isEmpty(), "you can open the chest at " + unguarded + " without touching the string");
 
         final Villager victim = Entities.create(EntityType.VILLAGER, level);
+        victim.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0); // or it can walk off before the arrow comes
         final BlockPos middle = strings.get(1);
         Entities.place(victim, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0, 0);
         level.addFreshEntity(victim);
