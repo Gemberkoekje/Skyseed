@@ -13,19 +13,19 @@ import net.minecraft.core.BlockPos;
  * path and a 26.1.2 {@code Codec}), because the {@code CompoundTag} get/put API differs across the two nodes.
  */
 public record PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ,
-                            String forcedBiome, int forcedRare, boolean forcedWaterfall,
+                            String forcedBiome, DebugForce force,
                             int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
 
     /** A fresh descriptor at progress 0. {@code forcedBiome} is {@code ""} for the normal planting biome. */
     public static PendingIsland fresh(String dimId, String themeId, BlockPos center, String forcedBiome,
-                                      int forcedRare, boolean forcedWaterfall) {
+                                      DebugForce force) {
         return new PendingIsland(dimId, themeId, center.getX(), center.getY(), center.getZ(),
-                forcedBiome, forcedRare, forcedWaterfall, 0, 0, 0, 0, 0);
+                forcedBiome, force, 0, 0, 0, 0, 0);
     }
 
     /** A copy with updated progress indices, every input field preserved — written each tick as the grow advances. */
     public PendingIsland withProgress(int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
-        return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, forcedRare, forcedWaterfall,
+        return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force,
                 blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep);
     }
 

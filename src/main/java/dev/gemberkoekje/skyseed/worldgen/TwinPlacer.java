@@ -61,7 +61,7 @@ public final class TwinPlacer {
         // Crash-resume the twin as its own pending island (5.2) — the highest-value case: a twin grown in the
         // player-less Nether has no other chunk ticket, so a crash mid-grow was the likeliest place to lose content.
         final PendingIsland descriptor = themeId == null ? null : PendingIsland.fresh(
-                Lookup.dimensionId(other.dimension()), themeId.value(), twin.center(), "", -1, false);
+                Lookup.dimensionId(other.dimension()), themeId.value(), twin.center(), "", DebugForce.NONE);
         IslandGrowth.enqueue(new GenerationJob(other, twin.plan(), descriptor));
         return true;
     }

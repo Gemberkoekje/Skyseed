@@ -73,13 +73,14 @@ public final class IslandGenerator {
 
     /**
      * As above, but {@code force} lets a debug seed pin otherwise chance-based variants: a rare structure (by index
-     * into {@code rare_structures}, bypassing its chance) and/or the ladder shaft's waterfall. See {@link #rollRare}
-     * and {@link ShaftPlanner}.
+     * into {@code rare_structures}, bypassing its chance), the ladder shaft's waterfall, and/or the height the theme's
+     * height bands go by. See {@link #rollRare} and {@link ShaftPlanner}.
      */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme,
                                         Holder<Biome> biome, RandomSource random, DebugForce force) {
         // Pass 0: resolve the per-island config (palette/shape/variant/snow…) from the theme + matching biome override.
-        final Resolved cfg = resolveConfig(level, center, theme, biome, random);
+        final int height = force.heightAt(center.getY());
+        final Resolved cfg = resolveConfig(level, height, theme, biome, random);
         final boolean useBase = cfg.useBase(); // false off the theme's home dimension — gates the home-only lava pass
         final List<OreEntry> ores = cfg.ores();
         final float snow = cfg.snow();
@@ -108,7 +109,7 @@ public final class IslandGenerator {
         final RareStructure rare = rollRare(level, theme, biome, cfg, random, force.rareIndex());
 
         // Water: a Y-banded lava lake (rolled first; a hit suppresses the pond) or the theme/override pond/river.
-        final Water water = planWater(buffers, cfg, theme, center, sh, lava, rare, random);
+        final Water water = planWater(buffers, cfg, theme, center, height, sh, lava, rare, random);
 
         // Caves (huge islands): hollow the interior, keeping a solid skin below the surface + above the underside, and
         // roll a reachability (hidden / sinkhole / gash). Before the structure/decoration so a breach drops those columns.
@@ -152,7 +153,7 @@ public final class IslandGenerator {
         // to mining level. Applied in every dimension the seed grows in (it's structure, not biome content), and
         // carved last so it cuts cleanly through the finished terrain.
         final List<BlockPos> fluidTicks = new ArrayList<>();
-        theme.ladderShaft().ifPresent(shaft -> ShaftPlanner.carve(blockMap, center, shaft, random, fluidTicks, force.waterfall()));
+        theme.ladderShaft().ifPresent(shaft -> ShaftPlanner.carve(blockMap, center, shaft, random, fluidTicks, force));
 
         // Standing rule: no sugar cane may be left where it would pop. The banks are planted with the pond, and any pass
         // since (meteor crater, structure pad, mangrove roots, waterfall) may have taken a cane's soil or its water.
@@ -194,11 +195,11 @@ public final class IslandGenerator {
      * roll the variant, and turn the block ids into states. {@code useBase} is false off the theme's home dimension, so
      * an unset field falls to a neutral default rather than leaking overworld content across the portal.
      */
-    private static Resolved resolveConfig(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
+    private static Resolved resolveConfig(ServerLevel level, int height, IslandTheme theme, Holder<Biome> biome,
                                           RandomSource random) {
         final String dim = Lookup.dimensionId(level.dimension());
         final boolean useBase = theme.baseValidIn(dim);
-        final BiomeOverride ov = matchOverride(theme.biomeOverrides(), biome, center.getY(), dim, useBase);
+        final BiomeOverride ov = matchOverride(theme.biomeOverrides(), biome, height, dim, useBase);
         final Id neutralBlock = Id.of(Id.of(dim).path().equals("the_end") ? "minecraft:end_stone" : "minecraft:netherrack");
         final Palette pal = theme.palette();
         final Shape shape = eff(ov, BiomeOverride::shape, useBase, theme::shape, NEUTRAL_SHAPE);
@@ -262,6 +263,9 @@ public final class IslandGenerator {
         // A debug seed can force a specific rare structure (bypassing the gate + dimension/biome/mod gates entirely).
         if (forcedRare >= 0 && forcedRare < declared.size()) {
             return declared.get(forcedRare);
+        }
+        if (forcedRare == DebugForce.NO_BUILDING) {
+            return null;
         }
         final Optional<Float> gate = theme.rareStructureChance();
         return gate.isPresent()
@@ -393,7 +397,7 @@ public final class IslandGenerator {
      * both. Returns what the later mob pass needs to seed pond/river mobs.
      */
     private static Water planWater(TerrainBuffers buffers, Resolved cfg, IslandTheme theme, BlockPos center,
-                                   ShapeBuilder.Result sh, Lava lava, RareStructure rare, RandomSource random) {
+                                   int height, ShapeBuilder.Result sh, Lava lava, RareStructure rare, RandomSource random) {
         final Map<BlockPos, BlockState> blockMap = buffers.blockMap();
         final List<BlockPos> surfaceList = buffers.surfaceList();
         final int topDome = sh.topDome();
@@ -401,7 +405,7 @@ public final class IslandGenerator {
         boolean lavaLake = false;
         if (lava != null && (rare == null || !rare.suppressPond())) {
             for (final Lava.Lake lk : lava.lakes()) {
-                if (lk.matches(center.getY())) {
+                if (lk.matches(height)) {
                     if (random.nextFloat() < lk.chance()) {
                         final Pond pool = lk.toPond();
                         final int lakeY = PondCarver.pondWaterY(center, topDome, baseRadius, pool);

@@ -1,0 +1,83 @@
+package dev.gemberkoekje.skyseed.debugmenu;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
+import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
+import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * What a debug seed was told to grow, kept on the item. An empty string means "not chosen": the biome is then the one
+ * the seed is thrown in, the building the normal chance, and the height the real one. Something else to choose is another
+ * field here with an empty string as its default; seeds that were told what to grow before that keep their choice.
+ *
+ * @param theme the island and its size, as a {@code skyseed:theme} id
+ * @param biome the biome the island grows as
+ * @param building the jigsaw pool of the rare building, {@link #NO_BUILDING} or {@link #WATERFALL}. The pool names a
+ *                 building better than its place in the theme's list does: that place moves with the installed mods
+ * @param height the code of a {@link HeightBand}
+ */
+public record DebugChoice(Id theme, String biome, String building, String height) {
+    /** The {@code building} for an island without its rare building. */
+    public static final String NO_BUILDING = "none";
+    /** The {@code building} for a ladder island whose shaft is a waterfall. */
+    public static final String WATERFALL = "waterfall";
+
+    /** What a seed grows that nobody chose anything for. */
+    public static final DebugChoice DEFAULT = new DebugChoice(Id.of("skyseed:forest"), "", "", "");
+
+    public static final Codec<DebugChoice> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Id.CODEC.fieldOf("island").forGetter(DebugChoice::theme),
+            Codec.STRING.optionalFieldOf("biome", "").forGetter(DebugChoice::biome),
+            Codec.STRING.optionalFieldOf("building", "").forGetter(DebugChoice::building),
+            Codec.STRING.optionalFieldOf("height", "").forGetter(DebugChoice::height)
+    ).apply(i, DebugChoice::new));
+
+    /** Sent the way it is saved, so that another choice only has to be added to {@link #CODEC}. */
+    public static final StreamCodec<ByteBuf, DebugChoice> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+
+    /**
+     * Check this choice against what the server has, and turn it into what the generator is told. A player's game sends
+     * the choice, so nothing in it is taken for granted.
+     *
+     * @return empty if the island, biome, building or height isn't there (any more)
+     */
+    public Optional<DebugForce> force(RegistryAccess access) {
+        final IslandTheme island = DebugIslands.inMenu(theme) ? Themes.resolve(access, theme) : null;
+        if (island == null || !biome.isEmpty() && Lookup.biomeHolder(access, Id.of(biome)) == null) {
+            return Optional.empty();
+        }
+        final Optional<Integer> y = height.isEmpty() ? Optional.of(DebugForce.REAL_HEIGHT)
+                : HeightBand.of(island.biomeOverrides()).stream().filter(h -> h.code().equals(height)).map(HeightBand::y).findFirst();
+        if (y.isEmpty()) {
+            return Optional.empty();
+        }
+        return switch (building) {
+            case "" -> Optional.of(new DebugForce(DebugForce.BY_CHANCE, false, y.get()));
+            case NO_BUILDING -> Optional.of(new DebugForce(DebugForce.NO_BUILDING, false, y.get()));
+            case WATERFALL -> island.ladderShaft().map(shaft -> new DebugForce(DebugForce.BY_CHANCE, true, y.get()));
+            default -> rareIndex(access, island).map(index -> new DebugForce(index, false, y.get()));
+        };
+    }
+
+    private Optional<Integer> rareIndex(RegistryAccess access, IslandTheme island) {
+        final List<RareStructure> rares = island.rareStructures();
+        for (int i = 0; i < rares.size(); i++) {
+            final RareStructure rare = rares.get(i);
+            if (rare.jigsaw().pool().value().equals(building)) {
+                return rare.requiresPresent() && Lookup.hasTemplatePool(access, rare.jigsaw().pool()) ? Optional.of(i) : Optional.empty();
+            }
+        }
+        return Optional.empty();
+    }
+}

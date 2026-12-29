@@ -138,6 +138,17 @@ public final class WorldRules {
         TESTS.put("the_way_to_the_outpost_ladder_is_free", WorldRules::theWayToTheOutpostLadderIsFree);
         TESTS.put("the_empty_world_stays_empty", WorldRules::theEmptyWorldStaysEmpty);
         TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
+        TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
+        TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
+        TESTS.put("the_menu_names_everything_apart", DebugMenuRules::theMenuNamesEverythingApart);
+        TESTS.put("the_menu_says_what_is_not_normal", DebugMenuRules::theMenuSaysWhatIsNotNormal);
+        TESTS.put("the_menu_finds_and_combines", DebugMenuRules::theMenuFindsAndCombines);
+        TESTS.put("the_menu_fits_every_window", DebugMenuRules::theMenuFitsEveryWindow);
+        TESTS.put("a_debug_seed_only_takes_a_real_choice", DebugMenuRules::aDebugSeedOnlyTakesARealChoice);
+        TESTS.put("a_debug_seed_remembers_its_choice", DebugMenuRules::aDebugSeedRemembersItsChoice);
+        TESTS.put("an_old_debug_seed_becomes_the_new_one", DebugMenuRules::anOldDebugSeedBecomesTheNewOne);
+        TESTS.put("a_debug_seed_grows_what_it_was_told", DebugMenuRules::aDebugSeedGrowsWhatItWasTold);
+        TESTS.put("a_debug_seed_breaks_and_hurts_nothing", DebugMenuRules::aDebugSeedBreaksAndHurtsNothing);
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -820,7 +831,7 @@ public final class WorldRules {
     }
 
     /** An empty place high in the sky and far from the other tests, another one for each {@code n}. */
-    private static BlockPos farAway(GameTestHelper helper, int n) {
+    static BlockPos farAway(GameTestHelper helper, int n) {
         final BlockPos here = helper.absolutePos(new BlockPos(8, 8, 8));
         return new BlockPos(here.getX() + 6000 + 400 * n, 120, here.getZ() + 6000);
     }

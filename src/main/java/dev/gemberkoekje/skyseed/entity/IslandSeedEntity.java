@@ -95,6 +95,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     private static final int[] V_FALLBACK = { 8, -8 };
 
     private int armTicks = 0;
+    private int forcedHeight = DebugForce.REAL_HEIGHT;
     /** Whether this seed's island has been handed to the scheduler — from then on the seed is spent. */
     private boolean planted = false;
 
@@ -172,9 +173,16 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         return this.entityData.get(DATA_FORCED_WATERFALL);
     }
 
+    /** Force all of {@code force} at once (the debug seed with the menu). */
+    public void setForce(DebugForce force) {
+        setForcedRare(force.rareIndex());
+        setForcedWaterfall(force.waterfall());
+        this.forcedHeight = force.height();
+    }
+
     /** Bundle the debug forcing flags for {@link IslandGenerator#planIsland}. */
-    private DebugForce debugForce() {
-        return new DebugForce(getForcedRare(), getForcedWaterfall());
+    public DebugForce debugForce() {
+        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight);
     }
 
     /**
@@ -297,7 +305,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     }
 
     private void germinate(ServerLevel level) {
-        final boolean adaptive = ExploreThemes.isAdaptive(getTheme());
+        // A debug seed that pins the building (or none) wants the seed's own island: a pinned building is one of that theme.
+        final boolean adaptive = ExploreThemes.isAdaptive(getTheme()) && getForcedRare() == DebugForce.BY_CHANCE;
         final ResolvedTheme resolved = adaptive ? null : resolveTheme(level);
         IslandTheme theme = adaptive ? null : resolved.theme();
         // The RESOLVED theme id — captured here (not reverse-looked-up, since Themes.resolve returns a MERGED theme) so
@@ -341,7 +350,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         // override). Thrown into a dimension it doesn't implement — an overworld seed in the Nether, say — it fizzles
         // rather than growing the wrong, foreign base island here. A `fizzle` biome rule also excludes specific biomes
         // (the Bastion never forms in the basalt deltas), showing the thrower its own action-bar message.
-        if (!IslandGenerator.formValidFor(theme, biome, base.getY(), Lookup.dimensionId(level.dimension()))) {
+        if (!IslandGenerator.formValidFor(theme, biome, force.heightAt(base.getY()), Lookup.dimensionId(level.dimension()))) {
             if (theme.fizzlesIn(biome) && this.getOwner() instanceof Player thrower) {
                 theme.fizzle().flatMap(FizzleRule::message)
                         .ifPresent(key -> Players.actionBar(thrower, Component.translatable(key)));
@@ -377,8 +386,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         final BlockPos center = this.blockPosition();
         final PendingIsland descriptor = themeId == null ? null : PendingIsland.fresh(
                 Lookup.dimensionId(level.dimension()), themeId.value(), center,
-                getForcedBiome() == null ? "" : getForcedBiome().value(),
-                force.rareIndex(), force.waterfall());
+                getForcedBiome() == null ? "" : getForcedBiome().value(), force);
         IslandGrowth.enqueue(new GenerationJob(level, plan, descriptor));
         planted = true;
 
@@ -420,7 +428,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
             final IslandPlan candidate = planAt(level, theme, cursor, forcedBiomeHolder(level), force);
             final IslandPlacement.Fit fit = clearance.check(candidate);
             if (fit.ok()) {
-                if (growableAt(level, theme, cursor, dim)) {
+                if (growableAt(level, theme, force, cursor, dim)) {
                     this.setPos(cursor.getX() + 0.5, cursor.getY() + 0.5, cursor.getZ() + 0.5);
                     return candidate;
                 }
@@ -445,7 +453,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         for (int lift : V_FALLBACK) {
             final BlockPos c = base.above(lift);
             final IslandPlan candidate = planAt(level, theme, c, forcedBiomeHolder(level), force);
-            if (growableAt(level, theme, c, dim) && clearance.check(candidate).ok()) {
+            if (growableAt(level, theme, force, c, dim) && clearance.check(candidate).ok()) {
                 this.setPos(c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5);
                 return candidate;
             }
@@ -457,8 +465,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
      * Whether {@code theme} may actually form at {@code c} — the same dimension/biome/Y gate {@link #germinate} ran at
      * the rest point, re-applied per nudged candidate in {@link #findClearSpot} (using {@code c}'s own biome and Y).
      */
-    private boolean growableAt(ServerLevel level, IslandTheme theme, BlockPos c, String dim) {
-        return IslandGenerator.formValidFor(theme, biomeAt(level, c), c.getY(), dim);
+    private boolean growableAt(ServerLevel level, IslandTheme theme, DebugForce force, BlockPos c, String dim) {
+        return IslandGenerator.formValidFor(theme, biomeAt(level, c), force.heightAt(c.getY()), dim);
     }
 
     /** Plan the island at {@code c} as {@code forced} (a debug seed's biome) or, when null, the planting biome at
@@ -545,11 +553,14 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (forced != null) {
             output.putString("ForcedBiome", forced.value());
         }
-        if (getForcedRare() >= 0) {
+        if (getForcedRare() != DebugForce.BY_CHANCE) {
             output.putInt("ForcedRare", getForcedRare());
         }
         if (getForcedWaterfall()) {
             output.putBoolean("ForcedWaterfall", true);
+        }
+        if (this.forcedHeight != DebugForce.REAL_HEIGHT) {
+            output.putInt("ForcedHeight", this.forcedHeight);
         }
         output.putBoolean("Precise", this.precise);
         if (this.precise) {
@@ -571,11 +582,14 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (forced != null) {
             tag.putString("ForcedBiome", forced.value());
         }
-        if (getForcedRare() >= 0) {
+        if (getForcedRare() != DebugForce.BY_CHANCE) {
             tag.putInt("ForcedRare", getForcedRare());
         }
         if (getForcedWaterfall()) {
             tag.putBoolean("ForcedWaterfall", true);
+        }
+        if (this.forcedHeight != DebugForce.REAL_HEIGHT) {
+            tag.putInt("ForcedHeight", this.forcedHeight);
         }
         tag.putBoolean("Precise", this.precise);
         if (this.precise) {
@@ -595,6 +609,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         input.getString("ForcedBiome").ifPresent(s -> setForcedBiome(Id.of(s)));
         input.getInt("ForcedRare").ifPresent(this::setForcedRare);
         setForcedWaterfall(input.getBooleanOr("ForcedWaterfall", false));
+        this.forcedHeight = input.getIntOr("ForcedHeight", DebugForce.REAL_HEIGHT);
         this.precise = input.getBooleanOr("Precise", false);
         if (this.precise) {
             this.targetX = input.getDoubleOr("TX", 0.0);
@@ -618,6 +633,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         }
         if (tag.contains("ForcedWaterfall")) {
             setForcedWaterfall(tag.getBoolean("ForcedWaterfall"));
+        }
+        if (tag.contains("ForcedHeight")) {
+            this.forcedHeight = tag.getInt("ForcedHeight");
         }
         this.precise = tag.getBoolean("Precise");
         if (this.precise) {
