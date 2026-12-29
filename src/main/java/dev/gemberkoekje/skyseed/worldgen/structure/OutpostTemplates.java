@@ -111,10 +111,11 @@ public final class OutpostTemplates {
 
         // A supply chest in a base corner, beside the golem cage. The End-chapter outpost relic is gated to this
         // pillager-outpost table, so a second chest (with the watch-room one) gives the relic two rolls per outpost —
-        // a lone chest left it tied for the rarest relic to find (see PLANOFPLANS.md).
-        chest(m, bes, new BlockPos(-2, 1, 2), Direction.EAST);
-        put(m, standingBarrel(), 2, 1, 2);
-        put(m, barrel(Direction.WEST), 2, 1, 1, 2, 2, 2);
+        // a lone chest left it tied for the rarest relic to find (see PLANOFPLANS.md). The stores stand to the right of the
+        // door: the way round the cage is one block wide, and the left half of it leads to the ladder.
+        chest(m, bes, new BlockPos(2, 1, 2), Direction.WEST);
+        put(m, standingBarrel(), 2, 1, 1);
+        put(m, barrel(Direction.WEST), 2, 1, 0, 2, 2, 1);
 
         fill(m, -2, 2, 4, 4, -2, 2, PLANK);
         put(m, AIR, -2, 4, -2); // the ladder hole

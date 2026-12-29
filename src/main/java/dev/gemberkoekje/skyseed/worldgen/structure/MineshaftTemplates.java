@@ -119,7 +119,7 @@ public final class MineshaftTemplates {
     // ---- pieces ------------------------------------------------------------------------------------------------
 
     /** A straight 3-wide tunnel (rotated for E–W), doors N + S. {@code minecart} adds a chest-minecart on the rail;
-     *  {@code spawner} buries a cave-spider spawner in a cobweb nest at the centre. */
+     *  {@code spawner} puts a cave-spider spawner in a cobweb nest against the wall. */
     private static Built corridor(Variant v, boolean minecart, boolean spawner) {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
@@ -134,9 +134,10 @@ public final class MineshaftTemplates {
         }
         if (spawner) {
             worn(m, v, new int[][]{{2, 2}}, new int[][]{{0, 0}, {0, 4}});
-            m.put(new BlockPos(1, 1, 2), Blocks.SPAWNER.defaultBlockState());
-            bes.put(new BlockPos(1, 1, 2), mobSpawner("minecraft:cave_spider"));
-            put(m, WEB, 2, 2, 2, 1, 2, 2, 1, 2, 1, 1, 2, 3); // a cobweb nest around the spawner
+            // Beside the track: the posts of the arches leave only the middle open, so in the middle it would close the tunnel.
+            m.put(new BlockPos(0, 1, 2), Blocks.SPAWNER.defaultBlockState());
+            bes.put(new BlockPos(0, 1, 2), mobSpawner("minecraft:cave_spider"));
+            put(m, WEB, 2, 1, 2, 2, 2, 2, 0, 1, 4, 0, 2, 4, 0, 2, 0); // the nest around it
         } else {
             worn(m, v, new int[][]{{0, 2}, {2, 4}}, new int[][]{{2, 0}});
         }

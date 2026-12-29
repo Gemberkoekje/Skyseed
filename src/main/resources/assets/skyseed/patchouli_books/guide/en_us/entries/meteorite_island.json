@@ -8,7 +8,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Meteorite Skyseed$() grows an ordinary overworld island — with a $(bold)meteor blasted into it$(). Its recipe is steep: the $(item)certus$() you've mined, $(item)IE steel$(), and a $(item)Create precision mechanism$()."
+      "text": "The $(item)Meteorite Skyseed$() grows an ordinary overworld island — with a $(bold)meteor blasted into it$(). Its recipe is steep, and starts with the $(item)certus$() you've mined."
     },
     {
       "type": "patchouli:crafting",

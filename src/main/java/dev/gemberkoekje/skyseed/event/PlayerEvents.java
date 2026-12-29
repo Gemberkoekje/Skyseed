@@ -2,10 +2,12 @@ package dev.gemberkoekje.skyseed.event;
 
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.command.SkyseedCommands;
+import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
 import dev.gemberkoekje.skyseed.compat.Players;
 import dev.gemberkoekje.skyseed.item.SkyseedGuide;
 import dev.gemberkoekje.skyseed.worldgen.SkyseedWorldData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -13,13 +15,29 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/** First-join setup: grant the guide book once, and put the player on the start island (not in the tree). */
+/**
+ * First-join setup: grant the guide book once, and put the player on the start island (not in the tree). Also opens the
+ * guide's pages as the player unlocks them.
+ */
 @EventBusSubscriber(modid = Skyseed.MODID)
 public final class PlayerEvents {
     private PlayerEvents() {}
+
+    /** An unlock of the guide has no display, and NeoForge only tells other mods about advancements that do. */
+    @SubscribeEvent
+    static void onUnlock(AdvancementEvent.AdvancementProgressEvent event) {
+        final AdvancementHolder advancement = event.getAdvancement();
+        if (event.getEntity() instanceof ServerPlayer player && event.getAdvancementProgress().isDone()
+                && advancement.id().getNamespace().equals(Skyseed.MODID) && advancement.value().display().isEmpty()
+                && ModList.get().isLoaded("modonomicon")) {
+            ModonomiconCompat.onAdvancement(player, advancement);
+        }
+    }
 
     @SubscribeEvent
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -29,6 +47,9 @@ public final class PlayerEvents {
         MinecraftServer server = player.level().getServer(); // Entity.getServer() was removed in 26.1.2
         if (server == null) {
             return;
+        }
+        if (ModList.get().isLoaded("modonomicon")) {
+            ModonomiconCompat.onLogin(player);
         }
         // World-level SavedData (not the player's persistent data) so "first join" survives relogs reliably.
         ServerLevel overworld = server.overworld();

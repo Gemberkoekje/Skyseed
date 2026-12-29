@@ -25,7 +25,8 @@ import java.util.Map;
  * chests ({@code minecraft:chests/jungle_temple}) and an arrow dispenser
  * ({@code minecraft:chests/jungle_temple_dispenser}) hide inside, rigged to a tripwire — the hooks/string are
  * baked as wool markers and swapped to real tripwire by {@link Traps} after assembly (fragile blocks pop on
- * the jigsaw path); trip it and the dispenser fires. See {@code PLANOFPLANS.md}.
+ * the jigsaw path); trip it and the dispenser fires. The string lies in front of a cross wall with one low gate, and the chests
+ * stand behind that wall: out of reach from before the string, and too low to jump over it. See {@code PLANOFPLANS.md}.
  */
 public final class JungleTempleTemplates {
     private JungleTempleTemplates() {}
@@ -111,8 +112,10 @@ public final class JungleTempleTemplates {
         put(m, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState(), -1, 10, -1, 1, 10, -1, -1, 10, 1);
         put(m, Blocks.COBBLESTONE_SLAB.defaultBlockState(), 0, 10, -1, -1, 10, 0, 1, 8, 1);
 
-        // The chamber: pillars, moss, and the kit. A dispenser in the west wall is aimed across the room, a tripwire lies
-        // across its line, and two loot chests stand at the back. The hooks and the string are wool markers (see Traps).
+        // The chamber: pillars, moss, and the kit. A tripwire lies right inside the door, across the line of a dispenser in the
+        // west wall. Behind it a cross wall leaves one low gate, and the two loot chests stand in the corners behind that wall.
+        // From before the string you can't see or reach them, the pillars keep you from walking round its ends, and the gate is
+        // too low to jump over it. The hooks and the string are wool markers (see Traps).
         put(m, brick, -2, 1, -2, 2, 1, -2, -2, 3, -2, 2, 3, -2);
         put(m, cracked, -2, 2, -2, 2, 2, -2);
         put(m, mossyBrick, -2, 1, 2, 2, 1, 2);
@@ -120,13 +123,19 @@ public final class JungleTempleTemplates {
         put(m, chiseled, 0, 2, 3);
         put(m, Blocks.MOSS_CARPET.defaultBlockState(), 0, 1, 2, 2, 2, 2);
         put(m, Blocks.MOSS_BLOCK.defaultBlockState(), -1, 0, -1, 2, 0, -1, -2, 0, 1, 1, 0, 1, 0, 0, 2);
-        m.put(new BlockPos(-3, 1, 0), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
-        bes.put(new BlockPos(-3, 1, 0), dispenser());
-        put(m, Blocks.RED_WOOL.defaultBlockState(), -2, 1, 0, 2, 1, 0); // → tripwire hooks, on the dispenser and the far wall
-        put(m, Blocks.LIME_WOOL.defaultBlockState(), -1, 1, 0, 0, 1, 0, 1, 1, 0); // → tripwire string
-        for (final int x : new int[]{-1, 1}) {
-            m.put(new BlockPos(x, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-            bes.put(new BlockPos(x, 1, 2), StructureParts.lootChest("minecraft:chests/jungle_temple"));
+        for (final int x : new int[]{-2, -1, 1, 2}) {
+            for (int y = 1; y <= 3; y++) {
+                put(m, mix(x + 4, y, 1, brick, cracked, mossyBrick), x, y, 0);
+            }
+        }
+        put(m, chiseled, 0, 3, 0);
+        m.put(new BlockPos(-3, 1, -1), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
+        bes.put(new BlockPos(-3, 1, -1), dispenser());
+        put(m, Blocks.RED_WOOL.defaultBlockState(), -2, 1, -1, 2, 1, -1); // → tripwire hooks, on the dispenser and the far wall
+        put(m, Blocks.LIME_WOOL.defaultBlockState(), -1, 1, -1, 0, 1, -1, 1, 1, -1); // → tripwire string
+        for (final int x : new int[]{-2, 2}) {
+            m.put(new BlockPos(x, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, x < 0 ? Direction.EAST : Direction.WEST));
+            bes.put(new BlockPos(x, 1, 1), StructureParts.lootChest("minecraft:chests/jungle_temple"));
         }
 
         // The jungle moves in: leaves over the south-east corner and the shrine, vines down the walls, ferns at the foot.

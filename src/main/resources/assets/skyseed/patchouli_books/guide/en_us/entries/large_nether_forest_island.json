@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Nether Forest Skyseed$() — a $(item)Large Forest Skyseed$() centred in crimson stems + shroomlight. A vast fungal forest.$(br2)$(bold)Where to look$()$(br)Stems and shroomlights from any $(item)Nether Forest$() isle."
+      "text": "The $(item)Large Nether Forest Skyseed$() — a $(item)Nether Forest Skyseed$() centred in crimson stems + shroomlight. A vast fungal forest.$(br2)$(bold)Where to look$()$(br)Stems and shroomlights from any $(item)Nether Forest$() isle."
     },
     {
       "type": "patchouli:crafting",
@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Crafted$()$(br)A $(item)Large Forest Skyseed$() in the centre of a 3x3 of $(item)crimson stems$() and $(item)shroomlight$().",
+      "text": "$(bold)Crafted$()$(br)A $(item)Nether Forest Skyseed$() in the centre of a 3x3 of $(item)crimson stems$() and $(item)shroomlight$().",
       "advancement": "skyseed:craft_nether_forest_large"
     }
   ]

@@ -5,44 +5,47 @@ says which plan holds the details.
 
 _Last checked against `main` on 29 December 2026. Finished something? Move it to "Done" below._
 
-## For Arie
-
-1. **Walk through the new buildings in the game** before 0.232.0. Batches 2 to 17 of
-   [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) have only been seen in pictures and tests. The stable, the abandoned cottage and
-   the wizard tower (batch 1) are already in 0.231.0. The pull request of 0.232.0 lists the seed to throw for each building.
-2. **Join a 26.1.2 world with 0.231.0.** The login kick is fixed according to the tests. Skip this if you've already joined one.
-3. **Install both modpacks as a completely new profile** from CurseForge, once. So far only existing profiles were updated.
-
 ## Releases
 
-4. **0.232.0:** the version number and both changelogs are ready. After the walk, push the tag `v0.232.0`.
-5. **Both modpacks** with 0.232.0, following [modpack-tools/README.md](modpack-tools/README.md). In Grow Your Own World, decide
+1. **0.232.0:** everything is ready. Merge the fixes from the walk past the buildings, then push the tag `v0.232.0`.
+2. **Both modpacks** with 0.232.0, following [modpack-tools/README.md](modpack-tools/README.md). In Grow Your Own World, decide
    whether existing worlds get Excavator veins too. [IEPLAN.md](Modpack-growyourownworld/IEPLAN.md) names the setting.
 
 ## After that
 
-6. **New versions of the build tools** ([#101](https://github.com/Gemberkoekje/Skyseed/pull/101)). After the release, because players gain nothing from it and it could break the build.
-7. **Decide about the six small "epics"** (numbers 53 to 55 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md)), the only buildings the
+3. **New versions of the build tools** ([#101](https://github.com/Gemberkoekje/Skyseed/pull/101)). After the release, because players gain nothing from it and it could break the build.
+4. **Decide about the six small "epics"** (numbers 53 to 55 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md)), the only buildings the
    overhaul left alone. Decision D1 keeps them as they are.
 
 ## Later
 
-8. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
+5. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
-9. **One debug seed with a menu** instead of about 550 debug seeds. Right-click it, choose the island, size, biome and rare
+6. **One debug seed with a menu** instead of about 550 debug seeds. Left-click it, choose the island, size, biome and rare
    building, and throw exactly that. The old debug seeds go only when the menu can do everything they can. First a picture of the
    menu for Arie to approve.
-10. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
-11. **More settings and translations.**
-12. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
-    later versions", so they don't make the overhaul in 0.232.0 larger.
-13. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
+7. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
+8. **More settings and translations.**
+9. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+   later versions", so they don't make the overhaul in 0.232.0 larger.
+10. **More variety in the Trial Chamber:** more kinds of rooms, in different sizes and with different looks.
+11. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
     quests.
 
 ## Done
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- On 26.1.2, frozen oceans no longer have pillars of ice in the empty world.
+- The illustrated guide has its pages again on 26.1.2. Modonomicon 2 couldn't read our pages, which were in its old format.
+- Arie played 0.232.0 on 26.1.2: joining a world works. The ice pillars and the empty guide above came out of that, and Arie
+  checked the repaired guide in the game.
+- Arie installed both modpacks as a completely new profile, and both work. The vanilla pack started in Classic throw mode; its next
+  version starts in Precise, like the mod itself.
+- Arie walked past the new buildings in the game and approved them. What came out of it is fixed: the Jungle Temple's trap guards
+  its chests, the Woodland Mansion's stairs need no jump, the way to the Outpost's ladder is free, no hide floats at the Fishing
+  Camp or the Hunter's Blind, and you can get past the Mineshaft's spider spawner.
+- The guide tells how to get to the End City's biomes: when the gateway opens, where it hangs and how to go in.
 - A world made with 0.231.0 opens in 0.232.0 on both Minecraft versions, with its islands, animals and items as they were. Huge
   islands grow as fast as before.
 - Islands, villages and portal islands leave nearby builds alone: a seed makes room for everything it will build, or comes back

@@ -5090,6 +5090,9 @@ public final class SkyseedTests {
                 if (!partial && !held) {
                     wrong.add(where + " has nothing to hold it");
                 }
+                if (dev.gemberkoekje.skyseed.gametest_common.WorldRules.hangsLoose(level, p)) {
+                    wrong.add(where + " touches nothing");
+                }
                 if (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state)
                         .filter(poi -> poi.is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE)).isPresent()) {
                     workBlocks++;
@@ -5577,6 +5580,8 @@ public final class SkyseedTests {
                 new Way("mineshaft/cross", 0, 2, 1, 0, 4, 1, 2),
                 new Way("mineshaft/room", 0, 3, 1, 0, 5, 1, 3),
                 new Way("mineshaft_mesa/room", 0, 3, 1, 0, 5, 1, 3),
+                new Way("mineshaft/corridor_spawner", 3, 1, 1, 0, 1, 1, 4), // past the spawner, with the ground as its ceiling
+                new Way("mineshaft_mesa/corridor_spawner", 3, 1, 1, 0, 1, 1, 4),
                 new Way("collapsed_cabin/cabin", 0, 4, 1, -1, 5, 1, 2),
                 new Way("tool_shed/shed", 0, 3, 1, -1, 3, 1, 2),
                 new Way("mine_head/adit", 0, 5, 1, 1, 5, 1, 6),
@@ -5656,6 +5661,9 @@ public final class SkyseedTests {
                 continue;
             }
             final var size = placeOnPad(helper, way.piece(), corner, way.ground()).getSize();
+            if (way.piece().startsWith("jungle_temple/")) { // its tripwire is a row of wool until the game has built it
+                dev.gemberkoekje.skyseed.worldgen.structure.Traps.applyAfterJigsaw(level, corner.offset(size.getX() / 2, 0, size.getZ() / 2));
+            }
             for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(size))) {
                 if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) { // you can open it
                     level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

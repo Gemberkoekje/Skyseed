@@ -1,6 +1,6 @@
 # BUILDINGLOOKPLAN — how every building looks, and what would make it better
 
-> **Status: being built, a few buildings per pull request.** The user chose "all of them, one by one" on 2026-12-28.
+> **Status: built, and approved by Arie in the game on 2026-12-29.** The user chose "all of them, one by one" on 2026-12-28.
 > See "Progress" below. The review itself was made from pictures of the `.nbt` files at 0.231.0.
 > Every design under `data/skyseed/structure/` was looked at from outside, in place on its ground, and cut open.
 > `gametest/` and `debug_streets/` were left out.
@@ -134,7 +134,8 @@ come in later versions.
 **Decided while building batch 10**
 - A stair at y=0 beside a building's floor makes a dip, not a step: that layer replaces the ground, and its top is level with it.
   The jungle temple's threshold is full blocks.
-- The jungle temple's dispenser, hooks, string and chests have not moved. Its trap works in one line across the room (`Traps`).
+- The jungle temple's trap works in one line across the room (`Traps`). Arie could open the chests from in front of the string, so it
+  now lies right behind the door, and the chests stand behind a cross wall with one low gate.
 - The fishing camp has water of its own, enclosed by its beach, so it does not need to stand at the island's pond.
 
 **Decided while building batch 11**

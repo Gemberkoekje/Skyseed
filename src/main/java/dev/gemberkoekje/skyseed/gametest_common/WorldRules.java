@@ -15,8 +15,10 @@ import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.SkyseedVoidChunkGenerator;
 import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
+import dev.gemberkoekje.skyseed.worldgen.structure.Traps;
 import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -43,24 +45,39 @@ import net.minecraft.world.entity.npc.Villager;
 //?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -72,7 +89,10 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -113,6 +133,11 @@ public final class WorldRules {
         TESTS.put("a_villager_comes_back_from_behind_the_green", WorldRules::aVillagerComesBackFromBehindTheGreen);
         TESTS.put("plants_can_stay_where_they_grow", WorldRules::plantsCanStayWhereTheyGrow);
         TESTS.put("a_building_leaves_no_loose_plants", WorldRules::aBuildingLeavesNoLoosePlants);
+        TESTS.put("the_jungle_temple_guards_its_chests", WorldRules::theJungleTempleGuardsItsChests);
+        TESTS.put("the_mansion_stairs_need_no_jump", WorldRules::theMansionStairsNeedNoJump);
+        TESTS.put("the_way_to_the_outpost_ladder_is_free", WorldRules::theWayToTheOutpostLadderIsFree);
+        TESTS.put("the_empty_world_stays_empty", WorldRules::theEmptyWorldStaysEmpty);
+        TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -606,6 +631,128 @@ public final class WorldRules {
         helper.succeed();
     }
 
+    /**
+     * The chests of the jungle temple could be opened from in front of the tripwire, and you could walk round the ends of the
+     * string. Now you have to cross it, break it or disarm it. And whoever steps on it is hit by an arrow.
+     */
+    public static void theJungleTempleGuardsItsChests(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(3, 3, 3));
+        level.getStructureManager().get(Ids.mod("jungle_temple/temple")).orElseThrow().placeInWorld(level, corner, corner,
+                new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
+        Traps.applyAfterJigsaw(level, corner.offset(5, 0, 5)); // round the anchor, like the game does
+        final List<BlockPos> strings = new ArrayList<>();
+        for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(10, 10, 10))) {
+            if (level.getBlockState(p).is(Blocks.TRIPWIRE)) {
+                strings.add(p.immutable());
+            }
+        }
+        helper.assertTrue(strings.size() == 3, "expected a string of 3 (got " + strings.size() + ")");
+        final Vec3 door = Vec3.atBottomCenterOf(corner.offset(5, 1, 2));
+        final int reached = chestsInReach(level, corner, door, List.of()).size();
+        helper.assertTrue(reached == 2, "whoever crosses the string should get to 2 chests (got " + reached + ")");
+        final Set<BlockPos> unguarded = chestsInReach(level, corner, door, strings);
+        helper.assertTrue(unguarded.isEmpty(), "you can open the chest at " + unguarded + " without touching the string");
+
+        final Villager victim = Entities.create(EntityType.VILLAGER, level);
+        final BlockPos middle = strings.get(1);
+        Entities.place(victim, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(victim);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(victim.getHealth() < victim.getMaxHealth(), "the arrow should hit whoever steps on the string");
+            victim.discard();
+        });
+    }
+
+    /**
+     * The chests a player who comes in at {@code door} can click on without touching any of {@code strings}, in the building of
+     * 11 by 11 at {@code corner}. The player fits in every spot that is tried and may be up to a jump high, even where
+     * nothing holds them up, so this finds more ways round than there are.
+     */
+    private static Set<BlockPos> chestsInReach(ServerLevel level, BlockPos corner, Vec3 door, List<BlockPos> strings) {
+        final double reach = 4.5;
+        final List<AABB> wires = strings.stream().map(p -> level.getBlockState(p).getShape(level, p).bounds().move(p)).toList();
+        final Set<BlockPos> chests = new HashSet<>();
+        for (final BlockPos p : BlockPos.betweenClosed(corner, corner.offset(10, 10, 10))) {
+            if (level.getBlockState(p).is(Blocks.CHEST)) {
+                chests.add(p.immutable());
+            }
+        }
+        final Set<BlockPos> found = new HashSet<>();
+        final Set<BlockPos> seen = new HashSet<>(); // steps from the door: a tenth of a block sideways, a quarter of a block up
+        final Deque<BlockPos> todo = new ArrayDeque<>(List.of(BlockPos.ZERO));
+        while (!todo.isEmpty() && found.size() < chests.size()) {
+            final BlockPos step = todo.poll();
+            final Vec3 feet = door.add(step.getX() / 10.0, step.getY() / 4.0, step.getZ() / 10.0);
+            final AABB body = new AABB(feet.x - 0.3, feet.y, feet.z - 0.3, feet.x + 0.3, feet.y + 1.8, feet.z + 0.3).deflate(1.0E-4);
+            if (step.getY() < 0 || step.getY() > 5 || feet.z < corner.getZ() + 1 || !seen.add(step)
+                    || !level.noCollision(body) || wires.stream().anyMatch(body::intersects)) {
+                continue;
+            }
+            for (final BlockPos chest : chests) {
+                for (int i = 0; i < 64 && !found.contains(chest); i++) {
+                    final Vec3 aim = Vec3.atLowerCornerOf(chest).add(0.1 + i % 4 * 0.266, 0.05 + i / 4 % 4 * 0.266, 0.1 + i / 16 * 0.266);
+                    for (final double eyes : new double[] {1.62, 1.27}) { // standing, sneaking
+                        final Vec3 eye = feet.add(0, eyes, 0);
+                        if (eye.distanceTo(aim) < reach + 1) {
+                            final BlockHitResult hit = level.clip(new ClipContext(eye, aim, ClipContext.Block.OUTLINE,
+                                    ClipContext.Fluid.NONE, CollisionContext.empty()));
+                            if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(chest) && hit.getLocation().distanceTo(eye) <= reach) {
+                                found.add(chest);
+                            }
+                        }
+                    }
+                }
+            }
+            for (final Direction way : Direction.values()) {
+                todo.add(step.relative(way));
+            }
+        }
+        return found;
+    }
+
+    /** The top step to the mansion's upper floor was a whole block high. Walks a player's box up the stairs, over carpets and half steps. */
+    public static void theMansionStairsNeedNoJump(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        record Hall(String name, int width, int middle) {} // see WoodlandMansionTemplates.core
+        BlockPos corner = farAway(helper, 9);
+        for (final Hall hall : List.of(new Hall("core_square", 10, 5), new Hall("core_long", 10, 8), new Hall("core_wide", 16, 5))) {
+            level.getStructureManager().get(Ids.mod("woodland_mansion/" + hall.name())).orElseThrow().placeInWorld(level, corner, corner,
+                    new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
+            // In front of the lowest step, in the middle of the two columns of stairs. The porch takes the first two blocks.
+            AABB body = new AABB(-0.3, 0, -0.3, 0.3, 1.8, 0.3).deflate(0.001).move(hall.width() - 2, 1, hall.middle() + 1.5).move(corner);
+            for (int step = 0; step < 72; step++) {
+                final AABB next = step < 51 ? body.move(0, 0, 0.1) : body.move(-0.1, 0, 0); // up, then off the stairs to the left
+                double rise = 0;
+                while (rise <= 0.5 && !(level.noCollision(body.move(0, rise, 0)) && level.noCollision(next.move(0, rise, 0)))) {
+                    rise += 1 / 16.0; // the thickness of a carpet
+                }
+                helper.assertTrue(rise <= 0.5, "you have to jump on the stairs of " + hall.name() + ", at height " + (body.minY - corner.getY()));
+                body = next.move(0, rise, 0);
+            }
+            final double height = body.minY - corner.getY();
+            helper.assertTrue(height >= 6 && height < 6.1 && !level.noCollision(body.move(0, -0.1, 0)),
+                    "the stairs of " + hall.name() + " should end on the upper floor (got to " + height + ")");
+            corner = corner.offset(0, 0, 40);
+        }
+        helper.succeed();
+    }
+
+    /** A chest stood between the outpost's door and its ladder. Walks a player's box round the golem's cage, without a single step up. */
+    public static void theWayToTheOutpostLadderIsFree(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = farAway(helper, 7);
+        level.getStructureManager().get(Ids.mod("outpost/tower")).orElseThrow().placeInWorld(level, corner, corner,
+                new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
+        AABB body = new AABB(-0.3, 0, -0.3, 0.3, 1.8, 0.3).deflate(0.001).move(7.5, 1, 8.5).move(corner); // just inside the door
+        for (int step = 0; step < 60; step++) {
+            body = step < 20 ? body.move(-0.1, 0, 0) : body.move(0, 0, -0.1);
+            helper.assertTrue(level.noCollision(body), "something is in the way at " + body.getCenter().subtract(Vec3.atLowerCornerOf(corner)));
+        }
+        helper.assertTrue(level.getBlockState(BlockPos.containing(body.getCenter())).is(Blocks.LADDER), "the ladder should be in this corner");
+        helper.succeed();
+    }
+
     /** A world with nothing in it but these blocks, in daylight. */
     private static LevelReader onlyThese(ServerLevel level, Map<BlockPos, BlockState> blocks) {
         return (LevelReader) Proxy.newProxyInstance(WorldRules.class.getClassLoader(), new Class<?>[] {LevelReader.class}, (world, method, args) -> switch (method.getName()) {
@@ -621,6 +768,48 @@ public final class WorldRules {
     }
 
     // ===== helpers =====
+
+    public static void theEmptyWorldStaysEmpty(GameTestHelper helper) {
+        // The game builds the icebergs of a frozen ocean and the pillars of eroded badlands itself, after the terrain.
+        final ServerLevel level = helper.getLevel();
+        final var settings = Lookup.registry(level.registryAccess(), Registries.NOISE_SETTINGS)
+                .wrapAsHolder(Lookup.registry(level.registryAccess(), Registries.NOISE_SETTINGS).getOptional(Ids.mod("void")).orElseThrow());
+        final RandomState random = RandomState.create(settings.value(), level.registryAccess().lookupOrThrow(Registries.NOISE), 42L);
+        for (final String name : List.of("frozen_ocean", "deep_frozen_ocean", "eroded_badlands")) {
+            final Holder<Biome> biome = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:" + name));
+            final SkyseedVoidChunkGenerator generator = new SkyseedVoidChunkGenerator(new FixedBiomeSource(biome), settings, true);
+            int filled = 0;
+            for (int n = 0; n < 256; n++) {
+                //? if >=26.1.2 {
+                /*final ProtoChunk chunk = new ProtoChunk(new ChunkPos(n % 16, n / 16), UpgradeData.EMPTY, level,
+                        net.minecraft.world.level.chunk.PalettedContainerFactory.create(level.registryAccess()), null);*/
+                //?} else {
+                final ProtoChunk chunk = new ProtoChunk(new ChunkPos(n % 16, n / 16), UpgradeData.EMPTY, level,
+                        Lookup.registry(level.registryAccess(), Registries.BIOME), null);
+                //?}
+                generator.buildSurface(chunk, new WorldGenerationContext(generator, level), random, level.structureManager(),
+                        new BiomeManager((x, y, z) -> biome, 42L), Lookup.registry(level.registryAccess(), Registries.BIOME), Blender.empty());
+                filled += Arrays.stream(chunk.getSections()).allMatch(LevelChunkSection::hasOnlyAir) ? 0 : 1;
+            }
+            helper.assertTrue(filled == 0, "blocks in " + filled + " of 256 chunks of the empty world, in " + name);
+        }
+        helper.succeed();
+    }
+
+    /** Whether the open trapdoor at {@code p} touches nothing: its panel stands at the side of its cell, away from a fence in the middle. */
+    public static boolean hangsLoose(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        if (!(state.getBlock() instanceof TrapDoorBlock) || !state.getValue(TrapDoorBlock.OPEN)) {
+            return false;
+        }
+        final AABB panel = state.getShape(level, p).bounds().move(p).inflate(0.01);
+        for (final BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) { // the panels of a cage meet at its corners
+            if (!q.equals(p) && level.getBlockState(q).getCollisionShape(level, q).toAabbs().stream().anyMatch(box -> box.move(q).intersects(panel))) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /** Whether the game's own path finding gets {@code walker} from one place to another. */
     private static boolean canWalk(Villager walker, BlockPos from, BlockPos to) {
