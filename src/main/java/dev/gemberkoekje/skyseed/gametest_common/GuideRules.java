@@ -1,0 +1,106 @@
+package dev.gemberkoekje.skyseed.gametest_common;
+
+import com.mojang.authlib.GameProfile;
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
+import dev.gemberkoekje.skyseed.item.SkyseedGuide;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.packs.resources.Resource;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * Tests of the illustrated guide as Modonomicon sees it. It leaves a page that it can't read out of the book and goes on,
+ * so only the log tells. Written once for both Minecraft versions, see {@link WorldRules#TESTS}.
+ */
+public final class GuideRules {
+    private static final String PAGES = "modonomicon/books/guide/entries";
+    private static final Pattern NEEDED_MOD = Pattern.compile("\"mod_id\":\\s*\"([^\"]+)\"");
+
+    private GuideRules() {}
+
+    public static void everyGuidePageLoadsAndUnlocks(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("modonomicon")) {
+            helper.succeed();
+            return;
+        }
+        final ServerLevel level = helper.getLevel();
+        final MinecraftServer server = level.getServer();
+        final Set<String> missing = new TreeSet<>();
+        server.getResourceManager().listResources(PAGES, file -> file.getPath().endsWith(".json")).forEach((file, page) -> {
+            if (needsNoAbsentMod(page)) {
+                missing.add(file.getNamespace() + ":" + file.getPath().substring(PAGES.length() + 1).replace(".json", ""));
+            }
+        });
+        helper.assertTrue(!missing.isEmpty(), "the guide has no pages at all");
+        final int shipped = missing.size();
+        missing.removeAll(ModonomiconCompat.pages(level, SkyseedGuide.BOOK_ID));
+        helper.assertTrue(missing.isEmpty(),
+                "Modonomicon can't read " + missing.size() + " of the guide's " + shipped + " pages: " + missing);
+
+        final String errors = ModonomiconCompat.errors(SkyseedGuide.BOOK_ID);
+        helper.assertTrue(errors.isEmpty(), "Modonomicon found errors in the guide: " + errors);
+
+        final Id page = Id.of("skyseed:ancient_island");
+        final ServerPlayer reader = join(level, new GameProfile(UUID.randomUUID(), "guide-reader"));
+        helper.assertTrue(ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, Id.of("skyseed:introduction"), reader),
+                "the guide's first page should be open from the start");
+        helper.assertTrue(!ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, page, reader),
+                "a page should stay locked until its island is within reach");
+        final var unlock = server.getAdvancements().get(Ids.parse("skyseed:reveal_ancient"));
+        unlock.value().criteria().keySet().forEach(criterion -> reader.getAdvancements().award(unlock, criterion));
+        // 1.21.1 looks at new unlocks every five seconds
+        helper.startSequence().thenWaitUntil(() ->
+                helper.assertTrue(ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, page, reader),
+                        "a page should open when its island is within reach")
+        ).thenExecute(() -> {
+            // now as a player who earned the page before Modonomicon was there
+            ModonomiconCompat.forget(SkyseedGuide.BOOK_ID, reader);
+            helper.assertTrue(!ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, page, reader), "Modonomicon didn't forget the page");
+            server.getPlayerList().remove(reader);
+            final ServerPlayer again = join(level, reader.getGameProfile());
+            final boolean open = ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, page, again);
+            server.getPlayerList().remove(again);
+            helper.assertTrue(open, "a page you had already earned should be open when you join");
+        }).thenSucceed();
+    }
+
+    /** A page about another mod is left out when that mod isn't there. */
+    private static boolean needsNoAbsentMod(Resource page) {
+        try (BufferedReader reader = page.openAsReader()) {
+            return NEEDED_MOD.matcher(reader.lines().collect(Collectors.joining())).results()
+                    .allMatch(mod -> ModList.get().isLoaded(mod.group(1)));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** A player who really joins, unlike a fake player: only then does the game hand out advancements. */
+    private static ServerPlayer join(ServerLevel level, GameProfile profile) {
+        final CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
+        final ServerPlayer player =
+                new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+        final Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        NetworkRegistry.configureMockConnection(connection); // else NeoForge refuses to send it the mods' own packets
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        return player;
+    }
+}

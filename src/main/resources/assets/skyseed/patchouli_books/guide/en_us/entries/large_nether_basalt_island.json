@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Nether Basalt Skyseed$() — a $(item)Large Badlands Skyseed$() centred in basalt + gilded blackstone. A vast Basalt Deltas.$(br2)$(bold)Where to look$()$(br)Basalt and gilded blackstone from any $(item)Nether Basalt$() isle."
+      "text": "The $(item)Large Nether Basalt Skyseed$() — a $(item)Nether Basalt Skyseed$() centred in basalt + gilded blackstone. A vast Basalt Deltas.$(br2)$(bold)Where to look$()$(br)Basalt and gilded blackstone from any $(item)Nether Basalt$() isle."
     },
     {
       "type": "patchouli:crafting",
@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Crafted$()$(br)A $(item)Large Badlands Skyseed$() in the centre of a 3x3 of $(item)basalt$() and $(item)gilded blackstone$().",
+      "text": "$(bold)Crafted$()$(br)A $(item)Nether Basalt Skyseed$() in the centre of a 3x3 of $(item)basalt$() and $(item)gilded blackstone$().",
       "advancement": "skyseed:craft_nether_basalt_large"
     }
   ]

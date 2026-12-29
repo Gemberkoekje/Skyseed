@@ -17,6 +17,9 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **New islands leave your builds alone.** Villages and portal islands also make room for everything they will build. If there is
   no room, you get the seed back with a message. Seeds respect spawn protection, the world border and claimed land.
 - **An error in one island no longer crashes the server.** The part that fails is skipped, and the island grows on.
+- **The illustrated guide has its pages again.** With Modonomicon 2 its chapters were empty. The guide no longer works with older
+  versions of Modonomicon, so update Modonomicon together with Skyseed.
+- **No more ice pillars below frozen oceans.** The empty world is really empty, at least in areas you haven't visited yet.
 - **Every villager on a new island has a bed.**
 - **Things stay where they belong.** No water runs off the Ocean Monument's island, and plants, snow and dripstone no longer come
   loose.
@@ -43,6 +46,24 @@ Islands you already have stay as they are. All details are below.
   `cryptSkullsLookIntoTheRoom`, `outpostSpawnerHasADarkRoom` and `illagerBannersShowTheirPatterns` are new.
 
 ### Fixed
+- **The empty world is really empty.** Hundreds of small pillars of snow and ice floated below frozen oceans, at height -6 to -1.
+  The game builds icebergs after the terrain, and our world settings gave them a surface at height 0. In a world you already have,
+  new areas are empty; pillars that are already there stay. Only on 26.1.2, since its first version. New gametest:
+  `the_empty_world_stays_empty`.
+- **The Almanac was empty with Modonomicon 2.** Modonomicon 2.0 (June 2026) wants more fields in every page, such as an `id`, and
+  no longer lets an advancement unlock one. It couldn't read any of our 84 pages, and said so only in the log. `generateGuide`
+  now writes the new format for 26.1.2, with a "research" node for each advancement, which opens the page. Pages you had already
+  unlocked open when you join your world: Modonomicon waits with those until you craft or earn something, so Skyseed opens them.
+  New ones open right away: NeoForge only tells other mods about advancements that have a display, and our unlocks have none, so
+  Skyseed passes them on itself (also on 1.21.1). The Meteorite pages and the Biomes We've Gone page only show with their mod
+  installed, as in the Patchouli edition. Modonomicon 1.x can't read this format. 1.21.1 has another Modonomicon and keeps the
+  old format.
+  The tests missed it because they used Modonomicon 1.134.2 and only counted the files. They now run with 2.6.0, and the new
+  gametest `every_guide_page_loads_and_unlocks` checks that Modonomicon reads every page, that an advancement opens one, and that it
+  is still open when you join again.
+- **Shared guide fix** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): "Where to Begin",
+  the Large Nether pages and the Large Meteorite page name the right ingredients. The End City Skyseed has a new page about the
+  gateway to the outer End.
 - **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): an error in one growing
   island or thrown seed no longer stops the server, now or at the next restart, and an island no longer cancels a
   `/forceload` on its chunks. Four new gametests.
@@ -56,6 +77,10 @@ Islands you already have stay as they are. All details are below.
   ground level, the Graveyard and the Mine Head have room in front of their entrances, closed lofts are lit, and the
   Woodland Mansion stands on stone. Four new gametests. The shops of the Biomes We've Gone villages are fixed in the shared
   files too.
+- **More shared building fixes** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): the Jungle
+  Temple's trap guards its chests, you can walk up the Woodland Mansion's stairs without a jump, and the way to the Pillager
+  Outpost's ladder is free. The hides on the Fishing Camp's and the Hunter's Blind's racks no longer float, and the
+  Mineshafts' spider spawner no longer closes off the tunnel. Three new gametests.
 - **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): sugar cane no longer
   pops off a new island's shore beside a meteor crater, a structure or a mangrove. Three new gametests.
 - **Shared plant fixes** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): no water runs off the Ocean

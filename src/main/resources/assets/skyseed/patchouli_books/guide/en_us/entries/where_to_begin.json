@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(bold)The first climb$()$(br)Start with a $(item)Forest$() seed — dirt and planks off your starter island. Forests give wood, saplings and more dirt.$(br2)Dig a grassy island's $(bold)core$() for stone and cobblestone, and craft a $(item)Rocky$() seed — your first mine."
+      "text": "$(bold)The first climb$()$(br)Start with a $(item)Wild$() seed — dirt and planks off your starter island — or a $(item)Forest$() seed, from dirt and logs. Forests give wood, saplings and more dirt.$(br2)Dig a grassy island's $(bold)core$() for stone and cobblestone, and craft a $(item)Rocky$() seed — your first mine."
     },
     {
       "type": "patchouli:text",

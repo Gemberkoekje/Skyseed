@@ -8,7 +8,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Meteorite Skyseed$() — a $(item)Meteorite Skyseed$() ringed in blackstone and basalt. A bigger overworld island, and a $(bold)bigger meteor$()."
+      "text": "The $(item)Large Meteorite Skyseed$() — a $(item)Meteorite Skyseed$() ringed in $(item)smooth sky stone$(). A bigger overworld island, and a $(bold)bigger meteor$()."
     },
     {
       "type": "patchouli:crafting",

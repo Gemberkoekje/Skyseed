@@ -168,10 +168,17 @@ tasks.withType(ProcessResources).configureEach { dependsOn(generateRecipes) }
 // The Patchouli guide (assets/.../patchouli_books/guide, hand-authored = golden) stays as-is and ships for the
 // Patchouli backend; this task DERIVES the Modonomicon edition from it into build/generated/guide (a resource srcDir,
 // ships on every node since Modonomicon is the primary backend). Mapping: patchouli:text -> modonomicon:text,
-// patchouli:crafting -> modonomicon:crafting_recipe (recipe_id_1); the entry reveal `advancement` -> a
-// modonomicon:advancement condition; categories pass name/icon/sort_number; INDEX display_mode auto-lays-out entries
+// patchouli:crafting -> modonomicon:crafting_recipe (recipe_id_1); the entry reveal `advancement` -> a condition;
+// categories pass name/icon/sort_number; INDEX display_mode auto-lays-out entries
 // (no manual x/y); and Patchouli $(...) text macros are expanded to vanilla section codes (Modonomicon renders via the
 // MC font). Page-level advancement gates are dropped (pages show once the entry unlocks) — acceptable approximation.
+// The format differs per node: 1.21.1 has Modonomicon 1.x, 26.1.2 has 2.x. In 2.x an entry must say its `type`
+// and `id`, and each of its pages an `id` and, for text, a `title` (empty is fine). An entry can't be locked
+// with an advancement any more: a "research" hook notes that the advancement is earned (a fact), the fact unlocks a node,
+// and the entry waits for that node. Patchouli's `flag` (an entry about another mod) becomes a mod_loaded condition, because
+// 2.x can't read an entry whose icon doesn't exist. Up to 2.19 or later it looks for that in `condition`, 2.27 looks in
+// `load_condition`. 2.x leaves an entry that it can't read out of the book, with only a line in the log; the gametest
+// every_guide_page_loads_and_unlocks watches over that.
 def patchouliGuideRoot = rootProject.file('src/main/resources/assets/skyseed/patchouli_books/guide')
 def generatedGuideDir = layout.buildDirectory.dir('generated/guide')
 
@@ -191,8 +198,11 @@ def generateGuide = tasks.register('generateGuide') {
     doLast {
         def slurper = new groovy.json.JsonSlurper()
         def write = { File f, Object o -> f.parentFile.mkdirs(); f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(o)) }
+        def researchId = { String advancement -> advancement.replace(':', ':guide/') } // skyseed:reveal_x -> skyseed:guide/reveal_x
         def outBook = new File(generatedGuideDir.get().asFile, 'data/skyseed/modonomicon/books/guide')
+        def outResearch = new File(generatedGuideDir.get().asFile, 'data/skyseed/modonomicon/research/guide')
         outBook.deleteDir()
+        outResearch.deleteDir()
         if (!patchouliGuideRoot.exists()) return
 
         // model: render the book ITEM as the Skyseed Almanac (the same skyseed:guide model the Patchouli book uses)
@@ -216,6 +226,8 @@ def generateGuide = tasks.register('generateGuide') {
         // Modonomicon book on the legacy node, so that book never points at a recipe this node doesn't ship. (Empty
         // now that Pale Garden is a biome override rather than a node-only seed; add an entry id here for future node-only content.)
         def modernOnlyEntries = []
+        def research = (mcv != '1.21.1')
+        def reveals = [] as TreeSet
         def byCat = [:].withDefault { [] }
         new File(patchouliGuideRoot, 'en_us/entries').eachFile { f ->
             if (!f.name.endsWith('.json')) return
@@ -240,14 +252,40 @@ def generateGuide = tasks.register('generateGuide') {
                         [type: 'modonomicon:text', text: expandGuideMacros((p.text ?: '') as String)]
                     }
                 }
-                def out = [category: e.category, name: e.name, icon: e.icon,
+                if (research) {
+                    pages.eachWithIndex { page, n ->
+                        page.id = "page_${n + 1}".toString()
+                        if (page.type == 'modonomicon:text') page.title = ''
+                    }
+                }
+                def out = research ? [type: 'modonomicon:content', id: "skyseed:${f.name - '.json'}".toString()] : [:]
+                out += [category: e.category, name: e.name, icon: e.icon,
                         x: (i % 6) * 2, y: i.intdiv(6) * 2, sort_number: (e.sortnum ?: 0), pages: pages]
-                // Patchouli's per-entry `advancement` (reveal-when-found) -> a modonomicon:advancement condition, so an
+                // Patchouli's per-entry `advancement` (reveal-when-found) -> a condition, so an
                 // entry stays locked until its reveal advancement is earned (only relevant/unlocked seeds show). The
                 // premature "found it!" that earlier looked like this was actually the page-level checklist (filtered above).
-                if (e.advancement) out.condition = [type: 'modonomicon:advancement', advancement_id: e.advancement]
+                if (research) {
+                    def conditions = []
+                    if (e.flag?.startsWith('mod:')) {
+                        out.load_condition = [type: 'modonomicon:mod_loaded', mod_id: e.flag.substring(4)]
+                        conditions << out.load_condition
+                    }
+                    if (e.advancement) {
+                        reveals << e.advancement
+                        conditions << [type: 'modonomicon:research_node_unlocked', node_id: researchId(e.advancement)]
+                    }
+                    if (conditions) out.condition = conditions.size() == 1 ? conditions[0] : [type: 'modonomicon:and', children: conditions]
+                } else if (e.advancement) {
+                    out.condition = [type: 'modonomicon:advancement', advancement_id: e.advancement]
+                }
                 write(new File(outBook, "entries/${f.name}"), out)
             }
+        }
+        if (research) {
+            write(new File(outResearch, 'facts.json'), reveals.collect { [id: researchId(it)] })
+            write(new File(outResearch, 'nodes.json'), reveals.collect { [id: researchId(it), required_facts: [researchId(it)]] })
+            write(new File(outResearch, 'hooks.json'), reveals.collect {
+                [id: researchId(it), trigger_type: 'modonomicon:advancement', trigger_target: it, fact_id: researchId(it)] })
         }
         println "generated Modonomicon guide: ${new File(outBook, 'entries').listFiles()?.size() ?: 0} entries"
     }

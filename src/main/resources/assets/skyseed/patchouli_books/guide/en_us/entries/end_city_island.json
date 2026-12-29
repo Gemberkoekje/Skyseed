@@ -7,7 +7,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)End City Skyseed$() — the End's grand prize, the way the Mansion and Bastion crown their chapters. A $(o)purpur tower$() with a cantilevered $(o)End ship$(), $(item)shulkers$() drifting around it.$(br2)$(bold)Where it grows$()$(br)Only in its native biomes — the End $(o)highlands$() or $(o)midlands$(), where real End Cities form. It fizzles in the central End, the barrens, and the small outer islands; reach the outer End through the dragon's $(item)gateway$().$(br2)$(bold)Where to look$()$(br)Work up from chorus islands — a $(item)Forest$()/$(item)Lush$() seed's End form, or your $(item)Chorus Forest$(): smelt chorus to $(item)purpur$(), and the rare $(item)shulker$() drops the $(item)shells$()."
+      "text": "The $(item)End City Skyseed$() — the End's grand prize, the way the Mansion and Bastion crown their chapters. A $(o)purpur tower$() with a cantilevered $(o)End ship$(), $(item)shulkers$() drifting around it.$(br2)$(bold)Where it grows$()$(br)Only in its native biomes — the End $(o)highlands$() or $(o)midlands$(), where real End Cities form. It fizzles in the central End, the barrens, and the small outer islands.$(br2)$(bold)Where to look$()$(br)Work up from chorus islands — a $(item)Forest$()/$(item)Lush$() seed's End form, or your $(item)Chorus Forest$(): smelt chorus to $(item)purpur$(), and the rare $(item)shulker$() drops the $(item)shells$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Getting there$()$(br)Each time the $(item)dragon$() dies, a $(item)gateway$() opens over the void, about 96 blocks from the middle at height 75. Bridge to it or grow an island beside it, and throw an $(item)ender pearl$() in.$(br2)$(bold)Wrong place?$()$(br)It may drop you in the barrens or the small islands. Look a few hundred blocks further, or call the dragon back with four $(item)End crystals$() on its fountain, for a gateway in another direction."
     },
     {
       "type": "patchouli:crafting",

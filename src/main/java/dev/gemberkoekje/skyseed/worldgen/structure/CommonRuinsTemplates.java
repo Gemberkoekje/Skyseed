@@ -698,10 +698,11 @@ public final class CommonRuinsTemplates {
         put(m, stump, -4, 2, 3);
         put(m, Blocks.DARK_OAK_SLAB.defaultBlockState(), -3, 2, 2, -3, 2, 4);
 
-        // The drying rack with a net and the catch.
-        fill(m, -4, -4, 1, 3, -2, -2, fence);
-        fill(m, -4, -4, 1, 3, 1, 1, fence);
-        fill(m, -4, -4, 3, 3, -1, 0, fence);
+        // The drying rack with a net and the catch. They hang from a plank: a trapdoor stands at the side of its cell, so under a
+        // fence rail it would touch nothing.
+        fill(m, -4, -4, 1, 2, -2, -2, fence);
+        fill(m, -4, -4, 1, 2, 1, 1, fence);
+        fill(m, -4, -4, 3, 3, -2, 1, slab);
         put(m, Blocks.COBWEB.defaultBlockState(), -4, 1, -1, -4, 2, -1);
         put(m, shutter(Blocks.BIRCH_TRAPDOOR, Direction.EAST), -4, 2, 0);
 
@@ -845,8 +846,9 @@ public final class CommonRuinsTemplates {
         put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false), 2, 1, -2);
         put(m, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Z), 3, 1, -1);
         put(m, standingBarrel(), 1, 1, 0);
-        put(m, fence, -1, 1, 3, -1, 2, 3, 1, 1, 3, 1, 2, 3, -1, 3, 3, 0, 3, 3, 1, 3, 3);
-        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH), 0, 2, 3); // the hide on the rack
+        put(m, fence, -1, 1, 3, -1, 2, 3, 1, 1, 3, 1, 2, 3);
+        fill(m, -1, 1, 3, 3, 3, 3, Blocks.OAK_SLAB.defaultBlockState());
+        put(m, shutter(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH), 0, 2, 3); // the hide, under the plank of the rack
         put(m, leaves, 1, 1, 2, 2, 1, 1, -1, 1, -2);
         put(m, Blocks.FERN.defaultBlockState(), -2, 1, -1, -2, 1, 2);
         put(m, Blocks.SHORT_GRASS.defaultBlockState(), 3, 1, 1, 0, 1, -3);

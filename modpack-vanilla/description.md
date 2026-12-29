@@ -35,7 +35,7 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 
 Keep Skyseed exactly as it is, and just make it smoother to play. Nothing here changes the islands you grow or the order you grow them in. It only makes the hours in between easier, with less time spent hunting recipes, getting lost in the void, or chopping the same tree block by block.
 
-Coming soon, a bigger adventure built on the same seeds, with tech, magic, farming and automation: **Skyseed: Grow Your Own World**.
+Want a bigger adventure built on the same seeds, with tech, magic, farming and automation? Play **[Skyseed: Grow Your Own World](https://www.curseforge.com/minecraft/modpacks/skyseed-grow-your-own-world)**.
 
 ***
 

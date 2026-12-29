@@ -96,13 +96,13 @@ The dividing line: **config owns the *what & how much*** (recipes, palettes, ore
 
 ### Recipe (data)
 
-A normal datapack shaped-crafting recipe whose `result` is the theme's seed item. The Forest seed — planks + dirt checkerboard:
+A normal datapack shaped-crafting recipe whose `result` is the theme's seed item. The Forest seed — logs over dirt:
 
 ```json
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": ["PD", "DP"],
-  "key": { "P": { "item": "minecraft:oak_planks" }, "D": { "item": "minecraft:dirt" } },
+  "pattern": ["PP", "DD"],
+  "key": { "P": { "tag": "minecraft:logs_that_burn" }, "D": { "item": "minecraft:dirt" } },
   "result": { "id": "skyseed:forest_skyseed" }
 }
 ```

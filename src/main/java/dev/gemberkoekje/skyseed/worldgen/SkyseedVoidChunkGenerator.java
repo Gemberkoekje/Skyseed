@@ -40,6 +40,9 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  *       lays the dragon's arena, while natural End cities are still suppressed.</li>
  * </ul>
  *
+ * <p>The game builds the icebergs of a frozen ocean from the top down to about {@code preliminary_surface_level}. The
+ * void settings put that above the world, so there are none. (1.21.1 doesn't read it and finds no surface by itself.)
+ *
  * <p>Structures are off regardless of the world-creation "Generate Structures" toggle — Skyseed structures are grown
  * from seeds instead. Only affects worlds created with this generator (it is inlined into {@code level.dat}).
  */

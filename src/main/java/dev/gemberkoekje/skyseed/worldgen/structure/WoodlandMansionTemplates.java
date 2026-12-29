@@ -236,6 +236,9 @@ public final class WoodlandMansionTemplates {
                     put(m, PLANKS, x, s, cz + s);
                 }
             }
+            // The last step lies in the upper floor itself, or you would have to jump onto that floor.
+            put(m, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, Half.BOTTOM), x, UPPER - 1, cz + STOREY);
+            put(m, PLANKS, x, UPPER - 2, cz + STOREY);
             put(m, FENCE, x, UPPER, cz);
         }
         for (int z = cz + 1; z < cz + STOREY; z++) {

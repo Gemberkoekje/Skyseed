@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Nether Soul Skyseed$() — a $(item)Large Desert Skyseed$() centred in soul sand + bone blocks. A sprawling Soul Sand Valley.$(br2)$(bold)Where to look$()$(br)Soul sand and bones from any $(item)Nether Soul$() isle."
+      "text": "The $(item)Large Nether Soul Skyseed$() — a $(item)Nether Soul Skyseed$() centred in soul sand + bone blocks. A sprawling Soul Sand Valley.$(br2)$(bold)Where to look$()$(br)Soul sand and bones from any $(item)Nether Soul$() isle."
     },
     {
       "type": "patchouli:crafting",
@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Crafted$()$(br)A $(item)Large Desert Skyseed$() in the centre of a 3x3 of $(item)soul sand$() and $(item)bone blocks$().",
+      "text": "$(bold)Crafted$()$(br)A $(item)Nether Soul Skyseed$() in the centre of a 3x3 of $(item)soul sand$() and $(item)bone blocks$().",
       "advancement": "skyseed:craft_nether_soul_large"
     }
   ]

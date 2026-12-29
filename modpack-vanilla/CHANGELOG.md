@@ -4,6 +4,12 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [0.232.0]
+
+### Changed
+- Seeds are thrown in Precise mode by default: the island lands where you aim. The pack used to start in Classic by mistake.
+  Press V to switch.
+
 ## [0.231.0]
 
 ### Mods

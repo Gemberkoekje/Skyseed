@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Nether Rocky Skyseed$() — a $(item)Large Rocky Skyseed$() centred in netherrack + nether quartz. A broad deep-mining isle.$(br2)$(bold)Where to look$()$(br)Netherrack and quartz from any island grown $(bold)in the Nether$()."
+      "text": "The $(item)Large Nether Rocky Skyseed$() — a $(item)Nether Rocky Skyseed$() centred in netherrack + nether quartz. A broad deep-mining isle.$(br2)$(bold)Where to look$()$(br)Netherrack and quartz from any island grown $(bold)in the Nether$()."
     },
     {
       "type": "patchouli:crafting",
@@ -22,7 +22,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Crafted$()$(br)A $(item)Large Rocky Skyseed$() in the centre of a 3x3 of $(item)netherrack$() and nether $(item)quartz$().",
+      "text": "$(bold)Crafted$()$(br)A $(item)Nether Rocky Skyseed$() in the centre of a 3x3 of $(item)netherrack$() and nether $(item)quartz$().",
       "advancement": "skyseed:craft_nether_rocky_large"
     }
   ]

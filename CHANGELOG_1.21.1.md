@@ -99,7 +99,7 @@ The buildings are batches 2 to 17 of [BUILDINGLOOKPLAN.md](https://github.com/Ge
 - **The Wizard's Hut wears a wizard's hat.** A wide brim, a purple band with a lit buckle and a bent tip with a lantern, over
   white walls in a timber frame with windows that glow. Same loot.
 - **The Jungle Temple has a face.** A stone mask two tiers high, with the door in its mouth. The tiers slope, a small shrine
-  stands on top, and leaves and vines are taking it back. Same trap and loot.
+  stands on top, and leaves and vines are taking it back. Same loot.
 - **The Woodland Mansion looks like a mansion.** Light panels between dark beams, a porch with a balcony, a chimney with a hearth
   on both floors and dormers in the roof. Upstairs has a bedroom and a study. The library, the prison and the storeroom each
   have a look of their own. The long hall used to have room for only two of its four wings; now all four fit. Same loot in
@@ -235,6 +235,15 @@ The buildings are batches 2 to 17 of [BUILDINGLOOKPLAN.md](https://github.com/Ge
   five themes that grow it in step.
 
 ### Fixed
+- **New pages of the illustrated guide open right away with Modonomicon.** They waited until you rejoined the world or earned one of
+  Minecraft's own advancements. NeoForge only tells other mods about advancements that have a display, and our unlocks have none.
+  Skyseed now passes them on itself. New gametest: `every_guide_page_loads_and_unlocks`.
+- **The guide names the right ingredients.** "Where to Begin" said that dirt and planks make a Forest seed: they make a Wild seed, and
+  a Forest seed takes dirt and logs. The Large Nether seeds are made from the normal Nether seed, not from a Large Overworld seed,
+  and the Large Meteorite seed takes smooth sky stone.
+- **The guide tells how to get to the End City's biomes.** The End City Skyseed has a new page: the gateway opens each time the dragon
+  dies, it hangs over the void about 96 blocks from the middle, and you go in with an ender pearl. In about 4 of 10 worlds the first
+  gateway leads to the barrens or the small islands, where the seed won't grow, so the page also says what to do then.
 - **One broken island no longer crashes the server.** An error while an island grew, such as another mod's block or feature
   throwing, stopped the server, and again at every restart, because the unfinished island is saved. The part that fails is
   now skipped and logged, and the rest of the island grows. The same goes for a seed that runs into an error while it picks
@@ -285,6 +294,17 @@ The buildings are batches 2 to 17 of [BUILDINGLOOKPLAN.md](https://github.com/Ge
 - **No monsters in closed lofts.** The closed lofts of the village shops and the Witch Hut and the closed top of the
   Citadel's spire were dark, so monsters could spawn there; each has a lantern now. The hollow in the Jungle Temple's
   second tier is filled in. Gametest `closedRoomsAreLit` checks every rebuilt building.
+- **The Jungle Temple's trap guards the chests.** You could open both chests from in front of the string, or walk round its ends. The
+  string now lies right behind the door, and the chests stand behind a wall with one low gate. Gametest
+  `the_jungle_temple_guards_its_chests` covers this.
+- **You can walk up the Woodland Mansion's stairs.** The step onto the upper floor was a whole block high, in all three layouts.
+  Gametest `the_mansion_stairs_need_no_jump` covers this.
+- **The way to the Pillager Outpost's ladder is free.** The chest on the ground floor stood in it, and is now to the right of the door.
+  Gametest `the_way_to_the_outpost_ladder_is_free` covers this.
+- **You can get past the Mineshaft's spider spawner.** It stood in the middle of the tunnel, between posts that left only the middle
+  open, so it closed off everything behind it. It now stands beside the track, still in its nest of cobwebs, in both Mineshafts.
+- **No hides that float.** The one on the Fishing Camp's drying rack touched nothing, and neither did the one under the Hunter's
+  Blind. Both racks have a plank on top now, and the hides hang from it.
 - **The Woodland Mansion stands on stone.** A strip of pale birch floor showed round the foot of its walls.
 - **Sugar cane no longer pops off a new island's shore.** The banks are planted together with the pond, and later steps
   could take a cane's soil or water away: the crater of a wild meteor, the levelled ground of a structure, the roots of a
