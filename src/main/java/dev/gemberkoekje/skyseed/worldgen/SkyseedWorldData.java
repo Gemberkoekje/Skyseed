@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
@@ -78,8 +79,7 @@ public final class SkyseedWorldData extends SavedData {
             Codec.INT.fieldOf("Y").forGetter(PendingIsland::centerY),
             Codec.INT.fieldOf("Z").forGetter(PendingIsland::centerZ),
             Codec.STRING.optionalFieldOf("ForcedBiome", "").forGetter(PendingIsland::forcedBiome),
-            Codec.INT.optionalFieldOf("ForcedRare", -1).forGetter(PendingIsland::forcedRare),
-            Codec.BOOL.optionalFieldOf("ForcedWaterfall", false).forGetter(PendingIsland::forcedWaterfall),
+            DebugForce.CODEC.forGetter(PendingIsland::force),
             Codec.INT.optionalFieldOf("BlockIndex", 0).forGetter(PendingIsland::blockIndex),
             Codec.INT.optionalFieldOf("TreeIndex", 0).forGetter(PendingIsland::treeIndex),
             Codec.INT.optionalFieldOf("TreesPlaced", 0).forGetter(PendingIsland::treesPlaced),
@@ -197,8 +197,7 @@ public final class SkyseedWorldData extends SavedData {
         t.putInt("Y", p.centerY());
         t.putInt("Z", p.centerZ());
         t.putString("ForcedBiome", p.forcedBiome());
-        t.putInt("ForcedRare", p.forcedRare());
-        t.putBoolean("ForcedWaterfall", p.forcedWaterfall());
+        t.merge((CompoundTag) DebugForce.CODEC.codec().encodeStart(NbtOps.INSTANCE, p.force()).getOrThrow());
         t.putInt("BlockIndex", p.blockIndex());
         t.putInt("TreeIndex", p.treeIndex());
         t.putInt("TreesPlaced", p.treesPlaced());
@@ -210,7 +209,7 @@ public final class SkyseedWorldData extends SavedData {
     private static PendingIsland pendingFromNbt(CompoundTag t) {
         return new PendingIsland(t.getString("Dim"), t.getString("Theme"),
                 t.getInt("X"), t.getInt("Y"), t.getInt("Z"),
-                t.getString("ForcedBiome"), t.getInt("ForcedRare"), t.getBoolean("ForcedWaterfall"),
+                t.getString("ForcedBiome"), DebugForce.CODEC.codec().parse(NbtOps.INSTANCE, t).result().orElse(DebugForce.NONE),
                 t.getInt("BlockIndex"), t.getInt("TreeIndex"), t.getInt("TreesPlaced"),
                 t.getInt("ScatterIndex"), t.getInt("FinalizeStep"));
     }

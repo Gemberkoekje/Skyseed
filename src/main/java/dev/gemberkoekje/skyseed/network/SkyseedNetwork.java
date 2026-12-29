@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.network;
 
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
+import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.item.IslandSeedItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +16,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** Registers and handles the Skyseed throw packet. The server is authoritative: it spawns the seed. */
+/** Registers and handles the packets a Skyseed sends when it is thrown, or told what to grow (the debug seed). The
+ *  server is authoritative: it spawns the seed. */
 public final class SkyseedNetwork {
     private SkyseedNetwork() {}
 
@@ -26,6 +28,15 @@ public final class SkyseedNetwork {
     private static void onRegister(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(ThrowSeedPayload.TYPE, ThrowSeedPayload.STREAM_CODEC, SkyseedNetwork::handleThrow);
+        registrar.playToServer(ChooseDebugSeedPayload.TYPE, ChooseDebugSeedPayload.STREAM_CODEC, SkyseedNetwork::handleChoose);
+    }
+
+    private static void handleChoose(ChooseDebugSeedPayload pkt, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player && player.level() instanceof ServerLevel level) {
+                DebugSeedItem.choose(player, level, pkt.choice());
+            }
+        });
     }
 
     private static void handleThrow(ThrowSeedPayload pkt, IPayloadContext ctx) {
@@ -48,10 +59,9 @@ public final class SkyseedNetwork {
 
             final IslandSeedEntity seed = new IslandSeedEntity(level, player);
             seed.setItem(stack);
-            seed.setTheme(seedItem.theme());
-            seed.setForcedBiome(seedItem.forcedBiome());
-            seed.setForcedRare(seedItem.forcedRareIndex());
-            seed.setForcedWaterfall(seedItem.forcedWaterfall());
+            if (!seedItem.load(seed, stack, player, level)) {
+                return;
+            }
 
             if (pkt.precise()) {
                 // Reject a non-finite (NaN/Infinity) target before it reaches the distance clamp below: NaN makes the

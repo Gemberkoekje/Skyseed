@@ -15,21 +15,21 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 3. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
-4. **One debug seed with a menu** instead of about 550 debug seeds. Left-click it, choose the island, size, biome and rare
-   building, and throw exactly that. The old debug seeds go only when the menu can do everything they can. Arie has approved
-   the picture of the menu; nothing is built.
-5. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
-6. **More settings and translations.**
-7. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+4. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
+5. **More settings and translations.**
+6. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
-8. **More variety in the Trial Chamber:** more kinds of rooms, in different sizes and with different looks.
-9. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
+7. **More variety in the Trial Chamber:** more kinds of rooms, in different sizes and with different looks.
+8. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
     quests.
 
 ## Done
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- One debug seed with a menu: left-click it, choose the island, size, biome and rare building, and throw exactly that
+  ([#107](https://github.com/Gemberkoekje/Skyseed/pull/107)). Arie has tried it in the game. It replaces the 562 old debug seeds, and a
+  test checks that it can do everything they could. Old ones in existing worlds turn into the new one.
 - Skyseed 0.232.0 is released on GitHub and CurseForge ([#102](https://github.com/Gemberkoekje/Skyseed/pull/102), [#103](https://github.com/Gemberkoekje/Skyseed/pull/103)).
 - Both modpacks are released with Skyseed 0.232.0 ([#104](https://github.com/Gemberkoekje/Skyseed/pull/104)). In Grow Your Own World, land that was already there gets
   Excavator veins too, and the throw mode is on J, because V also casts spells.

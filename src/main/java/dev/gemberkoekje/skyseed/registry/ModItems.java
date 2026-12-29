@@ -4,6 +4,7 @@ import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Ae2Compat;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.item.IslandSeedItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Mod items. Each island theme is its own Skyseed item ({@code <theme>_skyseed}), registered from
@@ -74,34 +76,8 @@ public final class ModItems {
                     java.util.stream.Stream.of("meteorite", "meteorite_large", "huge_meteorite")).toList()
             : BASE_SEED_THEMES;
 
-    /**
-     * Hand-made debug <em>themes</em> for the one thing the auto scan ({@link ThemeScanner}) cannot derive — a
-     * standalone island that is neither a per-theme biome override, a rare structure, nor a ladder-shaft waterfall:
-     * the {@code debug_streets} jigsaw spike (SKYJIGSAWPLAN). (Everything chance-based — biome overrides, rare
-     * structures, and the ladder waterfall — is auto-generated from the host theme now.) Same creative-only treatment
-     * as the auto debug seeds: registered into {@link #DEBUG_SEEDS} and shown in the "Skyseed Debug" tab, no recipe/tag/guide.
-     */
-    public static final List<String> DEBUG_SEED_THEMES = List.of("debug_streets");
-
-    /**
-     * Auto-generated debug seeds, derived at construction by {@link ThemeScanner} from the shipped theme JSON: one per
-     * theme {@code biome_overrides} entry (germinate that theme forced to a representative biome) and one per
-     * {@code rare_structures} entry (germinate that theme forcing the otherwise chance-gated structure). Replaces the
-     * old hand-maintained list — add an override or rare structure to any theme and its debug seed appears automatically,
-     * with no model/lang/list edits. Same creative-only treatment as {@link #DEBUG_SEED_THEMES}: registered into
-     * {@link #DEBUG_SEEDS}, shown in the debug tab, names composed at runtime, icons reused from the base theme
-     * ({@link dev.gemberkoekje.skyseed.client.SkyseedClientEvents} model hook); no recipe/tag/guide.
-     */
-    public static final List<ThemeScanner.DebugSeedSpec> AUTO_DEBUG_SEEDS = ThemeScanner.scan();
-
-    /** Auto debug seed's registered item name ({@code <id>_skyseed}) → its base theme, for the client model hook. */
-    public static final Map<String, String> AUTO_DEBUG_BASE = new LinkedHashMap<>();
-
     /** theme id → its seed item, in {@link #SEED_THEMES} order. */
     public static final Map<String, DeferredItem<IslandSeedItem>> SEEDS = new LinkedHashMap<>();
-
-    /** theme id → its debug seed item, in {@link #DEBUG_SEED_THEMES} order. */
-    public static final Map<String, DeferredItem<IslandSeedItem>> DEBUG_SEEDS = new LinkedHashMap<>();
 
     /**
      * End-chapter crafting components (the Phase-1 collect-a-thon, see PLANOFPLANS.md): the Portal Frame Shard, the
@@ -119,7 +95,6 @@ public final class ModItems {
 
     static {
         registerSeeds(SEED_THEMES, SEEDS);
-        registerSeeds(DEBUG_SEED_THEMES, DEBUG_SEEDS);
         for (final String part : END_PORTAL_PARTS) {
             // 26.1.2 registerItem takes a Supplier/UnaryOperator<Item.Properties> (or none) rather than an instance.
             //? if >=26.1.2 {
@@ -128,19 +103,28 @@ public final class ModItems {
             PARTS.put(part, ITEMS.registerItem(part, Item::new, new Item.Properties()));
             //?}
         }
-        for (ThemeScanner.DebugSeedSpec s : AUTO_DEBUG_SEEDS) {
-            final Id themeId = Id.of(Ids.mod(s.baseTheme()).toString());
-            //? if >=26.1.2 {
-            /*DEBUG_SEEDS.put(s.id(), ITEMS.registerItem(s.id() + "_skyseed",
-                    props -> new IslandSeedItem(props, themeId, s.forcedBiome(), s.forcedRare(), s.forcedWaterfall(), s.label()),
-                    () -> new Item.Properties().stacksTo(16)));*/
-            //?} else {
-            DEBUG_SEEDS.put(s.id(), ITEMS.registerItem(s.id() + "_skyseed",
-                    props -> new IslandSeedItem(props, themeId, s.forcedBiome(), s.forcedRare(), s.forcedWaterfall(), s.label()),
-                    new Item.Properties().stacksTo(16)));
-            //?}
-            AUTO_DEBUG_BASE.put(s.id() + "_skyseed", s.baseTheme());
-        }
+    }
+
+    /** The debug seed: one item with a menu, for testing every island, biome and building. No recipe, tag or guide page. */
+    //? if >=26.1.2 {
+    /*public static final DeferredItem<DebugSeedItem> DEBUG_SEED = ITEMS.registerItem("debug_skyseed",
+            DebugSeedItem::new, () -> new Item.Properties().stacksTo(16));*/
+    //?} else {
+    public static final DeferredItem<DebugSeedItem> DEBUG_SEED = ITEMS.registerItem("debug_skyseed",
+            DebugSeedItem::new, new Item.Properties().stacksTo(16));
+    //?}
+
+    static {
+        // Up to 0.232.0 every biome and building had a debug seed of its own. In a world that still has some, they turn
+        // into the one above, with nothing chosen yet.
+        Stream.concat(Stream.of("debug_streets"), ThemeScanner.scan().stream().map(ThemeScanner.DebugSeedSpec::id))
+                .forEach(old -> ITEMS.addAlias(Ids.mod(old + "_skyseed"), DEBUG_SEED.getId()));
+    }
+
+    /** The seed whose picture stands for the island {@code theme}. */
+    public static Item seedOf(Id theme) {
+        final DeferredItem<IslandSeedItem> seed = SEEDS.get(theme.path());
+        return seed == null ? DEBUG_SEED.get() : seed.get();
     }
 
     private static void registerSeeds(List<String> themes, Map<String, DeferredItem<IslandSeedItem>> into) {

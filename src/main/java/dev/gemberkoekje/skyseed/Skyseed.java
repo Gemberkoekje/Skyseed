@@ -5,6 +5,7 @@ import dev.gemberkoekje.skyseed.network.SkyseedNetwork;
 import dev.gemberkoekje.skyseed.registry.ModBlocks;
 import dev.gemberkoekje.skyseed.registry.ModChunkGenerators;
 import dev.gemberkoekje.skyseed.registry.ModCreativeTabs;
+import dev.gemberkoekje.skyseed.registry.ModDataComponents;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
 import dev.gemberkoekje.skyseed.registry.ModFeatures;
 import dev.gemberkoekje.skyseed.registry.ModItems;
@@ -31,6 +32,7 @@ public class Skyseed {
     public Skyseed(IEventBus modEventBus, ModContainer modContainer) {
         VERSION = modContainer.getModInfo().getVersion().toString();
         ModBlocks.register(modEventBus);
+        ModDataComponents.register(modEventBus);
         ModItems.register(modEventBus);
         ModLoot.register(modEventBus);
         ModEntities.register(modEventBus);
