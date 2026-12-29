@@ -21,11 +21,9 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Being worked on
 
-Each in a session and on a branch of its own. The pull request that brings one takes its line out here. What is merged before the
-release comes along with it, and then somebody has to look at it in the game too.
-
-- **The second batch of finds:** a cat on a barrel, a dog with a kennel, a travelling trader, a bee stand and an armour stand with one
-  odd piece. Built, in its last tests. Part of 2 below.
+Numbers 2, 4 and 5 below, each in a session of its own and in batches. How far they are is under "Progress" in
+[SURPRISEPLAN.md](SURPRISEPLAN.md), [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) and [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+What is merged before the release comes along with it, and then somebody has to look at it in the game too.
 
 ## Later
 
@@ -50,6 +48,15 @@ release comes along with it, and then somebody has to look at it in the game too
 6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.
+7. **Decoration blocks from mods in our buildings.** Grow Your Own World is full of decoration blocks, and we use only a fraction of
+   them. Go through all buildings, villages and finds, and use those blocks where it makes sense. Without the mod the ordinary block
+   is there, so that nothing is missing.
+   - Today only the Biomes We've Gone villages and the few buildings made for a mod have blocks from other mods. Nothing of Quark,
+     Create Deco, Design n' Decor, Interiors, Rechiseled or Iron's Spells is in one of our buildings.
+   - The design is in [SURPRISEPLAN.md](SURPRISEPLAN.md): "Buildings and towns with mod decoration" says how the fallback works (swap
+     single blocks, or make two versions of a building), and "Finds from mods" which blocks are worth using.
+   - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
+   - Best after 4 and 5. Otherwise buildings that are about to change get done twice.
 
 ## Done
 
