@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
@@ -56,11 +57,17 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
                 Ground.NONE, Optional.empty(), List.of());
     }
 
-    /** This plan with one more find, worked into its blocks. */
+    /** This plan with one more find, worked into its blocks. Bees move into the hives of it. */
     public IslandPlan with(List<BlockPlacement> newBlocks, Set<BlockPos> newScatterPositions, PlacedFind placed) {
         final List<PlacedFind> all = new ArrayList<>(finds);
         all.add(placed);
-        return new IslandPlan(newBlocks, trees, mobs, hives, jigsaws, animals, random, twinTheme, fluidTicks, newScatterPositions,
+        final List<BlockPos> allHives = new ArrayList<>(hives);
+        placed.blocks().forEach((pos, state) -> {
+            if (state.getBlock() instanceof BeehiveBlock) {
+                allHives.add(pos);
+            }
+        });
+        return new IslandPlan(newBlocks, trees, mobs, List.copyOf(allHives), jigsaws, animals, random, twinTheme, fluidTicks, newScatterPositions,
                 snow, growSpots.stream().filter(spot -> newScatterPositions.contains(spot.pos())).toList(), ground, building,
                 List.copyOf(all));
     }

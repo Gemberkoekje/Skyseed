@@ -6,6 +6,7 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.biome.Biome;
 
@@ -28,9 +29,11 @@ import java.util.Optional;
  * @param vary for every part that varies the versions of it, one of which is picked
  * @param staysOak the blocks that stay oak in a certain kind of wood, because they look better that way
  * @param bedroll where a camp's bed is, so that a real one can take its place (see {@link Bedroll})
+ * @param names what the animal of this find can be called; one is picked, and stands on its sign as well
  */
 public record Find(Size size, Place place, String dimension, List<String> terrains, List<String> biomes, List<String> requires,
-                   List<Design> designs, List<List<Version>> vary, Map<String, List<Id>> staysOak, Optional<Bedroll> bedroll) {
+                   List<Design> designs, List<List<Version>> vary, Map<String, List<Id>> staysOak, Optional<Bedroll> bedroll,
+                   List<String> names) {
 
     /** How much level ground a find needs, and at most how wide it is. */
     public enum Size implements StringRepresentable {
@@ -84,11 +87,17 @@ public record Find(Size size, Place place, String dimension, List<String> terrai
         ).apply(i, Design::new));
     }
 
-    /** One version of a part that varies: which blocks become which others. {@code terrains} as in {@link Find}. */
-    public record Version(Map<Id, Id> swap, List<String> terrains) {
+    /**
+     * One version of a part that varies. {@code terrains} as in {@link Find}.
+     *
+     * @param swap which blocks become which others
+     * @param guest what is different about who belongs to the find, such as the coat of a dog
+     */
+    public record Version(Map<Id, Id> swap, List<String> terrains, CompoundTag guest) {
         static final Codec<Version> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Id.CODEC, Id.CODEC).optionalFieldOf("swap", Map.of()).forGetter(Version::swap),
-                Codec.STRING.listOf().optionalFieldOf("terrains", List.of()).forGetter(Version::terrains)
+                Codec.STRING.listOf().optionalFieldOf("terrains", List.of()).forGetter(Version::terrains),
+                CompoundTag.CODEC.optionalFieldOf("guest", new CompoundTag()).forGetter(Version::guest)
         ).apply(i, Version::new));
     }
 
@@ -114,7 +123,8 @@ public record Find(Size size, Place place, String dimension, List<String> terrai
             Design.CODEC.listOf().fieldOf("designs").forGetter(Find::designs),
             Version.CODEC.listOf().listOf().optionalFieldOf("vary", List.of()).forGetter(Find::vary),
             Codec.unboundedMap(Codec.STRING, Id.CODEC.listOf()).optionalFieldOf("stays_oak", Map.of()).forGetter(Find::staysOak),
-            Bedroll.CODEC.optionalFieldOf("bedroll").forGetter(Find::bedroll)
+            Bedroll.CODEC.optionalFieldOf("bedroll").forGetter(Find::bedroll),
+            Codec.STRING.listOf().optionalFieldOf("names", List.of()).forGetter(Find::names)
     ).apply(i, Find::new));
 
     /** Whether every mod it needs is there. */

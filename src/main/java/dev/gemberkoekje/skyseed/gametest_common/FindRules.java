@@ -94,10 +94,10 @@ final class FindRules {
     }
 
     /**
-     * What no find may hold or be made of: diamonds and what is beyond them, everything from the Nether and the End, and the
+     * What no find may hold or be made of: diamonds and what is beyond them, emeralds (one makes a Hamlet seed), everything from the Nether and the End, and the
      * things of other mods that a player has to work for.
      */
-    private static final Pattern STEP_UP = Pattern.compile("diamond|emerald_block|netherite|ancient_debris|nether|blaze|ghast|quartz|glowstone"
+    private static final Pattern STEP_UP = Pattern.compile("diamond|emerald|netherite|ancient_debris|nether|blaze|ghast|quartz|glowstone"
             + "|shroomlight|soul_|crimson|warped|piglin|ender|end_|shulker|elytra|chorus|purpur|obsidian|beacon|conduit|totem|trident"
             + "|spawner|vault|enchant|experience_bottle|sky_stone|_press$|essence|upgrade_orb|steel|waystone|certus|fluix");
     private static final Pattern ITEM = Pattern.compile("\"name\":\\s*\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
@@ -125,6 +125,7 @@ final class FindRules {
         out.put("no_find_is_a_step_up", FindRules::noFindIsAStepUp);
         out.put("a_camp_has_a_bed_that_stays", FindRules::aCampHasABedThatStays);
         out.put("a_building_and_a_find_keep_apart", FindRules::aBuildingAndAFindKeepApart);
+        out.putAll(LivingFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 14 + n++;
@@ -142,12 +143,12 @@ final class FindRules {
         }
     }
 
-    private static Finds.Where where(ServerLevel level, String theme, String biome, BlockPos center) {
+    static Finds.Where where(ServerLevel level, String theme, String biome, BlockPos center) {
         final Id id = Id.of("skyseed:" + theme);
         return new Finds.Where(id, Themes.resolve(level.registryAccess(), id), Lookup.biomeHolder(level.registryAccess(), Id.of(biome)), center);
     }
 
-    private static Find find(ServerLevel level, String name) {
+    static Find find(ServerLevel level, String name) {
         return Finds.all(level.registryAccess()).get(Id.of("skyseed:" + name));
     }
 
@@ -257,6 +258,15 @@ final class FindRules {
             memory = memory.knowing(Finds.all(level.registryAccess()).keySet()).after(List.of(came));
             count.merge(came.path(), 1, Integer::sum);
         }
+        // The smallest and fullest islands, where only a narrow version of something fits.
+        for (int n = 0; n < 800; n++) {
+            final String island = List.of("poultry", "ladder_small", "pasture", "stable").get(n % 4);
+            final BlockPos center = WorldRules.farAway(helper, 10).offset(n * 16, 0, 16);
+            if (Finds.byChance(level, WorldRules.plan(level, island, "minecraft:plains", center), where(level, island, "minecraft:plains", center),
+                    memory, p -> true).finds().isEmpty()) {
+                none.add(island + " (full, " + n + ")");
+            }
+        }
         Skyseed.LOGGER.info("[skyseed] 300 throws of {} islands brought {}", throwable.size(), count);
         helper.assertTrue(none.isEmpty(), none.size() + " throws brought nothing to find: " + none);
         final long finds = Finds.all(level.registryAccess()).values().stream().filter(Find::requiresPresent).count();
@@ -337,8 +347,7 @@ final class FindRules {
             final IslandPlan first = plans.get(growing.key());
             helper.assertTrue(again.blocks().equals(first.blocks()) && again.scatterPositions().equals(first.scatterPositions())
                     && again.building().equals(first.building()), "the island at " + growing.key() + " comes back different");
-            helper.assertTrue(again.finds().stream().map(PlacedFind::blocks).toList().equals(first.finds().stream().map(PlacedFind::blocks).toList()),
-                    "what is to be found at " + growing.key() + " comes back different");
+            helper.assertTrue(again.finds().equals(first.finds()), "what is to be found at " + growing.key() + " comes back different");
         }
 
         // A world from before there were finds.
@@ -399,6 +408,12 @@ final class FindRules {
                         while (tables.find()) {
                             names.addAll(items(level, Id.of(tables.group(1)), wrong));
                         }
+                        final Matcher worn = Pattern.compile("\\bid:\\s*\"([^\"]+)\"").matcher(nbt); // and what an armour stand has
+                        while (worn.find()) {
+                            if (Lookup.hasItem(Id.of(worn.group(1)))) {
+                                names.add(worn.group(1));
+                            }
+                        }
                     }
                 }
                 find.vary().forEach(part -> part.forEach(version -> version.swap().forEach((from, to) -> {
@@ -414,8 +429,12 @@ final class FindRules {
                 names.stream().filter(name -> STEP_UP.matcher(Id.of(name).path()).find()).forEach(name -> wrong.add(entry.getKey() + " has " + name));
                 final Set<String> with = new TreeSet<>(names);
                 with.addAll(FIRST_ISLANDS);
-                makeable(recipes, with).stream().filter(item -> !without.contains(item) && STEP_UP.matcher(Id.of(item).path()).find())
+                final List<String> more = makeable(recipes, with).stream().filter(item -> !without.contains(item)).toList();
+                more.stream().filter(item -> STEP_UP.matcher(Id.of(item).path()).find())
                         .forEach(item -> wrong.add("with " + entry.getKey() + " you can make " + item));
+                // Lucky is fine, but whoever adds a find should know which seeds it brings within reach.
+                Skyseed.LOGGER.info("[skyseed] with {} you can also make the seeds {}", entry.getKey(),
+                        more.stream().filter(item -> item.startsWith("skyseed:")).toList());
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -566,9 +585,9 @@ final class FindRules {
             }
             // A small meteorite island is nearly all crater, so only something tiny is sure of a place there. On an island with
             // a building of its own or a ladder there may be no room for one of those, but there is for another: the test of
-            // the throws is about that.
+            // the throws is about that. A rare building may also take the whole middle of an island.
             final boolean ordinary = island.jigsaw().isEmpty() && island.ladderShaft().isEmpty() && island.twin().isEmpty();
-            if (find.size() == Find.Size.TINY ? fits < (ordinary ? tries : 1) : TERRAINS.containsKey(terrain) && fits == 0) {
+            if (find.size() == Find.Size.TINY ? fits < (ordinary ? tries * 3 / 4 : 1) : TERRAINS.containsKey(terrain) && fits == 0) {
                 wrong.add("room on " + theme.path() + " only " + fits + " times in " + tries);
             }
         }
@@ -721,8 +740,13 @@ final class FindRules {
             return;
         }
         helper.assertTrue(grown.size() >= 3, name + " only grew on " + grown.size() + " islands");
+        grown.forEach(it -> LivingFindRules.awake(level, it.box().getCenter(), true)); // the game only shows mobs in chunks that are awake
         helper.runAfterDelay(20, () -> {
-            grown.forEach(it -> faults(level, find, it).forEach(fault -> wrong.add("a second later: " + fault)));
+            grown.forEach(it -> {
+                faults(level, find, it).forEach(fault -> wrong.add("a second later: " + fault));
+                LivingFindRules.missing(level, it).forEach(fault -> wrong.add("a second later: " + fault));
+                LivingFindRules.awake(level, it.box().getCenter(), false);
+            });
             helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong with " + name + ": " + wrong.stream().limit(6).toList());
             helper.succeed();
         });

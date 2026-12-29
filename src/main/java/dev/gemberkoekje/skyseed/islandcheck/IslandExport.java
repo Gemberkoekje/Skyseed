@@ -331,6 +331,7 @@ public final class IslandExport {
             tag.putFloat("yaw", e.getYRot());
             tag.putBoolean("in_wall", e instanceof LivingEntity && e.isInWall());
             tag.putString("item", e instanceof ItemEntity item ? item.getItem().toString() : "");
+            tag.put("data", Entities.save(e)); // its coat, its name, what it wears
             list.add(tag);
         }
         return list;

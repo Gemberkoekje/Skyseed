@@ -1,0 +1,16 @@
+{
+  "size": "tiny",
+  "designs": [
+    { "structure": "skyseed:find/odd_armor_stand/pumpkin" },
+    { "structure": "skyseed:find/odd_armor_stand/pink_cap" },
+    { "structure": "skyseed:find/odd_armor_stand/golden_boots" },
+    { "structure": "skyseed:find/odd_armor_stand/turtle_shell" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:mossy_cobblestone": "minecraft:stone_bricks", "minecraft:cobblestone_wall": "minecraft:stone_brick_wall", "minecraft:cobblestone_stairs": "minecraft:stone_brick_stairs", "minecraft:cobblestone_slab": "minecraft:stone_brick_slab" }, "terrains": ["forest", "meadow", "rocky", "aquatic", "frozen", "mushroom"] },
+      { "swap": { "minecraft:mossy_cobblestone": "minecraft:mossy_stone_bricks", "minecraft:cobblestone_wall": "minecraft:mossy_stone_brick_wall", "minecraft:cobblestone_stairs": "minecraft:mossy_stone_brick_stairs", "minecraft:cobblestone_slab": "minecraft:mossy_stone_brick_slab" }, "terrains": ["forest", "lush", "mushroom"] }
+    ]
+  ]
+}
