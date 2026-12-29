@@ -8,12 +8,22 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ## [Unreleased]
 
 ### Added
-- **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a rare
-  building or none, and for some islands a height. Then throw it like any other seed: it grows exactly that, again and again. You
-  can search for an island, a biome, a building or a biome with a building, such as "taiga graveyard". What the normal game never
-  grows together can be chosen too, and says so.
+- **Something small to find on every island in the Overworld.** The first six: a cart that lost its load, a camp somebody
+  left, a small well, a lantern on a post, a chest hanging on a chain under the island, and a balloon that came down. They
+  take the wood and stone of their surroundings, and most come in a few versions. The world remembers what it has had: the
+  longer ago something came, the likelier it is, but you can never be sure. What you find is food or decoration, never a
+  shortcut. With Sophisticated Backpacks the camp has a real sleeping bag and its backpack. A setting (`finds`) turns them
+  off. More will follow.
+- **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
+  rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
+  that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga
+  graveyard". What the normal game never grows together can be chosen too, and says so.
 
 ### Changed
+- **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
+  different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
+  Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.
+
 The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
 same.
 
@@ -38,8 +48,8 @@ same.
 - **Our own tests are no longer in the download.** That makes it about a tenth smaller. Nothing changes in the game.
 
 ### Fixed
-- **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore
-  and Meteorite seeds come after the huge seeds instead of in between.
+- **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the
+  Explore and Meteorite seeds come after the huge seeds instead of in between.
 
 ### Internal
 - The gametest `the_essence_farm_keeps_its_water` lets the farm's one spring run and fails if any water moves or gets out.

@@ -31,6 +31,9 @@ public final class DebugMenuView {
     private static final int LINE = 10;
     private static final int FOOTER = 4 * LINE;
     private static final int LEAST_SEARCH = 110;
+    /** A narrower list cuts off most of the names. */
+    private static final int LEAST_COLUMN = 92;
+    private static final int TITLE = 11;
 
     private static final int BLACK = 0xFF000000;
     private static final int WHITE = 0xFFFFFFFF;
@@ -184,12 +187,25 @@ public final class DebugMenuView {
             found.draw(new Box(left, from + BUTTON + 4, inner, footer - from - BUTTON - 10));
             return;
         }
-        final int column = (inner - GAP * (columns.size() - 1)) / columns.size();
-        for (int i = 0; i < columns.size(); i++) {
+        final int room = footer - from - 6;
+        final boolean allBeside = (inner - GAP * (columns.size() - 1)) / columns.size() >= LEAST_COLUMN;
+        final int beside = allBeside ? columns.size() : columns.size() - 1;
+        final int column = (inner - GAP * (beside - 1)) / beside;
+        for (int i = 0; i < beside; i++) {
+            final boolean shared = !allBeside && i == beside - 1;
+            final int half = shared ? (room - 4) / 2 : room;
             final int x = left + i * (column + GAP);
-            canvas.text(cut(columns.get(i).title, column), x, from, INK, false);
-            columns.get(i).draw(new Box(x, from + 11, column, footer - from - 17));
+            drawList(columns.get(i), new Box(x, from, column, half));
+            if (shared) { // in a small window the last list stands below the one before it
+                drawList(columns.get(i + 1), new Box(x, from + half + 4, column, room - half - 4));
+            }
         }
+    }
+
+    /** A list with its title. */
+    private void drawList(Listing list, Box box) {
+        canvas.text(cut(list.title, box.width()), box.x(), box.y(), INK, false);
+        list.draw(new Box(box.x(), box.y() + TITLE, box.width(), box.height() - TITLE));
     }
 
     /** The search box, the sizes and the switches. What doesn't fit goes on a next line. @return where the next part starts */

@@ -1,0 +1,14 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/lost_cart/melons" },
+    { "structure": "skyseed:find/lost_cart/pumpkins" },
+    { "structure": "skyseed:find/lost_cart/wool" },
+    { "structure": "skyseed:find/lost_cart/hay" },
+    { "structure": "skyseed:find/lost_cart/pots" }
+  ],
+  "stays_oak": {
+    "spruce": ["minecraft:oak_trapdoor"],
+    "birch": ["minecraft:oak_trapdoor"]
+  }
+}

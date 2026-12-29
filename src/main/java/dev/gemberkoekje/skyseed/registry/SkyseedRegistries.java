@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.registry;
 
 import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.worldgen.find.Find;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.ThemeOverride;
 import net.minecraft.core.Registry;
@@ -24,10 +25,15 @@ public final class SkyseedRegistries {
     public static final ResourceKey<Registry<ThemeOverride>> THEME_OVERRIDE =
             ResourceKey.createRegistryKey(Ids.mod("theme_override"));
 
+    /** What there is to find on the islands. A separate registry, so a pack can add finds of its own by dropping in a file. */
+    public static final ResourceKey<Registry<Find>> FIND =
+            ResourceKey.createRegistryKey(Ids.mod("find"));
+
     private SkyseedRegistries() {}
 
     public static void onNewDataPackRegistry(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(THEME, IslandTheme.CODEC);
         event.dataPackRegistry(THEME_OVERRIDE, ThemeOverride.CODEC);
+        event.dataPackRegistry(FIND, Find.CODEC);
     }
 }

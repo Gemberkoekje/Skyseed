@@ -3,6 +3,7 @@ package dev.gemberkoekje.skyseed.debugmenu;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.BiomeOption;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.BuildingOption;
+import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.FindOption;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.Form;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.Island;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.Option;
@@ -26,7 +27,7 @@ import static dev.gemberkoekje.skyseed.debugmenu.DebugTexts.string;
  */
 public final class DebugMenu {
     /** What the list shows while searching. */
-    public enum Tab { MATCHES, BIOMES, BUILDINGS }
+    public enum Tab { MATCHES, BIOMES, BUILDINGS, FINDS }
 
     /** What a line of a list is. Only a {@code CHOICE} can be clicked. */
     public enum Kind { HEADING, NOTE, CHOICE }
@@ -68,7 +69,7 @@ public final class DebugMenu {
     private record Line(Row row, String text, List<String> names, int rank) {}
 
     /** Something the search can find. */
-    private record Hit(int island, int size, String biome, String building) {}
+    private record Hit(int island, int size, String biome, String building, String find) {}
 
     /** The search shows no more than this; nobody reads further. */
     private static final int MOST_HITS = 150;
@@ -80,11 +81,14 @@ public final class DebugMenu {
     private String biome;
     private String building;
     private String height;
+    private String find;
 
     private Tab tab;
     private String query;
     private String filter;
     private Optional<Hit> picked;
+    /** What was chosen when the search began: something to find is looked for on that island. */
+    private Hit askedOn;
 
     /** The menu for {@code islands}, opened on {@code choice}. */
     public DebugMenu(List<Island> islands, DebugChoice choice) {
@@ -93,7 +97,7 @@ public final class DebugMenu {
         for (int i = 0; i < islands.size(); i++) {
             for (final Form form : islands.get(i).forms()) {
                 if (form.theme().equals(choice.theme())) {
-                    choose(new Hit(i, form.size(), choice.biome(), choice.building()), choice.height());
+                    choose(new Hit(i, form.size(), choice.biome(), choice.building(), choice.find()), choice.height());
                 }
             }
         }
@@ -103,7 +107,8 @@ public final class DebugMenu {
 
     /** Back to the first island, with nothing chosen or searched for. */
     public void startOver() {
-        choose(new Hit(0, islands.get(0).forms().get(0).size(), "", ""), "");
+        choose(new Hit(0, islands.get(0).forms().get(0).size(), "", "", ""), "");
+        askedOn = now();
         tab = Tab.MATCHES;
         query = "";
         filter = "";
@@ -112,7 +117,11 @@ public final class DebugMenu {
 
     /** What the seed is told. */
     public DebugChoice choice() {
-        return new DebugChoice(form().theme(), biome, building, height);
+        return new DebugChoice(form().theme(), biome, building, height, find);
+    }
+
+    private Hit now() {
+        return new Hit(island, size, biome, building, find);
     }
 
     private Island chosen() {
@@ -128,11 +137,12 @@ public final class DebugMenu {
         size = hit.size();
         biome = hit.biome();
         building = hit.building();
+        find = hit.find();
         height = newHeight;
         dropWhatIsNotHere();
     }
 
-    /** Another island or size may not have the biome, building or height that was chosen. */
+    /** Another island or size may not have everything that was chosen. */
     private void dropWhatIsNotHere() {
         final Form form = form();
         if (form.biome(biome).isEmpty()) {
@@ -140,6 +150,9 @@ public final class DebugMenu {
         }
         if (!building.equals(DebugChoice.NO_BUILDING) && form.building(building).isEmpty()) {
             building = "";
+        }
+        if (!find.equals(DebugChoice.NO_FIND) && form.find(find).isEmpty()) {
+            find = "";
         }
         if (!form.heights().contains(height)) {
             height = "";
@@ -184,14 +197,27 @@ public final class DebugMenu {
         return remark(form, biomeId, buildingId).filter(Remark::never).isPresent();
     }
 
+    /** Whether the normal game never puts this on that island. */
+    private static boolean neverFound(Form form, String biomeId, String findId) {
+        return form.find(findId).filter(it -> !it.comesHere() || it.notIn().contains(biomeId)).isPresent();
+    }
+
+    private static boolean never(Form form, Hit hit) {
+        return never(form, hit.biome(), hit.building()) || neverFound(form, hit.biome(), hit.find());
+    }
+
     /** Whether the normal game never grows {@code choice}. */
     static boolean never(DebugChoice choice, DebugIslands.Surroundings around) {
-        return DebugIslands.form(choice.theme(), around).filter(f -> never(f, choice.biome(), choice.building())).isPresent();
+        return DebugIslands.form(choice.theme(), around).filter(f -> never(f, choice.biome(), choice.building())
+                || neverFound(f, choice.biome(), choice.find())).isPresent();
     }
 
     /** What there is to say about the choice as it is now. */
     public Optional<Remark> remark() {
-        return remark(form(), biome, building)
+        final Optional<Remark> about = remark(form(), biome, building);
+        return about.filter(r -> r.never() || !neverFound(form(), biome, find))
+                .or(() -> !neverFound(form(), biome, find) ? Optional.empty()
+                        : Optional.of(new Remark(true, string("why.find_not_here", DebugTexts.find(find)))))
                 .map(r -> r.never() ? new Remark(true, string("why.never", r.text())) : r);
     }
 
@@ -202,7 +228,7 @@ public final class DebugMenu {
 
     /** What is chosen besides the island. */
     public String details() {
-        final String details = DebugTexts.details(biome, building, height);
+        final String details = DebugTexts.details(biome, building, find, height);
         return details.isEmpty() ? string("as_normal") : details;
     }
 
@@ -244,7 +270,7 @@ public final class DebugMenu {
      */
     public List<Column> columns() {
         return List.of(new Column(string("island"), islandRows()), new Column(string("biome"), biomeRows()),
-                new Column(string("building"), buildingRows()));
+                new Column(string("building"), buildingRows()), new Column(string("find"), findRows()));
     }
 
     /** Every island, by group. */
@@ -275,6 +301,11 @@ public final class DebugMenu {
     /** The rare buildings of this island, in any size. */
     public List<Row> buildingRows() {
         return buildingLines().stream().map(Line::row).toList();
+    }
+
+    /** Everything small that there is to find, on whatever island. */
+    public List<Row> findRows() {
+        return findLines().stream().map(Line::row).toList();
     }
 
     private List<Line> biomeLines() {
@@ -326,6 +357,15 @@ public final class DebugMenu {
         return out;
     }
 
+    private List<Line> findLines() {
+        final List<Line> out = new ArrayList<>();
+        out.add(always(string("by_chance"), false, find.isEmpty(), () -> find = ""));
+        out.add(always(string("none"), false, find.equals(DebugChoice.NO_FIND), () -> find = DebugChoice.NO_FIND));
+        this.<FindOption>options(Form::finds).forEach((option, sizes) -> out.add(line(option, sizes,
+                neverFound(form(), biome, option.id()), option.mod(), option.id().equals(find), "", List.of(), () -> find = option.id())));
+        return out;
+    }
+
     /** What this island has to offer and in which sizes. First what the chosen size has, then what only the others have. */
     private <T extends Option> Map<T, List<Integer>> options(java.util.function.Function<Form, List<T>> of) {
         final Map<String, T> first = new LinkedHashMap<>();
@@ -371,7 +411,7 @@ public final class DebugMenu {
         return !words(query).isEmpty();
     }
 
-    /** What the search box holds: the search, or the words that narrow down the biomes or buildings. */
+    /** What the search box holds: the search, or the words that narrow down what can be added. */
     public String searchText() {
         return tab == Tab.MATCHES ? query : filter;
     }
@@ -379,6 +419,9 @@ public final class DebugMenu {
     /** Something was typed in the search box. */
     public void search(String text) {
         if (tab == Tab.MATCHES) {
+            if (!searching() || words(text).isEmpty()) {
+                askedOn = now();
+            }
             query = text;
         } else {
             filter = text;
@@ -391,6 +434,7 @@ public final class DebugMenu {
             case MATCHES -> "search";
             case BIOMES -> "search.biome";
             case BUILDINGS -> "search.building";
+            case FINDS -> "search.find";
         });
     }
 
@@ -403,7 +447,7 @@ public final class DebugMenu {
         filter = "";
     }
 
-    /** What the search found, and the biome and building that can be added to what was picked from it. */
+    /** What the search found, and what can be added to what was picked from it. */
     public List<Button> tabs() {
         final int found = hits().size();
         final boolean biomes = !this.<BiomeOption>options(Form::biomes).isEmpty();
@@ -415,17 +459,23 @@ public final class DebugMenu {
                 : !any || building.isEmpty() ? string("tab.add_building")
                 : building.equals(DebugChoice.NO_BUILDING) ? string("tab.no_building")
                 : string("tab.building", DebugTexts.building(building));
+        final String findText = !any || find.isEmpty() ? string("tab.add_find")
+                : find.equals(DebugChoice.NO_FIND) ? string("tab.no_find") : string("tab.find", DebugTexts.find(find));
         return List.of(
                 new Button(found == 1 ? string("tab.match") : string("tab.matches", found), true, tab == Tab.MATCHES, () -> open(Tab.MATCHES)),
                 new Button(biomeText, any && biomes, tab == Tab.BIOMES, () -> open(Tab.BIOMES)),
-                new Button(buildingText, any && buildings, tab == Tab.BUILDINGS, () -> open(Tab.BUILDINGS)));
+                new Button(buildingText, any && buildings, tab == Tab.BUILDINGS, () -> open(Tab.BUILDINGS)),
+                new Button(findText, any, tab == Tab.FINDS, () -> open(Tab.FINDS)));
     }
 
     /** What the list under the tabs shows. */
     public List<Row> searchRows() {
-        final List<Row> out = tab == Tab.MATCHES
-                ? hits().stream().limit(MOST_HITS).map(this::row).toList()
-                : narrowed(tab == Tab.BIOMES ? biomeLines() : buildingLines());
+        final List<Row> out = switch (tab) {
+            case MATCHES -> hits().stream().limit(MOST_HITS).map(this::row).toList();
+            case BIOMES -> narrowed(biomeLines());
+            case BUILDINGS -> narrowed(buildingLines());
+            case FINDS -> narrowed(findLines());
+        };
         return !out.isEmpty() ? out : List.of(Row.note(string(tab == Tab.MATCHES ? "nothing_found" : "nothing_found_here")));
     }
 
@@ -443,10 +493,11 @@ public final class DebugMenu {
     private Row row(Hit hit) {
         final Island on = islands.get(hit.island());
         final Form form = on.form(hit.size()).orElseThrow();
-        final boolean plain = hit.biome().isEmpty() && hit.building().isEmpty();
-        final boolean never = never(form, hit.biome(), hit.building());
+        final boolean plain = hit.biome().isEmpty() && hit.building().isEmpty() && hit.find().isEmpty();
+        final boolean never = never(form, hit);
         final String note = plain ? "" : string("on_island", form.fullName());
-        return new Row(Kind.CHOICE, plain ? form.fullName() : DebugTexts.details(hit.biome(), hit.building(), ""),
+        return new Row(Kind.CHOICE, plain ? form.fullName() : !hit.find().isEmpty() ? DebugTexts.find(hit.find())
+                : DebugTexts.details(hit.biome(), hit.building(), "", ""),
                 never ? string("not_normal") + ", " + note : note, false, never, false,
                 island == hit.island() && picked.equals(Optional.of(hit)), "", Optional.of(form.theme()), () -> {
                     choose(hit, "");
@@ -456,7 +507,8 @@ public final class DebugMenu {
 
     /**
      * What fits the words of the search: islands, their biomes, their buildings, and a biome with a building if both are
-     * needed to have all the words. What the normal game doesn't have comes last.
+     * needed to have all the words. What there is to find is the same on nearly every island, so that only comes on the
+     * island that was chosen or that the words name. What the normal game doesn't have comes last.
      */
     private List<Hit> hits() {
         final List<String> words = words(query);
@@ -464,34 +516,42 @@ public final class DebugMenu {
         for (int i = 0; i < islands.size(); i++) {
             for (final Form form : islands.get(i).forms()) {
                 final String name = form.fullName() + (islands.get(i).forms().size() > 1 ? " " + form.sizeName() : "");
-                addHits(i, form, words.stream().filter(word -> !has(name, word)).toList(), out);
+                final List<String> left = words.stream().filter(word -> !has(name, word)).toList();
+                addHits(i, form, left, out);
+                if (!left.isEmpty() && (left.size() < words.size() || i == askedOn.island() && form.size() == askedOn.size())) {
+                    for (final FindOption option : form.finds()) {
+                        if (hasAll(option.name(), left)) {
+                            out.add(new Hit(i, form.size(), "", "", option.id()));
+                        }
+                    }
+                }
             }
         }
-        out.sort(Comparator.comparing(hit -> never(islands.get(hit.island()).form(hit.size()).orElseThrow(), hit.biome(), hit.building())));
+        out.sort(Comparator.comparing(hit -> never(islands.get(hit.island()).form(hit.size()).orElseThrow(), hit)));
         return out;
     }
 
     /** @param words what the island's own name leaves to look for */
     private static void addHits(int island, Form form, List<String> words, List<Hit> out) {
         if (words.isEmpty()) {
-            out.add(new Hit(island, form.size(), "", ""));
+            out.add(new Hit(island, form.size(), "", "", ""));
             return;
         }
         for (final BuildingOption b : form.buildings()) {
             if (hasAll(b.name(), words)) {
-                out.add(new Hit(island, form.size(), "", b.id()));
+                out.add(new Hit(island, form.size(), "", b.id(), ""));
             }
         }
         for (final BiomeOption b : form.biomes()) {
             if (hasAll(b.name(), words)) {
-                out.add(new Hit(island, form.size(), b.id(), ""));
+                out.add(new Hit(island, form.size(), b.id(), "", ""));
             }
         }
         for (final BiomeOption in : form.biomes()) {
             for (final BuildingOption b : form.buildings()) {
                 if (!hasAll(in.name(), words) && !hasAll(b.name(), words)
                         && words.stream().allMatch(word -> has(in.name(), word) || has(b.name(), word))) {
-                    out.add(new Hit(island, form.size(), in.id(), b.id()));
+                    out.add(new Hit(island, form.size(), in.id(), b.id(), ""));
                 }
             }
         }

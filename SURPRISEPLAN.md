@@ -1,12 +1,92 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: design only, nothing is built.** Asked for on 28 December 2026: every throw should have something the player
-> hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game already.
-> It comes after the building overhaul of the next version. A new building or look gets a picture first, as usual.
+> **Status: batch 1 is built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
+> already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
-_To understand this, start by reading "What a throw becomes" below, then `planIsland` and `rollWeighted` in
-[IslandGenerator.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/IslandGenerator.java) and
-[SkyseedWorldData.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/SkyseedWorldData.java)._
+_To understand this, start by reading "What a throw becomes" and "Progress" below, then
+[Finds.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/find/Finds.java) (what the rest of the mod calls),
+[FindMemory.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/find/FindMemory.java) (the chances) and
+[FindPlanner.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/find/FindPlanner.java) (where it stands). The tests are in
+[FindRules.java](src/main/java/dev/gemberkoekje/skyseed/gametest_common/FindRules.java)._
+
+## Progress
+
+| Batch | What | State | Pull request |
+|---|---|---|---|
+| 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built | [#111](https://github.com/Gemberkoekje/Skyseed/pull/111) |
+| 2 | Cat on a barrel, dog with a bowl and a bed, travelling trader's rest, bee stand, armour stand with one odd piece | | |
+| 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | | |
+| 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | | |
+| 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | | |
+| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
+| 7-16 | Five finds for each of the ten terrains, one terrain at a time | | |
+| 17-23 | The mod finds, and mod versions of ordinary ones | | |
+| after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
+
+### How to add a find
+
+1. Draw it in a templates class such as
+   [FindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/FindTemplates.java), in oak and cobblestone. The
+   lowest layer takes the place of the ground. Every later batch gets a class of its own, called from `DevStructureGenerator`.
+2. Write its file in `data/skyseed/skyseed/find/` (see "Finds" in the [readme](README.md)) and its name in `en_us.json` if the
+   file name isn't good enough.
+3. That is all. The debug menu, the island check (`theme@biome@seed@@find`) and the tests pick it up by themselves.
+
+### Batch 1: decisions
+
+- **The camp has a real sleeping bag with its backpack** when Sophisticated Backpacks is there, and carpets when it isn't (Arie,
+  29 December 2026). That mod takes a bag away again unless the bag and the backpack know each other, so
+  [SleepingBags.java](src/main/java/dev/gemberkoekje/skyseed/compat/SleepingBags.java) does what the mod does itself when a player
+  lays out a bag. If that ever fails, the carpets stay and the log says so.
+- **The well has a sweep,** a long beam with a stone on one end, so that it doesn't look like the Overgrown Well.
+- **An island that is about something else only gets a tiny find:** those with a building of their own, a ladder shaft or a twin.
+- **A find has dice of its own,** so everything else on the island grows as it did, and the fixed test islands stay the same.
+- **What the debug seed grows doesn't count** for the world's memory.
+- **An island remembers its find and its building while it grows,** so after a crash the same ones come back, even if the mods or
+  the chances changed.
+- **Trees keep one block away from a find,** and three from a balloon, which otherwise disappears between the leaves.
+- **The building comes first** (Arie asked, 29 December 2026). A find only goes where there is room beside it, with at least one
+  block in between. What hangs below the island only stays out of the building itself. If a balloon doesn't fit there, another
+  find comes. A test puts every find beside every rare building.
+- **Ladders and waterfalls stay free** (Arie, 29 December 2026). Nothing of a find comes in the column of a ladder or in front of
+  one, or in or beside the water of an island one goes down by water.
+- **Finds are kept as a list, although there is only one yet.** Large islands may get more of them later, and then the saved
+  format needn't change. `Finds.byChance` can be called again for the next one: it stays away from the finds that are there.
+  `FindMemory.isNew` tells whether the world ever had one.
+- **Wood and stone follow the surroundings,** also for biomes of other mods.
+
+### Batch 1: pitfalls
+
+- A beam of slabs climbs half a block per step. A post under it or a chain on it needs a *bottom* slab there, otherwise there is
+  a gap. A lantern can't hang from a top slab.
+- Snow doesn't stay on a roof of bottom slabs, and coarse dirt round a fire looks wrong on sand, ice or stone. So it only comes on
+  islands of earth.
+- A small meteorite island is nearly all crater, so there only something tiny is sure of a place.
+- Structure files are written during a test run and seen in the next one. So a new file needs two runs on 1.21.1.
+- **Nobody camps next to a cactus:** cactus and berry bushes make way for a find. A cactus would also come off as soon as
+  something stands right beside it.
+- Don't start an island check with `--mods` while the tests of 1.21.1 run: it compiles for another NeoForge and takes the classes
+  away under the running test.
+- In a small window the menu has no room for four lists side by side. There the finds stand under the buildings.
+- One in twenty ladder islands has a waterfall instead of a ladder, and a buried temple reaches almost to the underside. So a test
+  may not expect a ladder, or room for every tiny find, on such an island. There is always room for one of them.
+- The same dice give another island at another position, so a test may not count on one island having room for a find. It has to
+  look for one that does.
+
+### Batch 1: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/find/` | a find's file (`Find`), the world's memory (`FindMemory`), choosing (`Finds`), placing (`FindPlanner`), wood and stone (`Surroundings`) |
+| `worldgen/structure/FindTemplates` | the six designs, written to `data/skyseed/structure/find/` |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the six finds and what is in their chests |
+| `worldgen/IslandGenerator` | the building chance |
+| `worldgen/PendingIsland`, `SkyseedWorldData`, `CrashRecovery` | what is saved with the world, and picking up after a crash |
+| `compat/SleepingBags` | the sleeping bag of Sophisticated Backpacks |
+| `debugmenu/`, `en_us.json` | the list "To find" |
+| `island-check/` | `theme@biome@seed@@find`, with a close-up in `find.png` |
+| `gametest_common/FindRules` | the tests, for both versions. Every find gets two of its own by itself |
 
 ## Why throws look alike today
 
@@ -415,10 +495,13 @@ Step 1 stands on its own and can go along with any version. Steps 2 and 3 are wh
 - The Wool Carousel only comes on huge islands, is rare, and leaves the rotation once it has been found.
 - It moves the wool in as many different ways as possible, and has more than one piece on the tour.
 - It may give a few machines that the player wasn't ready for yet.
+- **Everything new can be tested with the debug seed's menu,** from the first batch on: every find has its own entry, and the shapes
+  and looks get theirs with the batch that brings them. A test checks that nothing is missing from the menu.
 
 ## Still to choose
 
-**Cap on buildings at 20%?** It only touches Huge Rocky now, and keeps a building special when many more are added.
+**Cap on buildings at 20%?** It only touches Huge Rocky now, and keeps a building special when many more are added. Built with the
+cap (`MOST_BUILDINGS` in `IslandGenerator`), because nobody objected.
 
 **How rare is the Wool Carousel?** The chance above gives half of all worlds one within 26 huge throws.
 

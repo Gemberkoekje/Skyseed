@@ -8,6 +8,8 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.registry.ThemeScanner;
+import dev.gemberkoekje.skyseed.worldgen.find.Find;
+import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
@@ -73,9 +75,10 @@ public final class DebugIslands {
      *
      * @param heights the codes of its {@link HeightBand}s
      * @param alwaysBuilding whether the normal game never leaves its building out
+     * @param finds every small thing to find that there is, also those that never come here by themselves
      */
     public record Form(Id theme, int size, String sizeName, String fullName, List<BiomeOption> biomes,
-                       List<BuildingOption> buildings, List<String> heights, boolean alwaysBuilding) {
+                       List<BuildingOption> buildings, List<String> heights, boolean alwaysBuilding, List<FindOption> finds) {
 
         public Optional<BiomeOption> biome(String id) {
             return biomes.stream().filter(b -> b.id().equals(id)).findFirst();
@@ -84,10 +87,14 @@ public final class DebugIslands {
         public Optional<BuildingOption> building(String id) {
             return buildings.stream().filter(b -> b.id().equals(id)).findFirst();
         }
+
+        public Optional<FindOption> find(String id) {
+            return finds.stream().filter(f -> f.id().equals(id)).findFirst();
+        }
     }
 
-    /** What a biome and a building in the lists have in common. */
-    public sealed interface Option permits BiomeOption, BuildingOption {
+    /** What the things in the lists have in common. */
+    public sealed interface Option permits BiomeOption, BuildingOption, FindOption {
         String id();
 
         String name();
@@ -110,6 +117,19 @@ public final class DebugIslands {
      */
     public record BuildingOption(String id, String name, String mod, List<String> needs, Set<String> fits,
                                  String dimension) implements Option {}
+
+    /**
+     * Something small to find on an island.
+     *
+     * @param comesHere whether it belongs on this island
+     * @param notIn in which of the island's {@link BiomeOption}s it never comes all the same
+     */
+    public record FindOption(String id, String name, String mod, boolean comesHere, Set<String> notIn) implements Option {
+        @Override
+        public String dimension() {
+            return "";
+        }
+    }
 
     /** What the menu has to know about the game it runs in. */
     public interface Surroundings {
@@ -154,6 +174,7 @@ public final class DebugIslands {
     private static final class Files {
         static final Map<String, IslandTheme> THEMES = new TreeMap<>();
         static final Map<String, List<ThemeOverride>> PATCHES = new TreeMap<>();
+        static final Map<String, Find> FINDS = read("find", Find.CODEC);
         static {
             read("theme", IslandTheme.CODEC).forEach((name, theme) -> {
                 if (!name.startsWith("gametest/")) {
@@ -257,7 +278,7 @@ public final class DebugIslands {
                 && theme.rareStructureChance().orElse(rare.chance()) >= 1f);
         return new Form(Id.of(Skyseed.MODID + ":" + name), size, DebugTexts.size(place(name).island(), size),
                 fullName(Id.of(Skyseed.MODID + ":" + name)), sorted(biomes), sorted(buildings),
-                HeightBand.of(bands).stream().map(HeightBand::code).toList(), always);
+                HeightBand.of(bands).stream().map(HeightBand::code).toList(), always, finds(name, theme, biomes, around));
     }
 
     /**
@@ -333,6 +354,22 @@ public final class DebugIslands {
                 .collect(Collectors.toUnmodifiableSet());
         return Optional.of(new BuildingOption(pool.value(), DebugTexts.building(pool.value()),
                 DebugTexts.mod(mods.stream().findFirst().orElse("")), needs, fits, elsewhere(theme, rare.dimension())));
+    }
+
+    /** Everything there is to find with the mods in {@code around}. */
+    private static List<FindOption> finds(String island, IslandTheme theme, List<BiomeOption> biomes, Surroundings around) {
+        final List<FindOption> out = new ArrayList<>();
+        Files.FINDS.forEach((name, find) -> {
+            if (find.requires().stream().allMatch(around::hasMod)) {
+                final String id = Skyseed.MODID + ":" + name;
+                out.add(new FindOption(id, DebugTexts.find(id), DebugTexts.mod(find.requires().stream().findFirst().orElse("")),
+                        theme.baseValidIn(find.dimension()) && Finds.belongs(find, Id.of(Skyseed.MODID + ":" + island), theme),
+                        biomes.stream().filter(biome -> !biome.dimension().isEmpty() && !biome.dimension().equals(find.dimension())
+                                        || !find.biomes().isEmpty() && find.biomes().stream().noneMatch(e -> around.biomeFits(biome.id(), e)))
+                                .map(BiomeOption::id).collect(Collectors.toUnmodifiableSet())));
+            }
+        });
+        return sorted(out);
     }
 
     /** {@code dimension}, if that isn't one the island grows in anyway. */

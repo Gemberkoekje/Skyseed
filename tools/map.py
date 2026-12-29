@@ -137,7 +137,7 @@ def write_buildings(_):
     """Every building: the class that makes it and the islands it grows on."""
     writer = {}
     source = {f.stem: f.read_text(encoding='utf-8') for f in (CODE / 'worldgen/structure').glob('*.java')}
-    folders = {f.name for f in (DATA / 'structure').iterdir()} - {'gametest'}
+    folders = {f.name for f in (DATA / 'structure').iterdir()} - {'gametest', 'find'}  # a find is no building
     for name, folder in re.findall(r'(\w+)\.generateInto\(base(?:\.resolve\("(\w+)"\))?', source['DevStructureGenerator']):
         for f in [folder] if folder else [f for f in folders if re.search(rf'"{f}["/]', source[name])]:
             writer[f] = name

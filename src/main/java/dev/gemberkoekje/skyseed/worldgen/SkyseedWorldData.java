@@ -1,6 +1,8 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.worldgen.find.FindMemory;
+import dev.gemberkoekje.skyseed.worldgen.find.FindSite;
 //? if >=26.1.2 {
 /*import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -51,6 +53,8 @@ public final class SkyseedWorldData extends SavedData {
     private final Set<String> forcedChunks = new HashSet<>();
     /** In-progress island grows resumable after a hard crash (5.2), keyed by {@link PendingIsland#key()}. */
     private final Map<String, PendingIsland> pendingIslands = new LinkedHashMap<>();
+    /** Which finds came when: one memory for everybody in this world. */
+    private FindMemory finds = FindMemory.EMPTY;
 
     /** No-arg constructor used for a fresh instance (and by the codec's {@code SavedDataType} supplier on 26.1.2). */
     public SkyseedWorldData() {
@@ -84,7 +88,9 @@ public final class SkyseedWorldData extends SavedData {
             Codec.INT.optionalFieldOf("TreeIndex", 0).forGetter(PendingIsland::treeIndex),
             Codec.INT.optionalFieldOf("TreesPlaced", 0).forGetter(PendingIsland::treesPlaced),
             Codec.INT.optionalFieldOf("ScatterIndex", 0).forGetter(PendingIsland::scatterIndex),
-            Codec.INT.optionalFieldOf("FinalizeStep", 0).forGetter(PendingIsland::finalizeStep)
+            Codec.INT.optionalFieldOf("FinalizeStep", 0).forGetter(PendingIsland::finalizeStep),
+            Codec.STRING.optionalFieldOf("Building").forGetter(PendingIsland::building),
+            FindSite.CODEC.listOf().optionalFieldOf("Finds", List.of()).forGetter(PendingIsland::finds)
     ).apply(p, PendingIsland::new));
 
     public static final Codec<SkyseedWorldData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -96,7 +102,8 @@ public final class SkyseedWorldData extends SavedData {
             UUID_STRING_SET.optionalFieldOf("Guided", new HashSet<>()).forGetter(d -> d.guided),
             UUID_STRING_SET.optionalFieldOf("Spawned", new HashSet<>()).forGetter(d -> d.spawned),
             Codec.STRING.listOf().optionalFieldOf("ForcedChunks", new ArrayList<>()).forGetter(d -> new ArrayList<>(d.forcedChunks)),
-            PENDING_CODEC.listOf().optionalFieldOf("PendingIslands", new ArrayList<>()).forGetter(d -> new ArrayList<>(d.pendingIslands.values()))
+            PENDING_CODEC.listOf().optionalFieldOf("PendingIslands", new ArrayList<>()).forGetter(d -> new ArrayList<>(d.pendingIslands.values())),
+            FindMemory.CODEC.optionalFieldOf("Finds", FindMemory.EMPTY).forGetter(d -> d.finds)
     ).apply(i, SkyseedWorldData::new));
 
     public static final SavedDataType<SkyseedWorldData> TYPE =
@@ -105,7 +112,7 @@ public final class SkyseedWorldData extends SavedData {
     private SkyseedWorldData(boolean startPlaced, Optional<Integer> spawnX, Optional<Integer> spawnY,
                              Optional<Integer> spawnZ, Optional<String> createdVersion,
                              Set<UUID> guided, Set<UUID> spawned,
-                             List<String> forcedChunks, List<PendingIsland> pendingIslands) {
+                             List<String> forcedChunks, List<PendingIsland> pendingIslands, FindMemory finds) {
         this.startPlaced = startPlaced;
         if (spawnX.isPresent() && spawnY.isPresent() && spawnZ.isPresent()) {
             this.startSpawn = new BlockPos(spawnX.get(), spawnY.get(), spawnZ.get());
@@ -117,6 +124,7 @@ public final class SkyseedWorldData extends SavedData {
         for (PendingIsland p : pendingIslands) {
             this.pendingIslands.put(p.key(), p);
         }
+        this.finds = finds;
     }
     *///?} else {
     public static SavedData.Factory<SkyseedWorldData> factory() {
@@ -141,6 +149,7 @@ public final class SkyseedWorldData extends SavedData {
             PendingIsland p = pendingFromNbt((CompoundTag) t);
             data.pendingIslands.put(p.key(), p);
         }
+        data.finds = FindMemory.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("Finds")).result().orElse(FindMemory.EMPTY);
         return data;
     }
 
@@ -167,6 +176,7 @@ public final class SkyseedWorldData extends SavedData {
             pi.add(pendingToNbt(p));
         }
         tag.put("PendingIslands", pi);
+        tag.put("Finds", FindMemory.CODEC.encodeStart(NbtOps.INSTANCE, finds).getOrThrow());
         return tag;
     }
 
@@ -203,6 +213,10 @@ public final class SkyseedWorldData extends SavedData {
         t.putInt("TreesPlaced", p.treesPlaced());
         t.putInt("ScatterIndex", p.scatterIndex());
         t.putInt("FinalizeStep", p.finalizeStep());
+        p.building().ifPresent(building -> t.putString("Building", building));
+        if (!p.finds().isEmpty()) {
+            t.put("Finds", FindSite.CODEC.listOf().encodeStart(NbtOps.INSTANCE, p.finds()).getOrThrow());
+        }
         return t;
     }
 
@@ -211,7 +225,9 @@ public final class SkyseedWorldData extends SavedData {
                 t.getInt("X"), t.getInt("Y"), t.getInt("Z"),
                 t.getString("ForcedBiome"), DebugForce.CODEC.codec().parse(NbtOps.INSTANCE, t).result().orElse(DebugForce.NONE),
                 t.getInt("BlockIndex"), t.getInt("TreeIndex"), t.getInt("TreesPlaced"),
-                t.getInt("ScatterIndex"), t.getInt("FinalizeStep"));
+                t.getInt("ScatterIndex"), t.getInt("FinalizeStep"),
+                t.contains("Building") ? Optional.of(t.getString("Building")) : Optional.empty(),
+                t.contains("Finds") ? FindSite.CODEC.listOf().parse(NbtOps.INSTANCE, t.get("Finds")).result().orElse(List.of()) : List.of());
     }
     //?}
 
@@ -260,6 +276,18 @@ public final class SkyseedWorldData extends SavedData {
 
     public void markSpawned(UUID player) {
         if (spawned.add(player)) {
+            setDirty();
+        }
+    }
+
+    /** What this world remembers of its finds. */
+    public FindMemory finds() {
+        return finds;
+    }
+
+    public void setFinds(FindMemory memory) {
+        if (!memory.equals(finds)) {
+            finds = memory;
             setDirty();
         }
     }

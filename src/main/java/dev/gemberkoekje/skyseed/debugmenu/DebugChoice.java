@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -26,12 +27,15 @@ import java.util.Optional;
  * @param building the jigsaw pool of the rare building, {@link #NO_BUILDING} or {@link #WATERFALL}. The pool names a
  *                 building better than its place in the theme's list does: that place moves with the installed mods
  * @param height the code of a {@link HeightBand}
+ * @param find the id of something small to find on it, or {@link #NO_FIND}
  */
-public record DebugChoice(Id theme, String biome, String building, String height) {
+public record DebugChoice(Id theme, String biome, String building, String height, String find) {
     /** The {@code building} for an island without its rare building. */
     public static final String NO_BUILDING = "none";
     /** The {@code building} for a ladder island whose shaft is a waterfall. */
     public static final String WATERFALL = "waterfall";
+    /** The {@code find} for an island with nothing to find. */
+    public static final String NO_FIND = DebugForce.NO_FIND;
 
     /** What a seed grows that nobody chose anything for. */
     public static final DebugChoice DEFAULT = new DebugChoice(Id.of("skyseed:forest"), "", "", "");
@@ -40,8 +44,14 @@ public record DebugChoice(Id theme, String biome, String building, String height
             Id.CODEC.fieldOf("island").forGetter(DebugChoice::theme),
             Codec.STRING.optionalFieldOf("biome", "").forGetter(DebugChoice::biome),
             Codec.STRING.optionalFieldOf("building", "").forGetter(DebugChoice::building),
-            Codec.STRING.optionalFieldOf("height", "").forGetter(DebugChoice::height)
+            Codec.STRING.optionalFieldOf("height", "").forGetter(DebugChoice::height),
+            Codec.STRING.optionalFieldOf("find", "").forGetter(DebugChoice::find)
     ).apply(i, DebugChoice::new));
+
+    /** A choice with whatever there is to find. */
+    public DebugChoice(Id theme, String biome, String building, String height) {
+        this(theme, biome, building, height, "");
+    }
 
     /** Sent the way it is saved, so that another choice only has to be added to {@link #CODEC}. */
     public static final StreamCodec<ByteBuf, DebugChoice> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
@@ -50,7 +60,7 @@ public record DebugChoice(Id theme, String biome, String building, String height
      * Check this choice against what the server has, and turn it into what the generator is told. A player's game sends
      * the choice, so nothing in it is taken for granted.
      *
-     * @return empty if the island, biome, building or height isn't there (any more)
+     * @return empty if the island, biome, building, height or find isn't there (any more)
      */
     public Optional<DebugForce> force(RegistryAccess access) {
         final IslandTheme island = DebugIslands.inMenu(theme) ? Themes.resolve(access, theme) : null;
@@ -59,14 +69,14 @@ public record DebugChoice(Id theme, String biome, String building, String height
         }
         final Optional<Integer> y = height.isEmpty() ? Optional.of(DebugForce.REAL_HEIGHT)
                 : HeightBand.of(island.biomeOverrides()).stream().filter(h -> h.code().equals(height)).map(HeightBand::y).findFirst();
-        if (y.isEmpty()) {
+        if (y.isEmpty() || !find.isEmpty() && !find.equals(NO_FIND) && !Finds.exists(access, Id.of(find))) {
             return Optional.empty();
         }
         return switch (building) {
-            case "" -> Optional.of(new DebugForce(DebugForce.BY_CHANCE, false, y.get()));
-            case NO_BUILDING -> Optional.of(new DebugForce(DebugForce.NO_BUILDING, false, y.get()));
-            case WATERFALL -> island.ladderShaft().map(shaft -> new DebugForce(DebugForce.BY_CHANCE, true, y.get()));
-            default -> rareIndex(access, island).map(index -> new DebugForce(index, false, y.get()));
+            case "" -> Optional.of(new DebugForce(DebugForce.BY_CHANCE, false, y.get(), find));
+            case NO_BUILDING -> Optional.of(new DebugForce(DebugForce.NO_BUILDING, false, y.get(), find));
+            case WATERFALL -> island.ladderShaft().map(shaft -> new DebugForce(DebugForce.BY_CHANCE, true, y.get(), find));
+            default -> rareIndex(access, island).map(index -> new DebugForce(index, false, y.get(), find));
         };
     }
 

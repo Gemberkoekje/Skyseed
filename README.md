@@ -125,7 +125,7 @@ One JSON per theme under `data/<namespace>/skyseed/theme/<id>.json` (the `skysee
 | `jigsaw` | JigsawConfig | — | Assemble a structure on the island from a vanilla template pool |
 | `animals` | AnimalPack[] | `[]` | Weighted farm-animal packs (Animal Islands; rare-structure mobs) |
 | `rare_structures` | RareStructure[] | `[]` | Chance-gated structures that roll in place of / onto the island |
-| `rare_structure_chance` | float | — | Optional single per-seed gate; when present the rare-structure table uses one weighted roll instead of each entry's own `chance` |
+| `rare_structure_chance` | float | — | Optional single per-seed gate; when present the rare-structure table uses one weighted roll instead of each entry's own `chance`. This is the least it can be: every different building that can come here (biome, mods) adds 1.5%, up to 20% |
 | `lava` | Lava | — | Lava veins + Y-banded contained lava lakes |
 | `dimensions` | string[] | `["minecraft:overworld"]` | Which dimensions the base config implements; a seed thrown into one it doesn't implement (and no dimension-keyed override covers) **fizzles** |
 | `twin` | id | — | Grow this theme at the vanilla 8:1 linked coordinate in the other dimension (the Ruined Portal's cross-dimension twin) |
@@ -171,6 +171,29 @@ Each entry in `biome_overrides` is conditionally applied on top of the base them
 | `jigsaw` | JigsawConfig | Swap the whole jigsaw build for this biome (e.g. a desert-styled trade post) |
 
 Examples in the shipped themes: Forest over `#minecraft:is_ocean` → lake island + pond + waterfalls; over `mangrove_swamp` → mud + hand-built mangroves; Rocky with `max_y: 8` → deepslate island with diamonds; Rocky with `min_y: 130` *or* a snowy biome → snow-capped peak; Rocky with `dimension: "minecraft:the_nether"` → a tiny netherrack mining island instead of fizzling.
+
+### Finds (data)
+
+A find is something small on an ordinary island: a camp, a lost cart, a lantern on a post. Every throw in the Overworld brings one.
+One JSON per find under `data/<namespace>/skyseed/find/<id>.json` (the `skyseed:find` datapack registry). The world remembers which
+finds came when, and the chance of each grows with the square of the number of throws since (see [SURPRISEPLAN.md](SURPRISEPLAN.md)).
+The setting `finds` turns them all off.
+
+| Field | Type | Role |
+|---|---|---|
+| `size` | string | `tiny` (up to 3 blocks wide), `small` (5) or `medium` (7). Islands with a building of their own only get tiny ones |
+| `place` | string | `ground` (default), or `under` for something that hangs below the island |
+| `designs` | Design[] | Structure files to pick from by `weight`. The lowest layer of a file takes the place of the ground itself |
+| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks and optional `terrains` |
+| `terrains` | string[] | The basic islands it belongs on, such as `desert`; empty = all of them |
+| `biomes` | string[] | Biome ids or `#tags`; empty = any biome |
+| `dimension` | id | `minecraft:overworld` by default |
+| `requires` | string[] | Mods that must be there |
+| `stays_oak` | object | On which wood these blocks stay oak, because the shape of that wood's own doesn't fit |
+| `bedroll` | object | Where a sleeping bag of Sophisticated Backpacks takes the place of carpets, if that mod is there |
+
+Build a find in oak and cobblestone: they become the wood and stone of the surroundings. Hold only ordinary blocks in the file and
+name the mod's blocks in a `swap`, so that nothing is missing without the mod.
 
 ---
 

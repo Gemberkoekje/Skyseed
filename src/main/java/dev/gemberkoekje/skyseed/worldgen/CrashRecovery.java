@@ -4,6 +4,8 @@ import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.worldgen.find.FindSite;
+import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+import java.util.Optional;
 
 /**
  * Recovers the crash-robustness state a HARD crash (not a clean stop, which drains) can leave behind, using the records
@@ -96,31 +100,37 @@ public final class CrashRecovery {
     /** @return true if the island was re-planned and re-enqueued; false if it can no longer be grown (drop it). */
     private static boolean resumeOne(MinecraftServer server, PendingIsland p) {
         final ServerLevel level = levelFor(server, p.dimId());
-        if (level == null) {
-            return false;
-        }
+        final Optional<IslandPlan> plan = level == null ? Optional.empty() : replan(level, p);
+        plan.ifPresent(it -> IslandGrowth.enqueue(GenerationJob.resume(level, it, p)));
+        return plan.isPresent();
+    }
+
+    /** The island {@code p} as it was planned when its seed was thrown, or nothing if it can no longer be grown. */
+    public static Optional<IslandPlan> replan(ServerLevel level, PendingIsland p) {
         final IslandTheme theme = Themes.resolve(level.registryAccess(), Id.of(p.themeId()));
         if (theme == null) {
-            return false; // the theme id went away (datapack changed)
+            return Optional.empty(); // the theme id went away (datapack changed)
         }
         final BlockPos center = p.center();
         final Holder<Biome> biome = p.forcedBiome().isEmpty()
                 ? level.getBiome(center)
                 : Lookup.biomeHolder(level.registryAccess(), Id.of(p.forcedBiome()));
         if (biome == null) {
-            return false; // a debug forced biome that no longer exists
+            return Optional.empty(); // a debug forced biome that no longer exists
         }
         // Re-validate: a datapack change between the crash and restart could make the theme fizzle here now — don't
         // grow an island the live gate would reject. Matches germinate + findClearSpot's per-spot validity check.
         if (!IslandGenerator.formValidFor(theme, biome, p.force().heightAt(center.getY()), Lookup.dimensionId(level.dimension()))) {
-            return false;
+            return Optional.empty();
         }
         // Deterministic re-plan — identical inputs (worldSeed ^ centre RNG, theme, biome, force) → identical plan, so the
         // saved progress indices line up with the blocks already on disk from the last world-save.
         final RandomSource random = RandomSource.create(level.getSeed() ^ center.asLong());
-        final IslandPlan plan = IslandGenerator.planIsland(level, center, theme, biome, random, p.force());
-        IslandGrowth.enqueue(GenerationJob.resume(level, plan, p));
-        return true;
+        IslandPlan island = IslandGenerator.planIsland(level, center, theme, biome, random, p.force(), p.building());
+        for (final FindSite find : p.finds()) {
+            island = Finds.again(level, island, new Finds.Where(Id.of(p.themeId()), theme, biome, center), find);
+        }
+        return Optional.of(island);
     }
 
     /** The {@link ServerLevel} for a persisted dimension id string, or null if that dimension is absent. */

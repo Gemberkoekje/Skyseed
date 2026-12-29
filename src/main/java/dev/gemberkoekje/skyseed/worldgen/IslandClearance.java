@@ -44,6 +44,12 @@ public final class IslandClearance {
         return IslandPlacement.check(Footprint.of(level, plan), players, this::isOccupied, this::isRefused);
     }
 
+    /** Whether a single block may still go here, on top of what {@link #check} said about the island. */
+    public boolean isFree(BlockPos pos) {
+        return !isOccupied(pos.getX(), pos.getY(), pos.getZ()) && !isRefused(pos.getX(), pos.getY(), pos.getZ())
+                && players.stream().map(BlockPos::containing).noneMatch(feet -> feet.equals(pos) || feet.above().equals(pos));
+    }
+
     /** Whether any check so far ran into land where the thrower may not build. */
     public boolean metRefusal() {
         return metRefusal;

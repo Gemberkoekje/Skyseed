@@ -14,7 +14,8 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. At the end of it comes the Wool Carousel, a machine that runs in circles for
-   ever and that a world gets only once. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
+   ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
+   batch has the building chance and six finds.
 3. **More settings and translations.**
 4. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
