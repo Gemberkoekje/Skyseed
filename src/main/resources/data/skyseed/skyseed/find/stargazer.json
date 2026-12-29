@@ -1,0 +1,15 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/stargazer/plough", "weight": 3 },
+    { "structure": "skyseed:find/stargazer/map_table", "weight": 2 }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:blue_wool": "minecraft:black_wool", "minecraft:blue_carpet": "minecraft:purple_carpet" } },
+      { "swap": { "minecraft:blue_wool": "minecraft:purple_wool", "minecraft:blue_carpet": "minecraft:cyan_carpet" } },
+      { "swap": { "minecraft:candle": "minecraft:yellow_candle", "minecraft:blue_carpet": "minecraft:gray_carpet" } }
+    ]
+  ]
+}

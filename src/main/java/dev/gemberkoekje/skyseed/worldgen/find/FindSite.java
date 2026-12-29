@@ -34,7 +34,7 @@ public record FindSite(Id find, long seed, int x, int y, int z, int turn) {
         return new BlockPos(x, y, z);
     }
 
-    Rotation rotation() {
+    public Rotation rotation() {
         final Rotation[] all = Rotation.values();
         return all[Math.floorMod(turn, all.length)];
     }

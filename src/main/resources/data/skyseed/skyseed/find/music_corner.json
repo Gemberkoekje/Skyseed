@@ -1,0 +1,23 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/music_corner/banjo" },
+    { "structure": "skyseed:find/music_corner/guitar" },
+    { "structure": "skyseed:find/music_corner/chimes" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:red_wool": "minecraft:green_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:yellow_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:light_blue_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:purple_wool" } }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:potted_dandelion": "minecraft:potted_red_tulip" }, "terrains": ["forest", "meadow", "rocky", "aquatic", "lush", "mushroom", "ancient"] },
+      { "swap": { "minecraft:potted_dandelion": "minecraft:potted_cactus" }, "terrains": ["desert", "badlands"] },
+      { "swap": { "minecraft:potted_dandelion": "minecraft:potted_spruce_sapling" }, "terrains": ["frozen"] }
+    ]
+  ]
+}
