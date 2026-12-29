@@ -18,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -37,8 +38,8 @@ public final class Finds {
     /** Islands that only exist for testing: a folder of them, and one in the debug seed's menu. */
     private static final String TEST_ISLANDS = "gametest/";
     private static final String STREET_TEST = "debug_streets";
-    /** How often a find that was asked for may try another design or version to fit. */
-    private static final int WISH_TRIES = 12;
+    /** How often a find may try another design or version to fit, if it was asked for or if nothing else fits either. */
+    private static final int TRIES = 12;
 
     private Finds() {}
 
@@ -132,19 +133,24 @@ public final class Finds {
      */
     public static IslandPlan byChance(ServerLevel level, IslandPlan plan, Where where, FindMemory memory, Predicate<BlockPos> free) {
         final FindMemory now = known(level, memory);
-        final Map<Id, Find> left = candidates(level, where);
-        if (left.isEmpty()) {
+        final Map<Id, Find> all = candidates(level, where);
+        if (all.isEmpty()) {
             return plan;
         }
         final RandomSource dice = RandomSource.create(level.getSeed()
                 ^ where.center().asLong() * 0x9E3779B97F4A7C15L ^ (now.islands() + 1) * 0xC2B2AE3D27D4EB4FL ^ plan.finds().size() * 0x165667B19E3779F9L);
         final FindPlanner planner = new FindPlanner(level, plan, where.terrain(), where.biome());
-        while (!left.isEmpty()) {
-            final Id id = now.pick(left.keySet(), dice.nextDouble());
-            final Find find = left.remove(id);
-            final Optional<FindSite> site = planner.site(id, find, dice.nextLong(), free);
-            if (site.isPresent()) {
-                return planner.add(find, site.get());
+        // Each of them once, as it happens to come. On a small, full island only a narrow version of something may fit, so if
+        // nothing did they all get another turn.
+        for (final int tries : new int[]{1, TRIES}) {
+            final Map<Id, Find> left = new LinkedHashMap<>(all);
+            while (!left.isEmpty()) {
+                final Id id = now.pick(left.keySet(), dice.nextDouble());
+                final Find find = left.remove(id);
+                final Optional<FindSite> site = site(planner, id, find, dice, tries, free);
+                if (site.isPresent()) {
+                    return planner.add(find, site.get());
+                }
             }
         }
         return plan;
@@ -155,13 +161,16 @@ public final class Finds {
         final Optional<Find> find = Optional.ofNullable(all(level.registryAccess()).get(id));
         final FindPlanner planner = new FindPlanner(level, plan, where.terrain(), where.biome());
         final RandomSource dice = RandomSource.create(seed);
-        for (int i = 0; i < WISH_TRIES && find.isPresent(); i++) {
-            final Optional<FindSite> site = planner.site(id, find.get(), dice.nextLong(), free);
-            if (site.isPresent()) {
-                return planner.add(find.get(), site.get());
-            }
+        return find.flatMap(it -> site(planner, id, it, dice, TRIES, free)).map(site -> planner.add(find.get(), site)).orElse(plan);
+    }
+
+    /** Where {@code find} fits, in the first of {@code tries} versions of it that does. */
+    private static Optional<FindSite> site(FindPlanner planner, Id id, Find find, RandomSource dice, int tries, Predicate<BlockPos> free) {
+        Optional<FindSite> site = Optional.empty();
+        for (int i = 0; i < tries && site.isEmpty(); i++) {
+            site = planner.site(id, find, dice.nextLong(), free);
         }
-        return plan;
+        return site;
     }
 
     /**

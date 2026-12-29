@@ -14,6 +14,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   longer ago something came, the likelier it is, but you can never be sure. What you find is food or decoration, never a
   shortcut. With Sophisticated Backpacks the camp has a real sleeping bag and its backpack. A setting (`finds`) turns them
   off. More will follow.
+- **Five more finds, with somebody at home.** A cat on a barrel, and a dog with its name on the kennel: both sit and wait until
+  you tame them. A travelling trader who rests at a stall with a llama, and moves on after two days. A stand with one to three
+  hives full of bees. And a niche with an armour stand that wears one odd piece, which you can take.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the

@@ -205,16 +205,20 @@ The setting `finds` turns them all off.
 | `size` | string | `tiny` (up to 3 blocks wide), `small` (5) or `medium` (7). Islands with a building of their own only get tiny ones |
 | `place` | string | `ground` (default), or `under` for something that hangs below the island |
 | `designs` | Design[] | Structure files to pick from by `weight`. The lowest layer of a file takes the place of the ground itself |
-| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks and optional `terrains` |
+| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks, optional `terrains`, and a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`) |
 | `terrains` | string[] | The basic islands it belongs on, such as `desert`; empty = all of them |
 | `biomes` | string[] | Biome ids or `#tags`; empty = any biome |
 | `dimension` | id | `minecraft:overworld` by default |
 | `requires` | string[] | Mods that must be there |
 | `stays_oak` | object | On which wood these blocks stay oak, because the shape of that wood's own doesn't fit |
 | `bedroll` | object | Where a sleeping bag of Sophisticated Backpacks takes the place of carpets, if that mod is there |
+| `names` | string[] | Names for its animal. One is picked, and it is written on every sign of the find too |
 
 Build a find in oak and cobblestone: they become the wood and stone of the surroundings. Hold only ordinary blocks in the file and
 name the mod's blocks in a `swap`, so that nothing is missing without the mod.
+
+Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of a
+cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. Hives are filled with bees.
 
 ---
 
