@@ -160,6 +160,7 @@ public final class WorldRules {
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(SpotRules.tests());
         TESTS.putAll(TrialChamberRules.tests());
+        TESTS.putAll(LargeBuildingRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
