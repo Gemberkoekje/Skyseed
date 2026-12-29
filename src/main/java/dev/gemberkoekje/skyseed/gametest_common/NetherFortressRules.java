@@ -269,7 +269,8 @@ final class NetherFortressRules {
                     .map(BlockPos::immutable).filter(p -> !walk.reaches(p))
                     .forEach(p -> wrong.add(name + "no way to the " + Lookup.blockId(level.getBlockState(p).getBlock()) + " at " + p.toShortString()));
         }
-        final Set<BlockPos> trapped = walk.trapped();
+        final Set<BlockPos> trapped = walk.trapped(plan.blocks().stream().filter(b -> level.getBlockState(b.pos()).equals(b.state()))
+                .map(IslandPlan.BlockPlacement::pos).collect(Collectors.toSet()));
         if (!trapped.isEmpty()) {
             wrong.add(name + "no way out from " + trapped.size() + " places, like " + trapped.stream().sorted().limit(3).map(p ->
                     level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + p.toShortString()).toList());

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /** Where a player can go from the open air on an island into a building, cell by cell. */
 final class Walk {
@@ -88,9 +89,20 @@ final class Walk {
                 && Math.abs(q.getY() - p.getY()) <= 1);
     }
 
+    /** Where a step, a jump or a fall leads from a cell it got to. */
+    Set<BlockPos> on(BlockPos cell) {
+        return next(cell, seen.get(cell), JUMP).keySet();
+    }
+
     /** Whether a cell is in the part of the island this walk looks at. */
     private boolean near(BlockPos cell) {
         return cell.getX() >= minX && cell.getX() <= maxX && cell.getZ() >= minZ && cell.getZ() <= maxZ;
+    }
+
+    /** Whether there is nothing at all beside a cell, on one of its sides. */
+    private boolean overTheEdge(BlockPos cell) {
+        return Direction.Plane.HORIZONTAL.stream().map(cell::relative).anyMatch(beside ->
+                IntStream.rangeClosed(minY, beside.getY()).allMatch(y -> level.getBlockState(beside.atY(y)).isAir()));
     }
 
     private Map<BlockPos, Double> next(BlockPos cell, double feet, double most) {
@@ -134,7 +146,16 @@ final class Walk {
      * edge isn't one: that is a cave of the island itself with a hole in its roof, and its way out can be further on.
      */
     Set<BlockPos> trapped() {
+        return trapped(Set.of());
+    }
+
+    /**
+     * The same on an island with the blocks {@code ground}. A bit of that ground with nothing beside it isn't a trap either:
+     * whoever falls off a bridge may land on one instead of in the void, and it is not the building that keeps them there.
+     */
+    Set<BlockPos> trapped(Set<BlockPos> ground) {
         final Set<BlockPos> home = new HashSet<>(outside);
+        seen.keySet().stream().filter(cell -> ground.contains(cell.below()) && overTheEdge(cell)).forEach(home::add);
         final Map<BlockPos, List<BlockPos>> back = new HashMap<>();
         final Map<BlockPos, Double> jumped = new HashMap<>(seen); // and where only a jump leads, like the rim of a basin
         final Deque<BlockPos> from = new ArrayDeque<>(seen.keySet());

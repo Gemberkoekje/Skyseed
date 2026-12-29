@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -173,39 +174,50 @@ final class TrialChamberRules {
 
     /**
      * Walks a player's box through a really grown chamber, from the open air to everywhere it gets without a jump. That has
-     * to be in front of every vault and into every piece. From everywhere it must be able to get out again.
+     * to be in front of every vault and into every piece. From everywhere in it, it must be able to get out again, and never
+     * through a hole in a wall. A cave or a shaft of the island beside the chamber is no part of it: you may get stuck there.
      */
     private static void youCanWalkThrough(GameTestHelper helper, String island, String biome, int place) {
         final ServerLevel level = helper.getLevel();
         final Set<String> wrong = new TreeSet<>();
         for (int n = 0; n < 2; n++) {
             final IslandPlan plan = plan(level, island, biome, farAway(helper, place).offset(0, 0, 120 * n), 40 + n);
-            WorldRules.grow(helper, level, plan);
-            final List<BoundingBox> pieces = Footprint.of(level, plan.jigsaws().get(0)).room();
-            final Walk walk = new Walk(level, pieces, Set.of());
-            final int ground = plan.jigsaws().get(0).origin().getY() + 16;
-            walk.fromTheEdge(ground);
-            final String name = island + " " + n + ": ";
-            helper.assertTrue(!walk.seen.isEmpty(), name + "no open ground to start from");
-            for (final BoundingBox b : pieces) {
-                if (walk.seen.keySet().stream().filter(p -> p.getY() < ground && b.isInside(p)).count() < 8) {
-                    wrong.add(name + "no way into the piece at " + b);
-                }
-                BlockPos.betweenClosedStream(new BlockPos(b.minX(), b.minY(), b.minZ()), new BlockPos(b.maxX(), b.maxY(), b.maxZ()))
-                        .filter(p -> level.getBlockState(p).is(Blocks.VAULT)).map(BlockPos::immutable)
-                        .filter(p -> !walk.reaches(p))
-                        .forEach(p -> wrong.add(name + "no way to the vault at " + p.toShortString()));
-            }
-            final Set<BlockPos> trapped = walk.trapped();
-            if (!trapped.isEmpty()) {
-                wrong.add(name + "no way out from " + trapped.size() + " places, like " + trapped.stream().sorted().limit(3).map(p -> {
-                    final BlockPos in = pieces.stream().filter(b -> b.isInside(p)).findFirst().map(b -> p.offset(-b.minX(), -b.minY(), -b.minZ())).orElse(p);
-                    return level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + in.toShortString() + " in its piece, ground at " + ground;
-                }).toList() + " of " + plan.jigsaws().get(0).origin());
-            }
+            walk(helper, plan, island + " " + n + ": ", wrong);
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();
+    }
+
+    private static void walk(GameTestHelper helper, IslandPlan plan, String name, Set<String> wrong) {
+        final ServerLevel level = helper.getLevel();
+        WorldRules.grow(helper, level, plan);
+        final List<BoundingBox> pieces = Footprint.of(level, plan.jigsaws().get(0)).room();
+        final Walk walk = new Walk(level, pieces, Set.of());
+        final int ground = plan.jigsaws().get(0).origin().getY() + 16;
+        walk.fromTheEdge(ground);
+        helper.assertTrue(!walk.seen.isEmpty(), name + "no open ground to start from");
+        for (final BoundingBox b : pieces) {
+            if (walk.seen.keySet().stream().filter(p -> p.getY() < ground && b.isInside(p)).count() < 8) {
+                wrong.add(name + "no way into the piece at " + b);
+            }
+            BlockPos.betweenClosedStream(new BlockPos(b.minX(), b.minY(), b.minZ()), new BlockPos(b.maxX(), b.maxY(), b.maxZ()))
+                    .filter(p -> level.getBlockState(p).is(Blocks.VAULT)).map(BlockPos::immutable)
+                    .filter(p -> !walk.reaches(p))
+                    .forEach(p -> wrong.add(name + "no way to the vault at " + p.toShortString()));
+        }
+        final Predicate<BlockPos> inside = p -> pieces.stream().anyMatch(b -> b.isInside(p));
+        walk.seen.keySet().stream().filter(p -> p.getY() < ground && inside.test(p)).forEach(p -> walk.on(p).stream()
+                .filter(to -> to.getY() < ground && !inside.test(to))
+                .forEach(to -> wrong.add(name + "a hole in the wall leads to " + to.toShortString())));
+        final Set<BlockPos> trapped = walk.trapped();
+        trapped.removeIf(inside.negate());
+        if (!trapped.isEmpty()) {
+            wrong.add(name + "no way out from " + trapped.size() + " places, like " + trapped.stream().sorted().limit(3).map(p -> {
+                final BoundingBox b = pieces.stream().filter(piece -> piece.isInside(p)).findFirst().orElseThrow();
+                final BlockPos in = p.offset(-b.minX(), -b.minY(), -b.minZ());
+                return level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + in.toShortString() + " in its piece, ground at " + ground;
+            }).toList() + " of " + plan.jigsaws().get(0).origin());
+        }
     }
 
     /** The two waterfalls of the rotunda are stored as they run. If that is right, nothing changes and nothing gets wet. */

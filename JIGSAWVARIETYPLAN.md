@@ -78,10 +78,13 @@ Always three by three, and never more than 21 blocks from the middle. That is wh
   there too.
 - The villager of the island check looks 96 steps ahead at most, so the far side of the chamber counts as out of reach. The test
   `you_can_walk_through_a_trial_chamber` does walk everywhere.
-- The Huge Badlands have caves of their own, some with a hole in the roof right beside the chamber. The walking test only looks two
-  blocks past the chamber, so a cave that goes on further must not count as a trap. Layouts differ per run: a test like this can
-  pass here and fail on GitHub.
+- The Huge Badlands have caves and shafts of their own, some of them right beside the chamber. You can fall in from the surface and get
+  stuck, and that is no fault of the chamber. So the walking test counts a trap only inside the chamber, and says it when a hole in a
+  wall leads out of the chamber underground. Layouts differ per run: a test like this can pass here and fail on GitHub.
 - Water far from the test's own room doesn't flow. A test has to keep those chunks awake.
+- Never grow the same island twice in a test. A building clears away what grew in its place, and ladders count as growth: the second
+  time it takes its own ladders out, and you get stuck in the wind room. The test world also stays between two runs on your own
+  computer, so growing at the place of an earlier run does the same. On GitHub the world is new every time.
 
 ## Batch 2: the Nether Fortress
 
@@ -130,3 +133,6 @@ only the main building with a stub, and 45 in 100 had a bridge that ended in the
 - A building stands on a level patch round its anchor (`pad`). What you walk in over has to start inside that patch. The steps of
   the throne and the stairs of the high bridge began right past the edge, and where the ground dropped there you couldn't get up.
   The throne's anchor is not in the middle for that reason, and the patch of the fortress has a radius of 8 (it was 7). One island per room didn't always show it, so the test walks through each on four islands.
+- On about one island in thirty you can fall off a bridge onto a single block of the island's own rim, with the void beside it, and
+  not get back up. That isn't a trap in the building, so the walking test leaves the rim of the island out (`Walk.trapped`). It failed
+  on GitHub before that, on an island nobody had seen yet.
