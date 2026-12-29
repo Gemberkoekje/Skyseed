@@ -35,9 +35,9 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 Since 0.231.0, on 28 and 29 December 2026:
 
-- Code cleanup: our own tests are no longer in the released jar, which makes it a tenth smaller, and the build stops if game code
-  ever needs them. The knowledge graph (`graphify-out/`, 2,700 files) is no longer in
-  Git ([#110](https://github.com/Gemberkoekje/Skyseed/pull/110)).
+- Code cleanup ([#110](https://github.com/Gemberkoekje/Skyseed/pull/110)): our own tests are no longer in the released jar, which
+  makes it a tenth smaller, and the build stops if game code ever needs them. Graphify and its 2,700 files are gone. In its place
+  [MAP.md](MAP.md) says what is where and what is connected to what, and GitHub refuses a pull request that leaves it out of date.
 - One debug seed with a menu: left-click it, choose the island, size, biome and rare building, and throw exactly that
   ([#107](https://github.com/Gemberkoekje/Skyseed/pull/107)). Arie has tried it in the game. It replaces the 562 old debug seeds, and a
   test checks that it can do everything they could. Old ones in existing worlds turn into the new one.

@@ -8,35 +8,17 @@ rooms, unreachable places, blocks that popped off, villagers without a bed) and 
 Look at the pictures too. `python island-check/render.py out.png <structure>.nbt` draws one structure file in a second.
 See `island-check/README.md` for biomes, seeds, rare structures, mods and 26.1.2.
 
-## graphify
+## The map of the code: MAP.md
 
-Knowledge graph at graphify-out/ (god nodes, communities, cross-file
-relationships). If you generated one, an Obsidian vault lives at
-graphify-out/obsidian/.
+`MAP.md` says what is where and what is connected to what: how a throw becomes an island, where to change what, every class with
+the classes it uses, and every building with its class and islands. **Start there** for any question about the code, then read the
+files themselves: they are the truth, the map only shows the way.
 
-The graph is not in Git, so it only exists on a PC where somebody made it, and then in the main checkout, not in the
-worktrees. No graph? Then skip the rules below and search the code. Making one is up to the user (`/graphify`).
+**Always keep it up to date, in the same commit as the change:**
 
-INVOCATION: the `graphify` CLI may not be on PATH. The interpreter recorded at
-graphify-out/.graphify_python always works — prefer it:
-  bash:       "$(cat graphify-out/.graphify_python)" -m graphify <args>
-  powershell: & (Get-Content graphify-out/.graphify_python) -m graphify <args>
-(If that file is missing, run graphify once in this folder to recreate it.)
+- Added, moved, renamed or removed a class, building or folder, or changed what uses what? Run `python tools/map.py`. It writes the
+  names and connections, and says where you have to write a sentence.
+- Changed what something does, or the order of the steps? Correct the sentences about it by hand. The script can't see that.
+- Merge conflict in it? Keep the sentences of both sides and run the script.
 
-Rules:
-- Codebase questions: run `... -m graphify query "<question>"` first (also
-  `path "<A>" "<B>"`, `explain "<concept>"`). Every result line carries
-  `src=<file>` — the real source. Use query to LOCATE, then Read/Edit the actual
-  src= file. Never treat graph or vault text as the source of truth for a fix;
-  it is derived and may lag the code.
-- Staleness: the graph/vault reflect the last extraction and go stale on edit.
-  `... -m graphify update .` re-runs AST and refreshes CODE-derived nodes cheaply
-  (no API cost). Nodes from SEMANTIC extraction (docs, config/YAML, papers,
-  images) are NOT refreshed by AST-only update — those need a full re-extract.
-  So: code edits -> `update .`; doc/config edits -> re-extract, or treat the
-  graph as describing the prior state.
-- graphify-out/obsidian/ (if present) is the human entry point (open in
-  Obsidian): _COMMUNITY_*.md per subsystem, [[wikilinks]] between notes,
-  graph.canvas for the spatial view. For agent work prefer `query` — same
-  relationships, already scoped, with real file paths.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review.
+GitHub checks this on every pull request: `build` fails when the map doesn't match the code.
