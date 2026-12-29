@@ -1,0 +1,42 @@
+name: Modpack updates
+
+# Every Monday: which mods in the modpacks have a newer version for their Minecraft version? The answer goes into one issue,
+# "Modpack updates", and a comment (so a message) only comes when something new appeared. The work is done by
+# modpack-tools/updates.py; modpack-tools/README.md explains it.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # not on the hour, when GitHub is busiest
+  workflow_dispatch:
+  pull_request:            # a trial that only prints the report, when the check itself changes
+    branches: [main]
+    paths:
+      - 'modpack-tools/updates.py'
+      - '.github/workflows/modpack-updates.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modpack-updates-${{ github.ref }}
+
+jobs:
+  look:
+    name: Look for updates
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event_name != 'pull_request' && '--issue' || '' }}
+        shell: bash   # with pipefail, so a failed lookup makes this check red
+        run: |
+          python3 modpack-tools/pack.py updates $ISSUE | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"

@@ -8,8 +8,9 @@
     python modpack-tools/pack.py notes     the changelog of a version
     python modpack-tools/pack.py publish   upload a built zip (GitHub does this for a version tag)
     python modpack-tools/pack.py target    which pack and version a tag stands for (for GitHub)
+    python modpack-tools/pack.py updates   which mods have a newer version (GitHub does this every Monday)
 
-All but target take --pack <a part of the pack's folder name>.
+All but target take --pack <a part of the pack's folder name>; updates looks at every pack without it.
 Standard library only. sync, apply and quests need the profile; everything else also runs on GitHub.
 """
 import argparse
@@ -33,6 +34,7 @@ from pathlib import Path
 
 import jars
 import questcheck
+import updates
 
 ROOT = Path(__file__).resolve().parent.parent
 CURSEFORGE = 'https://minecraft.curseforge.com/api'
@@ -575,6 +577,19 @@ def target(tag):
     return [found[0][0]], found[0][1]
 
 
+def show_updates(packs, issue=False):
+    names = [p.settings['name'] for p in packs]
+    try:
+        rows, unknown = updates.look([(name, p.settings, p.lock()) for name, p in zip(names, packs)])
+        if issue:
+            print(updates.tell(rows, unknown, names, os.environ.get('GITHUB_REPOSITORY_OWNER')))
+    except updates.LookupFailed as e:
+        raise PackError(str(e)) from None
+    except subprocess.CalledProcessError as e:
+        raise PackError(f'GitHub refused: {e.stderr.strip()}') from None
+    print(updates.report(rows, unknown, names))
+
+
 def report(pack):
     errors, warnings = check(pack)
     print()
@@ -590,12 +605,13 @@ def report(pack):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['sync', 'apply', 'quests', 'check', 'build', 'notes', 'publish', 'target'])
+    parser.add_argument('command', choices=['sync', 'apply', 'quests', 'check', 'build', 'notes', 'publish', 'target', 'updates'])
     parser.add_argument('--pack', help='the pack\'s folder, or a part of its name such as vanilla')
     parser.add_argument('--profile', help='the CurseForge profile folder; remembered on this PC')
     parser.add_argument('--prefer', choices=['repo', 'profile'], help='sync: which side wins when both changed a file')
     parser.add_argument('--version', help='build, notes, publish: the pack version, such as 0.231.0 or 0.231.0-beta.1')
     parser.add_argument('--tag', default='', help='target: the tag that was pushed')
+    parser.add_argument('--issue', action='store_true', help='updates: put the result in the GitHub issue (for GitHub)')
     parser.add_argument('--out', type=Path, default=ROOT / 'build/modpack', help='build: where to put the zip')
     parser.add_argument('--zip', type=Path, help='publish: the zip to upload')
     parser.add_argument('--changelog', type=Path, help='publish: the changelog as HTML')
@@ -604,6 +620,10 @@ def main(argv=None):
         if args.command == 'target':
             packs, version = target(args.tag)
             print(f'packs={" ".join(packs)}\nversion={version}')
+            return 0
+        if args.command == 'updates':
+            packs = [find_pack(args.pack)] if args.pack else [Pack(name) for name in target('')[0]]
+            show_updates([p for p in packs if p.lock()], args.issue)
             return 0
         pack = find_pack(args.pack)
         if args.command in ('build', 'notes', 'publish') and not args.version:

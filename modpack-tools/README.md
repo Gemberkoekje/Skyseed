@@ -4,7 +4,8 @@ These scripts turn the CurseForge profile you play and test in into a modpack re
 mod jar ever enters this repo: the pack only lists each mod's CurseForge project and file number, and the CurseForge app
 downloads the mods for the player.
 
-_To understand this, start by reading `pack.py` (the commands), then `../.github/workflows/modpack.yml` (what GitHub does)._
+_To understand this, start by reading `pack.py` (the commands), then `../.github/workflows/modpack.yml` (what GitHub does with a
+release) and `modpack-updates.yml` (the weekly look at new versions)._
 
 ## The packs
 
@@ -71,6 +72,35 @@ After changing quests or KubeJS scripts in the repo, run `python modpack-tools/p
 mod jars, so it runs on the PC. Its result goes into `pack.lock.json` with a fingerprint of what was checked, and GitHub
 refuses a pack whose quests, scripts or mods changed after that.
 
+## Updates
+
+Every Monday GitHub looks up whether a mod, a pack or NeoForge has a newer version for the pack's Minecraft version, and keeps
+that list in one issue, "Modpack updates". You only get a message when something new appears; betas and alphas are listed
+without a message, unless the pack already uses one. When everything is up to date the issue closes, until the next update.
+
+To see the list now, on your PC:
+
+```powershell
+python modpack-tools/pack.py updates
+```
+
+To skip a version on purpose, add it to the pack's `pack.json`. It stays quiet until there is something newer than that file:
+
+```json
+"skipUpdates": [
+  { "project": 123456, "file": "some_mod-2.0.0.jar", "why": "breaks our recipes" }
+]
+```
+
+The project number is in `pack.lock.json`. The lookup uses cfwidget.com, a free website that shows CurseForge's public file lists.
+If more than one in ten mods get no answer, the workflow fails instead of saying that all is well.
+
+## The mod's tests use these versions
+
+GitHub also tests Skyseed together with six of these mods. The build takes their versions from this pack's `pack.lock.json`, so a
+pull request with a modpack update runs those tests with the new versions before you merge it. Patchouli is the exception,
+because the mod is compiled with it: a tool test says so when `patchouli_1.21.1` in `gradle.properties` has to follow.
+
 ## What gets checked
 
 - Every mod has the mods and versions it needs, and no two mods rule each other out (Sodium and Embeddium, for example).
@@ -87,8 +117,9 @@ Not checked: whether the game starts. Only step 1 shows that.
 | `pack.py` | the commands |
 | `jars.py` | reads mod jars, compares versions, checks dependencies |
 | `questcheck.py`, `snbt.py` | the quest check, and the parser for the quest files |
+| `updates.py` | looks up newer versions and keeps the issue |
 | `test_pack.py` | tests: `python -m unittest discover -s modpack-tools` |
-| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, and conflicts that another mod solves |
+| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, and updates to skip |
 | `<pack>/pack.lock.json` | written by `sync`: the exact mods, how each settings file looked, the quest check's result |
 | `<pack>/mods.txt` | written by `sync`: the list of files, for people |
 

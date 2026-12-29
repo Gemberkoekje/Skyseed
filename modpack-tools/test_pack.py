@@ -3,6 +3,7 @@ import copy
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +18,7 @@ from unittest import mock
 import jars
 import pack
 import snbt
+import updates
 
 QUESTS = 'config/ftbquests/quests/'
 
@@ -59,6 +61,150 @@ class RepoTest(unittest.TestCase):
                 self.assertIn(f"'{prefix}*'", workflow)
                 self.assertIn(f"'{name}/**'", workflow)
                 self.assertFalse([p for p in prefixes.values() if p != prefix and p.startswith(prefix)])
+
+
+    def test_the_build_uses_the_patchouli_of_the_pack(self):
+        # Every other mod in the build's tests comes straight from this list (build.gradle). Patchouli can't: the mod compiles with it.
+        repo = Path(__file__).resolve().parent.parent
+        lock = json.loads((repo / 'Modpack-growyourownworld/pack.lock.json').read_text('utf-8'))
+        ours = next(f['mods']['patchouli'] for f in lock['files'] if 'patchouli' in f.get('mods', {}))
+        self.assertIn(f'patchouli_1.21.1={ours}\n', (repo / 'gradle.properties').read_text('utf-8'),
+                      'the pack has another Patchouli than the build: change patchouli_1.21.1 in gradle.properties')
+
+    def test_the_pack_has_every_mod_the_build_tests_with(self):
+        repo = Path(__file__).resolve().parent.parent
+        lock = json.loads((repo / 'Modpack-growyourownworld/pack.lock.json').read_text('utf-8'))
+        ours = {mod for f in lock['files'] for mod in f.get('mods', {})}
+        flags = dict(re.findall(r"(with\w+): '(\w+)'", (repo / 'build.gradle').read_text('utf-8')))
+        self.assertGreaterEqual(len(flags), 8)
+        self.assertEqual(set(flags.values()) - ours, set())
+
+
+class UpdatesTest(unittest.TestCase):
+    """With a made-up lookup site and a made-up `gh`."""
+
+    def setUp(self):
+        self.site, self.calls, self.issues = {}, [], []
+        case = self
+
+        class Server(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = case.site.get(self.path.strip('/'))
+                self.send_response(200 if body is not None else 404)
+                self.end_headers()
+                self.wfile.write((body if isinstance(body, str) else json.dumps(body)).encode('utf-8') if body is not None else b'')
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(('127.0.0.1', 0), Server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.url = f'http://127.0.0.1:{server.server_port}/'
+        self.site['neoforge'] = '<version>21.1.9</version><version>21.1.269</version><version>21.8.3</version>'
+        self.settings, self.lock = {}, {'minecraft': '1.21.1', 'loader': 'neoforge-21.1.269', 'files': []}
+        for project in range(1, 13):    # enough mods that one without an answer doesn't stop the report
+            self.mod(project, [self.file(100)])
+
+    @staticmethod
+    def file(number, kind='release', versions=('NeoForge', '1.21.1'), name=None):
+        return {'id': number, 'name': name or f'{number}.jar', 'type': kind, 'versions': list(versions), 'uploaded_at': '2026-12-28T10:00:00Z'}
+
+    def mod(self, project, files, has=100):
+        self.lock['files'] = [f for f in self.lock['files'] if f['project'] != project] + [{
+            'project': project, 'id': has, 'kind': 'mods', 'name': f'Mod {project}', 'file': f'{has}.jar', 'url': f'https://example.invalid/{project}'}]
+        self.site[str(project)] = {'files': files}
+
+    def look(self):
+        return updates.look([('Pack', self.settings, self.lock)], self.url, self.url + 'neoforge', pause=0)
+
+    def found(self):
+        return [(r['kind'], r['name'], r['new']) for r in self.look()[0]]
+
+    def gh(self, *args, body=None):
+        self.calls.append((args[:2], body))
+        if args[:2] == ('issue', 'list'):
+            return json.dumps(self.issues)
+        if args[:2] == ('issue', 'create'):
+            self.issues = [{'number': 5, 'state': 'OPEN', 'body': body}]
+        elif args[:2] == ('issue', 'edit'):
+            self.issues[0]['body'] = body
+        elif args[:2] in (('issue', 'close'), ('issue', 'reopen')):
+            self.issues[0]['state'] = 'CLOSED' if args[1] == 'close' else 'OPEN'
+        return ''
+
+    def monday(self):
+        self.calls = []
+        updates.tell(*self.look(), ['Pack'], 'someone', self.gh)
+        return [args[1] for args, _ in self.calls if args[1] != 'list']
+
+    def test_only_files_for_our_version_and_loader(self):
+        self.mod(1, [self.file(105, versions=('NeoForge', '26.1.2')), self.file(104, versions=('Fabric', '1.21.1')),
+                     self.file(103), self.file(102), self.file(100), self.file(99)])
+        self.assertEqual(self.found(), [('release', 'Mod 1', '103.jar')])
+
+    def test_a_beta_is_apart_unless_we_already_use_one(self):
+        self.mod(1, [self.file(102, 'beta'), self.file(101), self.file(100)])
+        self.mod(2, [self.file(102, 'beta'), self.file(100, 'beta')])
+        self.assertEqual(self.found(), [('release', 'Mod 1', '101.jar'), ('beta', 'Mod 1', '102.jar'), ('release', 'Mod 2', '102.jar')])
+
+    def test_a_skipped_version_stays_quiet_until_the_next(self):
+        self.settings['skipUpdates'] = [{'project': 1, 'file': '101.jar', 'why': 'breaks our recipes'}]
+        self.mod(1, [self.file(101), self.file(100)])
+        self.assertEqual(self.found(), [])
+        self.mod(1, [self.file(102), self.file(101), self.file(100)])
+        self.assertEqual(self.found(), [('release', 'Mod 1', '102.jar')])
+
+    def test_our_own_mod_and_a_newer_neoforge(self):
+        self.settings['flagship'] = {'project': 1}
+        self.mod(1, [self.file(101), self.file(100)])
+        self.site['neoforge'] += '<version>21.1.270</version>'
+        self.assertEqual(self.found(), [('release', 'NeoForge', '21.1.270')])
+
+    def test_no_answer_and_an_old_answer_are_shown(self):
+        del self.site['1'], self.site['neoforge']
+        self.mod(2, [self.file(90)])
+        self.assertEqual(self.look(), ([], [('Mod 1', ['Pack']), ('Mod 2', ['Pack']), ('NeoForge', ['Pack'])]))
+
+    def test_stops_when_the_site_is_gone(self):
+        self.site.clear()
+        with self.assertRaisesRegex(updates.LookupFailed, 'no answer for 12 of 12'):
+            self.look()
+
+    def test_a_message_only_for_something_new(self):
+        self.assertEqual(self.monday(), [])
+        self.mod(1, [self.file(101), self.file(100)])
+        self.assertEqual(self.monday(), ['create', 'create'])       # the label and the issue
+        self.assertEqual(self.monday(), ['edit'])                   # an edit sends no message
+        self.mod(2, [self.file(101), self.file(100)])
+        self.mod(3, [self.file(107, 'beta'), self.file(100)])
+        self.site['2']['files'][0]['id'] = 106
+        self.assertEqual(self.monday(), ['edit', 'comment'])
+        self.assertIn('Mod 2', self.calls[-1][1])
+        self.assertNotIn('Mod 1', self.calls[-1][1])
+        self.assertNotIn('Mod 3', self.calls[-1][1])
+
+    def test_a_week_without_an_answer_is_not_news_afterwards(self):
+        self.mod(1, [self.file(101), self.file(100)])
+        self.monday()
+        answer = self.site.pop('1')
+        self.assertEqual(self.monday(), ['edit'])                   # and it stays open
+        self.site['1'] = answer
+        self.assertEqual(self.monday(), ['edit'])
+
+    def test_closes_when_done_and_opens_again(self):
+        self.mod(1, [self.file(101), self.file(100)])
+        self.monday()
+        self.mod(1, [self.file(101), self.file(100)], has=101)
+        self.assertEqual(self.monday(), ['edit', 'close'])
+        self.mod(1, [self.file(102), self.file(101)], has=101)
+        self.assertEqual(self.monday(), ['edit', 'reopen', 'comment'])
+
+    def test_names_of_others_cannot_do_anything(self):
+        self.mod(1, [self.file(101, name='@someone [x](https://example.invalid) | <img>'), self.file(100)])
+        text = updates.report(*self.look(), ['Pack'])
+        self.assertIn(r'@&#x200b;someone \[x\](https://example.invalid) \| \<img\>', text)
 
 
 class SnbtTest(unittest.TestCase):
