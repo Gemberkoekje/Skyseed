@@ -31,7 +31,7 @@ public final class DebugTexts {
         return text(key, args).getString();
     }
 
-    /** An island without its size: "Forest". */
+    /** An island without its size: "Forest". The menu is in English, so it doesn't use what another language calls the seed. */
     static String island(String island) {
         final String own = KEY + "island." + island;
         if (Language.getInstance().has(own)) {
@@ -42,7 +42,7 @@ public final class DebugTexts {
             return title(island);
         }
         final String name = Component.translatable(seed).getString();
-        return name.endsWith(SEED_SUFFIX) ? name.substring(0, name.length() - SEED_SUFFIX.length()) : name;
+        return name.endsWith(SEED_SUFFIX) ? name.substring(0, name.length() - SEED_SUFFIX.length()) : title(island);
     }
 
     /** A size as the buttons say it: "Large", or "Small" for the ladder islands, which have no normal one. */

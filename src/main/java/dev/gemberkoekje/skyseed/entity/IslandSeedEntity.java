@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.entity;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.Players;
@@ -183,9 +184,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         this.forcedFind = force.find();
     }
 
-    /** Bundle the debug forcing flags for {@link IslandGenerator#planIsland}. */
+    /** Bundle the debug forcing flags and the player's setting for {@link IslandGenerator#planIsland}. */
     public DebugForce debugForce() {
-        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, forcedFind);
+        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, forcedFind, SkyseedCommonConfig.rareBuildings());
     }
 
     /**

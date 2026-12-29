@@ -37,7 +37,7 @@ Different recipes produce Skyseeds of different **themes** (forest, rocky, …) 
 | Two-tall plants | ground entries that are double plants (dripleaves, pitcher plant, tall flowers) place both halves |
 | Hand-built trees | `skyseed:mangrove`, `skyseed:azalea` — trees whose vanilla features won't place on floating islands |
 | Pond water plants | `pond.plants` list: lily pads on the surface, kelp / seagrass / coral / sea pickle / wet sponge on the floor |
-| Throw modes | **Precise** (default — direct placement along the look vector) + Classic (charged physics arc); toggle keybind (default **V**), persisted in client config |
+| Throw modes | **Precise** (default — direct placement along the look vector) + Classic (charged physics arc); toggle keybind (default **V**), saved in the player's settings |
 | Mob sprinkles | `mobs` list (theme / override / variant): animals spawned directly when an island finishes generating |
 | Water mobs | `pond.water_mobs`: animals spawned submerged in the pool (squid, axolotls, fish, glow squid) |
 | Villager islands | **Hamlet** (`skyseed:hamlet`): a small green with 1–2 profession cottages. **Trade Post** (`skyseed:trade_post`): a street village — a square radiating lanes lined with shops (2–4 trades), fields and gardens, plus larger landmarks (a blacksmith's forge, a meeting hall) and over-void bridges; biome-styled. **Village Center** (`skyseed:village_center`): the same village scaled up — a huge (depth-capped) island, deeper streets, 4–6 shops + an iron golem. Raids disabled on Skyseed worlds |
@@ -89,6 +89,27 @@ All three chapters and the Huge island tier are built; what's left is mostly opt
 A new Skyseed is one recipe JSON + one theme JSON + a one-line entry in `ModItems.SEED_THEMES` (plus an icon/model and a lang name). The theme content itself stays fully data-driven.
 
 ---
+
+## Settings
+
+In the game: **Mods → Skyseed → Config**. The same settings are in two files in the `config` folder. On a server, only the server's own
+`skyseed-common.toml` counts.
+
+| Setting | File | Default | What it does |
+|---|---|---|---|
+| `preciseThrowMode` | `skyseed-client.toml` | `true` | Throw precisely, or in an arc. The throw mode key changes it too |
+| `skyblockFirst` | `skyseed-client.toml` | `true` | A new world starts with the Skyblock world type chosen |
+| `rareBuildings` | `skyseed-common.toml` | `1.0` | How often an island comes with a rare building, compared with normal (0 to 20) |
+| `growingSpeed` | `skyseed-common.toml` | `1.0` | How fast islands grow, compared with normal (0.1 to 10) |
+| `finds` | `skyseed-common.toml` | `true` | Every new island in the Overworld has something small to find |
+| `guideForNewPlayers` | `skyseed-common.toml` | `true` | Everybody gets the Almanac on their first visit to a world |
+| `wildMeteorChance` | `skyseed-common.toml` | `0.01` | Chance of a small meteor on an ordinary island. Only does something, and is only on the screen, with Applied Energistics 2 |
+
+## Languages
+
+English, Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese, in `assets/skyseed/lang/`. The illustrated
+guide and the menu of the debug seed are only in English. Found a mistake, or do you want to add a language? Open an issue or a pull
+request.
 
 ## Configuration
 

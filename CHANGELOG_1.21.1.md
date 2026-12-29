@@ -18,6 +18,13 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga
   graveyard". What the normal game never grows together can be chosen too, and says so.
+- **Settings in the game.** Mods, Skyseed, Config. There are five new ones: how often rare buildings come, how fast islands
+  grow, whether islands have something small to find, whether new players get the guide, and whether a new world starts out as
+  Skyblock. The throw mode and wild meteors are there too (wild meteors only if you have Applied Energistics 2). Nothing
+  changes unless you change it.
+- **Skyseed in six more languages:** Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese. The seeds, the
+  messages, the settings and the small written guide are translated; the illustrated guide is still in English. The Dutch
+  texts have been checked. No native speaker has read the others yet, so corrections are very welcome.
 
 ### Changed
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
@@ -48,10 +55,17 @@ same.
 - **Our own tests are no longer in the download.** That makes it about a tenth smaller. Nothing changes in the game.
 
 ### Fixed
+- **The game remembers your throw mode.** If you changed it with the key, it was back to the old one after a restart.
+- **The small written guide names the right key** for the throw mode. It always said V, also if you had chosen another key.
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the
   Explore and Meteorite seeds come after the huge seeds instead of in between.
 
 ### Internal
+- `rareBuildings` is saved with an island that is still growing, so it comes out the same after a crash even if the setting has
+  changed. A building with a chance of 1 isn't luck and doesn't follow the setting.
+- Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,
+  `the_small_guide_speaks_every_language`, `rare_buildings_follow_the_setting`, `islands_grow_at_the_speed_of_the_setting` and
+  `new_players_only_get_the_guide_if_the_setting_says_so`.
 - The gametest `the_essence_farm_keeps_its_water` lets the farm's one spring run and fails if any water moves or gets out.
   `workshopPressWorksWhenCranked` (with Create) turns the workshop's crank until the press has made an iron sheet.
   `rebuiltBuildingsHoldTogether`, `rebuiltBuildingsCanBeWalkedInto` and `mobsNeverStartInsideABlock` now cover these six buildings.

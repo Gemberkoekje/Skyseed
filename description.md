@@ -168,6 +168,14 @@ With **Modonomicon** (or **Patchouli**) installed you get the full illustrated v
 
 ---
 
+## Settings and languages
+
+Under **Mods → Skyseed → Config** you can choose how often rare buildings turn up, how fast islands grow, whether new players get the guidebook, and more. Leave it alone and everything works the way it's meant to.
+
+Skyseed speaks English, Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese. The illustrated guidebook is in English only for now. The Dutch texts have been checked, but no native speaker has read the others yet. If something reads oddly, please tell me on the issues page.
+
+---
+
 ## What's next
 
 The three chapters, overworld, Nether and End, are all built out, so what's left is smaller stuff:

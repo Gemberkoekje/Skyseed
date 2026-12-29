@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.gemberkoekje.skyseed.item.SkyseedGuide;
 import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
 
@@ -12,10 +13,10 @@ public final class SkyseedKeyMappings {
     // built-in GAMEPLAY group (registering a custom category is a separate enhancement).
     //? if >=26.1.2 {
     /*public static final KeyMapping TOGGLE_THROW_MODE = new KeyMapping(
-            "key.skyseed.toggle_throw_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, KeyMapping.Category.GAMEPLAY);*/
+            SkyseedGuide.THROW_MODE_KEY, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, KeyMapping.Category.GAMEPLAY);*/
     //?} else {
     public static final KeyMapping TOGGLE_THROW_MODE = new KeyMapping(
-            "key.skyseed.toggle_throw_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+            SkyseedGuide.THROW_MODE_KEY, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     //?}
 
     private SkyseedKeyMappings() {}

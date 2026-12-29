@@ -93,7 +93,7 @@ public final class GuideRules {
     }
 
     /** A player who really joins, unlike a fake player: only then does the game hand out advancements. */
-    private static ServerPlayer join(ServerLevel level, GameProfile profile) {
+    static ServerPlayer join(ServerLevel level, GameProfile profile) {
         final CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         final ServerPlayer player =
                 new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());

@@ -10,10 +10,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * (bypassing the chance roll) and {@link #NO_BUILDING} keeps every rare structure away, {@code waterfall} forces the
  * ladder shaft's water-column variant ({@code ladder_shaft.waterfall_chance}), {@code height} has the island planned
  * as if it grew at that Y, and {@code find} is the id of what there is to find on it, {@link #NO_FIND} or empty for whatever
- * comes. {@link #NONE} is the no-forcing default for ordinary seeds. Add a field here for each new
+ * comes. {@code rareBuildings} is not a debug flag but the player's setting: how often a rare structure comes, compared with
+ * the theme's own chance. It is in here because an island that is still growing after a crash is planned again, and has to come
+ * out the same even if the setting was changed in between.
+ * {@link #NONE} is the no-forcing default for ordinary seeds. Add a field here for each new
  * chance-based variant the debug scan ({@link dev.gemberkoekje.skyseed.registry.ThemeScanner}) learns to cover.
  */
-public record DebugForce(int rareIndex, boolean waterfall, int height, String find) {
+public record DebugForce(int rareIndex, boolean waterfall, int height, String find, float rareBuildings) {
     /** The {@code rareIndex} for the ordinary chance roll. */
     public static final int BY_CHANCE = -1;
     /** The {@code rareIndex} for an island without its chance-based building (or waterfall). */
@@ -23,6 +26,8 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, String fi
 
     /** The {@code find} for an island with nothing to find. */
     public static final String NO_FIND = "none";
+    /** The {@code rareBuildings} for the theme's own chance. */
+    public static final float NORMAL_CHANCE = 1f;
 
     public static final DebugForce NONE = new DebugForce(BY_CHANCE, false);
 
@@ -31,8 +36,14 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, String fi
             Codec.INT.optionalFieldOf("ForcedRare", BY_CHANCE).forGetter(DebugForce::rareIndex),
             Codec.BOOL.optionalFieldOf("ForcedWaterfall", false).forGetter(DebugForce::waterfall),
             Codec.INT.optionalFieldOf("ForcedHeight", REAL_HEIGHT).forGetter(DebugForce::height),
-            Codec.STRING.optionalFieldOf("ForcedFind", "").forGetter(DebugForce::find)
+            Codec.STRING.optionalFieldOf("ForcedFind", "").forGetter(DebugForce::find),
+            Codec.FLOAT.optionalFieldOf("RareBuildings", NORMAL_CHANCE).forGetter(DebugForce::rareBuildings)
     ).apply(i, DebugForce::new));
+
+    /** Force a rare structure, the waterfall, a height and/or a find, with the theme's own chances. */
+    public DebugForce(int rareIndex, boolean waterfall, int height, String find) {
+        this(rareIndex, waterfall, height, find, NORMAL_CHANCE);
+    }
 
     /** Force a rare structure, the waterfall and/or a height, with whatever there is to find. */
     public DebugForce(int rareIndex, boolean waterfall, int height) {
@@ -49,9 +60,19 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, String fi
         return new DebugForce(index, false);
     }
 
-    /** The same, with the rare structure at {@code index}. */
+    /** The same, but with the rare structure at {@code index}, or {@link #BY_CHANCE}. */
     public DebugForce withRare(int index) {
-        return new DebugForce(index, waterfall, height, find);
+        return new DebugForce(index, waterfall, height, find, rareBuildings);
+    }
+
+    /** The same, but with rare structures {@code rareBuildings} times as often. */
+    public DebugForce withRareBuildings(float rareBuildings) {
+        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings);
+    }
+
+    /** What the player's setting makes of the theme's own {@code chance}. A certainty isn't luck, so that stays one. */
+    public float rareChance(float chance) {
+        return chance >= 1f ? chance : chance * rareBuildings;
     }
 
     /** The Y the theme's height bands are read at, for an island that grows at {@code y}. */

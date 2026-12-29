@@ -28,6 +28,9 @@ public final class SkyseedGuide {
     /** The guide book id (also the datapack book folder: {@code patchouli_books/guide} / {@code modonomicon/books/guide}). */
     public static final Id BOOK_ID = Id.of(Ids.mod("guide").toString());
 
+    /** The key that switches between the two ways to throw. The key itself is only there in a player's game. */
+    public static final String THROW_MODE_KEY = "key.skyseed.toggle_throw_mode";
+
     private static boolean loggedBackends = false;
 
     /**
@@ -65,24 +68,23 @@ public final class SkyseedGuide {
         }
     }
 
-    /** The vanilla written-book edition of the Almanac (no Patchouli required). Update the pages here by hand. */
+    /**
+     * The vanilla written-book edition of the Almanac (no Patchouli required). Its pages are the texts
+     * {@code skyseed.guide.*}, so everybody reads it in their own language. Each has to fit a page: 14 lines of 114 pixels.
+     */
     public static ItemStack writtenBook() {
         final List<Component> pages = List.of(
-                Component.literal("The Skyfarer's Almanac\n\nCraft a Skyseed, hold right-click to wind up, "
-                        + "and release to throw it. Where it lands, an island grows from nothing."),
-                Component.literal("Throwing (toggle with V):\n\n§lPrecise§r (default) — places the island "
-                        + "along your line of sight.\n\n§lClassic§r — a charged arc; the island grows where "
-                        + "the seed comes to rest."),
-                Component.literal("Every Skyseed grows its own kind of island — forests, deserts, mushroom isles, "
-                        + "frozen peaks, villages, animal pens and more.\n\nHow high you throw sets the island's "
-                        + "altitude, and so its ores."),
-                Component.literal("Craft any Skyseed back into this Almanac at a crafting table.\n\n§oFor the "
-                        + "full illustrated guide — a page for every island — install the Modonomicon (or Patchouli) mod.§r"));
+                Component.translatable("skyseed.guide.welcome"),
+                Component.translatable("skyseed.guide.throwing", Component.keybind(THROW_MODE_KEY)),
+                Component.translatable("skyseed.guide.islands"),
+                Component.translatable("skyseed.guide.more"));
 
         final ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
         stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(
                 Filterable.passThrough("Skyfarer's Almanac"), "Skyseed", 0,
                 pages.stream().map(Filterable::passThrough).toList(), true));
+        // The title inside the book is plain text. A name goes before it, and can be translated.
+        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("skyseed.guide.title").withStyle(s -> s.withItalic(false)));
         return stack;
     }
 }
