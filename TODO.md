@@ -53,8 +53,9 @@ release comes along with it, and then somebody has to look at it in the game too
 
 Since 0.231.0, on 28 and 29 December 2026:
 
-- The Trial Chamber has one great hall with three large rooms round it, instead of a warren of small ones. On Huge Badlands it
-  no longer sticks out of the slope. It is the first batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
+- The Trial Chamber has one great hall with three large rooms round it, instead of a warren of small ones
+  ([#115](https://github.com/Gemberkoekje/Skyseed/pull/115)). On Huge Badlands it no longer sticks out of the slope. It is the
+  first batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - Buildings no longer always stand in the middle of their island, but anywhere with enough dry and level ground
   ([#113](https://github.com/Gemberkoekje/Skyseed/pull/113)). On a small island that is a few steps away at most. Villages, portals
   and buildings that need the whole island stay in the middle.
