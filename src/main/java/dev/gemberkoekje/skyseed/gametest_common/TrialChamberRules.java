@@ -263,11 +263,16 @@ final class TrialChamberRules {
             while (!queue.isEmpty()) {
                 final BlockPos cell = queue.remove();
                 for (final Map.Entry<BlockPos, Double> next : next(cell, seen.get(cell), STEP).entrySet()) {
-                    if (seen.putIfAbsent(next.getKey(), next.getValue()) == null) {
+                    if (near(next.getKey()) && seen.putIfAbsent(next.getKey(), next.getValue()) == null) {
                         queue.add(next.getKey());
                     }
                 }
             }
+        }
+
+        /** Whether a cell is in the part of the island this walk looks at. */
+        private boolean near(BlockPos cell) {
+            return cell.getX() >= minX && cell.getX() <= maxX && cell.getZ() >= minZ && cell.getZ() <= maxZ;
         }
 
         private Map<BlockPos, Double> next(BlockPos cell, double feet, double most) {
@@ -278,10 +283,7 @@ final class TrialChamberRules {
                     body = move(body, way, most);
                 }
                 if (body != null) {
-                    final BlockPos to = BlockPos.containing(body.getCenter().x, body.minY + 0.01, body.getCenter().z);
-                    if (to.getX() >= minX && to.getX() <= maxX && to.getZ() >= minZ && to.getZ() <= maxZ) {
-                        next.put(to, body.minY);
-                    }
+                    next.put(BlockPos.containing(body.getCenter().x, body.minY + 0.01, body.getCenter().z), body.minY);
                 }
             }
             final BlockState here = level.getBlockState(cell);
@@ -308,22 +310,29 @@ final class TrialChamberRules {
             return at.minY > minY ? at : null; // never off the island
         }
 
-        /** The cells from where even jumping doesn't lead back to the open air. */
+        /**
+         * The cells from where even jumping doesn't lead back to the open air. A cell from where you can walk on past the
+         * edge isn't one: that is a cave of the island itself with a hole in its roof, and its way out can be further on.
+         */
         Set<BlockPos> trapped() {
+            final Set<BlockPos> home = new HashSet<>(outside);
             final Map<BlockPos, List<BlockPos>> back = new HashMap<>();
             final Map<BlockPos, Double> jumped = new HashMap<>(seen); // and where only a jump leads, like the rim of a basin
             final Deque<BlockPos> from = new ArrayDeque<>(seen.keySet());
             while (!from.isEmpty()) {
                 final BlockPos cell = from.remove();
                 next(cell, jumped.get(cell), JUMP).forEach((to, feet) -> {
+                    if (!near(to)) {
+                        home.add(cell);
+                        return;
+                    }
                     back.computeIfAbsent(to, k -> new ArrayList<>()).add(cell);
                     if (jumped.putIfAbsent(to, feet) == null) {
                         from.add(to);
                     }
                 });
             }
-            final Set<BlockPos> home = new HashSet<>(outside);
-            final Deque<BlockPos> queue = new ArrayDeque<>(outside);
+            final Deque<BlockPos> queue = new ArrayDeque<>(home);
             while (!queue.isEmpty()) {
                 for (final BlockPos cell : back.getOrDefault(queue.remove(), List.of())) {
                     if (home.add(cell)) {

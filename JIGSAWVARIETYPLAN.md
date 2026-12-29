@@ -74,4 +74,7 @@ Always three by three, and never more than 21 blocks from the middle. That is wh
   there too.
 - The villager of the island check looks 96 steps ahead at most, so the far side of the chamber counts as out of reach. The test
   `you_can_walk_through_a_trial_chamber` does walk everywhere.
+- The Huge Badlands have caves of their own, some with a hole in the roof right beside the chamber. The walking test only looks two
+  blocks past the chamber, so a cave that goes on further must not count as a trap. Layouts differ per run: a test like this can
+  pass here and fail on GitHub.
 - Water far from the test's own room doesn't flow. A test has to keep those chunks awake.
