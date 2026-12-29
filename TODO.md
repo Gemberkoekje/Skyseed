@@ -55,8 +55,9 @@ release comes along with it, and then somebody has to look at it in the game too
 
 Since 0.231.0, on 28 and 29 December 2026:
 
-- A large Ruined Chapel on huge Meadow, Rocky, Lush and Mushroom islands, beside the small one. Four of its parts come in three
-  versions each. It is the first of six large buildings, see "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+- A large Ruined Chapel on huge Meadow, Rocky, Lush and Mushroom islands, beside the small one
+  ([#116](https://github.com/Gemberkoekje/Skyseed/pull/116)). Four of its parts come in three versions each. It is the first of six
+  large buildings, see "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
 - Buildings no longer always stand in the middle of their island, but anywhere with enough dry and level ground
   ([#113](https://github.com/Gemberkoekje/Skyseed/pull/113)). On a small island that is a few steps away at most. Villages, portals
   and buildings that need the whole island stay in the middle.
