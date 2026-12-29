@@ -13,6 +13,25 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   can search for an island, a biome, a building or a biome with a building, such as "taiga graveyard". What the normal game never
   grows together can be chosen too, and says so.
 
+### Changed
+The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
+same.
+
+- **The Ruined Chapel looks like a chapel.** A tall front with a round window, a portal and a bell in its cote, buttresses,
+  pointed windows and pointed arches that once carried the roof. Part of a wall has fallen outward, and there are two graves in
+  the grass. It used to be a low wall with three straight beams over it.
+- **The Magitech Workshop has a steep roof and a forge.** One side has come down, rafters and all. A cogwheel hangs over the door,
+  and crystals grow on the chimney. With Create, you can turn the crank outside to work the press inside. (Create and Iron's
+  Spells.)
+- **The FE→ME Substation mixes its two mods** in every wall, has half a roof, a scorched core with bent antennas, and two masts
+  with insulators at the door. The socket of the ME Controller is still empty. (Immersive Engineering and AE2.)
+- **The Alchemist's Distillery has a real still:** a copper kettle on a firebox, a pipe to its cooling barrel, and a tall copper
+  chimney, beside a small house with a green copper roof. (Immersive Engineering and Iron's Spells.)
+- **The Sky-Freight Depot has a train and a crane.** A small engine and a flat wagon stand on Create's own track, beside a
+  platform with a red roof. The crane still holds a barrel. (Create and Immersive Engineering.)
+- **The Essence Farm's water runs.** It falls from a tub on posts and flows down a ditch between the beds. Light fences and slats
+  replace the heavy logs, and two harvesters hang over the crops. (Create and Mystical Agriculture.)
+
 ### Removed
 - **The 562 old debug seeds,** one for every biome and building. The new one can do everything they could. Any you still have in a
   world turn into the new one, with nothing chosen yet.
@@ -20,6 +39,11 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ### Fixed
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the Explore
   and Meteorite seeds come after the huge seeds instead of in between.
+
+### Internal
+- The gametest `the_essence_farm_keeps_its_water` lets the farm's one spring run and fails if any water moves or gets out.
+  `workshopPressWorksWhenCranked` (with Create) turns the workshop's crank until the press has made an iron sheet.
+  `rebuiltBuildingsHoldTogether`, `rebuiltBuildingsCanBeWalkedInto` and `mobsNeverStartInsideABlock` now cover these six buildings.
 
 ## [0.232.0] - 2026-12-29
 

@@ -37,6 +37,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 //? if >=26.1.2 {
 /*import net.minecraft.world.entity.npc.villager.Villager;
@@ -136,6 +137,7 @@ public final class WorldRules {
         TESTS.put("the_jungle_temple_guards_its_chests", WorldRules::theJungleTempleGuardsItsChests);
         TESTS.put("the_mansion_stairs_need_no_jump", WorldRules::theMansionStairsNeedNoJump);
         TESTS.put("the_way_to_the_outpost_ladder_is_free", WorldRules::theWayToTheOutpostLadderIsFree);
+        TESTS.put("the_essence_farm_keeps_its_water", WorldRules::theEssenceFarmKeepsItsWater);
         TESTS.put("the_empty_world_stays_empty", WorldRules::theEmptyWorldStaysEmpty);
         TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
         TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
@@ -666,6 +668,7 @@ public final class WorldRules {
         helper.assertTrue(unguarded.isEmpty(), "you can open the chest at " + unguarded + " without touching the string");
 
         final Villager victim = Entities.create(EntityType.VILLAGER, level);
+        victim.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0); // or it can walk off before the arrow comes
         final BlockPos middle = strings.get(1);
         Entities.place(victim, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0, 0);
         level.addFreshEntity(victim);
@@ -762,6 +765,39 @@ public final class WorldRules {
         }
         helper.assertTrue(level.getBlockState(BlockPos.containing(body.getCenter())).is(Blocks.LADDER), "the ladder should be in this corner");
         helper.succeed();
+    }
+
+    /**
+     * The one spring in the tub of the essence farm falls through the spout and runs down the ditch. The water is stored in
+     * the structure as it runs; if that is right, it is all still the same after a while, and none of it has got out.
+     */
+    public static void theEssenceFarmKeepsItsWater(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos corner = helper.absolutePos(new BlockPos(4, 3, 4));
+        level.getStructureManager().get(Ids.mod("essence_farm/farm")).orElseThrow().placeInWorld(level, corner, corner,
+                new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
+        final Map<BlockPos, Integer> before = new TreeMap<>();
+        for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, -1, -1), corner.offset(11, 8, 9))) {
+            final BlockState there = level.getBlockState(p);
+            if (there.is(Blocks.WATER)) {
+                before.put(p.immutable(), there.getValue(LiquidBlock.LEVEL));
+            } else if (p.getY() < corner.getY() || p.getY() == corner.getY() && there.isAir()) {
+                level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS); // the island, and the beds if the mod is not there
+            }
+        }
+        helper.assertTrue(before.values().stream().filter(l -> l == 0).count() == 1, "expected one spring in " + before.values());
+        helper.assertTrue(before.values().stream().filter(l -> l > 0 && l < 8).sorted().toList().equals(List.of(1, 2, 3, 4, 5, 6, 7)),
+                "the ditch should get one lower every block, but holds " + before.values());
+        helper.runAfterDelay(80, () -> {
+            final Map<BlockPos, Integer> after = new TreeMap<>();
+            for (final BlockPos p : BlockPos.betweenClosed(corner.offset(-1, 0, -1), corner.offset(11, 8, 9))) {
+                if (level.getBlockState(p).is(Blocks.WATER)) {
+                    after.put(p.immutable(), level.getBlockState(p).getValue(LiquidBlock.LEVEL));
+                }
+            }
+            helper.assertTrue(after.equals(before), "the water changed from " + before + " to " + after);
+            helper.succeed();
+        });
     }
 
     /** A world with nothing in it but these blocks, in daylight. */
