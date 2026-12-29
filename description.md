@@ -27,6 +27,8 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 
 No two islands of the same theme come out the same.
 
+New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
+
 ---
 
 ## Two ways to throw
@@ -152,6 +154,7 @@ Skyseed ships ready-made island support for a few favourites — all of it dorma
 - **Applied Energistics 2.** Certus quartz turns up on the mining islands to get a network started, and a dedicated Meteorite seed grows a cratered island with a sky-stone globe at its heart — the one place up here to mine sky stone and the inscriber presses AE2 otherwise buries in meteorites.
 - **Quark.** Its stone types — limestone, jasper, shale — and the odd corundum geode surface on the mining islands, and its coloured blossom trees grow on the leafy ones.
 - **Farmer's Delight.** Wild crops grow on your biome islands — onions, carrots, cabbages and tomatoes, plus rice in the ponds — so its whole cooking loop bootstraps from what you grow. Its add-ons come along too: chorus succulents on a Chorus Forest, powdery cane in the Nether.
+- **Iron's Spells 'n Spellbooks.** Wizard's huts and towers turn up on ordinary islands, mages included, and Huge islands can hide bigger places, such as the Citadel and the Catacombs. Mithril ore grows deep in the Rocky and Ancient islands.
 
 And thanks to a custom void generator, *any* biome or structure mod is safe to add — biomes flow into island theming, and nothing ever generates uninvited in the void.
 

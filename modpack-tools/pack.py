@@ -356,6 +356,10 @@ def check(pack):
                 json.loads(text)
         except ValueError as e:
             errors.append(f'overrides/{path} can\'t be read: {e}')
+    for path, line in pack.settings.get('mustStay', {}).items():
+        if line not in (content(pack.overrides / path) or b'').decode('utf-8-sig', 'replace').splitlines():
+            errors.append(f'overrides/{path} must say "{line}" (mustStay in pack.json); '
+                          'change it in the profile too, or the next sync brings the old value back')
     errors += look_problems(pack, files)
     result = lock.get('questCheck')
     if not has_quests(pack):
@@ -454,7 +458,7 @@ def changelog(path):
 
 
 def flagship_changes(pack, old, new):
-    """What changed in the mod this pack is built around: the headline of every change in its changelog.
+    """What changed in the mod this pack is built around: "In short" as it is, then the headline of every change in its changelog.
 
     Covers every version after the one in the old lock, so also those that no pack ever had.
     """
@@ -467,23 +471,27 @@ def flagship_changes(pack, old, new):
         return file['mods'][flagship['mod']].rpartition('_')[2] if file else ''     # 1.21.1_0.231.0 -> 0.231.0
 
     now, before = version_in(new), version_in(old) if old else ''
-    changes = {}
+    changes, short = {}, []
     for version, text in changelog(ROOT / flagship['changelog']).items():
         if not now or not VERSION.fullmatch(version) or jars.compare(version, now) > 0:
             continue
         if version != now if not before else jars.compare(version, before) <= 0:     # a first pack tells about one version
             continue
         for heading, body in re.findall(r'^### ([^\n]+)\n(.*?)(?=^### |\Z)', text, re.M | re.S):
+            if heading.strip() == 'In short':
+                short.append(body.strip())
+                continue
             for item in re.findall(r'^- (.+?)(?=^- |\Z)', body, re.M | re.S):
                 bold = re.match(r'\*\*(.+?)\*\*', item, re.S)
                 line = ' '.join((bold[1] if bold else re.split(r'(?<=\.)\s', item)[0]).split())
                 line = PLAN_REFERENCE.sub('', line).rstrip('.:')
                 if not NOT_FOR_PLAYERS.search(line):
                     changes.setdefault(heading.strip(), []).append(f'- {line}.')
-    if not changes:
+    if not changes and not short:
         return ''
     order = ['Added', 'Changed', 'Fixed', 'Removed']
-    parts = [f'### {h}\n\n' + '\n'.join(changes[h]) for h in sorted(changes, key=lambda h: (order + [h]).index(h))]
+    parts = ['### In short\n\n' + '\n\n'.join(short)] if short else []
+    parts += [f'### {h}\n\n' + '\n'.join(changes[h]) for h in sorted(changes, key=lambda h: (order + [h]).index(h))]
     link = flagship['link'].replace('{version}', now)
     return f'## {flagship["name"]} {now}\n\n' + '\n\n'.join(parts) + f'\n\n[Everything about these changes]({link})'
 

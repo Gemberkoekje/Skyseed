@@ -6,6 +6,10 @@
 
 At the centre is **Skyseed**, a skyblock mod where you grow your world instead of mining it. You begin on one small floating island in an otherwise empty sky. Craft a seed, throw it into open air, and a couple of seconds later it sprouts a brand-new island: trees, ore, ponds, a village, a dungeon, all themed and generated fresh from whatever that seed grows. Island by island, you spread out across the sky, into the Nether, and on to the End.
 
+New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
+
+You can throw a seed in two ways: Precise puts the island where you aim, Classic is a charged toss. In this pack you switch with **J**, because **V** casts your spells.
+
 Grow Your Own World is where those islands go to work. Every island you grow feeds a bigger project: a Create factory, an Immersive Engineering plant, an Applied Energistics network, a Mystical Agriculture farm, a working kitchen, a spellbook. A guided quest book walks you through them one system at a time. There are well over a hundred mods here, but you meet each one at the pace the islands unlock it.
 
 ---
@@ -31,13 +35,14 @@ It won't force you down one path. Several chapters are open at once, and most ta
 ### Industry
 
 - **Create**, with a deep set of add-ons, is the mod most of the pack is built around. Rotational contraptions, trains, jetpacks, decoration, and plenty more. It's bridged to Forge Energy, so the power you make with Create runs the rest of the pack's machines.
-- **Immersive Engineering + Petroleum** is the heavy-industry side. Multiblock machines, a coke-oven-to-blast-furnace steel chain, an excavator, and a diesel plant that runs on crude oil you pump and refine.
+- **Immersive Engineering + Petroleum** is the heavy-industry side. Multiblock machines, a coke-oven-to-blast-furnace steel chain, an Excavator that digs up mineral veins even over the void, and a diesel plant that runs on crude oil you pump and refine.
 - **Applied Energistics 2 + MEGA Cells** handles storage, from your first few drives to a network that holds everything. It starts with certus quartz you mine yourself, and a dedicated **Meteorite island** is the only place up here to get sky stone and the inscriber presses that AE2 normally hides inside meteorites.
 - **Flux Networks** moves power wirelessly, so one grid can feed every island without cables strung across the void.
 
 ### Farming
 
 - **Mystical Agriculture** lets you grow resources as crops. Iron, diamond, even mob drops become farmable once you've seeded them, so nothing stays a one-time find.
+- **Botany Pots** grow crops and saplings in a pot, so you can farm without any farmland.
 - **Farmer's Delight**, plus its Nether, End and Ocean add-ons, is a full cooking loop that runs from wild crops on your biome islands up to a stocked kitchen.
 
 ### Magic & exploration
@@ -51,6 +56,8 @@ It won't force you down one path. Several chapters are open at once, and most ta
 - **Sophisticated Backpacks & Storage** gives you upgradeable, filterable storage to keep your inventory under control.
 - **Quark** is a big grab-bag of building blocks, decoration and small quality-of-life tweaks.
 - **Waystones** and **Xaero's maps** cover fast travel and mapping, which you'll want once your archipelago spreads out.
+- **Immersive Aircraft** lets you fly between your islands, from a simple airship to a biplane or a gyrodyne.
+- **Vein Mining** breaks a whole vein of ore or a whole tree at once.
 
 ### Looks & feel
 
@@ -60,7 +67,7 @@ It won't force you down one path. Several chapters are open at once, and most ta
 
 ## Everything still comes from an island
 
-The void never generates anything on its own. Every mod's resources reach you through a seed instead: certus quartz from the mining islands, bauxite from an Immersive Engineering ore island, wild crops from the biome islands, spell loot inside the structure islands. Nothing turns up in the sky uninvited. You grow your way to all of it, in the same order you grew your first tree.
+The void never generates anything on its own. Every mod's resources reach you through a seed instead: certus quartz and bauxite from the mining islands, wild crops from the biome islands, spell loot inside the structure islands. Nothing turns up in the sky uninvited. You grow your way to all of it, in the same order you grew your first tree.
 
 ---
 
@@ -68,10 +75,12 @@ The void never generates anything on its own. Every mod's resources reach you th
 
 - **Minecraft 1.21.1**
 - **NeoForge**
-- It's a big pack and ships with shaders on, so give it a generous amount of memory and a GPU that can handle shaders (or turn them off in the video settings).
+- It's a big pack and ships with shaders on, so give it plenty of memory (8 GB is recommended) and a GPU that can handle shaders (or turn them off in the video settings).
 
-Want something lighter? The **Skyseed** pack is the same mod with just a curated set of quality-of-life mods and no added content. It's the plain skyblock with the rough edges smoothed off.
+Want something lighter? The **[Skyseed](https://www.curseforge.com/minecraft/modpacks/skyseed-vanilla)** pack is the same mod with just a curated set of quality-of-life mods and no added content. It's the plain skyblock with the rough edges smoothed off.
 
 ---
+
+*Not related to SkySeed - The Last Protocol.*
 
 *Skyseed and this pack are by gemberkoekje. Bug reports and feedback for the mod itself go to the [issues page](https://github.com/Gemberkoekje/Skyseed/issues).*

@@ -3,6 +3,7 @@
   "author": "",
   "curseforgeProject": 1583055,
   "tagPrefix": "skyseed-vanilla-v",
+  "mustStay": { "config/skyseed-client.toml": "preciseThrowMode = true" },
   "flagship": {
     "name": "Skyseed",
     "project": 1583029,

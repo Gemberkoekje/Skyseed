@@ -5,43 +5,40 @@ says which plan holds the details.
 
 _Last checked against `main` on 29 December 2026. Finished something? Move it to "Done" below._
 
-## Releases
+## Next
 
-1. **0.232.0:** everything is ready. Merge the fixes from the walk past the buildings, then push the tag `v0.232.0`.
-2. **Both modpacks** with 0.232.0, following [modpack-tools/README.md](modpack-tools/README.md). In Grow Your Own World, decide
-   whether existing worlds get Excavator veins too. [IEPLAN.md](Modpack-growyourownworld/IEPLAN.md) names the setting.
-
-## After that
-
-3. **New versions of the build tools** ([#101](https://github.com/Gemberkoekje/Skyseed/pull/101)). After the release, because players gain nothing from it and it could break the build.
-4. **Decide about the six small "epics"** (numbers 53 to 55 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md)), the only buildings the
+1. **New versions of the build tools** ([#101](https://github.com/Gemberkoekje/Skyseed/pull/101)). Players gain nothing from it and it could break the build, so not right before a release.
+2. **Decide about the six small "epics"** (numbers 53 to 55 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md)), the only buildings the
    overhaul left alone. Decision D1 keeps them as they are.
 
 ## Later
 
-5. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
+3. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
-6. **One debug seed with a menu** instead of about 550 debug seeds. Left-click it, choose the island, size, biome and rare
-   building, and throw exactly that. The old debug seeds go only when the menu can do everything they can. First a picture of the
-   menu for Arie to approve.
-7. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
-8. **More settings and translations.**
-9. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+4. **One debug seed with a menu** instead of about 550 debug seeds. Left-click it, choose the island, size, biome and rare
+   building, and throw exactly that. The old debug seeds go only when the menu can do everything they can. Arie has approved
+   the picture of the menu; nothing is built.
+5. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
+6. **More settings and translations.**
+7. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
-10. **More variety in the Trial Chamber:** more kinds of rooms, in different sizes and with different looks.
-11. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
+8. **More variety in the Trial Chamber:** more kinds of rooms, in different sizes and with different looks.
+9. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
     quests.
 
 ## Done
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- Skyseed 0.232.0 is released on GitHub and CurseForge ([#102](https://github.com/Gemberkoekje/Skyseed/pull/102), [#103](https://github.com/Gemberkoekje/Skyseed/pull/103)).
+- Both modpacks are released with Skyseed 0.232.0 ([#104](https://github.com/Gemberkoekje/Skyseed/pull/104)). In Grow Your Own World, land that was already there gets
+  Excavator veins too, and the throw mode is on J, because V also casts spells.
 - On 26.1.2, frozen oceans no longer have pillars of ice in the empty world.
 - The illustrated guide has its pages again on 26.1.2. Modonomicon 2 couldn't read our pages, which were in its old format.
 - Arie played 0.232.0 on 26.1.2: joining a world works. The ice pillars and the empty guide above came out of that, and Arie
   checked the repaired guide in the game.
 - Arie installed both modpacks as a completely new profile, and both work. The vanilla pack started in Classic throw mode; its next
-  version starts in Precise, like the mod itself.
+  version starts in Precise, like the mod itself. Tested with the built pack in an empty folder, and the pack check now guards it.
 - Arie walked past the new buildings in the game and approved them. What came out of it is fixed: the Jungle Temple's trap guards
   its chests, the Woodland Mansion's stairs need no jump, the way to the Outpost's ladder is free, no hide floats at the Fishing
   Camp or the Hunter's Blind, and you can get past the Mineshaft's spider spawner.
