@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.NoteBlockEvent;
@@ -35,7 +36,9 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -43,7 +46,7 @@ import java.util.stream.Stream;
 
 /** The finds one can do something with, on really grown islands: a tune, a record and a game to finish (SURPRISEPLAN, batch 3). */
 final class PastimeFindRules {
-    /** Places nobody else uses. Another test that lets go of its chunks would put the ground under the walker to sleep. */
+    /** Places nobody else uses, so no other test lets go of the chunks under the walker. */
     private static final int MUSIC_PLACE = -2;
     private static final int GAME_PLACE = -3;
     /** How far a player walks in one tick. */
@@ -66,6 +69,12 @@ final class PastimeFindRules {
         return IntStream.range(0, 200).mapToObj(n -> Finds.wished(level, IslandGenerator.planIsland(level, center, where.island(), where.biome(),
                 RandomSource.create(n % 10), new DebugForce(DebugForce.NO_BUILDING, false)), where, Id.of("skyseed:" + name), n, p -> true))
                 .filter(plan -> plan.finds().stream().anyMatch(wanted)).findFirst().orElseThrow();
+    }
+
+    /** The same island without its animals and bees: a sheep that steps on a plate plays a note as well. */
+    private static IslandPlan quiet(IslandPlan plan) {
+        return new IslandPlan(plan.blocks(), plan.trees(), List.of(), List.of(), plan.jigsaws(), List.of(), plan.random(), plan.twinTheme(),
+                plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds());
     }
 
     /** The places of {@code block} in a find. */
@@ -92,8 +101,8 @@ final class PastimeFindRules {
         final List<BlockPos> middles = new ArrayList<>();
         for (final NoteBlockInstrument instrument : instruments) {
             final BlockPos center = WorldRules.farAway(helper, MUSIC_PLACE).offset(0, 0, -100 * keys.size());
-            final IslandPlan plan = planned(level, "music_corner", center, it -> it.blocks().values().stream()
-                    .anyMatch(state -> state.is(Blocks.NOTE_BLOCK) && state.getValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT) == instrument));
+            final IslandPlan plan = quiet(planned(level, "music_corner", center, it -> it.blocks().values().stream()
+                    .anyMatch(state -> state.is(Blocks.NOTE_BLOCK) && state.getValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT) == instrument)));
             WorldRules.grow(helper, level, plan);
             final PlacedFind find = plan.finds().get(0);
             // As on a snowy island, but with snow wherever it can lie: a note block with something on top stays silent.
@@ -122,6 +131,7 @@ final class PastimeFindRules {
             heard.put(event.getPos().immutable(), event.getVanillaNoteId() + " " + event.getInstrument());
         };
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, NoteBlockEvent.Play.class, listener);
+        final Set<String> others = new TreeSet<>(); // whoever else is there, for the message if it goes wrong
         final int[] steps = new int[1];
         for (int tick = 5; tick < 80; tick++) {
             helper.runAfterDelay(tick, () -> {
@@ -130,6 +140,8 @@ final class PastimeFindRules {
                     return;
                 }
                 steps[0]++;
+                middles.forEach(middle -> level.getEntities((Entity) null, new AABB(middle).inflate(6), e -> !walkers.contains(e))
+                        .forEach(e -> others.add(EntityType.getKey(e.getType()).toString())));
                 for (int n = 0; n < walkers.size(); n++) {
                     final Entity walker = walkers.get(n);
                     walker.setPos(walker.getX() + ways.get(n).getStepX() * PACE, walker.getY(), walker.getZ() + ways.get(n).getStepZ() * PACE);
@@ -142,7 +154,8 @@ final class PastimeFindRules {
             helper.assertTrue(steps[0] == STEPS, "the ground was asleep, so there were only " + steps[0] + " steps");
             keys.forEach((instrument, row) -> {
                 final List<BlockPos> played = order.stream().filter(row::contains).toList();
-                helper.assertTrue(played.equals(row), "whoever walks past the " + instrument + " hears " + played + " and not " + row);
+                helper.assertTrue(played.equals(row), "whoever walks past the " + instrument + " hears " + played + " and not " + row
+                        + ", and these were there too: " + others);
                 final List<String> notes = row.stream().map(heard::get).toList();
                 final List<String> tune = Stream.of(6, 8, 10, 6).map(note -> note + " " + instrument).toList();
                 helper.assertTrue(notes.equals(tune), "the tune is " + notes + " and not " + tune);

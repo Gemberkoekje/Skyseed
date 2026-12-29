@@ -167,10 +167,13 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
   brings no such change, so every instrument has a design of its own.
 - A barrel spreads what is in it over several stacks. A test that counts has to add them up.
 - Cake needs a whole block or a top slab under it, a carpet isn't enough.
-- **Tests that share a place in the sky can put each other's ground to sleep.** Every test counts its places from where it
-  stands itself, and those differ up to a thousand blocks, so another offset isn't enough. A test that needs its chunks awake
-  gets a number of its own in `WorldRules.farAway`; those below zero are free from -4 on. In one run of eight the third note
-  came before the second, most likely because of this.
+- **A sheep plays the banjo too.** Wooden plates feel every animal. On GitHub the test of the tune heard a note too many, or one
+  too early, in 4 of 10 runs, and here in 1 of 11; most likely the animals of the meadow did that. The test takes them off the
+  island now. In the game they may play: it is part of the fun.
+- **Three tries on one spot are really one try.** How a village is laid out depends on where it stands. In about 1 of 50 runs a
+  Trade Post had no room for the cat on its barrel, three times out of three. The test now gives each try a spot of its own.
+- A test that needs its chunks awake gets a place of its own in `WorldRules.farAway`, so that no other test lets go of them. The
+  numbers below zero are free from -4 on.
 - After a merge that deletes structure files the old ones stay in `versions/*/src` and `versions/*/build/resources`, and a test
   that lists all structures still finds them. Delete them there too.
 - An island check stops at the first island without room for the find that was asked for. Small rocky islands have none in about

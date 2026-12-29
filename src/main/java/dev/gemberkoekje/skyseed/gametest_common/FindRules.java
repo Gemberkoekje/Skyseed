@@ -571,13 +571,17 @@ final class FindRules {
             final String terrain = theme.path().replace("huge_", "").replace("_large", "");
             final String biome = TERRAINS.getOrDefault(terrain, "minecraft:plains");
             final int tries = TERRAINS.containsKey(theme.path()) ? 12 : island.ladderShaft().isPresent() ? 30 : 3;
+            final boolean built = island.jigsaw().isPresent();
             int fits = 0;
             int ladders = 0;
-            for (int n = 0; n < tries; n++) {
-                final IslandPlan bare = IslandGenerator.planIsland(level, center, island, Lookup.biomeHolder(level.registryAccess(), Id.of(biome)),
+            // How a building of the island's own is laid out depends on where it stands. On one and the same spot three tries
+            // are really only one, so each gets another, and a full village a few more until there is room once.
+            for (int n = 0; n < tries || built && fits == 0 && n < 4 * tries; n++) {
+                final BlockPos spot = built ? center.offset(0, 0, 160 * n) : center;
+                final IslandPlan bare = IslandGenerator.planIsland(level, spot, island, Lookup.biomeHolder(level.registryAccess(), Id.of(biome)),
                         RandomSource.create(n * 31L + theme.path().hashCode()));
                 ladders += bare.blocks().stream().anyMatch(bp -> bp.state().is(Blocks.LADDER)) ? 1 : 0;
-                final IslandPlan plan = Finds.wished(level, bare, where(level, theme.path(), biome, center), Id.of("skyseed:" + name), n, p -> true);
+                final IslandPlan plan = Finds.wished(level, bare, where(level, theme.path(), biome, spot), Id.of("skyseed:" + name), n, p -> true);
                 if (!plan.finds().isEmpty()) {
                     fits++;
                     changes(bare, plan).forEach(change -> wrong.add(theme.path() + ": " + change));
