@@ -9,7 +9,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 1. **Walk through the new buildings in the game** before 0.232.0. Batches 2 to 17 of
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) have only been seen in pictures and tests. The stable, the abandoned cottage and
-   the wizard tower (batch 1) are already in 0.231.0.
+   the wizard tower (batch 1) are already in 0.231.0. The pull request of 0.232.0 lists the seed to throw for each building.
 2. **Join a 26.1.2 world with 0.231.0.** The login kick is fixed according to the tests. Skip this if you've already joined one.
 3. **Install both modpacks as a completely new profile** from CurseForge, once. So far only existing profiles were updated.
 
@@ -41,8 +41,10 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Done
 
-Since 0.231.0, on 28 December 2026:
+Since 0.231.0, on 28 and 29 December 2026:
 
+- A world made with 0.231.0 opens in 0.232.0 on both Minecraft versions, with its islands, animals and items as they were. Huge
+  islands grow as fast as before.
 - Islands, villages and portal islands leave nearby builds alone: a seed makes room for everything it will build, or comes back
   with a message.
 - Seeds respect land you may not build on, and adventure mode and spectators can't throw them.
