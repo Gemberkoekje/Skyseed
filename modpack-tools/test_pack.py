@@ -443,6 +443,16 @@ class PackTest(unittest.TestCase):
         self.write(self.repo('config/iris.properties'), 'shaderPack=Shine_r1 + EuphoriaPatches_1.2\n')
         self.fails('selects the shader "Shine_r1"', 'check')
 
+    def test_check_finds_a_setting_that_must_stay(self):
+        settings = json.loads((self.folder / 'pack.json').read_bytes())
+        settings['mustStay'] = {'config/throw.toml': 'precise = true'}
+        self.write(self.folder / 'pack.json', json.dumps(settings))
+        self.fails('config/throw.toml must say "precise = true"', 'check')      # no file at all
+        self.write(self.profile / 'config/throw.toml', '# mode\nprecise = true\n')
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
+        self.write(self.profile / 'config/throw.toml', '# mode\nprecise = false\n')     # the player pressed a key
+        self.fails('config/throw.toml must say "precise = true"', 'sync')
+
     def test_check_finds_files_that_must_not_be_public(self):
         self.write(self.repo('config/web.json'), '{"auth": "abcdefghijklmnopqrstuvwxyz123456"}')
         self.write(self.repo('config/path.toml'), 'log = "C:\\\\Users\\\\someone\\\\x"\n')
@@ -535,6 +545,11 @@ class PackTest(unittest.TestCase):
 - **Gametests for the above.** On both.
 ### Added
 - No bold start here. More text.
+### In short
+- **Better cogs,** in every
+  size.
+
+All details are below.
 ## [0.9.0] - 2026-02-02
 ### Fixed
 - **Cogs turn:**
@@ -555,7 +570,8 @@ class PackTest(unittest.TestCase):
         self.install('axles', jar('axles'))
         self.run_pack('sync')
         self.run_pack('notes', '--version', '1.1.0')        # skipped 0.9.0, so tells about that too
-        self.assertEqual(self.output, '## Cogs 0.10.0\n\n### Added\n\n- No bold start here.\n\n### Fixed\n\n'
+        self.assertEqual(self.output, '## Cogs 0.10.0\n\n### In short\n\n- **Better cogs,** in every\n  size.\n\nAll details are below.\n\n'
+                                      '### Added\n\n- No bold start here.\n\n### Fixed\n\n'
                                       '- Cogs no longer jam.\n- `/cogs` works.\n- Cogs turn.\n\n'
                                       '[Everything about these changes](https://example.invalid/v0.10.0)\n\n'
                                       '## The modpack\n\n### Mods\n\n- Added axles\n')

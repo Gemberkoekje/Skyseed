@@ -25,7 +25,7 @@ All with the mod versions of the modpack, on NeoForge 21.1.269.
 | Portal twins | In our own overworld and Nether: eight seeds thrown at different spots and heights, four on each side. Frame completed, lit, and a pig sent through and back | All eight pairs work both ways, and the pig comes out exactly at the twin |
 | Crude oil | Rocky and large Rocky islands at three heights: counted the sources after growing and 20 seconds later, then put a Fluid Pump on six of them | 6 of the 10 islands had oil. It stays, though it also flows out into caves, and the pump gets it out |
 | Power from Create and Immersive Engineering to AE2 | In an empty Skyblock world: an endless capacitor, and a motor with an alternator from Create Crafts & Additions, each beside an energy acceptor | Both fill an energy cell |
-| Excavator over the void | 2,176 fresh chunks of our own overworld and Nether, with the settings of the modpack. Now a gametest | **There were no veins at all; fixed.** Now there is one under 89% of the overworld and 87% of the Nether. Land that existed already gets them only with `retrogen_excavator_veins` on; tested too |
+| Excavator over the void | 2,176 fresh chunks of our own overworld and Nether, with the settings of the modpack. Now a gametest | **There were no veins at all; fixed.** Now there is one under 89% of the overworld and 87% of the Nether. Land that existed already gets them with `retrogen_excavator_veins` on, as in the modpack since 0.232.0: 576 empty chunks went from no veins to a vein under 93%, and opening the world again added none |
 
 ## Only a person can judge
 

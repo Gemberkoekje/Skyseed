@@ -107,6 +107,8 @@ because the mod is compiled with it: a tool test says so when `patchouli_1.21.1`
 - Every quest can be finished with these mods.
 - The resource packs and the shader that the settings turn on are really in the pack; the game drops wrong names silently.
 - No jars, zips, passwords, tokens or personal folder names are in the pack's settings.
+- Settings that must stay as they are, listed under `mustStay` in `pack.json`. Skyseed's throw mode is one: it's a personal choice
+  that the game saves in a file of the pack, so pressing V in the profile would otherwise change it for every new player.
 
 Not checked: whether the game starts. Only step 1 shows that.
 
@@ -119,7 +121,7 @@ Not checked: whether the game starts. Only step 1 shows that.
 | `questcheck.py`, `snbt.py` | the quest check, and the parser for the quest files |
 | `updates.py` | looks up newer versions and keeps the issue |
 | `test_pack.py` | tests: `python -m unittest discover -s modpack-tools` |
-| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, and updates to skip |
+| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, settings that must stay, and updates to skip |
 | `<pack>/pack.lock.json` | written by `sync`: the exact mods, how each settings file looked, the quest check's result |
 | `<pack>/mods.txt` | written by `sync`: the list of files, for people |
 
@@ -128,7 +130,7 @@ Not checked: whether the game starts. Only step 1 shows that.
 - Skyseed's part of the changelog is the bold first sentence of every change in `CHANGELOG_1.21.1.md`, for all versions
   since the previous pack. So write that sentence for players. Sentences about tests, documentation, debugging and other
   developer matters are left out, and so is every sentence with a name in `code` that isn't a `/command`
-  (`NOT_FOR_PLAYERS` in `pack.py`).
+  (`NOT_FOR_PLAYERS` in `pack.py`). A part "### In short" goes first and is taken over completely.
 - The zip holds what git tracks under `overrides/`. To keep a generated file out of the pack, add it to `.gitignore`.
 - KubeJS keeps a private login token in `kubejs/config/web_server.json`. It is ignored and must stay that way. An export
   made with the CurseForge app does include it.

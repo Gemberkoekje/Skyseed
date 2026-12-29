@@ -11,9 +11,9 @@ _To understand this, start by reading the `immersiveengineering_*.json` files in
 - **Ores:** bauxite, lead and nickel on Rocky islands, bauxite, silver and uranium on Ancient ones, and pockets of crude oil on
   both, at every height. Without the mods nothing changes.
 - **Excavator:** digs in the void, because our empty world still notes down mineral veins (the tag `skyseed:data_only`). The
-  modpack sets their `chance` to 0.7. Only new land gets veins, unless `retrogen_excavator_veins` is on in
-  `immersiveengineering-server.toml`: then land that was there already gets them when it loads. That setting writes a line in the
-  log for every piece of land, so turn off `retrogen_log_flagChunk` and `retrogen_log_remaining` with it.
+  modpack sets their `chance` to 0.7. Land from before Skyseed 0.232.0 has no veins, so the modpack also turns on
+  `retrogen_excavator_veins`: that land gets them when it loads. Immersive Engineering would write a line in the log for every
+  piece of land, so `retrogen_log_flagChunk` and `retrogen_log_remaining` are off.
 - **Quests:** the chapters about Immersive Engineering and flying.
 
 ## If the balance feels off

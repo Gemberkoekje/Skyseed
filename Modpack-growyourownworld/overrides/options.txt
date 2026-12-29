@@ -371,7 +371,7 @@ key_quark.keybind.lock_rotation:key.keyboard.k
 key_quark.keybind.narrator_readout:key.keyboard.unknown
 key_quark.keybind.narrator_full_readout:key.keyboard.unknown
 key_quark.keybind.variant_selector:key.keyboard.r
-key_key.skyseed.toggle_throw_mode:key.keyboard.v
+key_key.skyseed.toggle_throw_mode:key.keyboard.j
 key_key.entityculling.toggle:key.keyboard.unknown
 soundCategory_master:1.0
 soundCategory_music:1.0
