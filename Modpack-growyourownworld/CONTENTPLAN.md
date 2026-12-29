@@ -14,7 +14,6 @@
   explicitly drop them (both absent from `mods.txt`).
 - **#38** (standing rule) — per-future-mod call: bespoke ore island vs. lean on Mystical Agriculture seeds.
 - **#19 / #20** (rolling riders) — every future integration gets its quest chapter + a gated island tier.
-- **#39** — in-game FE-flow sign-off (Create → IE/AE2 across islands).
 
 ## Pointers (shipped — detail in the child plans)
 - Immersive Engineering → `IEPLAN.md`; AE2 → changelogs; Farmer's Delight / Quark → changelogs + `QUARK*PLAN.md`.

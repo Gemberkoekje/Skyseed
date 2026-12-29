@@ -6,10 +6,6 @@
 > auto-centre) + custom Impaled Boat + debug-seed coverage + the #46 quest chapter. See the changelogs + git.
 > The three oversized-structure rebuilds live in `IRONSTRUCTUREREBUILDPLAN.md`. Trimmed to OPEN items.
 
-## What's left (in-game / decision)
-- In-game throw-test structure + rebuild fit & centering on both nodes (Frozen Warren, War Barrow, Mage's Sanctum,
-  and the reused mod structures).
-- In-game verify loot payout (mod auto-inject + `arcane_essence`/`upgrade_orb` GLMs) and Lootr per-player instancing.
-- Load the #46 Magic & Exploration quest book in-game.
-- Boot-verify the 14-jar set loads clean (watch the player-animation-lib vs Iron's version warning).
-- **Decision:** resolve `createrelics` — confirm content/deps on boot, then keep or drop.
+## What's left
+Nothing. The structures are signed off (July 2026), the set loads and is tested with every change, and `createrelics` stays in
+the pack. The one open decision, an extra large tier for the Citadel, is in `IRONSTRUCTUREREBUILDPLAN.md`.

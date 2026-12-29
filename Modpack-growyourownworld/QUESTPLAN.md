@@ -10,7 +10,6 @@
 - **#47 "BYG content" scope** — resolve: the (uninstalled) BYG mod vs. deeper BWG coverage beyond B701–B703. A
   decision, not yet buildable.
 - **#19** (standing rule) — every new mod integration is followed by its chapter.
-- In-game quest-book **load sign-off** for the post-2026-07-02 chapters (FD / IE / AE2 / Iron's Spells).
 
 ## Keep as reference (authoring conventions)
 - The FTB smart-filter **tag-task trap** — smart-filter item tasks don't expand tags; use an advancement task.

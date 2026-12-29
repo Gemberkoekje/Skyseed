@@ -1,7 +1,7 @@
 # To do
 
 What is left for Skyseed and its modpacks, most urgent first. This is the list to follow. [PLANOFPLANS.md](PLANOFPLANS.md)
-is the older backlog with the details behind the larger plans; where the two differ, this one is right.
+says which plan holds the details.
 
 _Last checked against `main` on 28 December 2026. Finished something? Move it to "Done" below._
 
@@ -21,29 +21,24 @@ _Last checked against `main` on 28 December 2026. Finished something? Move it to
 ## Releases
 
 5. **0.232.0:** the new buildings and everything under "Done" that changes the mod.
-6. **Both modpacks** with 0.232.0, following [modpack-tools/README.md](modpack-tools/README.md).
+6. **Both modpacks** with 0.232.0, following [modpack-tools/README.md](modpack-tools/README.md). In Grow Your Own World, decide
+   whether existing worlds get Excavator veins too. [IEPLAN.md](Modpack-growyourownworld/IEPLAN.md) names the setting.
 
 ## After that
 
-7. **Let GitHub also test with Iron's Spells and Biomes We've Gone.** Both load now, but three of our own tests need fixing
-   first. [MODPLACEMENTTESTPLAN.md](MODPLACEMENTTESTPLAN.md) says which, under "Status".
-8. **Check that structure files match their code**, automatically. Two didn't when this was last looked at, before most of the
-   buildings were redone.
-9. **Clean up the Dependabot pull requests.** Close [#54](https://github.com/Gemberkoekje/Skyseed/pull/54), [#55](https://github.com/Gemberkoekje/Skyseed/pull/55), [#56](https://github.com/Gemberkoekje/Skyseed/pull/56) and [#58](https://github.com/Gemberkoekje/Skyseed/pull/58), which are for the wrong Minecraft version. Look at
-   [#57](https://github.com/Gemberkoekje/Skyseed/pull/57), [#59](https://github.com/Gemberkoekje/Skyseed/pull/59), [#66](https://github.com/Gemberkoekje/Skyseed/pull/66) and [#68](https://github.com/Gemberkoekje/Skyseed/pull/68). The security alerts can wait, because the mod doesn't bundle any of those libraries.
-10. **Finish the older in-game checks:** Quark stones, Immersive Engineering, AE2 power, Nether biomes and portal twins. See
-    [SIGNOFFPLAN.md](SIGNOFFPLAN.md).
-11. **Clean up `PLANOFPLANS.md`,** which still lists finished work as open.
+7. **Finish the Dependabot clean-up.** Merge [#66](https://github.com/Gemberkoekje/Skyseed/pull/66), a new version of a GitHub action. [#57](https://github.com/Gemberkoekje/Skyseed/pull/57), [#59](https://github.com/Gemberkoekje/Skyseed/pull/59) and
+   [#68](https://github.com/Gemberkoekje/Skyseed/pull/68) are about mods and should close by themselves, now that Dependabot leaves those alone. The security alerts can wait, because
+   the mod doesn't bundle any of those libraries.
 
 ## Later
 
-12. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
-    chance that grows with the number of buildings. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
-13. **Code cleanup:** one debug seed instead of about 550, tests out of the released jar, and `graphify-out/` out of Git.
-14. **More settings and translations.**
-15. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+8. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
+   chance that grows with the number of buildings. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
+9. **Code cleanup:** one debug seed instead of about 550, tests out of the released jar, and `graphify-out/` out of Git.
+10. **More settings and translations.**
+11. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
     later versions", so they don't make the overhaul in 0.232.0 larger.
-16. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
+12. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
     quests.
 
 ## Done
@@ -67,4 +62,15 @@ Since 0.231.0, on 28 December 2026:
 - Both modpacks are uploaded to CurseForge with Skyseed 0.231.0, and are now released from the repo ([#85](https://github.com/Gemberkoekje/Skyseed/pull/85), [#89](https://github.com/Gemberkoekje/Skyseed/pull/89)).
 - Impossible quests in Grow Your Own World are fixed ([#71](https://github.com/Gemberkoekje/Skyseed/pull/71)).
 - The [island check](island-check/README.md): see how an island turns out without opening the game ([#90](https://github.com/Gemberkoekje/Skyseed/pull/90)).
+- No water runs off the Ocean Monument's island, no cactus pops off next to a building, and no dripstone comes loose in the caves of
+  huge islands. The same check covers all plants on all islands.
+- Zinc, inferium and prosperity grow at every height and in every biome that should have them, and an Immersive Engineering
+  Excavator finds veins in the void.
+- The older in-game checks are done, most of them by tests. [SIGNOFFPLAN.md](SIGNOFFPLAN.md) says what was checked, and what
+  only a person can judge.
+- GitHub also tests with Iron's Spells and Biomes We've Gone, checks that structure files match their code, and checks that every
+  name of another mod that we use exists.
+- `PLANOFPLANS.md` only lists what is really open.
+- The tests with other mods take their versions from the modpack and also run on a modpack update. A weekly GitHub issue lists what's
+  new for the modpacks, and Dependabot leaves mods alone ([modpack-tools/README.md](modpack-tools/README.md)).
 - Test runs fail when a mod doesn't load, and GitHub tests the mods on the modpack's NeoForge version ([#90](https://github.com/Gemberkoekje/Skyseed/pull/90)).

@@ -8,8 +8,8 @@
 > Trimmed to OPEN items.
 
 ## What's left
-- **In-game tuning pass** — throw across tiers, confirm the 5% rate feels right, no floating/void-leak/burying,
-  chests open; tune weights.
+- **Tuning, if wanted:** whether 5% feels right. [SURPRISEPLAN.md](../SURPRISEPLAN.md) looks at this again. How the buildings
+  stand on their islands is covered by the building overhaul.
 - **Band 4 — grand epic structures (#74)** — the six Band-3 "epics" are pad-5/6 sheds; the huge tier can host grand
   versions, plus a catalog cross-wiring pass. **Now owned by `../EPICSTRUCTUREPLAN.md`** (plan-first, unbuilt).
 

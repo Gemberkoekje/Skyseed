@@ -22,19 +22,20 @@ absent). The `content-integration` CI matrix runs one isolated leg per mod on 1.
 
 - **CI-validated (green):** Create, **Immersive Engineering**, **Mystical Agriculture**, **Applied Energistics 2**,
   **Farmer's Delight**, **Quark** — each boots the real mod and asserts a real block lands.
-- **Deferred (scaffolded, not in the CI matrix):** **Iron's Spells** and **BWG**. Both resolve their coordinates but
+- **Iron's Spells and Biomes We've Gone are in the CI matrix too** since 28 December 2026: every content mod of the pack that
+  Skyseed has something for is now tested. Three of our own tests had to be fixed for that. Two expected the mod to be absent,
+  and the one for the flowers grew its islands in plains instead of in a biome of the mod.
+- **More than one block per mod.** `gametest/ModDataTests.java` checks everything we have for whichever mods are loaded: every
+  name in our data and buildings exists, and every ore grows at every height and in every biome that has its own band. The
+  add-ons that are not in the matrix (Immersive Petroleum, My Nether's Delight, End's Delight) were checked the same way by hand.
+- _History, why the last two were left out at first:_ **Iron's Spells** and **BWG**. Both resolve their coordinates but
   fail at mod **load** — each drags a 5-library graph (Iron's: GeckoLib + PlayerAnim + Curios + irons_lib; BWG:
   TerraBlender + CorgiLib + OTTYG + GeckoLib, and its POM pulls an optional SereneSeasons), and one lib's version is
   incompatible. The exact FML error isn't visible in CI (the Actions log API truncates it under the crash dump), so the
   fix needs a **local** `-PwithIronsSpells` / `-PwithBwg` run where the error is legible. Profiles + tests are kept; the
   matrix rows are commented out until pinned.
-  _Update, 28 December 2026: on the modpack's NeoForge (21.1.269) both now load, so the reason above no longer holds. What
-  still fails with `-PwithIronsSpells` are two tests that expect the mod to be absent (`modItemLootModifiersAreInertWithoutTheMod`
-  and `modStructureRaresAreInertWithoutTheMod`), and with `-PwithBwg`
-  `biomesWeveGoneFlowerActuallyPlaces`, because it grows its islands in plains and those flowers belong to the mod's own biomes.
-  In such a biome they do grow (seen with the [island check](island-check/README.md))._
-- **Not yet attempted:** the Farmer's Delight addons (My Nether's Delight, End's Delight) and Immersive Petroleum — all
-  depend on a base mod (FD / IE) already working, so they're the natural next additions.
+  _On the modpack's NeoForge (21.1.269) both load._
+  _Since then every version comes from the modpack's list, so the notes on versions and Maven sites below are history._
 
 ---
 
@@ -58,14 +59,11 @@ theme/seed selection and the id you match differ.
 
 For a mod `<mod>` published on a node (today: **1.21.1 only** — no content mod ships for 26.1.2 yet):
 
-1. **Versions → `gradle.properties`** (keyed per node, easy to bump; they drift with releases):
-   `<mod>_1.21.1=<ver>` plus one line per transitive dep.
-2. **`build.gradle`** — under `if (project.hasProperty('with<Mod>') && mcv == "1.21.1")`:
-   - add the mod's maven repo(s) in `repositories { … }` (guarded the same way, so a normal build never hits them);
-   - `localRuntime` the mod **and every transitive dep** (runtime-only — Skyseed compiles against none of them).
-     ⚠️ **Modrinth / CurseMaven jars carry NO transitive-dependency metadata**, so each required lib must be
-     listed explicitly (this is why Create needed Flywheel + Ponder + Registrate spelled out). Prefer the mod's
-     own maven when it has one — it publishes transitive info.
+1. **Versions → nowhere.** They come from the modpack's list (`Modpack-growyourownworld/pack.lock.json`), so the mod has to
+   be in the pack.
+2. **`build.gradle`** — add `with<Mod>: '<mod id>'` to the `contentMods` table at the top. The libraries the mod requires come
+   along by themselves, because the list says what each mod needs. Everything is fetched from CurseMaven by project and file
+   number, and only when a flag asks for it.
 3. **Gametest(s)** in `gametest/SkyseedGameTests.java` (1.21.1 suite):
    - `<mod><Thing>ActuallyPlaces` — `if (!ModList.get().isLoaded("<mod>")) { helper.succeed(); return; }`, then plan
      the theme and assert the real block/liquid is placed. `@GameTest` methods are always discovered, so it must
