@@ -93,6 +93,7 @@ public final class DevStructureGenerator {
         EndCityTemplates.generateInto(base.resolve("end_city")); // SKYENDPLAN Phase 3 — the flagship
         DragonTrophyTemplates.generateInto(base.resolve("dragon_trophy")); // SKYENDPLAN Phase 6 — the capstone trophy
         RareStructureTemplates.generateInto(base);
+        GrandChapelTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch A — the large Ruined Chapel
         CommonRuinsTemplates.generateInto(base); // VARIETYSTRUCTUREPLAN Band 1 — common vanilla surprise ruins
         CreateRuinsTemplates.generateInto(base);  // VARIETYSTRUCTUREPLAN Band 2 — Create-gated rare surprise ruins
         IeRuinsTemplates.generateInto(base);      // VARIETYSTRUCTUREPLAN Band 2 — Immersive Engineering-gated rare ruins

@@ -32,7 +32,8 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
      3 kinds of street).
    - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
 5. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
-   and the Quark and bee quests.
+   and the Quark and bee quests. The large Ruined Chapel is there. The other five come in two batches, each after a mock that Arie
+   approves: first the Magitech Workshop, the Essence Farm and the Freight Depot, then the Substation and the Distillery.
 6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.

@@ -48,7 +48,8 @@ script can't see that. A pull request with a map that doesn't match the code can
 1. A `<name>Templates` class in `worldgen/structure/` builds it block by block, with the help of `StructureParts`.
 2. `DevStructureGenerator` writes that to `data/skyseed/structure/<building>/` when a development game or test server starts, but only
    files that are missing. **So after changing the class, delete its `.nbt` files, start a test run and commit the new ones.**
-3. `data/skyseed/worldgen/template_pool/<building>/` lists the pieces and how often each comes up.
+3. `data/skyseed/worldgen/template_pool/<building>/` lists the pieces and how often each comes up. A large building is called
+   `grand` there: a core, with a pool for each part that comes in several looks (`LookWriter`).
 4. An island's file names that pool: under `jigsaw` as its own building, or under `rare_structures` as a surprise.
 
 [Every building](#every-building) shows which class and which islands belong together.
@@ -249,10 +250,12 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FarmersRuinsTemplates** — An overgrown cook's homestead, with Farmer's Delight.
 - **FindTemplates** — What there is to find on an island: a camp, a cart, a well and so on.
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
+- **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
 - **HamletTemplates** — The cottages of a Hamlet.
 - **IeRuinsTemplates** — A factory and a fallen power line, with Immersive Engineering.
 - **IronsRuinsTemplates** — Wizard's hut, wizard's tower and cursed obelisk, with Iron's Spells.
 - **JungleTempleTemplates** — The jungle temple. → StructureWriter
+- **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
@@ -361,6 +364,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugMenuRules** — The debug seed and its menu.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **GuideRules** — The guide as Modonomicon sees it.
+- **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, and they stand well on their island.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.
@@ -439,7 +443,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | powerline | IeRuinsTemplates | – | desert (all sizes), meadow (all sizes) | immersiveengineering |
 | prospectors_camp | CommonRuinsTemplates | – | desert (all sizes) | – |
 | return_portal | ReturnPortalTemplates | return_portal | – | – |
-| ruined_chapel | RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
+| ruined_chapel | GrandChapelTemplates, RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
 | ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
 | substation | MultiModRuinsTemplates | – | rocky (all sizes) | immersiveengineering and ae2 |
 | tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |

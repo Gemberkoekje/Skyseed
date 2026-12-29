@@ -134,13 +134,13 @@ def by_size(themes, every):
 
 
 def write_buildings(_):
-    """Every building: the class that makes it and the islands it grows on."""
-    writer = {}
+    """Every building: the classes that make it and the islands it grows on."""
+    writers = defaultdict(set)  # a large building has a class of its own, beside that of its small one
     source = {f.stem: f.read_text(encoding='utf-8') for f in (CODE / 'worldgen/structure').glob('*.java')}
     folders = {f.name for f in (DATA / 'structure').iterdir()} - {'gametest', 'find'}  # a find is no building
     for name, folder in re.findall(r'(\w+)\.generateInto\(base(?:\.resolve\("(\w+)"\))?', source['DevStructureGenerator']):
         for f in [folder] if folder else [f for f in folders if re.search(rf'"{f}["/]', source[name])]:
-            writer[f] = name
+            writers[f].add(name)
 
     pools = defaultdict(set)  # folder of a building -> the pools that place its files
     for file in (DATA / 'worldgen/template_pool').rglob('*.json'):
@@ -171,7 +171,7 @@ def write_buildings(_):
         mods = set().union(*(only_with[pool] for pool in at))
         if building.count(':') and not building.startswith('skyseed:'):
             mods = {building.split(':')[0]}
-        made_by = writer.get(building, TODO) if building in folders else 'the other mod'
+        made_by = ', '.join(sorted(writers[building])) or TODO if building in folders else 'the other mod'
         lines.append(f'| {building.removeprefix("skyseed:")} | {made_by} | {islands[0]} | {islands[1]} | '
                      f'{"–" if "" in mods else ", ".join(sorted(mods)) or "–"} |')
     return '\n'.join(lines) + '\n', {}

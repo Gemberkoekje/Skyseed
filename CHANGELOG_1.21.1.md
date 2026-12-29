@@ -14,6 +14,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   longer ago something came, the likelier it is, but you can never be sure. What you find is food or decoration, never a
   shortcut. With Sophisticated Backpacks the camp has a real sleeping bag and its backpack. A setting (`finds`) turns them
   off. More will follow.
+- **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
+  with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
+  the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the
+  small one. Meadow, Rocky, Lush and Mushroom.
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga
@@ -66,6 +70,9 @@ same.
 ### Internal
 - `rareBuildings` is saved with an island that is still growing, so it comes out the same after a crash even if the setting has
   changed. A building with a chance of 1 isn't luck and doesn't follow the setting.
+- Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,
+  `large_buildings_hold_together` (nothing loose, every floor can be reached and left, chests open, spawners in the dark) and
+  `large_buildings_stand_on_their_island`.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,
   `the_small_guide_speaks_every_language`, `rare_buildings_follow_the_setting`, `islands_grow_at_the_speed_of_the_setting` and
   `new_players_only_get_the_guide_if_the_setting_says_so`.
