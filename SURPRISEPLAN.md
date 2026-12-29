@@ -167,7 +167,8 @@ is a side step, not a step up.
 
 ### Rules
 
-- A find **never gives a step up** (see above). A chest holds food or decoration.
+- A find **never gives a step up** (see above). A chest holds food or decoration. Only something of which there is one may bend
+  this (part F).
 - Nothing dangerous. Enemies belong to the buildings.
 - A setting turns finds off, for pack makers.
 
@@ -191,7 +192,7 @@ different buildings there are, the higher it may become. So the chance follows f
 - **Adding a building hardly makes the others rarer any more**, except on the seeds that sit at 5% or 20%.
 - The Explore seed keeps its certain building.
 - Big ones such as the citadel stay rare through their weight, as now. The memory doesn't apply to buildings: it would make the
-  citadel certain as soon as you've had all the others.
+  citadel certain as soon as you've had all the others. The one exception is something of which there is only one (part F).
 
 ## C. Island shapes
 
@@ -243,6 +244,106 @@ cottages, catwalks round the factory. Each one must also be complete without tha
   finds hold here too.
 - Finds use the same two ways, so whatever step 5 builds for them can be used for the buildings later.
 
+## F. One of a kind
+
+Something so special that a world gets it once: rare, only on huge islands, and **out of the rotation for good once it has been
+found** (asked for on 29 December 2026). The first one is a machine that does a lot of work for nothing.
+
+### The Wool Carousel
+
+A Rube Goldberg machine that really runs. White wool goes round, and comes back as exactly the same white wool. **Eight pieces are on
+the tour at the same time**, one for every stretch, so something happens wherever you look.
+
+Nearly every step does something to the wool, and **every stretch to the next step moves it in another way** (asked for on
+29 December 2026).
+
+| Step | What happens to it | How it gets to the next step |
+|---|---|---|
+| 1 | a fan blowing through red dye turns the white wool red | on a belt |
+| 2 | a fan blowing through water washes it white | down a staircase of droppers and hoppers, click by click |
+| 3 | a fan blowing through blue dye turns it blue | up a glass tube, blown by a fan |
+| 4 | nothing, it only waits for its turn | thrown across a gap by a weighted ejector |
+| 5 | the crusher shreds it into four string, and the colour is gone | up a steep conveyor of Immersive Engineering |
+| 6 | the string is packed into a parcel | hanging from a chain, until a frog snatches it off with its tongue |
+| 7 | the frog unpacks it, and a press makes one white wool of it | a mechanical arm picks it up |
+| 8 | a board counts the wool that comes past | the arm puts it back on the belt of step 1 |
+
+The dye comes from Create: Dragons Plus, the crusher and the conveyor from Immersive Engineering, the droppers and hoppers from
+Minecraft and the rest from Create.
+
+- **The tube is a chute with a window.** A real item pipe isn't in use in the modpack: Quark's copper pipe is the only one, and it
+  is switched off. Create's glass pipes only carry liquids, so they would suit the honey below.
+- **More ways to choose from,** if one of these turns out badly: a mine cart with a hopper, a funnel, a water slide in a closed
+  gutter, a sticky piston that pushes a block along.
+- **Why eight pieces** (more than one was asked for on 29 December 2026): if one gets lost, seven go on and the player still sees
+  it work. You also see red, white and blue wool, string and a parcel all at once.
+- **Why not more:** in the end they may all bunch up in one place. Eight wool makes 32 string, and that fits in one stack. So
+  nothing ever gets too full, even if everything arrives together.
+- **A few pieces together are no problem.** A parcel then holds 8 string instead of 4, and the press makes two wool of it. After a
+  loss, a few string may stay behind in the press. The next parcel adds to them, so they don't block anything.
+- **Extra wool doesn't help against a part that jams,** because then everything stops behind it. That is what the test below is for.
+- **Nothing is lost or gained,** so it never stops and never gives anything for free. Checked in the recipes of the modpack on
+  29 December 2026. Only the crusher of Immersive Engineering gives four string for a wool. Create's millstone gives one, and its
+  crushing wheels two or three, so the wool would run out.
+- **It uses nothing up.** Fans don't use dye or water. Water wheels drive the Create parts, by estimate two large ones. The crusher
+  needs power of its own, for example from a water wheel of Immersive Engineering.
+- **You can play with it.** Take a piece out and the rest goes on. Take them all out and it stops, until somebody puts wool of any
+  colour back.
+- **The dye fans colour animals as well,** so a sheep in the wrong place keeps changing colour.
+- **It needs three mods:** Create, Create: Dragons Plus and Immersive Engineering. Without one of them it never comes.
+- **Room:** no more than the citadel takes, about 30x30.
+
+### What it may give away
+
+This is the one place where a find or a building **may break the rule about steps up a little** (decided on 29 December 2026). It is
+rare, it comes once, and it stands on a huge island. So whoever takes it apart may end up with **a few machines they weren't ready
+for yet**.
+
+- **At most three of those.** Now they are the crusher and the mechanical arm.
+- **Only machines.** No stacks of steel or brass beside them, and no chest with more.
+- **Still never:** the presses and the sky stone of Applied Energistics, essences and the Upgrade Orb, and waystones. Quests and
+  whole parts of the modpack are built round getting those.
+- **It is a choice for the player:** a machine that runs for ever, or its parts. The hidden advancement says there is only one, so
+  nobody makes that choice by accident.
+
+### A possible second one: the Honey Round
+
+With only Create. Four bottles of honey are drained. The empty bottles go one way. The honey runs through glass pipes, so you see
+it flow, and is pressed into a block. A mixer makes four bottles of honey out of the block and the bottles. This loop splits in two
+and meets again.
+
+### Rare, and then gone
+
+- **A roll of its own,** before the ordinary building. It takes nothing away from the chance of the other buildings.
+- **The chance grows,** like that of the finds: 0.2% more with every huge throw that doesn't bring one, and never above 5%.
+
+| Huge throws | 10 | 25 | 50 | 100 |
+|---|---|---|---|---|
+| A world that has found it | 10% | 48% | 86% | 99% |
+
+- **With several of them,** each one leaves the rotation when it's found, and the count starts at zero again. That keeps them
+  apart. When all have been found there is nothing left to roll.
+- **It counts as found when the island is there.** If the seed comes back because there was no room, it stays in the rotation. It is
+  set aside while the island grows, so that two throws at the same time can't both bring it.
+- **Tell the players** that there is only one, with a hidden advancement. Otherwise somebody takes it apart and expects another.
+- **One for the whole world,** like the memory of the finds.
+- **The debug seed can always grow it,** and that doesn't count as found.
+
+### Try this first
+
+Nobody has run the machine yet. Before anything is drawn, a rough version has to show on the test server that it:
+
+- starts by itself when the island grows, and still runs after the server has restarted;
+- goes on after everybody has left and come back;
+- has done a few hundred rounds and still has all eight pieces, without jamming;
+- goes on with seven after one is taken out, at every step, also when only part of its string is taken;
+- copes with all eight arriving at the same step together;
+- never leaves anything lying loose, because that disappears after five minutes;
+- stops tidily when somebody takes all the wool, or puts in far too much.
+
+The droppers, the frog and the arm are the parts most likely to go wrong: droppers need a beat of redstone, the frog needs an address
+and the arm remembers its places. All of that has to come along in the building file.
+
 ## What I tried
 
 Grown on a real server with the [island check](island-check/README.md), in a copy of the project:
@@ -273,6 +374,9 @@ Grown on a real server with the [island check](island-check/README.md), in a cop
 - **Dice of its own:** the find and the shape get their own dice, based on the world, the position and the number of the throw.
   Everything else on the island then comes out as before, and the fixed test islands stay valid.
 - **The building chance** is a small change in `rollWeighted`, which already collects the buildings that fit.
+- **The debug seed's menu** has room for both. A shape is a button next to the sizes (`DebugMenu.switches()`), a find a list of its
+  own (`DebugMenu.columns()`). What is chosen gets a field in `DebugChoice` and in `DebugForce`, each with a default, so that debug
+  seeds and half-grown islands from before keep working.
 
 ## Order
 
@@ -285,6 +389,7 @@ Grown on a real server with the [island check](island-check/README.md), in a cop
 | 5 | Finds and versions from mods | medium | in the modpack nearly all of the first 50 do |
 | 6 | Looks (D) | medium | more colour within a biome |
 | 7 | Neighbours and needle, then part E | medium | |
+| 8 | The Wool Carousel (F), first as a rough test | large | once per world, something nobody expects |
 
 Step 1 stands on its own and can go along with any version. Steps 2 and 3 are where the difference is made.
 
@@ -296,6 +401,7 @@ Step 1 stands on its own and can go along with any version. Steps 2 and 3 are wh
 - Two hundred throws in a row: always a find, also on the smallest island, and no find ever above half the chance.
 - The find survives a crash in the middle of growing.
 - The building chance and the mod finds, with and without mods. Without a mod, nothing of it may show up, not even as a gap.
+- One of a kind: never a second time, also after a restart, and still possible after a throw that gave the seed back.
 - Every shape: animals stand on ground, no tree hangs over the edge, and the room check matches the real outline.
 
 ## Chosen on 28 December 2026
@@ -304,6 +410,16 @@ Step 1 stands on its own and can go along with any version. Steps 2 and 3 are wh
 - One memory for the whole world, and never predictable.
 - A lucky side step is fine, a step up is not. Simple machines may work.
 
+## Chosen on 29 December 2026
+
+- The Wool Carousel only comes on huge islands, is rare, and leaves the rotation once it has been found.
+- It moves the wool in as many different ways as possible, and has more than one piece on the tour.
+- It may give a few machines that the player wasn't ready for yet.
+
 ## Still to choose
 
 **Cap on buildings at 20%?** It only touches Huge Rocky now, and keeps a building special when many more are added.
+
+**How rare is the Wool Carousel?** The chance above gives half of all worlds one within 26 huge throws.
+
+**On which huge islands?** All that have enough level ground, or only Huge Meadow, where the sheep are.

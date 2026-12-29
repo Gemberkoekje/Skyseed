@@ -18,65 +18,50 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Scans the shipped {@code skyseed:theme} JSON at mod-construction time and derives the full set of debug seeds so we
- * never hand-maintain them: one per theme {@code biome_overrides} entry (germinate that theme forced to a representative
- * biome) and one per {@code rare_structures} entry (germinate that theme forcing the otherwise chance-gated structure).
- * Add an override or a rare structure to any theme and its debug seed appears next launch — no list, model, or lang
- * edits. {@link ModItems} registers a {@link dev.gemberkoekje.skyseed.item.IslandSeedItem} per spec; the names are
- * composed at runtime and the icons reuse the base theme's seed texture (a client model hook), so no per-seed files.
+ * Reads Skyseed's own theme files from the jar. The debug seed's menu is made from them, see {@link #files}.
+ *
+ * <p>{@link #scan} lists everything in them that can differ: every biome entry, rare building and waterfall. Up to 0.232.0
+ * each of those had a debug seed of its own. {@link ModItems} still needs their names, to turn the ones in existing worlds
+ * into the debug seed with the menu, and a test uses the list to make sure that the menu leaves nothing out.
  */
 public final class ThemeScanner {
     private ThemeScanner() {}
 
     /**
-     * One auto debug seed. {@code id} is the registered name (no {@code _skyseed} suffix); {@code baseTheme} is the
-     * theme it germinates; exactly one forcing drives what it shows — {@code forcedBiome} (force this biome),
-     * {@code forcedRare} &ge; 0 (force the rare structure at that index into {@code rare_structures}), or
-     * {@code forcedWaterfall} (force the ladder shaft's waterfall variant).
+     * One of the old debug seeds. {@code id} is its name without {@code _skyseed}; {@code baseTheme} is the theme it grew,
+     * with exactly one thing forced: {@code forcedBiome} (a biome), {@code forcedRare} &ge; 0 (the building at that index
+     * into {@code rare_structures}), or {@code forcedWaterfall} (the ladder shaft's waterfall).
      */
-    public record DebugSeedSpec(String id, String baseTheme, String label, Id forcedBiome,
-                                int forcedRare, boolean forcedWaterfall) {}
+    public record DebugSeedSpec(String id, String baseTheme, Id forcedBiome, int forcedRare, boolean forcedWaterfall) {}
 
-    /** Ordering rank within a theme's tab group: biome overrides (0) → structure/rare overrides (1) → ladder waterfall (2). */
-    private static int kind(DebugSeedSpec s) {
-        if (s.forcedBiome() != null) {
-            return 0;
-        }
-        return s.forcedRare() >= 0 ? 1 : 2;
-    }
-
+    /** Everything in the theme files that can differ, by theme file and then in the order of the file. */
     public static List<DebugSeedSpec> scan() {
         final List<DebugSeedSpec> out = new ArrayList<>();
         final Set<String> ids = new HashSet<>();
         try {
             // Base themes: a debug seed's baseTheme is the file's own theme id (no rare-index offset — base
             // rare_structures sit at indices 0..n-1 in the resolved theme).
-            final java.util.Map<String, String> baseThemes = gather("theme");
+            final java.util.Map<String, String> baseThemes = files("theme");
             baseThemes.forEach((theme, json) -> scanTheme(theme, json, out, ids, 0));
             // First-party theme_overrides (Create / MA / BWG ...): the biome_overrides (and rare_structures) a patch
-            // ADDS get debug seeds too, attributed to the override's `target` theme — so e.g. the BWG wood bands, which
-            // live in theme_override and not the base forest theme, still appear as debug seeds. The base themes are
+            // ADDS count too, attributed to the override's `target` theme — so e.g. the BWG wood bands, which
+            // live in theme_override and not the base forest theme, are in the list as well. The base themes are
             // passed in so an override's rare_structures can be indexed past the base's (see scanOverride). Scanned after
             // the base themes so a base id wins a collision (the override's then gets a numeric suffix).
             // Track the running rare-structure count per target theme so a SECOND override adding rare_structures to the
             // same theme is offset past the first override's too (resolved list = base ++ ov1.rares ++ ov2.rares).
             final java.util.Map<String, Integer> rareOffsetByTheme = new java.util.HashMap<>();
-            gather("theme_override").forEach((file, json) -> scanOverride(json, baseThemes, rareOffsetByTheme, out, ids));
+            files("theme_override").forEach((file, json) -> scanOverride(json, baseThemes, rareOffsetByTheme, out, ids));
         } catch (Exception e) {
             Skyseed.LOGGER.warn("[skyseed] debug-seed scan skipped: {}", e.toString());
         }
-        // Order the debug creative tab: group every debug seed by its theme (theme name ascending), and within a theme
-        // put the biome-override seeds before the structure (rare) seeds before the ladder waterfall. A STABLE sort keeps
-        // each group in its scanned (JSON array) order, and pulls theme_override-added seeds back next to their theme's
-        // base seeds instead of trailing at the end — so a specific one (e.g. huge_badlands's War Barrow) is easy to find.
-        out.sort(java.util.Comparator.comparing(DebugSeedSpec::baseTheme).thenComparingInt(ThemeScanner::kind));
-        Skyseed.LOGGER.info("[skyseed] auto debug seeds: {}", out.size());
         return out;
     }
 
     /** Every {@code .json} under {@code data/skyseed/skyseed/<subdir>/} from the mod's own file, as a sorted
-     *  (relative-name -&gt; raw JSON) map so the derived debug-seed ids stay stable across runs. */
-    private static java.util.Map<String, String> gather(String subdir) throws java.io.IOException {
+     *  (relative-name -&gt; raw JSON) map so the derived debug-seed ids stay stable across runs. The debug seed's menu
+     *  reads the same files. */
+    public static java.util.Map<String, String> files(String subdir) throws java.io.IOException {
         final java.util.Map<String, String> files = new java.util.TreeMap<>();
         final String prefix = "data/skyseed/skyseed/" + subdir + "/";
         //? if >=26.1.2 {
@@ -117,8 +102,8 @@ public final class ThemeScanner {
         return files;
     }
 
-    /** A {@code theme_override} patch: scan the content it ADDS (biome_overrides / rare_structures) as debug seeds
-     *  attributed to its {@code target} theme (so a patch's biome bands get debug seeds without editing a base theme). */
+    /** A {@code theme_override} patch: scan the content it ADDS (biome_overrides / rare_structures),
+     *  attributed to its {@code target} theme (so a patch's biome bands count without editing a base theme). */
     private static void scanOverride(String json, java.util.Map<String, String> baseThemes,
                                      java.util.Map<String, Integer> rareOffsetByTheme,
                                      List<DebugSeedSpec> out, Set<String> ids) {
@@ -157,9 +142,7 @@ public final class ThemeScanner {
     }
 
     private static void scanTheme(String theme, String json, List<DebugSeedSpec> out, Set<String> ids, int rareOffset) {
-        // Skip the gametest/* scaffolding themes: they're test-only (used directly by the gametests), have no
-        // island_seed_<theme> icon texture, and shouldn't appear as creative-tab debug seeds — generating one only
-        // yields a model the client can't resolve. Keeps the auto debug seeds to real content.
+        // The gametest/* themes are only there for the tests.
         if (theme.startsWith("gametest/")) {
             return;
         }
@@ -176,7 +159,7 @@ public final class ThemeScanner {
                         continue;
                     }
                     final String id = unique("debug_" + theme + "_" + biome.path(), ids);
-                    out.add(new DebugSeedSpec(id, theme, theme + " [" + biome.path() + "]", biome, -1, false));
+                    out.add(new DebugSeedSpec(id, theme, biome, -1, false));
                 }
             }
             if (root.has("rare_structures")) {
@@ -186,7 +169,7 @@ public final class ThemeScanner {
                     final String id = unique("debug_" + theme + "_" + tag, ids);
                     // forcedRare indexes the RESOLVED theme's rare_structures list; for an override patch that is the
                     // base list with this patch's entries appended, hence the rareOffset (0 for a base theme).
-                    out.add(new DebugSeedSpec(id, theme, theme + " (" + tag + ")", null, rareOffset + i, false));
+                    out.add(new DebugSeedSpec(id, theme, null, rareOffset + i, false));
                 }
             }
             // A ladder shaft with a non-zero waterfall_chance is a rare roll of the ladder island — cover its variant.
@@ -195,7 +178,7 @@ public final class ThemeScanner {
                 final float chance = shaft.has("waterfall_chance") ? shaft.get("waterfall_chance").getAsFloat() : 0.05f;
                 if (chance > 0f) {
                     final String id = unique("debug_" + theme + "_waterfall", ids);
-                    out.add(new DebugSeedSpec(id, theme, theme + " (waterfall)", null, -1, true));
+                    out.add(new DebugSeedSpec(id, theme, null, -1, true));
                 }
             }
         } catch (Exception e) {
