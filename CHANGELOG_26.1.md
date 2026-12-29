@@ -46,6 +46,9 @@ the version-number sequence, so a version can appear in one changelog and not th
   files too.
 - **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): sugar cane no longer
   pops off a new island's shore beside a meteor crater, a structure or a mangrove. Three new gametests.
+- **Shared plant fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): no water runs off the Ocean
+  Monument's island, plants only go where they can stay, and dripstone no longer comes loose in the caves of huge islands. Two
+  new gametests.
 
 ## [0.231.0] - 2026-12-28
 

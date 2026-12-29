@@ -10,6 +10,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -473,16 +474,22 @@ final class PondCarver {
     /**
      * Remove every sugar cane that can no longer stand, the whole stalk at once. {@link #bankPlant} only plants cane that
      * can, but the passes after the pond may dig out or replace the block under it or the water beside that block.
-     * Consumes no randomness, so an island whose cane all stands is unchanged.
+     * A lily pad goes too if its water has gone, to the roots of a mangrove for example.
+     * Consumes no randomness, so an island where all of it stands is unchanged.
      */
-    static void dropStrandedCane(Map<BlockPos, BlockState> blockMap) {
+    static void dropStranded(Map<BlockPos, BlockState> blockMap) {
         final List<BlockPos> stranded = new ArrayList<>();
+        final List<BlockPos> pads = new ArrayList<>();
         for (final Map.Entry<BlockPos, BlockState> e : blockMap.entrySet()) {
             final BlockPos below = e.getKey().below();
             if (e.getValue().is(Blocks.SUGAR_CANE) && !isCane(blockMap, below) && !caneCanStand(blockMap, below)) {
                 stranded.add(e.getKey());
+            } else if (e.getValue().is(Blocks.LILY_PAD) && !isWater(blockMap, below)
+                    && !(blockMap.getOrDefault(below, Blocks.AIR.defaultBlockState()).getBlock() instanceof IceBlock)) {
+                pads.add(e.getKey());
             }
         }
+        pads.forEach(blockMap::remove);
         for (final BlockPos foot : stranded) {
             for (BlockPos p = foot; isCane(blockMap, p); p = p.above()) {
                 blockMap.remove(p);

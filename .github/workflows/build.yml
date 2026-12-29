@@ -43,6 +43,7 @@ jobs:
       contents: read
     outputs:
       mod: ${{ steps.compare.outputs.mod }}
+      content: ${{ steps.compare.outputs.content }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -66,11 +67,21 @@ jobs:
           if [ -n "$base" ] && git diff --quiet --no-renames "$base" HEAD -- . \
               ':(exclude)Modpack-growyourownworld' ':(exclude)modpack-vanilla' ':(exclude)modpack-tools' \
               ':(exclude)island-check' ':(exclude)graphify-out' ':(exclude)images' ':(exclude,glob)*.md' \
-              ':(exclude).github/workflows/modpack.yml' ':(exclude).github/dependabot.yml'; then
+              ':(exclude).github/workflows/modpack.yml' ':(exclude).github/workflows/modpack-updates.yml' \
+              ':(exclude).github/dependabot.yml'; then
             mod=false
           fi
+          # The content mods and their NeoForge come from the modpack's list, so an update there needs those tests as well.
+          # Skyseed's own file in the pack doesn't count.
+          content=$mod
+          list=Modpack-growyourownworld/pack.lock.json
+          mods='[.minecraft, .loader, [.files[] | select(.mods.skyseed | not) | .id]]'
+          if [ "$content" = false ] && [ "$(git show "$base:$list" | jq -c "$mods")" != "$(jq -c "$mods" "$list")" ]; then
+            content=true
+          fi
           echo "mod=$mod" >> "$GITHUB_OUTPUT"
-          echo "Build the mod: $mod" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "content=$content" >> "$GITHUB_OUTPUT"
+          echo "Build the mod: $mod. Test it with other mods: $content." | tee -a "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: changes
@@ -123,6 +134,17 @@ jobs:
       - name: Run gametests on every node
         run: ./gradlew chiseledRunGameTestServer --stacktrace --no-daemon
 
+      # The gametest structureFilesMatchTheirCode compares the committed buildings with the code that makes them. A file that
+      # isn't committed at all can't fail there, because the run above first writes it; it shows up here.
+      - name: Check that every structure file is committed
+        run: |
+          missing=$(git status --porcelain -- src/main/resources/data/skyseed/structure)
+          if [ -n "$missing" ]; then
+            echo "::error::Structure files that the code makes aren't committed. Run :1.21.1:runGameTestServer and commit them."
+            echo "$missing"
+            exit 1
+          fi
+
       # Re-run the SAME suite with the optional guide backends STRIPPED (-PnoOptionalDeps drops them from localRuntime;
       # compileOnly stays so the jar is unchanged). This proves Skyseed loads, generates, and hands out the vanilla
       # written-book Almanac with no optional mod installed — the "works stand-alone" contract. The suite branches on
@@ -166,13 +188,14 @@ jobs:
 
   # Opt-in content-mod integration tests (1.21.1 only — none of these mods publish for 26.1.2). Each matrix leg loads ONE
   # real content mod via -Pwith<Mod> and runs the 1.21.1 gametest suite, so that mod's <mod>…ActuallyPlaces gametest
-  # asserts a real block is placed (the rest self-skip). Isolated per mod (fail-fast: false) so one mod's coordinate drift
-  # can't mask the others, and NONE of them gate jar publishing (this job is separate from `build`). PR + manual dispatch
-  # only (not every tag/main push), since each leg is a slow, heavy mod load. See MODPLACEMENTTESTPLAN.md.
+  # asserts a real block is placed (the rest self-skip). The versions come from our modpack's list, so this also runs when
+  # only that list changed. Isolated per mod (fail-fast: false) so one mod can't mask the others, and NONE of them gate jar
+  # publishing (this job is separate from `build`). PR + manual dispatch only (not every tag/main push), since each leg is a
+  # slow, heavy mod load. See MODPLACEMENTTESTPLAN.md.
   content-integration:
     name: Content integration (${{ matrix.mod }})
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.mod != 'false' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && needs.changes.outputs.content != 'false' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -186,9 +209,8 @@ jobs:
           - { mod: applied-energistics-2, flag: withAe2 }
           - { mod: farmers-delight,       flag: withFarmersDelight }
           - { mod: quark,                 flag: withQuark }
-          # irons-spells and biomes-weve-gone are DEFERRED from CI: both load, but one or two tests still fail with them
-          # (MODPLACEMENTTESTPLAN.md, "Status"). Run them locally with -PwithIronsSpells / -PwithBwg and re-add their rows
-          # here once those pass.
+          - { mod: irons-spells,          flag: withIronsSpells }
+          - { mod: biomes-weve-gone,      flag: withBwg }
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -208,15 +230,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       # -P${{ matrix.flag }} adds that one mod (+ its required runtime deps) to the 1.21.1 dev runtime, so its blocks are
-      # registered. The mod's ...ActuallyPlaces gametest asserts a real block lands; every other one self-skips. If this
-      # 404s on a coordinate, bump it in build.gradle (the versions drift with mod releases).
-      # Runs on the NeoForge version of our modpack, because that is where players have these mods. Skyseed itself is still
-      # built and tested on the older version in gradle.properties, by the `build` job.
+      # registered. The mod's ...ActuallyPlaces gametest asserts a real block lands; every other one self-skips.
+      # build.gradle takes the mods, their libraries and NeoForge from Modpack-growyourownworld/pack.lock.json, because that
+      # is what players have. Skyseed itself is still built and tested on the older NeoForge in gradle.properties, by the
+      # `build` job.
       - name: Run the 1.21.1 gametests with ${{ matrix.mod }} loaded
         run: |
           chmod +x ./gradlew
-          neoforge=$(jq -er '.loader | ltrimstr("neoforge-")' Modpack-growyourownworld/pack.lock.json)
-          ./gradlew :1.21.1:runGameTestServer -P${{ matrix.flag }} "-Pneo_1.21.1=$neoforge" --stacktrace --no-daemon
+          ./gradlew :1.21.1:runGameTestServer -P${{ matrix.flag }} --stacktrace --no-daemon
 
   # On a version tag, publish each node's jar to CurseForge as a Release file — ONE upload per Minecraft
   # version (a node whose changelog has no entry for the tagged version didn't change this release and is

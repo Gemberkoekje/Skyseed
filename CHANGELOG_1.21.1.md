@@ -202,6 +202,11 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   first lets the water of both ocean monuments flow and fails if it leaves its place; the second puts the guardians where the
   game would and wants room for them there; the third counts the seven finds. `factoryBeltRuns` (1.21.1, with Immersive
   Engineering) wants the belt to carry something into the crate.
+- **Gametest `structureFilesMatchTheirCode` (1.21.1).** Makes all structure files again in a temporary folder and compares them
+  with the committed ones. It found one that differed: the code of the Poultry Coop would have drawn its fence in the wrong
+  place at the next rewrite. The file, and so the building, was right.
+- **Gametests `namesOfOtherModsInDataExist` and `blocksOfOtherModsInStructuresExist` (1.21.1, with other mods).** A block, item
+  or tag of another mod that our data or buildings name must exist in the version of that mod in the modpack.
 - **Gametests `cryptSpawnersStayInTheDark` and `cryptSkullsLookIntoTheRoom`, on both nodes.** The first measures the light
   wherever the Catacombs' two spawners may put a zombie and wants none; the second fails if a skull looks at a wall.
   `drillRigDrillsWhenCranked` (1.21.1, with Create) turns the rig's crank until the coal under the drill is gone.
@@ -272,6 +277,22 @@ Building looks, the next batches of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). 
   mangrove. A crater now takes the plants that stood on it, and cane that lost its footing is left out of the island.
   Nothing else about an island changes, and the golden master is unchanged. Three new gametests cover the three cases; the
   meteor also made `bankSugarCaneStandsInWater` fail in about 1 run in 100.
+- **Create's zinc grows at every height.** Rocky islands above height 70 or in a snowy biome never had any, and Ancient islands
+  only between 20 and 96. Mystical Agriculture's inferium and prosperity had the same gap on Ancient islands. A height or
+  biome band replaces a theme's whole ore list, so an override has to repeat its ores in each. Gametest
+  `oresOfOtherModsGrowAtEveryHeight` now checks this for every mod.
+- **An Immersive Engineering Excavator finds something to dig.** Its mineral veins are noted down in the step of world
+  generation that our empty world skips, so there were none in the overworld and the Nether. That one step runs now: features
+  in the tag `skyseed:data_only` still run, and may place no blocks. Only new chunks get veins, unless Immersive
+  Engineering's setting `retrogen_excavator_veins` is on. Gametest `theVoidHasVeinsForAnExcavator` covers this.
+- **No water runs off the Ocean Monument's island any more.** It planted seagrass on dry sand, and seagrass always holds water.
+- **Plants only go where they can stay.** A cactus against a building's raised ground, or roots on the sand beside a lava pool,
+  popped off right away and lay there as an item. They are left out now. The same goes for a plant that loses its place to a
+  building. A cactus gets red sand under it on bare terracotta, soul fire gets soul soil, and the twisting vines of a warped tree
+  stand on the ground instead of floating under its cap. Gametests `plants_can_stay_where_they_grow` and
+  `a_building_leaves_no_loose_plants` cover this, on both nodes.
+- **Dripstone no longer comes loose in the caves of huge islands.** Some of it hung from other dripstone, from glow lichen, or
+  from rock that a sinkhole or ravine had taken away, and some was drawn through the floor.
 
 The world fixes above (villages up to tall mobs) come with eleven gametests in `gametest_common/WorldRules.java`, written once and
 run on both Minecraft versions. _To understand them, start by reading `worldgen/Footprint.java` (where an island builds),

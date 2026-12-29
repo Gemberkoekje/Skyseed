@@ -156,7 +156,10 @@ public final class IslandGenerator {
 
         // Standing rule: no sugar cane may be left where it would pop. The banks are planted with the pond, and any pass
         // since (meteor crater, structure pad, mangrove roots, waterfall) may have taken a cane's soil or its water.
-        PondCarver.dropStrandedCane(blockMap);
+        PondCarver.dropStranded(blockMap);
+
+        // The same for what hangs under the island and in its caves, dripstone above all: it would come down.
+        DecorationPlanner.dropLoose(blockMap);
 
         // Standing rule: no sand/gravel-type block may hang over the void. Stamp a solid base under any that would
         // (the island underside, a carved pond/cave/shaft floor). Runs last, so it sees every block any pass placed.

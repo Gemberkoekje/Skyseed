@@ -305,7 +305,8 @@ public final class GenerationJob {
                 if (!plan.scatterPositions().contains(bp.pos())) {
                     continue; // terrain, already placed
                 }
-                if (level.getBlockState(bp.pos()).isAir()) {
+                // Not where it can't stay, such as a cactus right against a building's raised ground: it would pop off.
+                if (level.getBlockState(bp.pos()).isAir() && bp.state().canSurvive(level, bp.pos())) {
                     level.setBlock(bp.pos(), bp.state(), Block.UPDATE_CLIENTS);
                 }
             }
@@ -320,6 +321,7 @@ public final class GenerationJob {
         switch (finalizeStep) {
             case 0 -> {
                 attempt("placing its structures", this::placeStructures);
+                attempt("tidying its plants", this::dropLoosePlants);
                 finalizeStep++;
                 return false;
             }
@@ -778,6 +780,22 @@ public final class GenerationJob {
                     golem.setPersistenceRequired();
                     level.addFreshEntity(golem);
                 }
+            }
+        }
+    }
+
+    /** A building can take away what a plant beside it needs. Take such a plant away now, before it pops off as an item. */
+    private void dropLoosePlants() {
+        if (plan.jigsaws().isEmpty()) {
+            return;
+        }
+        for (final IslandPlan.BlockPlacement bp : plan.blocks()) {
+            if (!plan.scatterPositions().contains(bp.pos())) {
+                continue;
+            }
+            final BlockState there = level.getBlockState(bp.pos());
+            if (there.is(bp.state().getBlock()) && !there.canSurvive(level, bp.pos())) {
+                level.setBlock(bp.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
     }

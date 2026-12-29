@@ -1,7 +1,9 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -97,7 +99,7 @@ final class CustomTrees {
     }
 
     /** A hand-built huge warped fungus — a warped stem topped with a warped-wart-block cap flecked with
-     *  shroomlight, twisting vines trailing from the rim. Vanilla's huge-fungus feature won't place dry here. */
+     *  shroomlight, twisting vines growing up under the rim. Vanilla's huge-fungus feature won't place dry here. */
     static void buildWarpedTree(Map<BlockPos, BlockState> blockMap, BlockPos ground, RandomSource random) {
         buildNetherFungus(blockMap, ground, random,
                 Blocks.WARPED_STEM.defaultBlockState(),
@@ -106,7 +108,7 @@ final class CustomTrees {
     }
 
     /** Shared huge-fungus builder — a {@code stem} column capped by a two-layer {@code wart} disc speckled with
-     *  shroomlight, with a few {@code vine} strands trailing off the rim. */
+     *  shroomlight, with a few {@code vine} strands trailing off the rim, or standing under it if they grow upwards. */
     private static void buildNetherFungus(Map<BlockPos, BlockState> blockMap, BlockPos ground, RandomSource random,
                                           BlockState stem, BlockState wart, BlockState vine) {
         final BlockState shroomlight = Blocks.SHROOMLIGHT.defaultBlockState();
@@ -120,7 +122,17 @@ final class CustomTrees {
         capLayer(blockMap, gx, capY + 1, gz, 1, false, wart, shroomlight, random);
         for (int[] d : new int[][]{ {2, 0}, {-2, 0}, {0, 2}, {0, -2} }) {
             if (random.nextInt(2) == 0) {
-                blockMap.putIfAbsent(new BlockPos(gx + d[0], capY - 1, gz + d[1]), vine);
+                BlockPos at = new BlockPos(gx + d[0], capY - 1, gz + d[1]);
+                if (vine.is(Blocks.TWISTING_VINES)) {
+                    while (at.getY() > gy - 3 && !blockMap.containsKey(at.below())) {
+                        at = at.below();
+                    }
+                    final BlockState floor = blockMap.getOrDefault(at.below(), Blocks.AIR.defaultBlockState());
+                    if (!floor.isFaceSturdy(EmptyBlockGetter.INSTANCE, at.below(), Direction.UP)) {
+                        continue; // past the edge of the island, or above lava
+                    }
+                }
+                blockMap.putIfAbsent(at, vine);
             }
         }
     }

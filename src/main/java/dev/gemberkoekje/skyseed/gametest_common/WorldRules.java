@@ -1,10 +1,13 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
+import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.registry.ModItems;
+import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
+import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.Footprint;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
@@ -14,10 +17,14 @@ import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
+import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
+import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtAccounter;
@@ -37,9 +44,13 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,6 +70,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -68,6 +81,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -97,6 +111,8 @@ public final class WorldRules {
         TESTS.put("snow_stays_on_stair_roofs", WorldRules::snowStaysOnStairRoofs);
         TESTS.put("a_big_mob_gets_room_to_stand", WorldRules::aBigMobGetsRoomToStand);
         TESTS.put("a_villager_comes_back_from_behind_the_green", WorldRules::aVillagerComesBackFromBehindTheGreen);
+        TESTS.put("plants_can_stay_where_they_grow", WorldRules::plantsCanStayWhereTheyGrow);
+        TESTS.put("a_building_leaves_no_loose_plants", WorldRules::aBuildingLeavesNoLoosePlants);
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -506,6 +522,102 @@ public final class WorldRules {
         helper.assertTrue(locked.isEmpty(), "a villager can climb over the trough, but not back, in " + locked);
         helper.assertTrue(climbed > 0, "no trough could be climbed, so this test proves nothing");
         helper.succeed();
+    }
+
+    /**
+     * What an island plants or hangs up must be able to stay there, by Minecraft's own rules. Every kind of island is
+     * looked at once: each theme in each dimension, with each of its biome and height bands. Ground cover is checked when it is
+     * placed ({@link #aBuildingLeavesNoLoosePlants}); here it only may not hold water, which would run off the island.
+     */
+    public static void plantsCanStayWhereTheyGrow(GameTestHelper helper) {
+        final var access = helper.getLevel().registryAccess();
+        final Registry<Biome> biomes = Lookup.registry(access, Registries.BIOME);
+        final Map<String, Integer> loose = new TreeMap<>();
+        for (final var name : Lookup.registry(access, SkyseedRegistries.THEME).keySet()) {
+            if (name.getPath().startsWith("gametest/")) {
+                continue; // nobody grows these
+            }
+            final IslandTheme theme = Themes.resolve(access, Id.of(name.toString()));
+            for (final ResourceKey<Level> dimension : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
+                final ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
+                final String dim = Lookup.dimensionId(dimension);
+                final Set<Optional<BiomeOverride>> seen = new HashSet<>();
+                for (final Holder<Biome> biome : Lookup.elements(biomes).toList()) {
+                    for (final int height : new int[] {64, 5, 100, 140}) {
+                        if (IslandGenerator.formValidFor(theme, biome, height, dim) && seen.add(theme.biomeOverrides().stream()
+                                .filter(band -> theme.baseValidIn(dim) || band.dimension().isPresent()).filter(band -> band.matches(biome, height, dim)).findFirst())) {
+                            for (int seed = 1; seed <= 3; seed++) {
+                                final IslandPlan plan = IslandGenerator.planIsland(level, new BlockPos(0, height, 0), theme, biome, RandomSource.create(seed));
+                                loosePlants(level, plan).forEach(what -> loose.merge(what + " (" + name + " in " + biomes.getKey(biome.value()) + " at " + height + ")", 1, Integer::sum));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        loose.forEach((what, times) -> Skyseed.LOGGER.error("[skyseed] can't stay: {} x {}", times, what));
+        helper.assertTrue(loose.isEmpty(), loose.size() + " kinds of plants can't stay where they are, see the log. The first: " + loose.keySet().stream().limit(3).toList());
+        helper.succeed();
+    }
+
+    private static List<String> loosePlants(ServerLevel level, IslandPlan plan) {
+        final Map<BlockPos, BlockState> blocks = new HashMap<>();
+        plan.blocks().forEach(bp -> blocks.put(bp.pos(), bp.state()));
+        final LevelReader island = onlyThese(level, blocks);
+        final List<String> loose = new ArrayList<>();
+        blocks.forEach((pos, state) -> {
+            // Where a waterfall took the place of a plant, there is water on purpose.
+            final boolean groundCover = plan.scatterPositions().contains(pos) && !(state.getBlock() instanceof LiquidBlock);
+            // Farmer's Delight's rice stands on top of deep water on purpose, and stays until that water changes.
+            if (groundCover ? !state.getFluidState().isEmpty() : !state.canSurvive(island, pos) && !Lookup.blockId(state.getBlock()).endsWith(":wild_rice")) {
+                loose.add(Lookup.blockId(state.getBlock()) + " between " + Lookup.blockId(island.getBlockState(pos.above()).getBlock()) + " and "
+                        + Lookup.blockId(island.getBlockState(pos.below()).getBlock()));
+            }
+        });
+        return loose;
+    }
+
+    /** A cactus can't stand against a block, so one next to a building's raised ground or wall came off as an item. */
+    public static void aBuildingLeavesNoLoosePlants(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = farAway(helper, 6);
+        final Set<String> loose = new TreeSet<>();
+        int cacti = 0;
+        for (int n = 0; n < 24; n++) {
+            final String name = n % 2 == 0 ? "badlands" : "desert";
+            final IslandTheme theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:" + name));
+            final var buildings = theme.rareStructures().stream().filter(b -> b.requires().isEmpty()).toList();
+            final var building = buildings.get(n / 2 % buildings.size());
+            final IslandPlan plan = IslandGenerator.planIsland(level, center.offset(0, 0, 100 * n), theme, Lookup.biomeHolder(level.registryAccess(),
+                    Id.of("minecraft:" + name)), RandomSource.create(n), DebugForce.rare(theme.rareStructures().indexOf(building)));
+            grow(helper, level, plan);
+            for (final IslandPlan.BlockPlacement bp : plan.blocks()) {
+                final BlockState there = level.getBlockState(bp.pos());
+                if (there.is(Blocks.CACTUS)) {
+                    cacti++;
+                }
+                if (!there.canSurvive(level, bp.pos())) {
+                    loose.add(Lookup.blockId(there.getBlock()) + " beside " + building.jigsaw().pool().value() + " (" + name + " " + n + ")");
+                }
+            }
+        }
+        helper.assertTrue(cacti > 0, "no cactus grew, so this test checks nothing");
+        helper.assertTrue(loose.isEmpty(), "these can't stay where they are: " + loose);
+        helper.succeed();
+    }
+
+    /** A world with nothing in it but these blocks, in daylight. */
+    private static LevelReader onlyThese(ServerLevel level, Map<BlockPos, BlockState> blocks) {
+        return (LevelReader) Proxy.newProxyInstance(WorldRules.class.getClassLoader(), new Class<?>[] {LevelReader.class}, (world, method, args) -> switch (method.getName()) {
+            case "getBlockState" -> blocks.getOrDefault((BlockPos) args[0], Blocks.AIR.defaultBlockState());
+            case "getFluidState" -> blocks.getOrDefault((BlockPos) args[0], Blocks.AIR.defaultBlockState()).getFluidState();
+            case "getRawBrightness", "getMaxLocalRawBrightness", "getBrightness" -> 15;
+            case "canSeeSky" -> true;
+            case "hashCode" -> System.identityHashCode(world);
+            case "equals" -> world == args[0];
+            case "toString" -> "an island by itself";
+            default -> method.isDefault() ? InvocationHandler.invokeDefault(world, method, args) : method.invoke(level, args);
+        });
     }
 
     // ===== helpers =====

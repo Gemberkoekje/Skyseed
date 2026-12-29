@@ -207,7 +207,7 @@ A near-pure function `planIsland(ServerLevel, BlockPos center, IslandTheme, Hold
 - **`entity/IslandSeedEntity`** — `ThrowableItemProjectile` carrying the theme; arms `ARM_DURATION = 40` ticks (~2 s), rests on block-hit, then `germinate()`s (overlap loop → enqueue plan).
 - **`worldgen/`** — `IslandGenerator` (the algorithm) → `IslandPlan`; `GenerationJob` + `IslandGrowth` (the tick-budget scheduler on `ServerTickEvent.Post`); `StartIsland`; `SkyseedWorldData` (`SavedData`); `WorldSetupEvents`; `event/PlayerEvents`.
 - **`worldgen/theme/`** — the codec records: `IslandTheme`, `Shape`, `Palette`, `OreEntry`, `Variant`, `Decoration`, `TreeEntry`, `GroundEntry`, `Pond`, `BiomeOverride`, `MobEntry`, `JigsawConfig`, `AnimalPack`, `RareStructure`, `Lava`, `Caves`, `FizzleRule`, `LadderShaft`, `ThemeOverride`, `Themes`, plus `IntRange`, `OreDepth`, `Underside`.
-- **`worldgen/structure/`** — code-authored structure templates (`*Templates.java`, one per structure — hamlet, dungeon, ruined portal, nether fortress, …) written to `.nbt` at dev time via `DevStructureGenerator`, plus the shared `StructureParts` helpers (jigsaw anchors, loot chests, mob spawners, pitched `gableRoof`s, fence-linking).
+- **`worldgen/structure/`** — code-authored structure templates (`*Templates.java`, one per structure — hamlet, dungeon, ruined portal, nether fortress, …) written to `.nbt` at dev time via `DevStructureGenerator` (it only writes files that are missing, so delete one to make it again; the gametest `structureFilesMatchTheirCode` fails if a file no longer matches), plus the shared `StructureParts` helpers (jigsaw anchors, loot chests, mob spawners, pitched `gableRoof`s, fence-linking).
 - **`client/SkyseedClientEvents`** — renderers and the world-type default hook.
 
 ---
@@ -271,16 +271,21 @@ mod** so a gametest can assert its blocks are physically placed, not just that t
 ./gradlew :1.21.1:runGameTestServer -PwithCreate   # loads real Create; asserts a create:zinc_ore block is placed
 ```
 
-`-PwithCreate` (1.21.1 only — Create isn't published for 26.1.2) adds the Create maven repos + Create/Ponder/Flywheel/
-Registrate to the dev runtime, so `create:zinc_ore` is a registered block. `createZincOreActuallyPlaces` then grows a
-rocky island and checks a real `create:zinc_ore` `BlockState` lands (`OrePlanner` skips the id entirely when Create is
-absent — `createZincIsInertWithoutCreate` asserts exactly that in the normal run). A separate **`content-integration`** CI
-job runs this on PRs; the Create coordinate versions live in `gradle.properties` and drift with Create releases (bump
-them if that job 404s). This is the pattern to copy for a real placement test of any other content integration.
+`-PwithCreate` (1.21.1 only — Create isn't published for 26.1.2) puts the real Create on the dev runtime, so `create:zinc_ore` is
+a registered block. `createZincOreActuallyPlaces` then grows a rocky island and checks a real `create:zinc_ore` `BlockState`
+lands (`OrePlanner` skips the id entirely when Create is absent — `createZincIsInertWithoutCreate` asserts exactly that in the
+normal run). The other flags are in the table at the top of `build.gradle`, and `-PwithContentMods` loads them together.
+`ModDataTests` checks the rest of our data against whichever mods are loaded: the names we use exist, and every ore grows at
+every height.
+
+**The versions come from the modpack.** `build.gradle` reads the mods, the libraries they need and NeoForge from
+[pack.lock.json](Modpack-growyourownworld/pack.lock.json), so these tests always run on what players have; there is no version to bump. The
+**`content-integration`** CI job runs them on pull requests that change the mod, and also on a modpack update that changes a
+mod or NeoForge. This is the pattern to copy for a real placement test of any other content integration.
 
 CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 
-A pull request or merge that only touches the modpacks, `modpack-tools/`, `island-check/`, `graphify-out/`, `images/` or a top-level `.md` file skips the build and the gametests; the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
+A pull request or merge that only touches the modpacks, `modpack-tools/`, `island-check/`, `graphify-out/`, `images/` or a top-level `.md` file skips the build and the gametests (except the tests with other mods, if the modpack got another version of one); the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
 
 ### Publishing
 

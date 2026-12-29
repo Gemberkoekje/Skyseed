@@ -3,5 +3,13 @@
   "target": "skyseed:ancient_large",
   "ores": [
     { "block": "create:deepslate_zinc_ore", "chance": 0.80, "count": { "min": 2, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+  ],
+  "biome_overrides": [
+    { "_comment": "The deep and high bands replace the ore list, so the zinc is repeated in both.", "max_y": 20, "ores": [
+      { "block": "create:deepslate_zinc_ore", "chance": 0.80, "count": { "min": 2, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+    ] },
+    { "min_y": 96, "ores": [
+      { "block": "create:deepslate_zinc_ore", "chance": 0.80, "count": { "min": 2, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+    ] }
   ]
 }

@@ -1,43 +1,41 @@
-# Dependabot keeps Skyseed's dependencies patched by opening PRs when new versions land.
-# Two ecosystems live in this repo:
-#   1. github-actions — the actions pinned in .github/workflows/*.yml (checkout, setup-java, …)
-#   2. gradle         — the plugins in build.gradle / settings.gradle and the declared mod deps
+# Dependabot keeps the build tools and GitHub's actions up to date, in one pull request for each per month.
 #
-# Heads-up on Gradle coverage: the per-node dependency versions live in gradle.properties keyed by
-# MC version (neo_1.21.1, modonomicon_26.1.2, …) and are read *dynamically* in build.gradle via
-# property("neo_${mcv}"). Dependabot can't resolve that indirection, so it will reliably bump the
-# statically declared plugin versions (net.neoforged.moddev, stonecutter, foojay-resolver) but may
-# not see those version-keyed coordinates. Those still need the occasional manual bump.
+# It does not touch mods, on purpose: it can't tell which Minecraft version a mod is for. The mods we test with come from our
+# modpack's list (build.gradle reads Modpack-growyourownworld/pack.lock.json), and modpack-updates.yml tells every Monday what
+# is new there. Never write a mod's version out in build.gradle, or Dependabot will start "updating" it.
+#
+# Not covered, so bump by hand in gradle.properties: NeoForge, Parchment, Patchouli and Modonomicon. Their versions belong to a
+# Minecraft version (neo_1.21.1, modonomicon_26.1.2, ...), which Dependabot doesn't follow.
 #
 # Docs: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 version: 2
 updates:
-  # --- GitHub Actions used by the CI workflows -------------------------------------------------
+  # The actions in .github/workflows/*.yml (checkout, setup-java, ...).
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     commit-message:
       prefix: "ci"
-    # One PR per week rolling up every action bump, instead of a PR per action.
     groups:
       github-actions:
         patterns:
           - "*"
 
-  # --- Gradle build (plugins + mod dependencies) -----------------------------------------------
+  # The build tools: the Gradle wrapper and the plugins in build.gradle and settings.gradle.
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 10
+      interval: "monthly"
     commit-message:
       prefix: "build"
-    # Roll minor + patch bumps into one PR to cut noise; majors (e.g. a NeoForge/moddev major that
-    # may break the build) come as their own PRs so they get individual review.
+    allow:
+      - dependency-name: "gradle-wrapper"
+      - dependency-name: "net.neoforged.moddev*"
+      - dependency-name: "dev.kikugie.stonecutter*"
+      - dependency-name: "org.gradle.toolchains.foojay-resolver-convention*"
     groups:
+      # A major version that may break the build gets a pull request of its own.
       gradle-minor-and-patch:
         update-types:
           - "minor"

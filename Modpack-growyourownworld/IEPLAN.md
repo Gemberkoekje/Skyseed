@@ -1,14 +1,22 @@
-# Immersive Engineering + Petroleum + flight — open items only
+# Immersive Engineering, Immersive Petroleum and flying
 
-> Child of CONTENTPLAN. **Built end-to-end** and both nodes green — the IE ore island (6 `immersiveengineering_*`
-> overrides: aluminum/lead/nickel/silver/uranium + a deep crude-oil pocket, inert-safe), the Excavator config pin
-> (`chance` 0.9→0.7), the #45 IE + flight quest chapter, and the IE×FD compat. See `CHANGELOG_1.21.1.md` /
-> `CHANGELOG_26.1.md` + git for the built history. Trimmed to the OPEN items (all in-game sign-offs — none headless).
+**Nothing is open.** Everything is built and has been checked; [SIGNOFFPLAN.md](../SIGNOFFPLAN.md) says how. The history is in
+[CHANGELOG_1.21.1.md](../CHANGELOG_1.21.1.md) and in git.
 
-## What's left (in-game only)
-- Excavator yields veins over the void under a grown island; fine-tune `chance` (0.7).
-- Crude-oil source survives grow-in (no flow-away) **and** is IE-Fluid-Pump-extractable; tune `chance` (0.15).
-  Fallback if not pumpable: author a recipe route.
-- All five IE metals appear at low/mid/high throws.
-- Diesel-fuelled aircraft consumes fuel; the IE + flight quest chapters load.
-- **#39** FE-flow in-game sign-off (Create → IE/AE2 across islands) — shared with the AE2 line.
+_To understand this, start by reading the `immersiveengineering_*.json` files in
+`src/main/resources/data/skyseed/skyseed/theme_override/`._
+
+## What there is
+
+- **Ores:** bauxite, lead and nickel on Rocky islands, bauxite, silver and uranium on Ancient ones, and pockets of crude oil on
+  both, at every height. Without the mods nothing changes.
+- **Excavator:** digs in the void, because our empty world still notes down mineral veins (the tag `skyseed:data_only`). The
+  modpack sets their `chance` to 0.7. Only new land gets veins, unless `retrogen_excavator_veins` is on in
+  `immersiveengineering-server.toml`: then land that was there already gets them when it loads. That setting writes a line in the
+  log for every piece of land, so turn off `retrogen_log_flagChunk` and `retrogen_log_remaining` with it.
+- **Quests:** the chapters about Immersive Engineering and flying.
+
+## If the balance feels off
+
+- Oil: `chance` in the `immersiveengineering_*.json` files.
+- Excavator: `chance` and `initial_depletion` in the modpack's `immersiveengineering-server.toml`.
