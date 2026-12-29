@@ -14,6 +14,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   longer ago something came, the likelier it is, but you can never be sure. What you find is food or decoration, never a
   shortcut. With Sophisticated Backpacks the camp has a real sleeping bag and its backpack. A setting (`finds`) turns them
   off. More will follow.
+- **Five more finds, with somebody at home.** A cat on a barrel, and a dog with its name on the kennel: both sit and wait until
+  you tame them. A travelling trader who rests at a stall with a llama, and moves on after two days. A stand with one to three
+  hives full of bees. And a niche with an armour stand that wears one odd piece, which you can take.
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga

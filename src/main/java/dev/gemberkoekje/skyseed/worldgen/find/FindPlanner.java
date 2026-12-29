@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Looks for a place for a find on one planned island, and works the find into the plan. The island is not in the world yet:
@@ -60,6 +61,7 @@ final class FindPlanner {
     private final IslandPlan plan;
     private final String terrain;
     private final Surroundings surroundings;
+    private final Holder<Biome> biome;
     /** What is taken already: the buildings, and the finds that came before, with a block of room on every side of those. */
     private final List<BoundingBox> taken = new ArrayList<>();
 
@@ -76,6 +78,7 @@ final class FindPlanner {
         this.level = level;
         this.plan = plan;
         this.terrain = terrain;
+        this.biome = biome;
         plan.blocks().forEach(bp -> blocks.put(bp.pos(), bp.state()));
         plan.ground().surface().stream().filter(this::isGround).forEach(p -> tops.put(column(p), p));
         plan.ground().bottom().forEach(p -> bottoms.put(column(p), bottom(p)));
@@ -153,16 +156,20 @@ final class FindPlanner {
             roll -= one.weight();
         }
         final Map<Id, Id> swap = new HashMap<>();
+        final CompoundTag guest = new CompoundTag();
         for (final List<Find.Version> part : find.vary()) {
             final List<Find.Version> here = part.stream().filter(v -> Find.isOn(v.terrains(), terrain)).toList();
             if (!here.isEmpty()) {
-                swap.putAll(here.get(dice.nextInt(here.size())).swap());
+                final Find.Version version = here.get(dice.nextInt(here.size()));
+                swap.putAll(version.swap());
+                guest.merge(version.guest());
             }
         }
+        final Optional<String> name = find.names().isEmpty() ? Optional.empty() : Optional.of(find.names().get(dice.nextInt(find.names().size())));
         return design.map(d -> d.with(state -> {
             final Id id = Id.of(Lookup.blockId(state.getBlock()));
             return surroundings.adapt(swap.containsKey(id) ? Surroundings.swapped(state, swap.get(id)) : state, find.staysOak());
-        }));
+        }).with(nbt -> FindGuests.suited(level, nbt, biome).merge(guest), name));
     }
 
     // --- The place --------------------------------------------------------------------------------------------------
@@ -186,8 +193,8 @@ final class FindPlanner {
             final Map<Spot, Integer> order = new HashMap<>();
             spots.forEach(spot -> order.put(spot, dice.nextInt()));
             spots.sort(Comparator.<Spot>comparingInt(spot -> spot.cost() <= best + 1 ? 0 : spot.cost()).thenComparing(order::get));
-            return spots.stream().filter(spot -> spot.design().cells().stream().allMatch(c -> c.pos().getY() == 0 && find.place() == Find.Place.GROUND
-                            || free.test(c.pos().offset(spot.corner()))))
+            return spots.stream().filter(spot -> spot.design().room().allMatch(p -> p.getY() == 0 && find.place() == Find.Place.GROUND
+                            || free.test(p.offset(spot.corner()))))
                     .findFirst().map(spot -> new FindSite(id, seed, spot.corner(), spot.turn()));
         });
     }
@@ -203,9 +210,9 @@ final class FindPlanner {
         return out;
     }
 
-    /** The columns, from zero, that must be ground: where the find touches it. */
+    /** The columns, from zero, that must be ground: where the find touches it, or somebody stands on it. */
     private static Set<Long> feet(FindDesign design) {
-        return design.cells().stream().map(FindDesign.Cell::pos).filter(p -> p.getY() <= 1).map(FindPlanner::column).collect(Collectors.toSet());
+        return design.room().filter(p -> p.getY() <= 1).map(FindPlanner::column).collect(Collectors.toSet());
     }
 
     private List<Spot> onGround(FindDesign design, Rotation turn) {
@@ -242,17 +249,13 @@ final class FindPlanner {
         if (isTaken(design, corner, lowest, corner.getY() + design.size().getY(), 1)) {
             return -1;
         }
-        for (final FindDesign.Cell cell : design.cells()) {
-            final BlockPos p = cell.pos().offset(corner);
-            if (cell.pos().getY() > 0) {
-                final BlockPos top = tops.get(column(p));
-                final boolean takenAway = p.equals(top) && feet.contains(column(cell.pos()));
-                if (!isFree(p) && !takenAway || climbed.contains(column(p))) {
-                    return -1;
-                }
-            } else if (!cell.state().getFluidState().isEmpty() && !holdsWater(p)) {
-                return -1;
-            }
+        if (!design.room().filter(cell -> cell.getY() > 0).allMatch(cell -> {
+            final BlockPos p = cell.offset(corner);
+            final boolean takenAway = p.equals(tops.get(column(p))) && feet.contains(column(cell));
+            return (isFree(p) || takenAway) && !climbed.contains(column(p));
+        }) || !design.cells().stream().filter(cell -> cell.pos().getY() <= 0 && !cell.state().getFluidState().isEmpty())
+                .allMatch(cell -> holdsWater(cell.pos().offset(corner)))) {
+            return -1;
         }
         for (final IslandPlan.TreeSite tree : plan.trees()) {
             final BlockPos root = tree.pos().subtract(corner);
@@ -290,9 +293,8 @@ final class FindPlanner {
         final BlockPos hook = hook(design);
         final List<Spot> out = new ArrayList<>();
         for (final BlockPos rock : some(bottoms.values())) {
-            final BlockPos top = tops.get(column(rock));
             final BlockPos corner = rock.below().subtract(hook);
-            if (top != null && top.getY() - rock.getY() >= 2 && isRock(rock) && !wet.contains(column(rock))
+            if (isRock(rock) && isThick(rock) && !wet.contains(column(rock))
                     && design.cells().stream().map(cell -> cell.pos().offset(corner)).allMatch(this::isUnder)
                     && !isTaken(design, corner, corner.getY(), rock.getY(), 0)) {
                 out.add(new Spot(corner, turn, design, 0));
@@ -303,6 +305,12 @@ final class FindPlanner {
 
     private boolean isRock(BlockPos p) {
         return blocks.containsKey(p) && blocks.get(p).isFaceSturdy(EmptyBlockGetter.INSTANCE, p, Direction.DOWN);
+    }
+
+    /** Whether there are two more blocks on top of the lowest one. Also under a building, where the ground was levelled. */
+    private boolean isThick(BlockPos rock) {
+        return Stream.of(rock.above(), rock.above(2)).allMatch(p -> blocks.containsKey(p)
+                && blocks.get(p).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, p));
     }
 
     /** Whether this is open air below the island. What hangs there by nature makes room. */
@@ -380,7 +388,8 @@ final class FindPlanner {
         final Optional<PlacedFind.Bed> bed = find.bedroll().map(roll -> new PlacedFind.Bed(
                 plain.get().turned(roll.pillow(), site.rotation()).offset(corner), plain.get().turned(roll.feet(), site.rotation()).offset(corner),
                 plain.get().turned(roll.backpack(), site.rotation()).offset(corner)));
-        return plan.with(out, cover, new PlacedFind(site, box, own, contents, bed));
+        return plan.with(out, cover, new PlacedFind(site, box, own, contents, bed, design.guests().stream()
+                .map(guest -> new PlacedFind.Guest(guest.cell().offset(corner), guest.yaw(), guest.nbt())).toList(), design.name()));
     }
 
     /** Bring one column to the height {@code y}, with the same surface as before and nothing on it. */

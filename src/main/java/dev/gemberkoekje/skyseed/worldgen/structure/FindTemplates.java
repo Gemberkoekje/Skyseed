@@ -57,7 +57,7 @@ public final class FindTemplates {
         onGround(dir.resolve("balloon/bands.nbt"), balloon(false));
     }
 
-    private static void onGround(Path file, Built find) throws IOException {
+    static void onGround(Path file, Built find) throws IOException {
         write(file, find, 1);
     }
 
@@ -74,15 +74,15 @@ public final class FindTemplates {
         return find.blocks().keySet().stream().mapToInt(p -> p.get(axis)).min().orElse(0);
     }
 
-    private static BlockState of(Block block) {
+    static BlockState of(Block block) {
         return block.defaultBlockState();
     }
 
-    private static BlockState barrel(Direction lid) {
+    static BlockState barrel(Direction lid) {
         return of(Blocks.BARREL).setValue(BlockStateProperties.FACING, lid);
     }
 
-    private static CompoundTag loot(String block, String table) {
+    static CompoundTag loot(String block, String table) {
         final CompoundTag contents = StructureParts.lootChest(LOOT + table);
         contents.putString("id", block);
         return contents;

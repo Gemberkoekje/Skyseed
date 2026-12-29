@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -17,9 +18,14 @@ import java.util.Optional;
  * @param blocks its own blocks, bottom up
  * @param contents what the chests and barrels among them hold
  * @param bed where a real sleeping bag may take the place of the carpets
+ * @param guests who comes to it once the island is there
+ * @param name what they are called, and what is on its sign
  */
 public record PlacedFind(FindSite site, BoundingBox box, Map<BlockPos, BlockState> blocks, Map<BlockPos, CompoundTag> contents,
-                         Optional<Bed> bed) {
+                         Optional<Bed> bed, List<Guest> guests, Optional<String> name) {
     /** The places of {@link Find.Bedroll} in the world. */
     public record Bed(BlockPos pillow, BlockPos feet, BlockPos backpack) {}
+
+    /** An animal, a trader or an armour stand: the block it stands in, where it looks, and everything else about it. */
+    public record Guest(BlockPos cell, float yaw, CompoundTag nbt) {}
 }
