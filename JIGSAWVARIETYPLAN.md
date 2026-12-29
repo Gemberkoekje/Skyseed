@@ -15,8 +15,8 @@ is made of), then [TrialChamberHalls.java](src/main/java/dev/gemberkoekje/skysee
 
 | Batch | Building | State |
 |---|---|---|
-| 1 | Trial Chamber, on its own seed and on Huge Badlands | built |
-| 2 | Nether Fortress, and the blaze room on the Large Nether islands | built |
+| 1 | Trial Chamber, on its own seed and on Huge Badlands | built, [pull request 115](https://github.com/Gemberkoekje/Skyseed/pull/115) |
+| 2 | Nether Fortress, and the blaze room on the Large Nether islands | built, [pull request 119](https://github.com/Gemberkoekje/Skyseed/pull/119) |
 | 3 | End City: one to three of each kind | to do |
 | 4 | Bastion | to do |
 | 5 | Woodland Mansion | to do |

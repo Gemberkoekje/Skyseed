@@ -65,8 +65,8 @@ What is merged before the release comes along with it, and then somebody has to 
 Since 0.231.0, on 28 and 29 December 2026:
 
 - The Nether Fortress has four main buildings, ten kinds of bridge and six endings, and the blaze room on the Large Nether islands
-  comes in four kinds. Its bridges no longer stand on dirt, and every one of them leads somewhere. It is the second batch of
-  [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
+  comes in four kinds ([#119](https://github.com/Gemberkoekje/Skyseed/pull/119)). Its bridges no longer stand on dirt, and every
+  one of them leads somewhere. It is the second batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - The Trial Chamber has one great hall with three large rooms round it, instead of a warren of small ones
   ([#115](https://github.com/Gemberkoekje/Skyseed/pull/115)). On Huge Badlands it no longer sticks out of the slope. It is the
   first batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
