@@ -1,0 +1,20 @@
+{
+  "size": "tiny",
+  "place": "under",
+  "designs": [
+    { "structure": "skyseed:find/hanging_chest/chest" },
+    { "structure": "skyseed:find/hanging_chest/barrel" }
+  ],
+  "vary": [
+    [
+      { "terrains": ["forest", "meadow", "rocky", "aquatic", "frozen", "mushroom", "ancient", "lush"] },
+      { "terrains": ["forest", "meadow"], "swap": { "minecraft:potted_fern": "minecraft:potted_red_mushroom", "minecraft:flower_pot": "minecraft:potted_fern" } },
+      { "terrains": ["forest", "meadow", "aquatic"], "swap": { "minecraft:potted_fern": "minecraft:potted_oxeye_daisy", "minecraft:flower_pot": "minecraft:potted_poppy" } },
+      { "terrains": ["desert", "badlands"], "swap": { "minecraft:potted_fern": "minecraft:potted_cactus", "minecraft:flower_pot": "minecraft:flower_pot" } },
+      { "terrains": ["desert", "badlands"], "swap": { "minecraft:potted_fern": "minecraft:potted_dead_bush", "minecraft:flower_pot": "minecraft:potted_cactus" } },
+      { "terrains": ["rocky", "frozen"], "swap": { "minecraft:potted_fern": "minecraft:potted_spruce_sapling", "minecraft:flower_pot": "minecraft:flower_pot" } },
+      { "terrains": ["lush"], "swap": { "minecraft:potted_fern": "minecraft:potted_azalea_bush", "minecraft:flower_pot": "minecraft:potted_blue_orchid" } },
+      { "terrains": ["mushroom"], "swap": { "minecraft:potted_fern": "minecraft:potted_red_mushroom", "minecraft:flower_pot": "minecraft:potted_brown_mushroom" } }
+    ]
+  ]
+}

@@ -2,10 +2,13 @@ package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
+import dev.gemberkoekje.skyseed.compat.BlockEntities;
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.compat.SleepingBags;
+import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.Traps;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -15,6 +18,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -47,6 +51,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -151,6 +156,10 @@ public final class GenerationJob {
         job.treesPlaced = saved.treesPlaced();
         job.scatterIndex = saved.scatterIndex();
         job.finalizeStep = saved.finalizeStep();
+        if (saved.finds().size() != plan.finds().size()) {
+            job.blockIndex = 0; // a find is gone, so the blocks count differently: look at all of them again
+            job.scatterIndex = 0;
+        }
         return job;
     }
 
@@ -328,6 +337,7 @@ public final class GenerationJob {
         switch (finalizeStep) {
             case 0 -> {
                 attempt("placing its structures", this::placeStructures);
+                attempt("finishing its finds", this::finishFinds);
                 attempt("tidying its plants", this::dropLoosePlants);
                 finalizeStep++;
                 return false;
@@ -788,6 +798,31 @@ public final class GenerationJob {
                     level.addFreshEntity(golem);
                 }
             }
+        }
+    }
+
+    /**
+     * The finds stand there already, since their blocks came with the ground. What is left is to fill the chests, and to put
+     * back what a tree took: some mods' trees plant themselves right through whatever stands there.
+     */
+    private void finishFinds() {
+        plan.finds().forEach(find -> {
+            find.blocks().forEach((pos, state) -> {
+                final BlockState there = level.getBlockState(pos);
+                if (!there.is(state.getBlock()) && !spared.contains(pos.asLong()) && (there.isAir() || BuildingSites.isGrowth(there))) {
+                    level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            });
+            find.contents().forEach((pos, contents) -> BlockEntities.load(level, pos, contents));
+            find.bed().ifPresent(this::makeBed);
+        });
+    }
+
+    /** With Sophisticated Backpacks somebody left a real sleeping bag, in the colour of the blanket. */
+    private void makeBed(PlacedFind.Bed bed) {
+        if (level.getBlockState(bed.pillow()).is(BlockTags.WOOL_CARPETS)
+                && level.getBlockState(bed.feet()).getBlock() instanceof WoolCarpetBlock blanket) {
+            SleepingBags.layOut(level, bed.pillow(), bed.feet(), bed.backpack(), blanket.getColor().getTextureDiffuseColor() & 0xFFFFFF);
         }
     }
 

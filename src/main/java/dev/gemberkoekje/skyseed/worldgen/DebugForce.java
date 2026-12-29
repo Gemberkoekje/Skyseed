@@ -8,14 +8,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * Debug-seed forcing flags threaded into island generation so a debug seed can pin an otherwise chance-based
  * variant: {@code rareIndex} &ge; 0 forces the rare structure at that index into the theme's {@code rare_structures}
  * (bypassing the chance roll) and {@link #NO_BUILDING} keeps every rare structure away, {@code waterfall} forces the
- * ladder shaft's water-column variant ({@code ladder_shaft.waterfall_chance}), and {@code height} has the island planned
- * as if it grew at that Y. {@code rareBuildings} is not a debug flag but the player's setting: how often a rare structure
- * comes, compared with the theme's own chance. It is in here because an island that is still growing after a crash is planned
- * again, and has to come out the same even if the setting was changed in between.
+ * ladder shaft's water-column variant ({@code ladder_shaft.waterfall_chance}), {@code height} has the island planned
+ * as if it grew at that Y, and {@code find} is the id of what there is to find on it, {@link #NO_FIND} or empty for whatever
+ * comes. {@code rareBuildings} is not a debug flag but the player's setting: how often a rare structure comes, compared with
+ * the theme's own chance. It is in here because an island that is still growing after a crash is planned again, and has to come
+ * out the same even if the setting was changed in between.
  * {@link #NONE} is the no-forcing default for ordinary seeds. Add a field here for each new
  * chance-based variant the debug scan ({@link dev.gemberkoekje.skyseed.registry.ThemeScanner}) learns to cover.
  */
-public record DebugForce(int rareIndex, boolean waterfall, int height, float rareBuildings) {
+public record DebugForce(int rareIndex, boolean waterfall, int height, String find, float rareBuildings) {
     /** The {@code rareIndex} for the ordinary chance roll. */
     public static final int BY_CHANCE = -1;
     /** The {@code rareIndex} for an island without its chance-based building (or waterfall). */
@@ -23,6 +24,8 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, float rar
     /** The {@code height} for an island that goes by the height it grows at. */
     public static final int REAL_HEIGHT = Integer.MIN_VALUE;
 
+    /** The {@code find} for an island with nothing to find. */
+    public static final String NO_FIND = "none";
     /** The {@code rareBuildings} for the theme's own chance. */
     public static final float NORMAL_CHANCE = 1f;
 
@@ -33,12 +36,18 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, float rar
             Codec.INT.optionalFieldOf("ForcedRare", BY_CHANCE).forGetter(DebugForce::rareIndex),
             Codec.BOOL.optionalFieldOf("ForcedWaterfall", false).forGetter(DebugForce::waterfall),
             Codec.INT.optionalFieldOf("ForcedHeight", REAL_HEIGHT).forGetter(DebugForce::height),
+            Codec.STRING.optionalFieldOf("ForcedFind", "").forGetter(DebugForce::find),
             Codec.FLOAT.optionalFieldOf("RareBuildings", NORMAL_CHANCE).forGetter(DebugForce::rareBuildings)
     ).apply(i, DebugForce::new));
 
-    /** Force a rare structure, the waterfall and/or the height, with the theme's own chances. */
+    /** Force a rare structure, the waterfall, a height and/or a find, with the theme's own chances. */
+    public DebugForce(int rareIndex, boolean waterfall, int height, String find) {
+        this(rareIndex, waterfall, height, find, NORMAL_CHANCE);
+    }
+
+    /** Force a rare structure, the waterfall and/or a height, with whatever there is to find. */
     public DebugForce(int rareIndex, boolean waterfall, int height) {
-        this(rareIndex, waterfall, height, NORMAL_CHANCE);
+        this(rareIndex, waterfall, height, "");
     }
 
     /** Force a rare structure and/or the waterfall, at the height the island grows at. */
@@ -53,7 +62,12 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, float rar
 
     /** The same, but with the rare structure at {@code index}, or {@link #BY_CHANCE}. */
     public DebugForce withRare(int index) {
-        return new DebugForce(index, waterfall, height, rareBuildings);
+        return new DebugForce(index, waterfall, height, find, rareBuildings);
+    }
+
+    /** The same, but with rare structures {@code rareBuildings} times as often. */
+    public DebugForce withRareBuildings(float rareBuildings) {
+        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings);
     }
 
     /** What the player's setting makes of the theme's own {@code chance}. A certainty isn't luck, so that stays one. */

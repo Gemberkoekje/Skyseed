@@ -1,0 +1,15 @@
+{
+  "size": "medium",
+  "designs": [
+    { "structure": "skyseed:find/balloon/stripes" },
+    { "structure": "skyseed:find/balloon/bands" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:red_wool": "minecraft:light_blue_wool", "minecraft:white_wool": "minecraft:yellow_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:orange_wool", "minecraft:white_wool": "minecraft:white_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:magenta_wool", "minecraft:white_wool": "minecraft:pink_wool" } }
+    ]
+  ]
+}

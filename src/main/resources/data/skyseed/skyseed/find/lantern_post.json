@@ -1,0 +1,7 @@
+{
+  "size": "tiny",
+  "designs": [
+    { "structure": "skyseed:find/lantern_post/one", "weight": 2 },
+    { "structure": "skyseed:find/lantern_post/two" }
+  ]
+}

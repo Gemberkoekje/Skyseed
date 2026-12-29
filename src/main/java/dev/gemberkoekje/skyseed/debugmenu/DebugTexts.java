@@ -73,6 +73,12 @@ public final class DebugTexts {
                 title(first.endsWith("_pool") ? first.substring(0, first.length() - "_pool".length()) : first)).getString();
     }
 
+    /** Something small to find, by the id of its file: "Lost Cart". */
+    static String find(String find) {
+        final String path = Id.of(find).path();
+        return Component.translatableWithFallback(KEY + "find." + path.replace('/', '.'), title(path)).getString();
+    }
+
     /** The mod something needs, short enough to stand beside it. Empty for the game itself and for Skyseed. */
     static String mod(String modId) {
         return modId.isEmpty() || modId.equals("minecraft") || modId.equals("skyseed") ? ""
@@ -98,8 +104,8 @@ public final class DebugTexts {
                 : string("and", String.join(", ", names.subList(0, last)), names.get(last));
     }
 
-    /** What is chosen besides the island: "Witch Hut in Swamp, height 8 or lower". Empty if that is nothing. */
-    static String details(String biome, String building, String height) {
+    /** What is chosen besides the island: "Witch Hut in Swamp, to find: Camp". Empty if that is nothing. */
+    static String details(String biome, String building, String find, String height) {
         final List<String> parts = new ArrayList<>();
         final boolean none = building.equals(DebugChoice.NO_BUILDING);
         if (!building.isEmpty() && !none) {
@@ -110,6 +116,9 @@ public final class DebugTexts {
         if (none) {
             parts.add(string("no_building"));
         }
+        if (!find.isEmpty()) {
+            parts.add(find.equals(DebugChoice.NO_FIND) ? string("no_find") : string("to_find", find(find)));
+        }
         if (!height.isEmpty()) {
             parts.add(string("at_height", height(height)));
         }
@@ -119,7 +128,7 @@ public final class DebugTexts {
     /** The name of a seed that was told what to grow: "Debug: Large Forest (Witch Hut in Swamp)". */
     public static Component seedName(DebugChoice choice) {
         final String island = DebugIslands.fullName(choice.theme());
-        final String details = details(choice.biome(), choice.building(), choice.height());
+        final String details = details(choice.biome(), choice.building(), choice.find(), choice.height());
         return details.isEmpty() ? text("seed", island) : text("seed.details", island, details);
     }
 

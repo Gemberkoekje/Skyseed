@@ -18,6 +18,7 @@ public final class SkyseedCommonConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue RARE_BUILDINGS;
     public static final ModConfigSpec.DoubleValue GROWING_SPEED;
+    public static final ModConfigSpec.BooleanValue FINDS;
     public static final ModConfigSpec.BooleanValue GUIDE_FOR_NEW_PLAYERS;
     public static final ModConfigSpec.DoubleValue WILD_METEOR_CHANCE;
 
@@ -32,6 +33,10 @@ public final class SkyseedCommonConfig {
                 .comment("How fast islands grow. 1 is normal, 2 is twice as fast, 0.5 is half as fast. Lower is easier on a",
                         "slow server; higher can make the game stutter while an island grows.")
                 .defineInRange("growingSpeed", 1.0, 0.1, 10.0);
+        FINDS = builder
+                .comment("Whether every new Overworld island has something small to find on it: a camp somebody left, a cart",
+                        "that lost its load, a lantern on a post. Set false for islands without them.")
+                .define("finds", true);
         GUIDE_FOR_NEW_PLAYERS = builder
                 .comment("Whether everybody gets the Skyfarer's Almanac, the guide of Skyseed, on their first visit to a world.",
                         "You can always craft one from a Skyseed.")
@@ -77,6 +82,15 @@ public final class SkyseedCommonConfig {
             return WILD_METEOR_CHANCE.get();
         } catch (IllegalStateException notLoaded) {
             return 0.0;
+        }
+    }
+
+    /** Whether islands get something to find; not before the config has loaded. */
+    public static boolean finds() {
+        try {
+            return FINDS.get();
+        } catch (IllegalStateException notLoaded) {
+            return false;
         }
     }
 }

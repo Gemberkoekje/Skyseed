@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,11 +36,43 @@ import java.util.Set;
  * @param snow per-column probability (0–1; 0 = off) that {@link GenerationJob} drapes a snow layer over the highest
  *                   block of a column of the finished island as the final step — ground, building roofs and tree tops
  *                   alike (a cold-biome island); below 1 it leaves icy patches showing
+ * @param ground the columns of the terrain, for whatever wants to stand on it or hang from it
+ * @param building the pool of the rare building that came, if one did
+ * @param finds what there is to find, in the order it came; already part of {@code blocks} (see
+ *              {@link dev.gemberkoekje.skyseed.worldgen.find.Finds})
  */
 public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
                          List<BlockPos> hives, List<JigsawSite> jigsaws, List<AnimalSpawn> animals,
                          RandomSource random, Optional<Id> twinTheme, List<BlockPos> fluidTicks,
-                         Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots) {
+                         Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots,
+                         Ground ground, Optional<Id> building, List<PlacedFind> finds) {
+
+    /** An island without a rare building, on which nothing else will be put. */
+    public IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
+                      List<BlockPos> hives, List<JigsawSite> jigsaws, List<AnimalSpawn> animals,
+                      RandomSource random, Optional<Id> twinTheme, List<BlockPos> fluidTicks,
+                      Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots) {
+        this(blocks, trees, mobs, hives, jigsaws, animals, random, twinTheme, fluidTicks, scatterPositions, snow, growSpots,
+                Ground.NONE, Optional.empty(), List.of());
+    }
+
+    /** This plan with one more find, worked into its blocks. */
+    public IslandPlan with(List<BlockPlacement> newBlocks, Set<BlockPos> newScatterPositions, PlacedFind placed) {
+        final List<PlacedFind> all = new ArrayList<>(finds);
+        all.add(placed);
+        return new IslandPlan(newBlocks, trees, mobs, hives, jigsaws, animals, random, twinTheme, fluidTicks, newScatterPositions,
+                snow, growSpots.stream().filter(spot -> newScatterPositions.contains(spot.pos())).toList(), ground, building,
+                List.copyOf(all));
+    }
+
+    /**
+     * The highest and the lowest block of the terrain in each of its columns. Where a pond, a pit or a building's levelled
+     * ground came, the highest is left out. Water that runs over the edge or a shaft may have replaced one since.
+     */
+    public record Ground(List<BlockPos> surface, List<BlockPos> bottom) {
+        static final Ground NONE = new Ground(List.of(), List.of());
+    }
+
     public record BlockPlacement(BlockPos pos, BlockState state) {}
 
     /**

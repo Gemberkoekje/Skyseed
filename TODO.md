@@ -7,8 +7,9 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The debug seed menu, the last six rebuilt buildings, the settings, the six languages and the page
-   order of the guide are waiting for it. Before that, somebody has to look in the game:
+1. **Release the next version.** The first six finds, the debug seed menu, the last six rebuilt buildings, the settings, the six
+   languages and the page order of the guide are waiting for it. Before that, somebody has to look in the game:
+   - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
@@ -16,7 +17,8 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. At the end of it comes the Wool Carousel, a machine that runs in circles for
-   ever and that a world gets only once. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
+   ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
+   batch has the building chance and six finds.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with

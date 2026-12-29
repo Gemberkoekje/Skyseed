@@ -8,6 +8,9 @@ import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.find.FindMemory;
+import dev.gemberkoekje.skyseed.worldgen.find.Finds;
+import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -68,7 +71,10 @@ import java.util.Map;
  * same island again gives the same layout.
  */
 public final class IslandExport {
-    /** What to grow, one per line: {@code theme|biome|seed|rare structure}. Biome and rare structure may be empty. */
+    /**
+     * What to grow, one per line: {@code theme|biome|seed|rare structure|find}. Biome, rare structure and find may be empty.
+     * The find is a part of its name, or {@code any} for whichever comes.
+     */
     private static final java.nio.file.Path REQUEST = java.nio.file.Path.of("islands.txt");
     /** The folder the {@code .nbt} files go to, also in the server's own folder. */
     private static final java.nio.file.Path OUT = java.nio.file.Path.of("islands");
@@ -151,7 +157,8 @@ public final class IslandExport {
         }
         final Island island = new Island();
         island.name = part[0].replace('/', '_') + "-" + biomeId.substring(biomeId.indexOf(':') + 1) + "-" + part[2]
-                + (part[3].isEmpty() ? "" : "-" + part[3].replaceAll("[^a-z0-9_]", "_"));
+                + (part[3].isEmpty() ? "" : "-" + part[3].replaceAll("[^a-z0-9_]", "_"))
+                + (part[4].isEmpty() ? "" : "-" + part[4].replaceAll("[^a-z0-9_]", "_"));
         island.level = levelFor(overworld, biome);
         final boolean open = island.level == overworld;
         final int hash = request.hashCode();
@@ -170,8 +177,9 @@ public final class IslandExport {
                 island.level.setChunkForced(cx + x, cz + z, true);
             }
         }
-        final IslandPlan plan = IslandGenerator.planIsland(island.level, island.center, theme, biome,
-                RandomSource.create(Long.parseLong(part[2])), new DebugForce(rare, false));
+        final IslandPlan plan = withFind(island.level, IslandGenerator.planIsland(island.level, island.center, theme, biome,
+                RandomSource.create(Long.parseLong(part[2])), new DebugForce(rare, false)),
+                new Finds.Where(Id.of("skyseed:" + part[0]), theme, biome, island.center), part[4], Long.parseLong(part[2]));
         final GenerationJob job = new GenerationJob(island.level, plan);
         int guard = 0;
         while (!job.tick() && guard++ < 20000) {
@@ -184,7 +192,29 @@ public final class IslandExport {
         island.file.putString("dimension", dimension);
         island.file.putString("seed", part[2]);
         island.file.putString("rare", rare < 0 ? "" : theme.rareStructures().get(rare).jigsaw().pool().value());
+        island.file.putString("find", plan.finds().stream().map(find -> find.site().find().value()).findFirst().orElse(""));
+        plan.finds().stream().map(PlacedFind::box).findFirst().ifPresent(box -> island.file.putIntArray("find_box", new int[]{
+                box.minX() - island.min.getX(), box.minY() - island.min.getY(), box.minZ() - island.min.getZ(),
+                box.maxX() - island.min.getX(), box.maxY() - island.min.getY(), box.maxZ() - island.min.getZ()}));
         return island;
+    }
+
+    /** The island with the find that was asked for. */
+    private static IslandPlan withFind(ServerLevel level, IslandPlan plan, Finds.Where where, String wanted, long seed) {
+        if (wanted.isEmpty()) {
+            return plan;
+        }
+        if (wanted.equals("any")) {
+            return Finds.byChance(level, plan, where, FindMemory.EMPTY, p -> true);
+        }
+        final List<Id> all = List.copyOf(Finds.all(level.registryAccess()).keySet());
+        final Id id = all.stream().filter(it -> it.value().contains(wanted)).findFirst().orElseThrow(() ->
+                new IllegalArgumentException("no find '" + wanted + "'; there are: " + all));
+        final IslandPlan out = Finds.wished(level, plan, where, id, seed, p -> true);
+        if (out.finds().isEmpty()) {
+            throw new IllegalArgumentException("there is no room for '" + id + "' on " + where.theme() + " with seed " + seed);
+        }
+        return out;
     }
 
     private static String defaultBiome(IslandTheme theme) {

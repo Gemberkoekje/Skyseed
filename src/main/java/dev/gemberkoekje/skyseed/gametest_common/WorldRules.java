@@ -157,6 +157,7 @@ public final class WorldRules {
         TESTS.put("rare_buildings_follow_the_setting", SettingRules::rareBuildingsFollowTheSetting);
         TESTS.put("islands_grow_at_the_speed_of_the_setting", SettingRules::islandsGrowAtTheSpeedOfTheSetting);
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
+        TESTS.putAll(FindRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -878,14 +879,14 @@ public final class WorldRules {
         return new BlockPos(here.getX() + 6000 + 400 * n, 120, here.getZ() + 6000);
     }
 
-    private static IslandPlan plan(ServerLevel level, String theme, String biome, BlockPos center) {
+    static IslandPlan plan(ServerLevel level, String theme, String biome, BlockPos center) {
         return IslandGenerator.planIsland(level, center, Themes.resolve(level.registryAccess(), Id.of("skyseed:" + theme)),
                 Lookup.biomeHolder(level.registryAccess(), Id.of(biome)),
                 RandomSource.create(level.getSeed() ^ center.asLong()));
     }
 
     /** Grow the whole island at once. */
-    private static void grow(GameTestHelper helper, ServerLevel level, IslandPlan plan) {
+    static void grow(GameTestHelper helper, ServerLevel level, IslandPlan plan) {
         final GenerationJob job = new GenerationJob(level, plan);
         int ticks = 0;
         while (!job.tick() && ticks++ < 5000) {

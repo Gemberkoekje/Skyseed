@@ -17,6 +17,7 @@ import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
 import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
+import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes;
 import dev.gemberkoekje.skyseed.worldgen.theme.FizzleRule;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
@@ -97,6 +98,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
 
     private int armTicks = 0;
     private int forcedHeight = DebugForce.REAL_HEIGHT;
+    private String forcedFind = "";
     /** Whether this seed's island has been handed to the scheduler — from then on the seed is spent. */
     private boolean planted = false;
 
@@ -179,11 +181,12 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         setForcedRare(force.rareIndex());
         setForcedWaterfall(force.waterfall());
         this.forcedHeight = force.height();
+        this.forcedFind = force.find();
     }
 
     /** Bundle the debug forcing flags and the player's setting for {@link IslandGenerator#planIsland}. */
     public DebugForce debugForce() {
-        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, SkyseedCommonConfig.rareBuildings());
+        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, forcedFind, SkyseedCommonConfig.rareBuildings());
     }
 
     /**
@@ -362,8 +365,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         }
         final Player owner = this.getOwner() instanceof Player player ? player : null;
         final IslandClearance clearance = new IslandClearance(level, owner);
-        final IslandPlan plan = findClearSpot(level, theme, force, base, clearance);
-        if (plan == null) {
+        final IslandPlan island = findClearSpot(level, theme, force, base, clearance);
+        if (island == null) {
             if (owner != null) {
                 Players.actionBar(owner, Component.translatable(
                         clearance.metRefusal() ? "skyseed.fizzle.not_allowed_here" : "skyseed.fizzle.no_room"));
@@ -385,9 +388,15 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         // (findClearSpot moved us there), so a hard crash mid-grow finishes the island on restart. themeId is null only
         // in the degenerate "no forest theme" fallback — there we grow without resume tracking.
         final BlockPos center = this.blockPosition();
+        // Only now is it certain that this island grows: from here on the world remembers what there is to find on it.
+        final IslandPlan plan = themeId == null ? island : Finds.forThrow(level, island,
+                new Finds.Where(themeId, theme, biomeAt(level, center), center), force.find(), clearance::isFree);
+        if (owner != null && !force.find().isEmpty() && !force.find().equals(DebugForce.NO_FIND) && plan.finds().isEmpty()) {
+            Players.actionBar(owner, Component.translatable("skyseed.debug_menu.no_room_for_find"));
+        }
         final PendingIsland descriptor = themeId == null ? null : PendingIsland.fresh(
                 Lookup.dimensionId(level.dimension()), themeId.value(), center,
-                getForcedBiome() == null ? "" : getForcedBiome().value(), force);
+                getForcedBiome() == null ? "" : getForcedBiome().value(), force).of(plan);
         IslandGrowth.enqueue(new GenerationJob(level, plan, descriptor));
         planted = true;
 
@@ -563,6 +572,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (this.forcedHeight != DebugForce.REAL_HEIGHT) {
             output.putInt("ForcedHeight", this.forcedHeight);
         }
+        if (!this.forcedFind.isEmpty()) {
+            output.putString("ForcedFind", this.forcedFind);
+        }
         output.putBoolean("Precise", this.precise);
         if (this.precise) {
             output.putDouble("TX", this.targetX);
@@ -592,6 +604,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (this.forcedHeight != DebugForce.REAL_HEIGHT) {
             tag.putInt("ForcedHeight", this.forcedHeight);
         }
+        if (!this.forcedFind.isEmpty()) {
+            tag.putString("ForcedFind", this.forcedFind);
+        }
         tag.putBoolean("Precise", this.precise);
         if (this.precise) {
             tag.putDouble("TX", this.targetX);
@@ -611,6 +626,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         input.getInt("ForcedRare").ifPresent(this::setForcedRare);
         setForcedWaterfall(input.getBooleanOr("ForcedWaterfall", false));
         this.forcedHeight = input.getIntOr("ForcedHeight", DebugForce.REAL_HEIGHT);
+        this.forcedFind = input.getStringOr("ForcedFind", "");
         this.precise = input.getBooleanOr("Precise", false);
         if (this.precise) {
             this.targetX = input.getDoubleOr("TX", 0.0);
@@ -638,6 +654,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (tag.contains("ForcedHeight")) {
             this.forcedHeight = tag.getInt("ForcedHeight");
         }
+        this.forcedFind = tag.getString("ForcedFind");
         this.precise = tag.getBoolean("Precise");
         if (this.precise) {
             this.targetX = tag.getDouble("TX");

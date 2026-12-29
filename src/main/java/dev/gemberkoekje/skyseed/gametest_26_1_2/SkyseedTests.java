@@ -2618,7 +2618,7 @@ public final class SkyseedTests {
         d.addForcedChunk("minecraft:the_nether", 3, -7);
         d.addForcedChunk("minecraft:overworld", 0, 0);
         final PendingIsland p = new PendingIsland("minecraft:the_nether", "skyseed:desert", 10, 64, -20,
-                "minecraft:desert", new DebugForce(3, true, 70, 2.5f), 100, 5, 2, 100, 1);
+                "minecraft:desert", new DebugForce(3, true, 70, "skyseed:camp", 2.5f), 100, 5, 2, 100, 1);
         d.putPendingIsland(p);
         final var encoded = SkyseedWorldData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
         final SkyseedWorldData loaded = SkyseedWorldData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();

@@ -121,6 +121,8 @@
   "skyseed.configuration.rareBuildings.tooltip": "Com que frequência uma ilha vem com uma construção rara. 1 = o normal, 2 = o dobro das vezes, 0 = nunca. As Skyseeds de Exploração sempre procuram uma.",
   "skyseed.configuration.growingSpeed": "Velocidade de crescimento",
   "skyseed.configuration.growingSpeed.tooltip": "A rapidez com que as ilhas crescem. 1 = o normal, 2 = duas vezes mais rápido, 0.5 = metade da velocidade. Um valor menor alivia um servidor lento.",
+  "skyseed.configuration.finds": "Pequenos achados",
+  "skyseed.configuration.finds.tooltip": "Cada ilha nova da Superfície tem algo pequeno para encontrar, como um acampamento ou uma carroça perdida.",
   "skyseed.configuration.guideForNewPlayers": "Guia para novos jogadores",
   "skyseed.configuration.guideForNewPlayers.tooltip": "Todos recebem o Almanaque do Viajante Celeste na primeira visita a um mundo.",
   "skyseed.configuration.wildMeteorChance": "Meteoros selvagens",

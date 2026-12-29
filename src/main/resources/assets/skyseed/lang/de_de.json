@@ -121,6 +121,8 @@
   "skyseed.configuration.rareBuildings.tooltip": "Wie oft eine Insel ein seltenes Gebäude bekommt. 1 ist normal, 2 ist doppelt so oft, 0 ist nie. Entdecker-Skyseeds suchen immer eines.",
   "skyseed.configuration.growingSpeed": "Wachstumstempo",
   "skyseed.configuration.growingSpeed.tooltip": "Wie schnell Inseln wachsen. 1 ist normal, 2 ist doppelt so schnell, 0.5 ist halb so schnell. Niedriger ist leichter für einen langsamen Server.",
+  "skyseed.configuration.finds": "Etwas zu finden",
+  "skyseed.configuration.finds.tooltip": "Auf jeder neuen Insel in der Oberwelt gibt es etwas Kleines zu finden, zum Beispiel ein Lager oder einen verlorenen Karren.",
   "skyseed.configuration.guideForNewPlayers": "Anleitung für neue Spieler",
   "skyseed.configuration.guideForNewPlayers.tooltip": "Alle bekommen beim ersten Besuch einer Welt den Almanach des Himmelsreisenden.",
   "skyseed.configuration.wildMeteorChance": "Wilde Meteore",

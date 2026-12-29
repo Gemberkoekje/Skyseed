@@ -24,6 +24,7 @@ import dev.gemberkoekje.skyseed.registry.ThemeScanner.DebugSeedSpec;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -55,10 +56,12 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -128,8 +131,15 @@ public final class DebugMenuRules {
                 wrong.add(choice + " grows another building");
             }
         }
+        final Set<Id> finds = Finds.all(level.registryAccess()).entrySet().stream().filter(find -> find.getValue().requiresPresent())
+                .map(Map.Entry::getKey).collect(Collectors.toSet());
         for (final Island island : islands) {
             for (final Form form : island.forms()) {
+                for (final Id find : finds) {
+                    if (!clickable.contains(new DebugChoice(form.theme(), "", "", "", find.value()))) {
+                        wrong.add(form.theme() + " lacks the find " + find);
+                    }
+                }
                 for (final RareStructure rare : Themes.resolve(level.registryAccess(), form.theme()).rareStructures()) {
                     if (rare.requiresPresent() && Lookup.hasTemplatePool(level.registryAccess(), rare.jigsaw().pool())
                             && form.building(rare.jigsaw().pool().value()).isEmpty()) {
@@ -151,7 +161,9 @@ public final class DebugMenuRules {
                 form.biomes().stream().filter(b -> !biomes.add(b.name() + b.mod())).forEach(b -> wrong.add(form.fullName() + ": " + b.name()));
                 final Set<String> buildings = new HashSet<>();
                 form.buildings().stream().filter(b -> !buildings.add(b.name())).forEach(b -> wrong.add(form.fullName() + ": " + b.name()));
-                Stream.concat(form.biomes().stream().map(b -> b.name() + b.mod()), form.buildings().stream().map(b -> b.name() + b.mod()))
+                final Set<String> finds = new HashSet<>();
+                form.finds().stream().filter(f -> !finds.add(f.name())).forEach(f -> wrong.add(form.fullName() + ": " + f.name()));
+                Stream.of(form.biomes(), form.buildings(), form.finds()).flatMap(List::stream).map(o -> o.name() + o.mod())
                         .filter(name -> name.isBlank() || name.contains("debug_menu") || name.contains("_")).forEach(wrong::add);
             }
             helper.assertTrue(!island.group().equals("other"), island.name() + " has no place in the menu yet, see DebugIslands.GROUPS");
@@ -180,6 +192,11 @@ public final class DebugMenuRules {
                     continue;
                 }
                 out.add(start.get().choice());
+                for (int f = 0; f < choices(start.get().findRows()).size(); f++) {
+                    final DebugMenu menu = start.get();
+                    choices(menu.findRows()).get(f).click().run();
+                    out.add(menu.choice());
+                }
                 final int biomes = choices(start.get().biomeRows()).size();
                 final int buildings = choices(start.get().buildingRows()).size();
                 for (int b = 0; b < Math.max(1, biomes); b++) {
@@ -258,6 +275,18 @@ public final class DebugMenuRules {
                 "In the normal game it only grows if you throw this seed in the Overworld.");
         menu.island("Explore").building("None").says("Explore", "no building",
                 "Not possible in the normal game: this island always has its building.");
+        // Something to find goes with everything, but doesn't come everywhere by itself.
+        menu.menu.startOver();
+        menu.find("Camp").says("Forest", "to find: Camp", "");
+        menu.building("Graveyard").biome("Taiga").says("Forest", "Graveyard in Taiga, to find: Camp", "");
+        helper.assertTrue(DebugTexts.seedName(menu.menu.choice()).getString().equals("Debug: Forest (Graveyard in Taiga, to find: Camp)"),
+                "the seed is called " + DebugTexts.seedName(menu.menu.choice()).getString());
+        menu.building("By chance, as normal").biome("Warped Forest").says("Forest", "Warped Forest, to find: Camp",
+                "Not possible in the normal game: Camp never comes here.");
+        menu.island("Witch Hut").says("Witch Hut", "to find: Camp", "Not possible in the normal game: Camp never comes here.");
+        menu.note(menu.menu.findRows(), "Camp", "not normal", true);
+        menu.note(menu.menu.findRows(), "Lantern Post", "", false);
+        menu.find("None").says("Witch Hut", "nothing to find", "");
         menu.menu.startOver();
         menu.says("Forest", "As a normal seed would grow it", "");
         // An island with one building has nothing to choose, and the street test is in the menu.
@@ -281,9 +310,9 @@ public final class DebugMenuRules {
         helper.assertTrue(odd.get(odd.size() - 1).warn(), "what isn't normal should come last: " + odd);
         // From a building to a biome.
         menu.type("witch");
-        menu.tabs("11 matches", "Add a biome (off)", "Add a building (off)");
+        menu.tabs("11 matches", "Add a biome (off)", "Add a building (off)", "Add something to find (off)");
         menu.found("Witch Hut", "Large Forest island").says("Large Forest", "Witch Hut", menu.remark());
-        menu.tabs("11 matches", "Add a biome", "Building: Witch Hut");
+        menu.tabs("11 matches", "Add a biome", "Building: Witch Hut", "Add something to find");
         menu.tab("Add a biome");
         helper.assertTrue(menu.menu.searchText().isEmpty() && menu.menu.searchHint().equals("Search a biome"), "the search box isn't ready for a biome");
         final List<String> biomes = menu.menu.searchRows().stream().map(Row::text).toList();
@@ -309,7 +338,17 @@ public final class DebugMenuRules {
         menu.found("Witch Hut", "large only");
         helper.assertTrue(menu.menu.title().equals("Large Forest"), "the witch hut didn't bring its size: " + menu.menu.title());
         menu.found("None", "");
-        menu.tabs(menu.menu.tabs().get(0).text(), "Biome: Weeping Witch Forest", "No building");
+        menu.tabs(menu.menu.tabs().get(0).text(), "Biome: Weeping Witch Forest", "No building", "Add something to find");
+        menu.tab("Add something to find").found("Balloon", "").says("Large Forest", "Weeping Witch Forest, no building, to find: Balloon", "");
+        menu.tabs(menu.menu.tabs().get(0).text(), "Biome: Weeping Witch Forest", "No building", "To find: Balloon");
+        // What there is to find is nearly everywhere, so it only comes on the island that was chosen or named.
+        menu.menu.startOver();
+        menu.island("Meadow");
+        menu.type("balloon");
+        helper.assertTrue(menu.menu.searchRows().stream().map(row -> row.text() + ", " + row.note()).toList().equals(List.of("Balloon, Meadow island")),
+                "a balloon gives " + menu.menu.searchRows());
+        menu.type("huge desert balloon");
+        menu.found("Balloon", "Huge Desert island").says("Huge Desert", "to find: Balloon", "");
         menu.menu.startOver();
         menu.type("explore");
         menu.found("Explore", "");
@@ -345,6 +384,10 @@ public final class DebugMenuRules {
 
         private Talk building(String name) {
             return click(menu.buildingRows(), name, "");
+        }
+
+        private Talk find(String name) {
+            return click(menu.findRows(), name, "");
         }
 
         private Talk found(String name, String note) {
@@ -392,6 +435,7 @@ public final class DebugMenuRules {
                 new DebugChoice(Id.of("skyseed:rocky_large"), "", "", "8-"),
                 new DebugChoice(Id.of("skyseed:forest"), "minecraft:warped_forest", "skyseed:graveyard/plot", ""),
                 new DebugChoice(Id.of("skyseed:ladder_large"), "", DebugChoice.WATERFALL, ""),
+                new DebugChoice(Id.of("skyseed:huge_rocky"), "minecraft:taiga", "", "8-", "skyseed:hanging_chest"),
                 new DebugChoice(Id.of("skyseed:witch_hut"), "", "", ""));
         final int[][] windows = {{320, 240}, {427, 240}, {480, 270}, {640, 360}, {960, 540}};
         for (final int[] window : windows) {
@@ -481,6 +525,8 @@ public final class DebugMenuRules {
                 new DebugChoice(forest, "", "Not a building!", ""),
                 new DebugChoice(forest, "", DebugChoice.WATERFALL, ""),
                 new DebugChoice(forest, "", "", "8-"),
+                new DebugChoice(forest, "", "", "", "skyseed:nowhere"),
+                new DebugChoice(forest, "", "", "", "Not a find!"),
                 new DebugChoice(Id.of("skyseed:rocky"), "", "", "9-"),
                 new DebugChoice(Id.of("skyseed:rocky"), "", "", "deep"));
         for (final DebugChoice choice : bad) {
@@ -502,7 +548,7 @@ public final class DebugMenuRules {
 
     public static void aDebugSeedRemembersItsChoice(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final DebugChoice choice = new DebugChoice(Id.of("skyseed:rocky"), "minecraft:taiga", DebugChoice.NO_BUILDING, "8-");
+        final DebugChoice choice = new DebugChoice(Id.of("skyseed:rocky"), "minecraft:taiga", DebugChoice.NO_BUILDING, "8-", "skyseed:camp");
         final ByteBuf sent = Unpooled.buffer();
         DebugChoice.STREAM_CODEC.encode(sent, choice);
         helper.assertTrue(DebugChoice.STREAM_CODEC.decode(sent).equals(choice), "the choice changes on its way to the server");
@@ -520,7 +566,7 @@ public final class DebugMenuRules {
         final IslandSeedEntity again = savedAndLoaded(level, flying);
         for (final IslandSeedEntity it : List.of(flying, again)) {
             helper.assertTrue(it.getTheme().equals(choice.theme()) && Id.of(choice.biome()).equals(it.getForcedBiome())
-                            && it.debugForce().equals(new DebugForce(DebugForce.NO_BUILDING, false, 8)),
+                            && it.debugForce().equals(new DebugForce(DebugForce.NO_BUILDING, false, 8, "skyseed:camp")),
                     "a seed in the air is " + it.getTheme() + ", " + it.getForcedBiome() + ", " + it.debugForce());
         }
         helper.assertTrue(DebugSeedItem.choice(seed).equals(Optional.of(choice)), "the seed forgets its choice when it is thrown");
@@ -557,7 +603,7 @@ public final class DebugMenuRules {
 
         // And for real: a rocky island at 120 that grows as if it were at 8.
         final ItemStack stack = new ItemStack(ModItems.DEBUG_SEED.get());
-        stack.set(ModDataComponents.DEBUG_CHOICE.get(), new DebugChoice(Id.of("skyseed:rocky"), "", DebugChoice.NO_BUILDING, "8-"));
+        stack.set(ModDataComponents.DEBUG_CHOICE.get(), new DebugChoice(Id.of("skyseed:rocky"), "", DebugChoice.NO_BUILDING, "8-", "skyseed:lantern_post"));
         final IslandSeedEntity seed = thrown(level);
         helper.assertTrue(ModItems.DEBUG_SEED.get().load(seed, stack, helper.makeMockPlayer(GameType.SURVIVAL), level), "the seed can't be thrown");
         seed.setPos(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5);
@@ -568,8 +614,13 @@ public final class DebugMenuRules {
         }
         helper.assertTrue(seed.isRemoved(), "the seed doesn't grow");
         final BlockPos grown = seed.blockPosition();
-        helper.succeedWhen(() -> helper.assertTrue(BlockPos.betweenClosedStream(grown.offset(-8, -12, -8), grown.offset(8, 4, 8))
-                .anyMatch(p -> level.getBlockState(p).is(Blocks.DEEPSLATE)), "no deepslate island at " + grown));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(BlockPos.betweenClosedStream(grown.offset(-8, -12, -8), grown.offset(8, 4, 8))
+                    .anyMatch(p -> level.getBlockState(p).is(Blocks.DEEPSLATE)), "no deepslate island at " + grown);
+            // Everywhere on the island: it can stand right at the edge.
+            helper.assertTrue(BlockPos.betweenClosedStream(grown.offset(-14, -8, -14), grown.offset(14, 12, 14))
+                    .anyMatch(p -> level.getBlockState(p).is(Blocks.LANTERN)), "no lantern on the island at " + grown);
+        });
     }
 
     public static void aDebugSeedBreaksAndHurtsNothing(GameTestHelper helper) {

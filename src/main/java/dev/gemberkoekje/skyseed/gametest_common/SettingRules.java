@@ -131,7 +131,7 @@ public final class SettingRules {
         helper.assertTrue(withBuilding(helper, "trade_post", 0f, 1) == 0, "there should be no rare outpost at 0");
         helper.assertTrue(withBuilding(helper, "trade_post", 20f, 1) == ISLANDS, "20 should always give the rare outpost");
 
-        final DebugForce never = new DebugForce(DebugForce.BY_CHANCE, false, DebugForce.REAL_HEIGHT, 0f);
+        final DebugForce never = DebugForce.NONE.withRareBuildings(0f);
         helper.assertTrue(never.rareChance(1f) == 1f, "a building that always comes isn't luck, so it should stay");
         helper.succeed();
     }
@@ -157,7 +157,7 @@ public final class SettingRules {
         final var island = Themes.resolve(level.registryAccess(), Id.of("skyseed:" + theme));
         final var plains = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains"));
         final Set<String> ownPools = island.jigsaw().map(jigsaw -> Set.of(jigsaw.pool().toString())).orElse(Set.of());
-        final DebugForce force = new DebugForce(DebugForce.BY_CHANCE, false, DebugForce.REAL_HEIGHT, rareBuildings);
+        final DebugForce force = DebugForce.NONE.withRareBuildings(rareBuildings);
         int found = 0;
         for (int n = 0; n < ISLANDS; n++) {
             final IslandPlan plan = IslandGenerator.planIsland(level, WorldRules.farAway(helper, 9), island, plains,
