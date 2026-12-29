@@ -68,6 +68,8 @@ Always three by three, and never more than 21 blocks from the middle. That is wh
 - The mesa has veins of lava, and caves with dripstone. `RockCasing` turns everything right behind a wall that is no whole block
   into rock: dripstone that stayed there came down later and left a hole.
 - Trial spawners look through grates and bars. Only whole blocks hide them.
+- Tests that grow islands far away must not share a place (`WorldRules.farAway`): the finds take a new place for every find, so
+  a building has a row of its own. Two tests in one place wreck each other, and only once both are on `main`.
 - A record's codec holds 16 fields and `JigsawConfig` has 17. `sink` and `encase` share one slot; in the JSON they are ordinary
   fields.
 - `versions/1.21.1` keeps copies of structure files and lists that were deleted, and a test then passes on leftovers. Delete them

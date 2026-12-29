@@ -58,8 +58,8 @@ final class TrialChamberRules {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("trial_chambers_are_whole_and_varied", TrialChamberRules::trialChambersAreWholeAndVaried);
         tests.put("trial_chambers_lie_in_the_rock", TrialChamberRules::trialChambersLieInTheRock);
-        tests.put("you_can_walk_through_a_trial_chamber", helper -> youCanWalkThrough(helper, "trial_chamber", "minecraft:plains", 14));
-        tests.put("you_can_walk_through_a_trial_chamber_in_the_mesa", helper -> youCanWalkThrough(helper, "huge_badlands", "minecraft:badlands", 15));
+        tests.put("you_can_walk_through_a_trial_chamber", helper -> youCanWalkThrough(helper, "trial_chamber", "minecraft:plains", 0));
+        tests.put("you_can_walk_through_a_trial_chamber_in_the_mesa", helper -> youCanWalkThrough(helper, "huge_badlands", "minecraft:badlands", 1));
         tests.put("the_water_in_a_trial_chamber_stays_put", TrialChamberRules::theWaterInATrialChamberStaysPut);
         return tests;
     }
@@ -185,7 +185,7 @@ final class TrialChamberRules {
         final ServerLevel level = helper.getLevel();
         final Set<String> wrong = new TreeSet<>();
         for (int n = 0; n < 2; n++) {
-            final IslandPlan plan = plan(level, island, biome, WorldRules.farAway(helper, place).offset(0, 0, 120 * n), 40 + n);
+            final IslandPlan plan = plan(level, island, biome, farAway(helper, place).offset(0, 0, 120 * n), 40 + n);
             WorldRules.grow(helper, level, plan);
             final List<BoundingBox> pieces = Footprint.of(level, plan.jigsaws().get(0)).room();
             final Walk walk = new Walk(level, pieces);
@@ -350,7 +350,7 @@ final class TrialChamberRules {
     private static void theWaterInATrialChamberStaysPut(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Map<BlockPos, BlockState> before = new HashMap<>();
-        BlockPos corner = WorldRules.farAway(helper, 16);
+        BlockPos corner = farAway(helper, 2);
         for (final String name : List.of("hall_rotunda", "hall_rotunda_small")) {
             final StructureTemplate piece = level.getStructureManager().get(Ids.mod("trial_chamber/" + name)).orElseThrow();
             final BlockPos far = corner.offset(piece.getSize());
@@ -384,6 +384,11 @@ final class TrialChamberRules {
             helper.assertTrue(changed.isEmpty(), changed.size() + " cells of water changed: " + changed.stream().limit(4).toList());
             helper.succeed();
         });
+    }
+
+    /** The other tests take a new place for every find there is, so these have a row of places of their own beyond them. */
+    private static BlockPos farAway(GameTestHelper helper, int n) {
+        return WorldRules.farAway(helper, n).offset(0, 0, 4000);
     }
 
     private static void stayAwake(ServerLevel level, BlockPos from, BlockPos to, boolean awake) {
