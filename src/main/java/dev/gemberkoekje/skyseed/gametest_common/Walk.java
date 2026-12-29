@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 
 /** Where a player can go from the open air on an island into a building, cell by cell. */
 final class Walk {
@@ -99,12 +98,6 @@ final class Walk {
         return cell.getX() >= minX && cell.getX() <= maxX && cell.getZ() >= minZ && cell.getZ() <= maxZ;
     }
 
-    /** Whether there is nothing at all beside a cell, on one of its sides. */
-    private boolean overTheEdge(BlockPos cell) {
-        return Direction.Plane.HORIZONTAL.stream().map(cell::relative).anyMatch(beside ->
-                IntStream.rangeClosed(minY, beside.getY()).allMatch(y -> level.getBlockState(beside.atY(y)).isAir()));
-    }
-
     private Map<BlockPos, Double> next(BlockPos cell, double feet, double most) {
         final Map<BlockPos, Double> next = new HashMap<>();
         for (final Direction way : Direction.Plane.HORIZONTAL) {
@@ -150,12 +143,12 @@ final class Walk {
     }
 
     /**
-     * The same on an island with the blocks {@code ground}. A bit of that ground with nothing beside it isn't a trap either:
-     * whoever falls off a bridge may land on one instead of in the void, and it is not the building that keeps them there.
+     * The same on an island with the blocks {@code ground}. Whoever stands on those isn't stuck in the building: it is the rim of
+     * the island with the void beside it, or a patch of ground between two pieces, and you can dig your way out of that.
      */
     Set<BlockPos> trapped(Set<BlockPos> ground) {
         final Set<BlockPos> home = new HashSet<>(outside);
-        seen.keySet().stream().filter(cell -> ground.contains(cell.below()) && overTheEdge(cell)).forEach(home::add);
+        seen.keySet().stream().filter(cell -> ground.contains(cell.below())).forEach(home::add);
         final Map<BlockPos, List<BlockPos>> back = new HashMap<>();
         final Map<BlockPos, Double> jumped = new HashMap<>(seen); // and where only a jump leads, like the rim of a basin
         final Deque<BlockPos> from = new ArrayDeque<>(seen.keySet());

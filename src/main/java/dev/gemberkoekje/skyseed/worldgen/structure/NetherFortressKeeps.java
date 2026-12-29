@@ -109,8 +109,10 @@ final class NetherFortressKeeps {
         d.set(6, 4, 11, CARVED);
         for (int x = 5; x <= 7; x++) {
             d.brick(x, 0, 12);
-            d.set(x, 4, 12, StructureParts.stair(STAIRS, Direction.NORTH, Half.BOTTOM));
         }
+        // Over the middle of the door only: where another piece stands against the tower, a ledge as wide as the gap between
+        // the buttresses is a hole you can fall into and not get out of.
+        d.set(6, 4, 12, StructureParts.stair(STAIRS, Direction.NORTH, Half.BOTTOM));
         d.set(6, 2, 1, FENCE);
         d.set(6, 3, 1, FENCE);
         flight(d, 1, new int[]{2, 3, 4}, 4, 1);      // along the north wall, up to the bridges

@@ -134,5 +134,10 @@ only the main building with a stub, and 45 in 100 had a bridge that ended in the
   the throne and the stairs of the high bridge began right past the edge, and where the ground dropped there you couldn't get up.
   The throne's anchor is not in the middle for that reason, and the patch of the fortress has a radius of 8 (it was 7). One island per room didn't always show it, so the test walks through each on four islands.
 - On about one island in thirty you can fall off a bridge onto a single block of the island's own rim, with the void beside it, and
-  not get back up. That isn't a trap in the building, so the walking test leaves the rim of the island out (`Walk.trapped`). It failed
-  on GitHub before that, on an island nobody had seen yet.
+  not get back up. On one in a thousand you land on a patch of ground that two pieces close in. Neither is a trap in the building,
+  and you can dig your way out, so the walking test leaves the ground of the island out (`Walk.trapped`). It failed on GitHub before
+  that, on an island nobody had seen yet.
+- A ledge on the outside of a main building can become a trap, because another piece may stand right against it. The roof over the
+  door of the great tower was as wide as the gap between the buttresses: once in 6,000 fortresses you fell in there and couldn't get
+  out. Now only its middle sticks out. A ledge has to leave a way down beside it.
+- A trap this rare only shows when you walk through thousands of layouts. That takes a minute without the game, and hours with it.
