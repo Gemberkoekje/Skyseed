@@ -1,11 +1,16 @@
 package dev.gemberkoekje.skyseed.compat;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -21,8 +26,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Version-volatile jigsaw assembly, isolated behind a stable signature.
@@ -37,6 +44,61 @@ public final class Jigsaw {
     private static final BlockPos ANCHOR_LOCAL = new BlockPos(3, 0, 4);
 
     private Jigsaw() {
+    }
+
+    /**
+     * What a theme asks of the layout of its structure. The game drops a piece that doesn't fit and has no say over how
+     * often it uses one, so with this the structure is put together again, up to {@link #TRIES} times, until every connector
+     * leads to another piece, no piece is further than {@code within} blocks from the middle ({@code 0} is as far as it
+     * likes), and no piece with {@code once} in its name is there twice (empty is any piece). If none of them is right the
+     * first one stays.
+     */
+    public record Layout(int within, String once) {
+        /** Take the structure as it comes. */
+        public static final Layout ANY = new Layout(0, "");
+        private static final int TRIES = 64;
+
+        public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.optionalFieldOf("within", 0).forGetter(Layout::within),
+                Codec.STRING.optionalFieldOf("once", "").forGetter(Layout::once)
+        ).apply(i, Layout::new));
+
+        private boolean fits(List<StructurePiece> pieces, StructureTemplateManager templates, BlockPos origin) {
+            final Set<String> used = new HashSet<>();
+            final Set<BlockPos> connectors = new HashSet<>();
+            final Set<BlockPos> wanted = new HashSet<>();
+            for (final StructurePiece piece : pieces) {
+                final BoundingBox box = piece.getBoundingBox();
+                final int far = Math.max(Math.max(origin.getX() - box.minX(), box.maxX() - origin.getX()),
+                        Math.max(origin.getZ() - box.minZ(), box.maxZ() - origin.getZ()));
+                if (within > 0 && far > within) {
+                    return false;
+                }
+                if (!(piece instanceof PoolElementStructurePiece part)) {
+                    continue;
+                }
+                final String name = part.getElement().toString();
+                if (!once.isEmpty() && name.contains(once) && !used.add(name)) {
+                    return false;
+                }
+                for (final var connector : part.getElement().getShuffledJigsawBlocks(templates, part.getPosition(),
+                        part.getRotation(), RandomSource.create(0L))) {
+                    //? if >=26.1.2 {
+                    /*final BlockPos at = connector.info().pos();
+                    final BlockState state = connector.info().state();*/
+                    //?} else {
+                    final BlockPos at = connector.pos();
+                    final BlockState state = connector.state();
+                    //?}
+                    connectors.add(at);
+                    final Direction front = JigsawBlock.getFrontFacing(state);
+                    if (front.getAxis().isHorizontal()) { // the one that sets it on its island looks down
+                        wanted.add(at.relative(front));
+                    }
+                }
+            }
+            return connectors.containsAll(wanted);
+        }
     }
 
     /**
@@ -140,13 +202,20 @@ public final class Jigsaw {
     public static Assembly assembleCapped(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
                                           int depth, BlockPos origin, String capPrefix, int capCount,
                                           Holder<StructureTemplatePool> fillerPool, long featureSeed) {
+        return assembleCapped(level, pool, target, depth, origin, capPrefix, capCount, fillerPool, featureSeed, Layout.ANY);
+    }
+
+    /** As above, for a structure that has to meet a {@code layout}. */
+    public static Assembly assembleCapped(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
+                                          int depth, BlockPos origin, String capPrefix, int capCount,
+                                          Holder<StructureTemplatePool> fillerPool, long featureSeed, Layout layout) {
         final StructureTemplateManager templates = level.getStructureManager();
         // Seed the cap's filler selection + the piece stamping deterministically from (featureSeed, origin) instead of
         // the shared world RNG (level.getRandom()), so the same call always produces the same structure. In-game the
         // featureSeed is the world seed and the origin varies per island, so structures still differ by location; in
         // gametests the explicit featureSeed + fixed origin make the whole placement reproducible (no more flaky runs).
         final RandomSource random = RandomSource.create(featureSeed ^ origin.asLong());
-        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, featureSeed);
+        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, featureSeed, layout);
         if (pieces.isEmpty()) {
             return Assembly.NOTHING;
         }
@@ -190,8 +259,8 @@ public final class Jigsaw {
      * It can be taller, see {@link #tallest}.
      */
     public static List<BoundingBox> pieceBoxes(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
-                                               int depth, BlockPos origin) {
-        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, level.getSeed());
+                                               int depth, BlockPos origin, Layout layout) {
+        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, level.getSeed(), layout);
         if (target.value().isBlank() && !pieces.isEmpty()) {
             recentreOnOrigin(pieces, origin);
         }
@@ -204,6 +273,23 @@ public final class Jigsaw {
                 .filter(element -> !(element instanceof EmptyPoolElement))
                 .mapToInt(element -> element.getBoundingBox(level.getStructureManager(), BlockPos.ZERO, Rotation.NONE).getYSpan())
                 .max().orElse(0);
+    }
+
+    /** The first layout that is as {@code layout} asks, always the same one for the same seed and place. */
+    private static List<StructurePiece> assemble(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
+                                                 int depth, BlockPos origin, long featureSeed, Layout layout) {
+        final List<StructurePiece> first = assemble(level, pool, target, depth, origin, featureSeed);
+        if (layout.equals(Layout.ANY)) {
+            return first;
+        }
+        List<StructurePiece> pieces = first;
+        for (int again = 1; !layout.fits(pieces, level.getStructureManager(), origin); again++) {
+            if (again == Layout.TRIES) {
+                return first;
+            }
+            pieces = assemble(level, pool, target, depth, origin, featureSeed + again * 0x9E3779B97F4A7C15L);
+        }
+        return pieces;
     }
 
     /** Work out the pieces of a structure and where they go, before the cap and before anything is built. */

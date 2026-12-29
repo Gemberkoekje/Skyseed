@@ -45,6 +45,17 @@ the version-number sequence, so a version can appear in one changelog and not th
   no longer by a ladder. On average there are as many spawners and vaults as before.
 - **On Huge Badlands the Trial Chamber stays in the mesa.** Its outer rooms stuck out of the slope. It is a little smaller there
   than on its own island, and where the slope is too low, the mesa grows round it.
+- **No two Nether Fortresses look the same.** There used to be one main building, four kinds of bridge and one end. Now it is one
+  of four main buildings: the castle there was, a great tower, a long hall with a burning window, or a high bridge right across
+  the island. Out of it come ten kinds of bridge, with a gate tower, a covered way, a round square, a bend in a turret and one that
+  is half broken off. At the end of every bridge is something else, never the same twice: a watchtower, a chapel, a
+  glasshouse, a well that lets lava run into the depth, or just a bridge that snapped. One blaze spawner per fortress, as
+  before. A fortress reaches a bit further out than it did, so throw its seed where there is room.
+- **The Blaze Room on the Large Nether islands comes in four kinds:** the one there was, a stair to a throne, half a tower, and a
+  round kiln with a chimney.
+- **Bridges of the Nether Fortress no longer stand on dirt.** Their pillars are broken off over the void, and where there is ground
+  below they stand on it. One fortress in five was only a main building with a stub, and nearly half had a bridge that
+  ended in the open or the wrong way round. That is over too.
 - **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
   over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
   buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.

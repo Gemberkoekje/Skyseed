@@ -18,33 +18,53 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Nether Fortress as a small jigsaw network (SKYJIGSAWPLAN §4d), modelled on vanilla's NetherFortressPieces but
- * with a tight, BOUNDED vocabulary so one seed doesn't sprawl to the horizon. A <em>keep</em> with the caged blaze
- * spawner is the start; self-connecting arcaded <em>bridge spans</em> (a 5-wide deck on arches over a glowing magma
- * channel) march out over the void; and a railed wart-garden <em>end</em> caps each run. The theme bounds it with a
- * low {@code depth} and a {@code span_} cap (surplus spans become ends), so the fortress stays a compact, varied
- * branching bridge rather than vanilla's depth-30 sprawl. The standalone {@code blaze_room} (the 5% rare roll on Large
- * Nether seeds) is kept too. Every deck/connector sits at {@link #DECK}, two blocks up on the arch base, so the pieces
- * tile cleanly. See PLANOFPLANS.md.
+ * The Nether Fortress, put together from pieces: a <em>keep</em> with the one caged blaze spawner in the middle of the
+ * island ({@link NetherFortressKeeps} and the oldest one here), <em>spans</em> that run out over the void
+ * ({@link NetherFortressBridges}), and an <em>end</em> with a chest behind every one of them ({@link NetherFortressEnds}).
+ *
+ * <p>The keep's bridges start with a piece from the pool {@code first}, which has no ends, so there always is a bridge. After
+ * that come {@code spans}, where some are ends, and at the theme's {@code depth} its fallback {@code ends}. The theme's
+ * {@code layout} takes care that nothing is left open, no end is there twice and it all stays near the island.
+ *
+ * <p>The pool {@code blaze_room} is what is left of a fortress on the Large Nether islands ({@link NetherFortressBlazeRooms}
+ * and the oldest one here). See JIGSAWVARIETYPLAN.md.
  */
 public final class NetherFortressTemplates {
     private NetherFortressTemplates() {}
 
-    private static final int DECK = 2;   // walkway deck height — connectors sit here so pieces tile
-    private static final int BAY = 4;    // one arcade bay: a span is x = 0..3, the next pillar lands at x = 4
+    private static final int DECK = 2;   // the height of the keep's floor, where its bridge docks
     private static final int MAX = 8;    // the 9×9 blaze chamber's far wall, and its middle
     private static final int MID = 4;
     private static final BlockState BRICK = Blocks.NETHER_BRICKS.defaultBlockState();
-    private static final String SPANS = "skyseed:nether_fortress/spans";
 
     public static void generateInto(Path dir) throws IOException {
         StructureParts.writeIfAbsent(dir.resolve("keep.nbt"), keep());
-        StructureParts.writeIfAbsent(dir.resolve("span_bridge.nbt"), spanBridge());
-        StructureParts.writeIfAbsent(dir.resolve("span_balcony.nbt"), spanBalcony());
-        StructureParts.writeIfAbsent(dir.resolve("span_crossing.nbt"), spanCrossing());
-        StructureParts.writeIfAbsent(dir.resolve("span_stair_down.nbt"), spanStairDown());
-        StructureParts.writeIfAbsent(dir.resolve("end.nbt"), end());
+        StructureParts.writeIfAbsent(dir.resolve("keep_tower.nbt"), NetherFortressKeeps.tower());
+        StructureParts.writeIfAbsent(dir.resolve("keep_hall.nbt"), NetherFortressKeeps.hall());
+        StructureParts.writeIfAbsent(dir.resolve("keep_viaduct.nbt"), NetherFortressKeeps.viaduct());
+
+        StructureParts.writeIfAbsent(dir.resolve("span_bridge.nbt"), NetherFortressBridges.bridge());
+        StructureParts.writeIfAbsent(dir.resolve("span_bridge_worn.nbt"), NetherFortressBridges.bridgeWorn());
+        StructureParts.writeIfAbsent(dir.resolve("span_balcony.nbt"), NetherFortressBridges.balcony());
+        StructureParts.writeIfAbsent(dir.resolve("span_crossing.nbt"), NetherFortressBridges.crossing());
+        StructureParts.writeIfAbsent(dir.resolve("span_stair_down.nbt"), NetherFortressBridges.stairDown());
+        StructureParts.writeIfAbsent(dir.resolve("span_broken.nbt"), NetherFortressBridges.broken());
+        StructureParts.writeIfAbsent(dir.resolve("span_gate.nbt"), NetherFortressBridges.gate());
+        StructureParts.writeIfAbsent(dir.resolve("span_gallery.nbt"), NetherFortressBridges.gallery());
+        StructureParts.writeIfAbsent(dir.resolve("span_bend.nbt"), NetherFortressBridges.bend());
+        StructureParts.writeIfAbsent(dir.resolve("span_rotunda.nbt"), NetherFortressBridges.rotunda());
+
+        StructureParts.writeIfAbsent(dir.resolve("end.nbt"), NetherFortressEnds.canopy());
+        StructureParts.writeIfAbsent(dir.resolve("end_snapped.nbt"), NetherFortressEnds.snapped());
+        StructureParts.writeIfAbsent(dir.resolve("end_watchtower.nbt"), NetherFortressEnds.watchtower());
+        StructureParts.writeIfAbsent(dir.resolve("end_lava_well.nbt"), NetherFortressEnds.lavaWell());
+        StructureParts.writeIfAbsent(dir.resolve("end_garden.nbt"), NetherFortressEnds.garden());
+        StructureParts.writeIfAbsent(dir.resolve("end_chapel.nbt"), NetherFortressEnds.chapel());
+
         StructureParts.writeIfAbsent(dir.resolve("blaze_room.nbt"), blazeRoom());
+        StructureParts.writeIfAbsent(dir.resolve("blaze_throne.nbt"), NetherFortressBlazeRooms.throne());
+        StructureParts.writeIfAbsent(dir.resolve("blaze_tower.nbt"), NetherFortressBlazeRooms.brokenTower());
+        StructureParts.writeIfAbsent(dir.resolve("blaze_kiln.nbt"), NetherFortressBlazeRooms.kiln());
     }
 
     /**
@@ -80,7 +100,7 @@ public final class NetherFortressTemplates {
         lamp(m, 7, DECK + 1, 1);
         lamp(m, 1, DECK + 1, 7);
 
-        bridgeConn(m, bes, new BlockPos(MAX, DECK, MID), FrontAndTop.EAST_UP, SPANS); // the bridge out
+        bridgeConn(m, bes, new BlockPos(MAX, DECK, MID), FrontAndTop.EAST_UP, NetherFortressStyle.FIRST); // the bridge out
         StructureParts.linkFences(m);
         StructureParts.anchor(m, bes, new BlockPos(MID, 0, MID), "minecraft:nether_bricks");
         return StructureParts.shifted(new Built(m, bes), 2, 1); // room for the steps and the buttresses
@@ -177,191 +197,6 @@ public final class NetherFortressTemplates {
     private static void lamp(Map<BlockPos, BlockState> m, int x, int y, int z) {
         m.put(new BlockPos(x, y, z), Blocks.RED_NETHER_BRICK_WALL.defaultBlockState());
         m.put(new BlockPos(x, y + 1, z), Blocks.SOUL_LANTERN.defaultBlockState());
-    }
-
-    /** One arcaded bridge bay (x = 0..3): a 5-wide deck on an arch springing off a pillar, over a magma channel. */
-    private static void arcadeBay(Map<BlockPos, BlockState> m, BlockState nb, BlockState fence) {
-        for (int z = 1; z <= 5; z += 4) {
-            m.put(new BlockPos(0, 0, z), nb);                 // a pillar at the near end
-            m.put(new BlockPos(0, 1, z), nb);
-            m.put(new BlockPos(1, 1, z), stair(Direction.WEST));   // arch springs back to this pillar
-            m.put(new BlockPos(3, 1, z), stair(Direction.EAST));   // and forward to the next bay's pillar
-        }
-        for (int x = 0; x < BAY; x++) {
-            m.put(new BlockPos(x, 1, 3), Blocks.MAGMA_BLOCK.defaultBlockState()); // magma channel under the deck
-            for (int z = 1; z <= 5; z++) {
-                m.put(new BlockPos(x, DECK, z), nb);          // the 5-wide deck
-            }
-            m.put(new BlockPos(x, DECK + 1, 1), fence);       // edge railings
-            m.put(new BlockPos(x, DECK + 1, 5), fence);
-        }
-        m.put(new BlockPos(0, DECK + 1, 1), nb);              // taller posts over the pillar
-        m.put(new BlockPos(0, DECK + 2, 1), nb);
-        m.put(new BlockPos(0, DECK + 1, 5), nb);
-        m.put(new BlockPos(0, DECK + 2, 5), nb);
-    }
-
-    /** A straight span: one arcade bay, self-connecting via a {@code bridge} connector at each end — the staple. */
-    private static Built spanBridge() {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        arcadeBay(m, nb, Blocks.NETHER_BRICK_FENCE.defaultBlockState());
-        bridgeConn(m, bes, new BlockPos(0, DECK, 3), FrontAndTop.WEST_UP, SPANS);       // entry
-        bridgeConn(m, bes, new BlockPos(BAY - 1, DECK, 3), FrontAndTop.EAST_UP, SPANS); // onward
-        StructureParts.linkFences(m);
-        return new Built(m, bes);
-    }
-
-    /**
-     * A garden span: one arcade bay with soul-sand/wart braziers and a bridge-loot chest set along its edges — a little
-     * wart garden hung on the bridge (models vanilla's stalk room). A {@code span_} piece, so the cap counts it.
-     */
-    private static Built spanBalcony() {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        arcadeBay(m, nb, Blocks.NETHER_BRICK_FENCE.defaultBlockState());
-        m.put(new BlockPos(1, DECK + 1, 1), Blocks.SOUL_SAND.defaultBlockState());  // braziers on the edges
-        m.put(new BlockPos(1, DECK + 2, 1), grownWart());
-        m.put(new BlockPos(2, DECK + 1, 5), Blocks.SOUL_SAND.defaultBlockState());
-        m.put(new BlockPos(2, DECK + 2, 5), grownWart());
-        m.put(new BlockPos(1, DECK + 1, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-        bes.put(new BlockPos(1, DECK + 1, 5), StructureParts.lootChest("minecraft:chests/nether_bridge"));
-        bridgeConn(m, bes, new BlockPos(0, DECK, 3), FrontAndTop.WEST_UP, SPANS);
-        bridgeConn(m, bes, new BlockPos(BAY - 1, DECK, 3), FrontAndTop.EAST_UP, SPANS);
-        StructureParts.linkFences(m);
-        return new Built(m, bes);
-    }
-
-    /**
-     * A 4-way bridge junction: a 5×5 deck on a corner-pillared arch base with a {@code bridge} connector on each side,
-     * so the fortress branches (models vanilla's BridgeCrossing). A {@code span_} piece capped low so it can't fork
-     * endlessly — that, with the cap on the total span count, is what bounds the sprawl.
-     */
-    private static Built spanCrossing() {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        for (int x = 0; x <= 4; x += 4) {
-            for (int z = 1; z <= 5; z += 4) {
-                m.put(new BlockPos(x, 0, z), nb);             // corner pillars
-                m.put(new BlockPos(x, 1, z), nb);
-            }
-        }
-        m.put(new BlockPos(2, 1, 3), Blocks.MAGMA_BLOCK.defaultBlockState());
-        for (int x = 0; x <= 4; x++) {
-            for (int z = 1; z <= 5; z++) {
-                m.put(new BlockPos(x, DECK, z), nb);          // 5×5 deck
-            }
-        }
-        for (int[] c : new int[][] { {0, 1}, {0, 5}, {4, 1}, {4, 5} }) {
-            m.put(new BlockPos(c[0], DECK + 1, c[1]), nb);    // corner posts (sides stay open for the bridges)
-            m.put(new BlockPos(c[0], DECK + 2, c[1]), nb);
-        }
-        bridgeConn(m, bes, new BlockPos(0, DECK, 3), FrontAndTop.WEST_UP, SPANS);
-        bridgeConn(m, bes, new BlockPos(4, DECK, 3), FrontAndTop.EAST_UP, SPANS);
-        bridgeConn(m, bes, new BlockPos(2, DECK, 1), FrontAndTop.NORTH_UP, SPANS);
-        bridgeConn(m, bes, new BlockPos(2, DECK, 5), FrontAndTop.SOUTH_UP, SPANS);
-        StructureParts.linkFences(m);
-        return new Built(m, bes);
-    }
-
-    /**
-     * A descending span: the deck steps down a level over its length (a stair on the central walkway), so the fortress
-     * walks down toward the lava sea (models vanilla's stairs room). The exit connector sits one block below the entry,
-     * so every span after it hangs a level deeper. A {@code span_} piece, capped like the rest.
-     */
-    private static Built spanStairDown() {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        final BlockState fence = Blocks.NETHER_BRICK_FENCE.defaultBlockState();
-        final BlockState magma = Blocks.MAGMA_BLOCK.defaultBlockState();
-        // High half (x = 0..1) at y = DECK, on a near pillar.
-        for (int z = 1; z <= 5; z += 4) {
-            m.put(new BlockPos(0, 0, z), nb);
-            m.put(new BlockPos(0, 1, z), nb);
-        }
-        for (int x = 0; x <= 1; x++) {
-            m.put(new BlockPos(x, 1, 3), magma);
-            for (int z = 1; z <= 5; z++) {
-                m.put(new BlockPos(x, DECK, z), nb);
-            }
-            m.put(new BlockPos(x, DECK + 1, 1), fence);
-            m.put(new BlockPos(x, DECK + 1, 5), fence);
-        }
-        m.put(new BlockPos(0, DECK + 1, 1), nb);
-        m.put(new BlockPos(0, DECK + 2, 1), nb);
-        m.put(new BlockPos(0, DECK + 1, 5), nb);
-        m.put(new BlockPos(0, DECK + 2, 5), nb);
-        // Low half (x = 2..3) at y = DECK - 1, on a pillar; a stair on the central walkway makes the drop walkable.
-        for (int z = 1; z <= 5; z += 4) {
-            m.put(new BlockPos(2, 0, z), nb);
-        }
-        for (int x = 2; x <= 3; x++) {
-            m.put(new BlockPos(x, 0, 3), magma);
-            for (int z = 1; z <= 5; z++) {
-                m.put(new BlockPos(x, DECK - 1, z), nb);
-            }
-            m.put(new BlockPos(x, DECK, 1), fence);
-            m.put(new BlockPos(x, DECK, 5), fence);
-        }
-        for (int z = 2; z <= 4; z++) {
-            m.put(new BlockPos(2, DECK - 1, z), stair(Direction.WEST));
-        }
-        bridgeConn(m, bes, new BlockPos(0, DECK, 3), FrontAndTop.WEST_UP, SPANS);       // entry (high)
-        bridgeConn(m, bes, new BlockPos(3, DECK - 1, 3), FrontAndTop.EAST_UP, SPANS);   // exit (one lower)
-        StructureParts.linkFences(m);
-        return new Built(m, bes);
-    }
-
-    /**
-     * A run's end (x = 0..2): a short railed deck with a nether-wart garden and a bridge-loot chest under a stair
-     * canopy. Its lone {@code bridge} connector only receives (pool {@code empty}), so the branch stops cleanly. This
-     * is the {@code cap_filler} the span cap re-stamps surplus spans into, which is what bounds the sprawl.
-     */
-    private static Built end() {
-        final Map<BlockPos, BlockState> m = new HashMap<>();
-        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
-        final BlockState nb = Blocks.NETHER_BRICKS.defaultBlockState();
-        final BlockState fence = Blocks.NETHER_BRICK_FENCE.defaultBlockState();
-
-        for (int z = 1; z <= 5; z += 4) {
-            m.put(new BlockPos(0, 0, z), nb);
-            m.put(new BlockPos(0, 1, z), nb);
-        }
-        for (int x = 0; x <= 2; x++) {
-            for (int z = 1; z <= 5; z++) {
-                m.put(new BlockPos(x, DECK, z), nb);
-            }
-            m.put(new BlockPos(x, DECK + 1, 1), fence);
-            m.put(new BlockPos(x, DECK + 1, 5), fence);
-        }
-        // Railed cap across the far end (x = 2), flanking the loot chest at z = 3 — the cells at z = 1 / z = 5 already
-        // got their fence above. (Placing the rail at z = 3 here was a dead write: the chest below overwrites that cell.)
-        m.put(new BlockPos(2, DECK + 1, 2), fence);
-        m.put(new BlockPos(2, DECK + 1, 4), fence);
-        // A nether-wart garden and a loot chest under a small stair canopy.
-        for (int z = 2; z <= 4; z += 2) {
-            m.put(new BlockPos(1, DECK + 1, z), Blocks.SOUL_SAND.defaultBlockState());
-            m.put(new BlockPos(1, DECK + 2, z), grownWart());
-        }
-        m.put(new BlockPos(2, DECK + 1, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        bes.put(new BlockPos(2, DECK + 1, 3), StructureParts.lootChest("minecraft:chests/nether_bridge"));
-        m.put(new BlockPos(2, DECK + 2, 2), fence); // the canopy stands on two posts
-        m.put(new BlockPos(2, DECK + 2, 4), fence);
-        m.put(new BlockPos(2, DECK + 3, 2), stair(Direction.SOUTH));
-        m.put(new BlockPos(2, DECK + 3, 3), Blocks.RED_NETHER_BRICKS.defaultBlockState());
-        m.put(new BlockPos(2, DECK + 3, 4), stair(Direction.NORTH));
-        m.put(new BlockPos(1, DECK + 3, 3), corbel(Direction.EAST));
-        m.put(new BlockPos(2, DECK + 4, 3), Blocks.NETHER_BRICK_SLAB.defaultBlockState());
-
-        // Receive-only connector (pool empty), name "bridge" so it mates with a span's onward connector.
-        m.put(new BlockPos(0, DECK, 3), Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.WEST_UP));
-        bes.put(new BlockPos(0, DECK, 3), StructureParts.jig("bridge", "empty", "minecraft:empty", "minecraft:nether_bricks"));
-        StructureParts.linkFences(m);
-        return new Built(m, bes);
     }
 
     /** A {@code bridge} jigsaw connector (name = target = "bridge") that pulls/continues from {@code pool}. */
