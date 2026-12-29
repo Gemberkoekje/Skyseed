@@ -43,10 +43,13 @@ import java.util.stream.Stream;
 
 /** The finds one can do something with, on really grown islands: a tune, a record and a game to finish (SURPRISEPLAN, batch 3). */
 final class PastimeFindRules {
-    /** Far from the places the finds are grown in by themselves. */
-    private static final int PLACE = 12;
+    /** Places nobody else uses. Another test that lets go of its chunks would put the ground under the walker to sleep. */
+    private static final int MUSIC_PLACE = -2;
+    private static final int GAME_PLACE = -3;
     /** How far a player walks in one tick. */
     private static final double PACE = 0.2158;
+    /** How many ticks it takes to walk past the four plates. */
+    private static final int STEPS = (int) Math.ceil(4.4 / PACE);
 
     private PastimeFindRules() {}
 
@@ -88,7 +91,7 @@ final class PastimeFindRules {
         final List<Direction> ways = new ArrayList<>();
         final List<BlockPos> middles = new ArrayList<>();
         for (final NoteBlockInstrument instrument : instruments) {
-            final BlockPos center = WorldRules.farAway(helper, PLACE).offset(0, 0, -900 - 100 * keys.size());
+            final BlockPos center = WorldRules.farAway(helper, MUSIC_PLACE).offset(0, 0, -100 * keys.size());
             final IslandPlan plan = planned(level, "music_corner", center, it -> it.blocks().values().stream()
                     .anyMatch(state -> state.is(Blocks.NOTE_BLOCK) && state.getValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT) == instrument));
             WorldRules.grow(helper, level, plan);
@@ -119,17 +122,24 @@ final class PastimeFindRules {
             heard.put(event.getPos().immutable(), event.getVanillaNoteId() + " " + event.getInstrument());
         };
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, NoteBlockEvent.Play.class, listener);
-        for (int tick = 5; tick < 5 + 4.4 / PACE; tick++) {
+        final int[] steps = new int[1];
+        for (int tick = 5; tick < 80; tick++) {
             helper.runAfterDelay(tick, () -> {
+                // The two halves of a corner can be in two chunks, and a busy server wakes them one after the other.
+                if (steps[0] == STEPS || !keys.values().stream().flatMap(List::stream).allMatch(level::isPositionEntityTicking)) {
+                    return;
+                }
+                steps[0]++;
                 for (int n = 0; n < walkers.size(); n++) {
                     final Entity walker = walkers.get(n);
                     walker.setPos(walker.getX() + ways.get(n).getStepX() * PACE, walker.getY(), walker.getZ() + ways.get(n).getStepZ() * PACE);
                 }
             });
         }
-        helper.runAfterDelay(40, () -> {
+        helper.runAfterDelay(85, () -> {
             NeoForge.EVENT_BUS.unregister(listener);
             walkers.forEach(Entity::discard);
+            helper.assertTrue(steps[0] == STEPS, "the ground was asleep, so there were only " + steps[0] + " steps");
             keys.forEach((instrument, row) -> {
                 final List<BlockPos> played = order.stream().filter(row::contains).toList();
                 helper.assertTrue(played.equals(row), "whoever walks past the " + instrument + " hears " + played + " and not " + row);
@@ -163,7 +173,7 @@ final class PastimeFindRules {
         colors.forEach((color, candle) -> {
             for (int pieces = 2; pieces <= 4; pieces++) { // of the candles: just begun, one move to win, won
                 final int count = pieces;
-                final IslandPlan plan = planned(level, "board_game", WorldRules.farAway(helper, PLACE).offset(0, 0, -1200 - 64 * boards.size()),
+                final IslandPlan plan = planned(level, "board_game", WorldRules.farAway(helper, GAME_PLACE).offset(0, 0, -64 * boards.size()),
                         find -> places(find, candle).size() == count);
                 final PlacedFind find = plan.finds().get(0);
                 final char[] board = board(find);

@@ -167,6 +167,12 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
   brings no such change, so every instrument has a design of its own.
 - A barrel spreads what is in it over several stacks. A test that counts has to add them up.
 - Cake needs a whole block or a top slab under it, a carpet isn't enough.
+- **Tests that share a place in the sky can put each other's ground to sleep.** Every test counts its places from where it
+  stands itself, and those differ up to a thousand blocks, so another offset isn't enough. A test that needs its chunks awake
+  gets a number of its own in `WorldRules.farAway`; those below zero are free from -4 on. In one run of eight the third note
+  came before the second, most likely because of this.
+- After a merge that deletes structure files the old ones stay in `versions/*/src` and `versions/*/build/resources`, and a test
+  that lists all structures still finds them. Delete them there too.
 - An island check stops at the first island without room for the find that was asked for. Small rocky islands have none in about
   1 of 12 throws; choose another seed then.
 
