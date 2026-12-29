@@ -9,10 +9,22 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
-## [Unreleased]
+## [0.232.0] - 2026-12-29
+
+### In short
+- **More than fifty buildings look better,** from the Witch Hut and the village shops to the Citadel and the End ship. What
+  lives there and what you find is nearly the same.
+- **New islands leave your builds alone.** Villages and portal islands also make room for everything they will build. If there is
+  no room, you get the seed back with a message. Seeds respect spawn protection, the world border and claimed land.
+- **An error in one island no longer crashes the server.** The part that fails is skipped, and the island grows on.
+- **Every villager on a new island has a bed.**
+- **Things stay where they belong.** No water runs off the Ocean Monument's island, and plants, snow and dripstone no longer come
+  loose.
+
+Islands you already have stay as they are. All details are below.
 
 ### Changed
-- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): the Witch Hut, the
+- **Shared structure change** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): the Witch Hut, the
   outside of the Wither Arena, all village shops, the Poultry Coop, the Bandit and Prospector's Camps, the Desert Temple,
   the End City's base, wing, ship tower and ship, the Dungeon rooms, the Nether Fortress keep and Blaze Room, the Aquarium,
   the Graveyard, six Trial Chamber rooms, the Overgrown Well, the Cairn, the Cobblestone Dungeon, both Mineshafts, the
@@ -31,22 +43,22 @@ the version-number sequence, so a version can appear in one changelog and not th
   `cryptSkullsLookIntoTheRoom`, `outpostSpawnerHasADarkRoom` and `illagerBannersShowTheirPatterns` are new.
 
 ### Fixed
-- **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): an error in one growing
+- **Shared crash fix** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): an error in one growing
   island or thrown seed no longer stops the server, now or at the next restart, and an island no longer cancels a
   `/forceload` on its chunks. Four new gametests.
-- **Shared world fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): villages and portal twins no
+- **Shared world fixes** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): villages and portal twins no
   longer overwrite nearby builds, seeds respect land you may not build on, snow stays on stair roofs, Trial Chamber
   gravel holds something, turning raids back on lasts, mushrooms stay where they grow, every villager has a bed, and tall mobs
   appear where they fit. Eleven new gametests, shared with 1.21.1.
 - **Shared structure fix:** the chest in the Mineshaft's big room opens; a log lay on top of it.
-- **Shared building fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): island trees keep out
+- **Shared building fixes** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): island trees keep out
   of buildings, the ground slopes down from a building instead of ending in a ledge, the Nether Fortress keep has a gate at
   ground level, the Graveyard and the Mine Head have room in front of their entrances, closed lofts are lit, and the
   Woodland Mansion stands on stone. Four new gametests. The shops of the Biomes We've Gone villages are fixed in the shared
   files too.
-- **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): sugar cane no longer
+- **Shared worldgen fix** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): sugar cane no longer
   pops off a new island's shore beside a meteor crater, a structure or a mangrove. Three new gametests.
-- **Shared plant fixes** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) [Unreleased]): no water runs off the Ocean
+- **Shared plant fixes** (full notes in [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.232.0/CHANGELOG_1.21.1.md) [0.232.0]): no water runs off the Ocean
   Monument's island, plants only go where they can stay, and dripstone no longer comes loose in the caves of huge islands. Two
   new gametests.
 
