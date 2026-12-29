@@ -281,7 +281,8 @@ different buildings there are, the higher it may become. So the chance follows f
 - **What the sketches taught me:** only what you see from above counts. A flat underside or an arch hardly showed, so those are
   gone. "Hanging points" is for whoever looks up from below, and is the least important of the seven.
 - **Today's shape stays the most common,** about four in ten. The others share the rest.
-- **Shapes and buildings:** an island with a building keeps today's shape. A building needs its level ground in the middle.
+- **Shapes and buildings:** an island with a building keeps today's shape. A building needs level ground;
+  `BuildingSpot` looks for it anywhere on the island.
 - **Ponds:** no ring, crescent or broken island for a seed that carries a pond, because the water would run out.
 - Not on seeds that are about their shape or size: ladders, villages, portals, the start island.
 - **Room:** neighbours and needles reach further than the island does now. The search for a free spot has to know the real outline

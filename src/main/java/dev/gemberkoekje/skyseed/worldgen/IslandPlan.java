@@ -111,6 +111,12 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
                              String capPrefix, int capCount, String capFiller, Optional<Id> centerpiece,
                              boolean trestles, int stiltHeight, boolean traps, Optional<Rotation> rotation) {
 
+        /** A copy that stands at {@code spot}. */
+        public JigsawSite at(BlockPos spot) {
+            return new JigsawSite(pool, target, depth, pad, ironGolems, spot, reach, capPrefix, capCount, capFiller,
+                    centerpiece, trestles, stiltHeight, traps, rotation);
+        }
+
         /** A copy with the start-piece {@code rotation} forced — see the {@code rotation} field (PORTALTWINPLAN). */
         public JigsawSite withRotation(Rotation r) {
             return new JigsawSite(pool, target, depth, pad, ironGolems, origin, reach, capPrefix, capCount, capFiller,
