@@ -7,21 +7,30 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **New versions of the build tools** ([#101](https://github.com/Gemberkoekje/Skyseed/pull/101)). Players gain nothing from it and it could break the build, so not right before a release.
-2. **Decide about the six small "epics"** (numbers 53 to 55 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md)), the only buildings the
-   overhaul left alone. Decision D1 keeps them as they are.
+1. **Finish the six small "epics"** (numbers 53 to 55 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md)), the last buildings of the
+   overhaul. They are being rebuilt now. Their large versions for huge islands stay for later, see 8.
+2. **Release the next version** once those are in. The debug seed menu and the page order of the guide are waiting for it. Before
+   that, somebody has to open the menu once in the game on 26.1.2: it has only been tried on 1.21.1.
 
 ## Later
 
 3. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
-   chance that grows with the number of buildings. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
+   chance that grows with the number of buildings. At the end of it comes the Wool Carousel, a machine that runs in circles for
+   ever and that a world gets only once. The design is ready in [SURPRISEPLAN.md](SURPRISEPLAN.md), nothing is built.
 4. **Code cleanup:** tests out of the released jar, and `graphify-out/` out of Git.
 5. **More settings and translations.**
 6. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
-7. **More variety in the Trial Chamber:** more kinds of rooms, in different sizes and with different looks.
-8. **New content:** the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting, and the Quark and bee
-    quests.
+7. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
+   different looks.
+   - The Trial Chamber comes first, because the gain is probably the easiest to see there. It has 8 rooms and 6 halls to pick from.
+   - Others with few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each kind), the
+     Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
+   - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
+     3 kinds of street).
+   - Buildings that are one single piece belong to 6: they need a second design instead of more pieces.
+8. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
+   and the Quark and bee quests.
 
 ## Done
 
@@ -30,6 +39,9 @@ Since 0.231.0, on 28 and 29 December 2026:
 - One debug seed with a menu: left-click it, choose the island, size, biome and rare building, and throw exactly that
   ([#107](https://github.com/Gemberkoekje/Skyseed/pull/107)). Arie has tried it in the game. It replaces the 562 old debug seeds, and a
   test checks that it can do everything they could. Old ones in existing worlds turn into the new one.
+- The guide shows its pages in the same fixed order wherever the mod is built ([#106](https://github.com/Gemberkoekje/Skyseed/pull/106)).
+- New versions of the build tools ([#101](https://github.com/Gemberkoekje/Skyseed/pull/101)). The mod comes out exactly the same, and all tests pass.
+- The texts of the three CurseForge pages are up to date with 0.232.0 ([#105](https://github.com/Gemberkoekje/Skyseed/pull/105)).
 - Skyseed 0.232.0 is released on GitHub and CurseForge ([#102](https://github.com/Gemberkoekje/Skyseed/pull/102), [#103](https://github.com/Gemberkoekje/Skyseed/pull/103)).
 - Both modpacks are released with Skyseed 0.232.0 ([#104](https://github.com/Gemberkoekje/Skyseed/pull/104)). In Grow Your Own World, land that was already there gets
   Excavator veins too, and the throw mode is on J, because V also casts spells.
