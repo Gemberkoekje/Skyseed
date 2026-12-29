@@ -724,7 +724,7 @@ public final class GenerationJob {
                 || !Lookup.hasTemplatePool(level.registryAccess(), js.capFiller())) ? null
                 : Lookup.templatePool(level.registryAccess(), js.capFiller());
         return Jigsaw.assembleCapped(level, pool, js.target(), js.depth(), js.origin(), js.capPrefix(), js.capCount(),
-                fillerPool, level.getSeed());
+                fillerPool, level.getSeed(), js.layout());
     }
 
     /**
@@ -768,7 +768,9 @@ public final class GenerationJob {
                             swampWood("slab", Blocks.OAK_SLAB), swampWood("planks", Blocks.OAK_PLANKS),
                             swampWood("fence", Blocks.OAK_FENCE), post);
                 } else {
-                    if (js.trestles()) {
+                    if (js.pillars()) {
+                        PathSurfacer.lengthenPillars(level, area); // fortress: its own broken pillars, no dirt
+                    } else if (js.trestles()) {
                         PathSurfacer.supportTrestles(level, js.origin(), area); // mineshaft: wooden legs over the void
                     } else {
                         PathSurfacer.supportFloatingFloors(level, js.origin(), area);

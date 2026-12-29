@@ -69,7 +69,7 @@ public final class Footprint {
         final var pool = Lookup.templatePool(level.registryAccess(), site.pool());
         final List<BoundingBox> pieces = site.rotation().isPresent()
                 ? Jigsaw.singlePieceBoxes(level, pool, site.origin(), site.rotation().get())
-                : Jigsaw.pieceBoxes(level, pool, site.target(), site.depth(), site.origin());
+                : Jigsaw.pieceBoxes(level, pool, site.target(), site.depth(), site.origin(), site.layout());
         if (site.reach() == 0) {
             return new Footprint(pieces, pieces);
         }
@@ -95,6 +95,11 @@ public final class Footprint {
 
     public boolean isEmpty() {
         return pieces.isEmpty();
+    }
+
+    /** The box of every piece of the structures. */
+    public List<BoundingBox> pieces() {
+        return pieces;
     }
 
     /** Every box the structures may change something in: their pieces, and the room for railings and foundations. */
