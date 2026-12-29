@@ -391,7 +391,6 @@ public final class SkyseedGameTests {
      *  Callers gate on {@code ModList.isLoaded} (the mod's blocks must be registered for any of them to resolve). */
     private static boolean placesModBlock(GameTestHelper helper, String[] themeIds, String namespace, int seeds) {
         final ServerLevel level = helper.getLevel();
-        final String prefix = namespace + ":";
         final BlockPos[] centers = { new BlockPos(0, 80, 0), helper.absolutePos(new BlockPos(8, 8, 8)) };
         for (final BlockPos center : centers) {
             for (final String themeId : themeIds) {
@@ -399,15 +398,23 @@ public final class SkyseedGameTests {
                 if (theme == null) {
                     continue;
                 }
-                for (long seed = 1; seed <= seeds; seed++) {
-                    final IslandPlan p = IslandGenerator.planIsland(level, center, theme,
-                            level.getBiome(center), RandomSource.create(seed));
-                    for (final IslandPlan.BlockPlacement bp : p.blocks()) {
-                        final String id = Lookup.blockId(bp.state().getBlock());
-                        if (id != null && id.startsWith(prefix)) {
-                            return true;
-                        }
-                    }
+                if (placesModBlock(level, center, theme, level.getBiome(center), namespace, seeds)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** As above, for one theme in one biome. */
+    private static boolean placesModBlock(ServerLevel level, BlockPos center, IslandTheme theme,
+                                          net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, String namespace, int seeds) {
+        for (long seed = 1; seed <= seeds; seed++) {
+            final IslandPlan p = IslandGenerator.planIsland(level, center, theme, biome, RandomSource.create(seed));
+            for (final IslandPlan.BlockPlacement bp : p.blocks()) {
+                final String id = Lookup.blockId(bp.state().getBlock());
+                if (id != null && id.startsWith(namespace + ":")) {
+                    return true;
                 }
             }
         }
@@ -486,15 +493,34 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
-    /** Oh The Biomes We've Gone flowers (a ground decoration) land on a surface tier. */
+    /** Oh The Biomes We've Gone flowers (a ground decoration) land on a surface tier. They only belong to the mod's own
+     *  biomes, so this plans islands there: every band that names one of its plants must really grow one. */
     @GameTest(template = REGION)
     public static void biomesWeveGoneFlowerActuallyPlaces(GameTestHelper helper) {
         if (!ModList.get().isLoaded("biomeswevegone")) {
             helper.succeed();
             return;
         }
-        helper.assertTrue(placesModBlock(helper, SURFACE_THEMES, "biomeswevegone", 10),
-                "with BWG installed, a real biomeswevegone flower block must be placed on a surface island");
+        final ServerLevel level = helper.getLevel();
+        final java.util.List<String> bare = new java.util.ArrayList<>();
+        int bands = 0;
+        for (final String themeId : SURFACE_THEMES) {
+            final IslandTheme theme = Themes.resolve(level.registryAccess(), Id.of(themeId));
+            for (final BiomeOverride band : theme.biomeOverrides()) {
+                final String biomeId = band.biomes().stream().filter(b -> b.startsWith("biomeswevegone:")).findFirst().orElse(null);
+                if (biomeId == null || !groundHasNamespace(band, "biomeswevegone")) {
+                    continue;
+                }
+                final var biome = Lookup.biomeHolder(level.registryAccess(), Id.of(biomeId));
+                helper.assertTrue(biome != null, themeId + " has a band for " + biomeId + ", which isn't in the mod");
+                bands++;
+                if (!placesModBlock(level, new BlockPos(0, 80, 0), theme, biome, "biomeswevegone", 10)) {
+                    bare.add(themeId + " in " + biomeId);
+                }
+            }
+        }
+        helper.assertTrue(bands > 0, "no surface theme has a band with plants of BWG");
+        helper.assertTrue(bare.isEmpty(), "with BWG installed, these must grow a plant of BWG: " + bare);
         helper.succeed();
     }
 
@@ -3465,12 +3491,15 @@ public final class SkyseedGameTests {
     @GameTest(template = REGION)
     public static void modItemLootModifiersAreInertWithoutTheMod(GameTestHelper helper) {
         // The Iron's Spells loot GLMs (irons_arcane_essence / irons_upgrade_orb) name modded item ids. Without the mod
-        // (as in CI) AddDropModifier's Lookup.hasItem gate keeps them inert: they still LOAD — the datapack parsed and
+        // (most runs) AddDropModifier's Lookup.hasItem gate keeps them inert: they still LOAD — the datapack parsed and
         // this server started — and resolve to no item. Guards the tolerant-codec change (a strict item codec would
         // have failed the whole global_loot_modifiers load, taking the server down before any test ran).
-        helper.assertTrue(!Lookup.hasItem(Id.of("irons_spellbooks:arcane_essence")),
-                "this inert-safety check assumes Iron's Spells is ABSENT in CI, but its item resolved");
-        helper.assertTrue(!Lookup.hasItem(Id.of("irons_spellbooks:upgrade_orb")), "irons_spellbooks:upgrade_orb should be absent in CI");
+        // With the mod (-PwithIronsSpells) the same ids must resolve, or the loot would silently never drop.
+        final boolean irons = ModList.get().isLoaded("irons_spellbooks");
+        for (final String item : new String[]{"irons_spellbooks:arcane_essence", "irons_spellbooks:upgrade_orb"}) {
+            helper.assertTrue(Lookup.hasItem(Id.of(item)) == irons,
+                    item + (irons ? " must exist in Iron's Spells" : " resolved without Iron's Spells"));
+        }
         helper.assertTrue(!Lookup.hasItem(Id.of("skyseed:definitely_not_a_real_item")), "an unknown id must resolve to no item");
         helper.assertTrue(Lookup.hasItem(Id.of("minecraft:diamond")), "Lookup.hasItem must resolve a present vanilla item");
         helper.assertTrue(resourceExists("/data/skyseed/loot_modifiers/irons_arcane_essence.json"),
@@ -3510,16 +3539,18 @@ public final class SkyseedGameTests {
     @GameTest(template = REGION)
     public static void modStructureRaresAreInertWithoutTheMod(GameTestHelper helper) {
         // The Iron's Spells structures added as rares (mangrove_hut on lush_large; mountain_tower on huge_rocky; the full
-        // icebreaker ship + big dungeons on huge_) all name jigsaw pools from that mod. Without it (CI) rollRare's Lookup.hasTemplatePool
-        // gate skips them — no bald pad for a building that can't assemble. Assert every such pool is absent so they stay inert.
+        // icebreaker ship + big dungeons on huge_) all name jigsaw pools from that mod. Without it (most runs) rollRare's
+        // Lookup.hasTemplatePool gate skips them — no bald pad for a building that can't assemble. Assert every such pool is
+        // absent so they stay inert, and that with the mod (-PwithIronsSpells) every one exists, so the building can come.
+        final boolean irons = ModList.get().isLoaded("irons_spellbooks");
         final var access = helper.getLevel().registryAccess();
         for (final String pool : new String[]{
                 "irons_spellbooks:mangrove_hut_pool", "irons_spellbooks:mountain_tower_pool",
                 "irons_spellbooks:impaled_icebreaker_pool", "irons_spellbooks:evoker_fort/start_pool",
                 "irons_spellbooks:ice_spider_den/start_pool", "irons_spellbooks:pyromancer_tower/start_pool",
                 "irons_spellbooks:battleground/start_pool", "irons_spellbooks:citadel/start_pool" }) {
-            helper.assertTrue(!Lookup.hasTemplatePool(access, Id.of(pool)),
-                    "this inert check assumes Iron's Spells is ABSENT in CI, but its pool resolved: " + pool);
+            helper.assertTrue(Lookup.hasTemplatePool(access, Id.of(pool)) == irons,
+                    pool + (irons ? " must exist in Iron's Spells" : " resolved without Iron's Spells"));
         }
         // And a host theme still DECLARES the inert Iron's rare (so the guard keeps it inert, not omission).
         // ...and with an EMPTY start-jigsaw target: the mod pools have no `minecraft:bottom` jigsaw (that's skyseed's own

@@ -157,8 +157,11 @@ public final class AnimalTemplates {
         final int max = 6, mid = 3;
 
         // The run: a fence ring with one gate, its front corners raised, scratched bare in places.
-        fenceRing(m, max + 1);
-        m.put(new BlockPos(mid, 1, max), fence); // the house stands over the ring's back gate
+        fill(m, 0, max, 1, 1, 0, 0, fence);
+        fill(m, 0, max, 1, 1, max, max, fence);
+        fill(m, 0, 0, 1, 1, 0, max, fence);
+        fill(m, max, max, 1, 1, 0, max, fence);
+        m.put(new BlockPos(mid, 1, 0), gate(Direction.NORTH));
         for (final int x : new int[] {0, max}) {
             fill(m, x, x, 2, 2, 0, 1, fence);
         }

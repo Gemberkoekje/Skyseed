@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
@@ -149,9 +150,22 @@ final class DecorationPlanner {
             scatter.add(above);
             scatter.add(above.above());
         } else {
-            if (block instanceof MushroomBlock && !blockMap.get(above.below()).is(MUSHROOM_SOIL)) {
+            final BlockState ground = blockMap.get(above.below());
+            if (block instanceof MushroomBlock && !ground.is(MUSHROOM_SOIL)) {
                 // In daylight a mushroom only stays on ground like this; on grass it pops off once something beside it changes.
                 blockMap.put(above.below(), Blocks.PODZOL.defaultBlockState());
+            } else if (block == Blocks.SOUL_FIRE && !ground.is(BlockTags.SOUL_FIRE_BASE_BLOCKS)) {
+                blockMap.put(above.below(), Blocks.SOUL_SOIL.defaultBlockState()); // on anything else it goes out
+            } else if (block == Blocks.CACTUS) {
+                for (final Direction side : Direction.Plane.HORIZONTAL) {
+                    final BlockState beside = blockMap.get(above.relative(side));
+                    if (beside != null && IslandClearance.isSolid(beside)) {
+                        return; // a cactus can't stand against a block, such as the next step of a dune
+                    }
+                }
+                if (ground.is(BlockTags.TERRACOTTA)) {
+                    blockMap.put(above.below(), Blocks.RED_SAND.defaultBlockState()); // bare terracotta doesn't hold it
+                }
             }
             blockMap.put(above, block.defaultBlockState());
             scatter.add(above);
@@ -186,7 +200,7 @@ final class DecorationPlanner {
         }
         switch (id.path()) {
             case "pointed_dripstone" -> {
-                final int len = 1 + random.nextInt(3); // 1-3 tall stalactite
+                final int len = roomBelow(blockMap, bottom, 1 + random.nextInt(3)); // 1-3 tall stalactite
                 for (int i = 0; i < len; i++) {
                     final DripstoneThickness th = (len == 1 || i == len - 1) ? DripstoneThickness.TIP
                             : (i == 0) ? (len >= 3 ? DripstoneThickness.BASE : DripstoneThickness.FRUSTUM)
@@ -197,7 +211,7 @@ final class DecorationPlanner {
                 }
             }
             case "cave_vines", "cave_vines_plant" -> {
-                final int len = 1 + random.nextInt(4); // 1-4 trailing vine, berries lit
+                final int len = roomBelow(blockMap, bottom, 1 + random.nextInt(4)); // 1-4 trailing vine, berries lit
                 for (int i = 0; i < len; i++) {
                     final boolean tip = i == len - 1;
                     blockMap.put(bottom.below(i + 1), (tip ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT)
@@ -208,6 +222,79 @@ final class DecorationPlanner {
             case "glow_lichen" -> blockMap.put(first, Blocks.GLOW_LICHEN.defaultBlockState().setValue(BlockStateProperties.UP, true));
             default -> blockMap.put(first, Lookup.blockState(id));
         }
+    }
+
+    /** How many of the {@code wanted} cells straight under {@code bottom} are free, so a cave's floor stays whole. */
+    private static int roomBelow(Map<BlockPos, BlockState> blockMap, BlockPos bottom, int wanted) {
+        int room = 0;
+        while (room < wanted && !blockMap.containsKey(bottom.below(room + 1))) {
+            room++;
+        }
+        return room;
+    }
+
+    /**
+     * Remove every hanging thing and every stalagmite that has lost its hold: a sinkhole, a crater or a building's pad may
+     * have taken the rock it was on, and in a cave one may have been hung from another that can't carry it. Consumes no
+     * randomness, so an island where everything holds is unchanged.
+     */
+    static void dropLoose(Map<BlockPos, BlockState> blockMap) {
+        final List<BlockPos> hanging = new ArrayList<>();
+        final List<BlockPos> standing = new ArrayList<>();
+        blockMap.forEach((pos, state) -> {
+            if (isDripstone(state, Direction.UP)) {
+                standing.add(pos);
+            } else if (hangs(state)) {
+                hanging.add(pos);
+            }
+        });
+        // From the hold outwards, so whatever hung from a loose one goes with it.
+        hanging.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
+        standing.sort((a, b) -> Integer.compare(a.getY(), b.getY()));
+        hanging.removeIf(pos -> removeIfLoose(blockMap, pos, Direction.DOWN));
+        standing.removeIf(pos -> removeIfLoose(blockMap, pos, Direction.UP));
+        // Dripstone that was cut short gets a new point.
+        hanging.forEach(pos -> sharpen(blockMap, pos, Direction.DOWN));
+        standing.forEach(pos -> sharpen(blockMap, pos, Direction.UP));
+    }
+
+    private static boolean removeIfLoose(Map<BlockPos, BlockState> blockMap, BlockPos pos, Direction pointing) {
+        final BlockState state = blockMap.get(pos);
+        final BlockPos holdPos = pos.relative(pointing.getOpposite());
+        final BlockState hold = blockMap.getOrDefault(holdPos, Blocks.AIR.defaultBlockState());
+        final boolean holds = hold.isFaceSturdy(EmptyBlockGetter.INSTANCE, holdPos, pointing)
+                || isDripstone(state, pointing) && isDripstone(hold, pointing)
+                || isCaveVine(state) && isCaveVine(hold);
+        if (!holds) {
+            blockMap.remove(pos);
+        }
+        return !holds;
+    }
+
+    private static void sharpen(Map<BlockPos, BlockState> blockMap, BlockPos pos, Direction pointing) {
+        final BlockState state = blockMap.get(pos);
+        if (isDripstone(state, pointing)
+                && !isDripstone(blockMap.getOrDefault(pos.relative(pointing), Blocks.AIR.defaultBlockState()), pointing)) {
+            blockMap.put(pos, state.setValue(BlockStateProperties.DRIPSTONE_THICKNESS, DripstoneThickness.TIP));
+        }
+    }
+
+    private static boolean isDripstone(BlockState state, Direction pointing) {
+        return state.is(Blocks.POINTED_DRIPSTONE) && state.getValue(BlockStateProperties.VERTICAL_DIRECTION) == pointing;
+    }
+
+    private static boolean isCaveVine(BlockState state) {
+        return state.is(Blocks.CAVE_VINES) || state.is(Blocks.CAVE_VINES_PLANT);
+    }
+
+    /** Whether this is something {@link #hangUnder} hangs from the block above it. */
+    private static boolean hangs(BlockState state) {
+        return isDripstone(state, Direction.DOWN) || isCaveVine(state) || state.is(Blocks.WEEPING_VINES)
+                || state.is(Blocks.SPORE_BLOSSOM) || state.is(Blocks.HANGING_ROOTS)
+                //? if >=26.1.2 {
+                /*|| state.is(Blocks.PALE_HANGING_MOSS)*/
+                //?}
+                || state.is(Blocks.GLOW_LICHEN) && state.getValue(BlockStateProperties.UP);
     }
 
     /** Short static cascades off the rim — a spring at the lip + a falling-water column down the side. */

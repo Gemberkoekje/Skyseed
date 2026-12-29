@@ -137,7 +137,7 @@ final class CaveCarver {
                         break;
                     }
                 }
-            } else if (blockMap.containsKey(p.below()) && random.nextFloat() < 0.10f) { // floor: a stalagmite
+            } else if (blockMap.containsKey(p.below()) && random.nextFloat() < 0.10f && !blockMap.containsKey(p)) { // floor: a stalagmite
                 stalagmite(blockMap, p, random);
             }
         }
@@ -145,10 +145,10 @@ final class CaveCarver {
 
     /** A 1-2 tall pointed-dripstone stalagmite standing up from a cave floor cell. */
     private static void stalagmite(Map<BlockPos, BlockState> blockMap, BlockPos floor, RandomSource random) {
-        final int len = 1 + random.nextInt(2);
+        // Not into the ceiling, nor into something that hangs from it.
+        final int len = random.nextInt(2) == 1 && !blockMap.containsKey(floor.above()) ? 2 : 1;
         for (int i = 0; i < len; i++) {
             final BlockPos at = floor.above(i);
-            if (i > 0 && blockMap.containsKey(at)) break; // don't punch into the ceiling
             final DripstoneThickness th = (i == len - 1) ? DripstoneThickness.TIP
                     : (i == 0) ? (len >= 2 ? DripstoneThickness.BASE : DripstoneThickness.FRUSTUM)
                     : DripstoneThickness.MIDDLE;

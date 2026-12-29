@@ -7,6 +7,15 @@
   "biome_overrides": [
     { "max_y": 8, "ores": [
       { "block": "create:deepslate_zinc_ore", "chance": 0.80, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+    ] },
+    { "_comment": "The snowy, peak and high bands replace the ore list, so the zinc is repeated in each.", "biomes": [ "minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:ice_spikes", "minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:grove", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean" ], "ores": [
+      { "block": "create:zinc_ore", "chance": 0.90, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+    ] },
+    { "min_y": 130, "ores": [
+      { "block": "create:zinc_ore", "chance": 0.90, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+    ] },
+    { "min_y": 70, "ores": [
+      { "block": "create:zinc_ore", "chance": 0.90, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
     ] }
   ]
 }

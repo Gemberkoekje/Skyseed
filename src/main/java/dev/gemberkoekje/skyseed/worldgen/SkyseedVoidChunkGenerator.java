@@ -3,7 +3,12 @@ package dev.gemberkoekje.skyseed.worldgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -11,6 +16,10 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
  * Void-dimension chunk generator ({@code skyseed:void}). It is an ordinary noise generator — terrain is whatever the
@@ -25,7 +34,8 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
  *
  * <ul>
  *   <li><b>Overworld / Nether</b> — {@code skip_decoration: true}: no biome features (Skyseed content is
- *       seed-driven, not decoration), no structures. (Carvers aren't overridden — a void has nothing to carve.)</li>
+ *       seed-driven, not decoration), no structures. (Carvers aren't overridden — a void has nothing to carve.) The
+ *       features in {@link #DATA_ONLY} still run: they place no blocks, they only note something down about a chunk.</li>
  *   <li><b>End</b> — {@code skip_decoration: false}: decoration kept so the {@code central_end_island} feature still
  *       lays the dragon's arena, while natural End cities are still suppressed.</li>
  * </ul>
@@ -42,6 +52,10 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
                     Codec.BOOL.optionalFieldOf("skip_decoration", false).forGetter(g -> g.skipDecoration)
             ).apply(instance, SkyseedVoidChunkGenerator::new));
 
+    /** Features that only write data and so are safe in the void: the mineral veins an Immersive Engineering Excavator
+     *  digs up. Without them an Excavator never finds anything. */
+    public static final TagKey<PlacedFeature> DATA_ONLY = TagKey.create(Registries.PLACED_FEATURE, Ids.mod("data_only"));
+
     private final boolean skipDecoration;
 
     public SkyseedVoidChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, boolean skipDecoration) {
@@ -54,10 +68,17 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
         return CODEC;
     }
 
-    /** Skip biome-feature decoration in the void dims that don't use it (overworld/Nether); the End keeps it. */
+    /** Skip biome-feature decoration in the void dims that don't use it (overworld/Nether), except {@link #DATA_ONLY};
+     *  the End keeps it. */
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         if (skipDecoration) {
+            final BlockPos corner = chunk.getPos().getWorldPosition();
+            final WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
+            random.setDecorationSeed(level.getSeed(), corner.getX(), corner.getZ());
+            for (final Holder<PlacedFeature> feature : Lookup.registry(level.registryAccess(), Registries.PLACED_FEATURE).getTagOrEmpty(DATA_ONLY)) {
+                feature.value().place(level, this, random, corner);
+            }
             return;
         }
         super.applyBiomeDecoration(level, chunk, structureManager);
