@@ -11,7 +11,7 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 |---|---|
 | [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) | The building overhaul for 0.232.0, and ideas for later versions |
 | [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, a building chance that grows. In batches; the plan has a table of what is done |
-| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in what is put together from pieces. In batches: the Trial Chamber, the Nether Fortress and the End City are done. The pictures for the Bastion, the Woodland Mansion, the Mineshaft and the hamlet wait for a yes |
+| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in what is put together from pieces. In batches: the Trial Chamber, the Nether Fortress, the End City and the Bastion are done. The pictures for the Woodland Mansion, the Mineshaft and the hamlet wait for a yes |
 | [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. All six are built, each on two or more kinds of huge islands. Still open: the small ones on more kinds of islands |
 | [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
 | [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |

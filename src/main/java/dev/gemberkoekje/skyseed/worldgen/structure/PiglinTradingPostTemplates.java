@@ -1,7 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen.structure;
 
-import static dev.gemberkoekje.skyseed.worldgen.structure.BastionTemplates.bricks;
-import static dev.gemberkoekje.skyseed.worldgen.structure.BastionTemplates.paving;
+import static dev.gemberkoekje.skyseed.worldgen.structure.BastionStyle.masonry;
+import static dev.gemberkoekje.skyseed.worldgen.structure.BastionStyle.paving;
 import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 
 import net.minecraft.core.BlockPos;
@@ -68,13 +68,13 @@ public final class PiglinTradingPostTemplates {
         }
         for (int x = -4; x <= 4; x++) {
             for (int y = 1; y <= 3 && Math.abs(x) != 2; y++) {
-                m.put(new BlockPos(x, y, 4), bricks(x, y, 4));
+                m.put(new BlockPos(x, y, 4), masonry(x, y, 4));
             }
         }
         for (final int x : new int[]{-5, 5}) {
             for (int y = 1; y <= 3; y++) {
                 for (int z = 1; z <= 3; z++) {
-                    m.put(new BlockPos(x, y, z), bricks(x, y, z));
+                    m.put(new BlockPos(x, y, z), masonry(x, y, z));
                 }
             }
         }

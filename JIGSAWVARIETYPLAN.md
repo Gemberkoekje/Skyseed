@@ -1,7 +1,7 @@
 # JIGSAWVARIETYPLAN — more variety in what is put together from pieces
 
-> **Status: in batches. The Trial Chamber (batch 1), the Nether Fortress (batch 2) and the End City (batch 3) are built.
-> The pictures for batches 4 to 7 are made and wait for a yes from Arie.** The wish is item 4 under "Later" in [TODO.md](TODO.md): more kinds
+> **Status: in batches. The Trial Chamber (batch 1), the Nether Fortress (batch 2), the End City (batch 3) and the Bastion
+> (batch 4) are built. The pictures for batches 5 to 7 are made and wait for a yes from Arie.** The wish is item 4 under "Later" in [TODO.md](TODO.md): more kinds
 > of pieces, in different sizes and with different looks. Buildings of one single piece are not part of this, they belong to
 > [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
 
@@ -12,7 +12,9 @@ is made of), then [TrialChamberHalls.java](src/main/java/dev/gemberkoekje/skysee
 [NetherFortressTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/NetherFortressTemplates.java) and `Layout` in
 [Jigsaw.java](src/main/java/dev/gemberkoekje/skyseed/compat/Jigsaw.java). For the End City:
 [EndCityTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/EndCityTemplates.java) and
-[EndCityStyle.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/EndCityStyle.java). What the tests ask of every such
+[EndCityStyle.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/EndCityStyle.java). For the Bastion:
+[BastionTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/BastionTemplates.java) and
+[BastionStyle.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/BastionStyle.java). What the tests ask of every such
 building is in [JigsawBuilding.java](src/main/java/dev/gemberkoekje/skyseed/gametest_common/JigsawBuilding.java)._
 
 ## Progress
@@ -22,7 +24,7 @@ building is in [JigsawBuilding.java](src/main/java/dev/gemberkoekje/skyseed/game
 | 1 | Trial Chamber, on its own seed and on Huge Badlands | built, [pull request 115](https://github.com/Gemberkoekje/Skyseed/pull/115) |
 | 2 | Nether Fortress, and the blaze room on the Large Nether islands | built, [pull request 119](https://github.com/Gemberkoekje/Skyseed/pull/119) |
 | 3 | End City | built, [pull request 125](https://github.com/Gemberkoekje/Skyseed/pull/125) |
-| 4 | Bastion | pictures made, waits for a yes |
+| 4 | Bastion, and the small ruin on the Large Nether islands | built, [pull request 133](https://github.com/Gemberkoekje/Skyseed/pull/133) |
 | 5 | Woodland Mansion | pictures made, waits for a yes |
 | 6 | Mineshaft | pictures made, waits for a yes |
 | 7 | Hamlet | pictures made, waits for a yes |
@@ -207,3 +209,57 @@ tower, and nobody could get into a floor above the ground.
   less strict, said nothing. The test in the game walks without a jump and did.
 - One test can run by itself on 26.1.2: `--tests skyseed:<name>` as a program argument of `runGameTestServer`. That takes half a minute
   instead of four minutes, so it can walk through many more grown cities than usual.
+
+## Batch 4: the Bastion
+
+It was one of three small ruins of at most 11 by 11 blocks, sometimes with the same little yard beside it.
+
+### The layout
+
+| Piece | How many | Kinds |
+|---|---|---|
+| Main building (`core_`), on the island | 1 | treasury, foundry, great gate, terraces; and the old ones: vault, arch, house |
+| Yards (`yard_`), at a gate on the ground | 0 or more, all different | stable, garden, drill yard, lava well, fallen yard, courtyard (the old one) |
+| Walks (`walk_`), at a door on an upper floor | 0 or more, all different | plain, broken, covered, with a gate, corner |
+| Halls (`wing_`), at the end | 0 or more, all different | barracks, armoury, shrine, stores |
+| Towers (`tower_`), at the end | 0 or more, all different | watchtower, cage, round, broken |
+| Ledge (`ledge`) | where nothing else fits | 7 in 100 bastions have one |
+| Small ruins (`remnant_`), on Large Nether islands | 1 | rampart (the old one), sunken head, foot of a tower, smithy |
+
+- **The pools:** a gate of a large main building draws from `first`, a doorway of a small one from `yards`, a door on an upper floor
+  from `walks`. Behind a yard or a walk comes `next`. All of them fall back on `ends`, which has only what leads no further.
+- It takes 2 tries on average and 16 at most in 3000 bastions, and never fails. Half of them have 3 to 5 pieces, half more.
+- What is in it: 1.9 chests on average (it was 1.25) and 1.7 blocks of gold (it was 1). A main building has one common chest, and so do
+  the armoury and the round tower. The lodestone, the `bastion_treasure` chest and the magma cubes are only in the treasury and the
+  vault, together one bastion in four, as it was.
+- It reaches 25 blocks from the middle on average and 32 at most. The island has a radius of 10 to 12 (it was 8 to 10).
+- `pillars` in the theme keeps the dirt away below what hangs over the void.
+
+### Decisions
+
+- **The old pieces stay, as the small end of the range.** They only got new connectors and names, and three small repairs: a taller
+  buttress and a turned stair in the house, and a landing at the foot of the arch. See below.
+- **The small ruin keeps its own yard.** `remnant_yard` is the old courtyard that leads on to more of itself, as it did. Of the
+  Bastion's own pieces none comes on a Large island, because those hang over the void and a Large island is all ground.
+- **What the masonry is made of moved to `BastionStyle`.** The market of the piglins uses it too; it came out the same to the last block.
+
+### Pitfalls
+
+- A ledge or a buttress on the outside is a trap if the void is below it and its own wall is more than a jump higher. You get onto it from
+  a roof next door. It was so on the corner stones of the shrine and on one buttress of the old house, in 1 of 2000 bastions each.
+- You walk onto a stair only from its low side. From the side it is a whole block high, because a player is wider than half a stair. Five
+  main buildings and the watchtower had a first step with a wall at its low side: up there you had to jump. Turn that step to where you
+  come from. The pictures don't show it, the walking test does.
+- Never start a ramp or a stair right in a doorway. On the first step you stand half a block higher and hit your head on the lintel. And a
+  yard at the foot of the ramp shut it off from the ground. The arch has a landing there now, which you can also reach from the sides.
+- The flat ground (`pad`) has to reach past every way in, or the doorstep hangs above the slope. For the small ruins it is 7 now (it was
+  5). The terraces stand one block further back than they did in the mock, because the gate in their yard wall was 8.1 blocks from the
+  middle and the ground is flat for 8.
+- The mobs of an island get a random spot outside the flat ground, and one that is built over drops out. So a larger building has fewer
+  of them: 15 bastions had none to five, two on average, with the same chances as before. Behind the building a strip one block wide can
+  stay open, where a hoglin got stuck in the wall; `GenerationJob` now skips a spot that is too narrow for the mob.
+- A hole in a floor over the void is a dark cellar where there is ground below. The one in the cage tower has a lamp hanging in it.
+- Lava stays where it is only with something solid on all four sides and below. The walking test looks at every block of it. The
+  well is the one that runs: into its basin, and out of its mouth into the void.
+- Lava sets fire to the air beside a chest or a barrel within two blocks above it. The chest doesn't burn, but keep barrels and
+  banners away from the edge of a pit.

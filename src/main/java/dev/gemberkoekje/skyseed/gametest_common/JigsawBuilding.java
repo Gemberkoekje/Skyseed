@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -33,6 +35,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * A building that is put together from pieces, and what its tests ask of every such building: that its layout is whole, that it
@@ -230,5 +233,31 @@ final class JigsawBuilding {
                     level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + p.toShortString()).toList() + name);
         }
         return wrong;
+    }
+
+    /**
+     * Looks under a building on pillars, on an island that grew: nothing puts dirt there, and a pillar of {@code shaft} is only
+     * broken off where there is nothing below it.
+     *
+     * @return how many broken pillars it has
+     */
+    int lookUnderneath(ServerLevel level, IslandPlan plan, Block shaft, Set<String> wrong) {
+        int broken = 0;
+        for (final BoundingBox b : Footprint.of(level, plan).pieces()) {
+            for (final BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY() - 8, b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
+                final BlockState there = level.getBlockState(p);
+                if (there.is(Blocks.DIRT)) {
+                    wrong.add("dirt at " + p.toShortString() + " of " + plan.jigsaws().get(0).origin());
+                }
+                if (there.getBlock() instanceof WallBlock && level.getBlockState(p.below()).isAir() && level.getBlockState(p.above()).is(shaft)) {
+                    final BlockPos tip = p.immutable();
+                    broken++;
+                    if (IntStream.rangeClosed(1, 12).anyMatch(d -> !level.getBlockState(tip.below(d)).isAir())) {
+                        wrong.add("a broken pillar with ground below it at " + tip.toShortString() + " of " + plan.jigsaws().get(0).origin());
+                    }
+                }
+            }
+        }
+        return broken;
     }
 }

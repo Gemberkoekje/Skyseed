@@ -2958,25 +2958,23 @@ public final class SkyseedTests {
     }
 
     static void bastionCourtyardChainsThePool(GameTestHelper helper) {
-        // Phase 5: the courtyard mates a bastion wall (a court_door connector) AND re-draws the courtyard pool from its
-        // far end, so bastions sprawl into chained yards instead of landing as one fixed unit. Checked on the template.
+        // The courtyard hangs off a bastion by one side and leads on from the other. In the bastion that is to a hall, a tower
+        // or another yard; beside a small ruin on a Large island it re-draws its own pool, so yards still sprawl from there.
         final ServerLevel level = helper.getLevel();
-        final StructureTemplate t = level.getServer().getStructureManager().get(skyseed("bastion/courtyard")).orElseThrow();
-        int door = 0, out = 0;
-        for (final var j : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {
-            if (j.nbt() == null) {
-                continue;
+        for (final var next : java.util.Map.of("yard_court", "next", "remnant_yard", "remnant_yards").entrySet()) {
+            final StructureTemplate t = level.getServer().getStructureManager().get(skyseed("bastion/" + next.getKey())).orElseThrow();
+            int door = 0, out = 0;
+            for (final var j : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW)) {
+                if (j.nbt().getStringOr("name", "").equals("bastion_in")) {
+                    door++;
+                }
+                if (j.nbt().getStringOr("target", "").equals("bastion_in") && j.nbt().getStringOr("pool", "").equals("skyseed:bastion/" + next.getValue())) {
+                    out++;
+                }
             }
-            if (j.nbt().getStringOr("name", "").equals("skyseed:court_door")) {
-                door++;   // mates a wall's bastion_edge connector
-            }
-            if (j.nbt().getStringOr("target", "").equals("skyseed:court_door")
-                    && j.nbt().getStringOr("pool", "").equals("skyseed:bastion/courtyard")) {
-                out++;    // its far end re-draws the courtyard pool → chained yards
-            }
+            helper.assertTrue(door == 1 && out == 1, next.getKey() + " should have one side to hang on and one that leads on to "
+                    + next.getValue() + " (got " + door + " and " + out + ")");
         }
-        helper.assertTrue(door == 1, "the courtyard should mate a wall via a court_door connector (got " + door + ")");
-        helper.assertTrue(out == 1, "the courtyard should re-draw the courtyard pool from its far end (got " + out + ")");
         helper.succeed();
     }
 
@@ -4745,7 +4743,13 @@ public final class SkyseedTests {
             "woodland_mansion/core_square", "woodland_mansion/core_long", "woodland_mansion/core_wide",
             "woodland_mansion/wing_library", "woodland_mansion/wing_prison", "woodland_mansion/wing_storeroom",
             "piglin_trading_post/trading_post",
-            "bastion/treasure", "bastion/bridge", "bastion/housing", "bastion/remnant", "bastion/courtyard",
+            "bastion/core_treasury", "bastion/core_foundry", "bastion/core_gatehouse", "bastion/core_terraces",
+            "bastion/core_vault", "bastion/core_house", "bastion/core_arch", "bastion/yard_stable", "bastion/yard_garden",
+            "bastion/yard_drill", "bastion/yard_well", "bastion/yard_fallen", "bastion/yard_court", "bastion/wing_barracks",
+            "bastion/wing_armoury", "bastion/wing_shrine", "bastion/wing_stores", "bastion/tower_watch",
+            "bastion/tower_cage", "bastion/tower_round", "bastion/tower_broken", "bastion/walk_plain", "bastion/walk_broken",
+            "bastion/walk_covered", "bastion/walk_gate", "bastion/walk_corner", "bastion/ledge", "bastion/remnant_rampart",
+            "bastion/remnant_head", "bastion/remnant_stub", "bastion/remnant_smithy", "bastion/remnant_yard",
             "fossil_dig/dig", "windmill/mill",
             "watermill/mill", "ancient_city/plaza", "frozen_warren/warren", "return_portal/shrine", "dragon_trophy/monument",
             "ae2_lab/lab", "trail_ruins/ruins", "ocean_monument/monument", "ocean_monument/grand", "ie_factory/factory",
@@ -5264,7 +5268,7 @@ public final class SkyseedTests {
      *  igloo's tunnel and over the rail of the impaled boat to its chest, along the shore to the fisher's stores,
      *  into the wizard's hut, through the mouth of the jungle temple to its chests, round the ruined portal, through
      *  both gates of the citadel, up the mansion's stairs to its chests and into its wings, to the chests of the trading post
-     *  and of every bastion, over the bridge, up to the housing's upper floor, through the courtyard, and past the hearth of
+     *  and of the small bastions, over the arch, up to the house's upper floor, through the courtyard, and past the hearth of
      *  the village forge and through the great hall, into the village homes, across the square and up to the garden's bench,
      *  down into the fossil's pit and to the chest on its edge, into both mills, to the three chests of the ancient city, through
      *  the jaws of the frozen warren and across its cave, up to the End portal and the dragon's pedestal, into
@@ -5373,13 +5377,13 @@ public final class SkyseedTests {
                 new Way("woodland_mansion/wing_storeroom", 0, 3, 1, 0, 3, 1, 4),
                 new Way("piglin_trading_post/trading_post", 0, 6, 1, -1, 2, 1, 9),
                 new Way("piglin_trading_post/trading_post", 0, 6, 1, -1, 10, 1, 9),
-                new Way("bastion/treasure", 0, 4, 1, -1, 6, 1, 5),
-                new Way("bastion/treasure", 0, -1, 1, 5, 6, 1, 6),
-                new Way("bastion/bridge", 0, -1, 1, 3, 9, 5, 3),
-                new Way("bastion/housing", 0, 10, 1, 5, 2, 1, 3),
-                new Way("bastion/housing", 0, 10, 1, 5, 7, 5, 4),
-                new Way("bastion/remnant", 0, 5, 1, -1, 7, 1, 6),
-                new Way("bastion/courtyard", 0, -1, 1, 3, 6, 1, 3),
+                new Way("bastion/core_vault", 0, 4, 1, -1, 6, 1, 5),
+                new Way("bastion/core_vault", 0, -1, 1, 5, 6, 1, 6),
+                new Way("bastion/core_arch", 0, -1, 1, 3, 9, 5, 3),
+                new Way("bastion/core_house", 0, 10, 1, 5, 2, 1, 3),
+                new Way("bastion/core_house", 0, 10, 1, 5, 7, 5, 4),
+                new Way("bastion/remnant_rampart", 0, 5, 1, -1, 7, 1, 6),
+                new Way("bastion/yard_court", 0, -1, 1, 3, 6, 1, 3),
                 new Way("trade_post/forge", 0, 3, 1, -1, 4, 1, 2),
                 new Way("trade_post/forge", 0, 3, 1, -1, 1, 1, 5),
                 new Way("trade_post/great_hall", 0, 3, 1, -1, 2, 1, 6));

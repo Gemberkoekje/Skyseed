@@ -1,15 +1,10 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
 import dev.gemberkoekje.skyseed.Skyseed;
-import dev.gemberkoekje.skyseed.worldgen.Footprint;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.WallBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -19,7 +14,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 /** The Nether Fortress: how it is put together, how it stands on its island, and that you can get everywhere and out again. */
 final class NetherFortressRules {
@@ -111,22 +105,7 @@ final class NetherFortressRules {
         int pillars = 0;
         for (final IslandPlan plan : islands) {
             wrong.addAll(FORTRESS.growAndWalk(helper, plan, Set.of()));
-            for (final BoundingBox b : Footprint.of(level, plan).pieces()) {
-                for (final BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY() - 8, b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
-                    final BlockState there = level.getBlockState(p);
-                    if (there.is(Blocks.DIRT)) {
-                        wrong.add("dirt at " + p.toShortString() + " of " + plan.jigsaws().get(0).origin());
-                    }
-                    if (there.getBlock() instanceof WallBlock && level.getBlockState(p.below()).isAir()
-                            && level.getBlockState(p.above()).is(Blocks.NETHER_BRICKS)) {
-                        final BlockPos tip = p.immutable();
-                        pillars++;
-                        if (Stream.iterate(1, d -> d <= 12, d -> d + 1).anyMatch(d -> !level.getBlockState(tip.below(d)).isAir())) {
-                            wrong.add("a broken pillar with ground below it at " + tip.toShortString() + " of " + plan.jigsaws().get(0).origin());
-                        }
-                    }
-                }
-            }
+            pillars += FORTRESS.lookUnderneath(level, plan, Blocks.NETHER_BRICKS, wrong);
         }
         helper.assertTrue(pillars > islands.size() * 4, "the test needs broken pillars (got " + pillars + ")");
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " wrong: " + wrong.stream().limit(6).toList());
