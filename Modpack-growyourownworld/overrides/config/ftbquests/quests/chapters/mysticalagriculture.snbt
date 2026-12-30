@@ -115,7 +115,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B605"]
+			dependencies: [
+				"5C0000000000B605"
+				"5C0000000000B203"
+			]
 			id: "5C0000000000B606"
 			rewards: [{
 				exclude_from_claim_all: true

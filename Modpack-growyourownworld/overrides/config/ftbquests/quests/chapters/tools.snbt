@@ -52,7 +52,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B001"]
+			dependencies: ["5C0000000000B105"]
 			id: "5C0000000000B501"
 			rewards: [{
 				count: 4
@@ -120,7 +120,7 @@
 		{
 			dependencies: [
 				"5C0000000000B701"
-				"5C0000000000B204"
+				"5C0000000000B203"
 			]
 			icon: {
 				id: "create:millstone"
@@ -162,7 +162,7 @@
 			y: 4.5d
 		}
 		{
-			dependencies: ["5C0000000000B502"]
+			dependencies: ["5C0000000000B104"]
 			id: "5C0000000000B916"
 			rewards: [{
 				count: 6
