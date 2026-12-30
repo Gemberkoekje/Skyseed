@@ -67,7 +67,8 @@ What is merged before the release comes along with it, and then somebody has to 
 Since 0.231.0, on 28 and 29 December 2026:
 
 - Three more large buildings on huge islands, with machines that run: the Magitech Workshop, the Essence Farm and the Sky-Freight
-  Depot. With Create and one more mod each. See "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+  Depot ([#121](https://github.com/Gemberkoekje/Skyseed/pull/121)). With Create and one more mod each. See "Progress" in
+  [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
 - The Nether Fortress has four main buildings, ten kinds of bridge and six endings, and the blaze room on the Large Nether islands
   comes in four kinds ([#119](https://github.com/Gemberkoekje/Skyseed/pull/119)). Its bridges no longer stand on dirt, and every
   one of them leads somewhere. It is the second batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
