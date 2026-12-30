@@ -551,7 +551,7 @@ final class LargeBuildingRules {
             "ruined_chapel/grand", List.of(),
             "magitech_workshop/grand", List.of(new Sign(new BlockPos(2, 1, 7), "press", 4), new Sign(new BlockPos(4, 2, -2), "millstone", 4)),
             "essence_farm/grand", List.of(new Sign(new BlockPos(-10, 2, -10), "flour", 4), new Sign(new BlockPos(3, -5, 3), "harvester", 4)),
-            "freight_depot/grand", List.of(new Sign(new BlockPos(4, 3, 1), "lift", 4)),
+            "freight_depot/grand", List.of(new Sign(new BlockPos(4, 3, 1), "lift", 4), new Sign(new BlockPos(5, 10, 0), "loft_lever", 4)),
             "substation/grand", List.of(new Sign(new BlockPos(0, 7, -10), "light_switch", 3), new Sign(new BlockPos(-9, -4, 1), "crystals", 4)),
             "distillery/grand", List.of(new Sign(new BlockPos(0, 2, 0), "steam", 4)));
 
