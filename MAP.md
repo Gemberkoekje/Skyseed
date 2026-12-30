@@ -245,7 +245,16 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **AeRuinsTemplates** — A gutted lab of Applied Energistics 2.
 - **AncientCityTemplates** — The Ancient City.
 - **AnimalTemplates** — The pens, stable, coop and aquarium of the Animal islands.
-- **BastionTemplates** — The bastion in three kinds, and the smaller remnant.
+- **BastionCores** — Three of the large main buildings of the bastion: the treasury round its pit of lava, the foundry and the great gate. → BastionStyle
+- **BastionRemnants** — Three of the small bastion ruins on Large Nether islands: a sunken head, the foot of a tower and a smithy. → BastionStyle
+- **BastionRuins** — The oldest pieces of the bastion: its three small main buildings, its courtyard, and the rampart on Large Nether islands. → BastionStyle
+- **BastionStyle** — What all pieces of the bastion share: its masonry, footings over the void, battlements, piglin faces and connectors. → PieceDraft
+- **BastionTemplates** — The bastion: writes the files of its pieces and of the small ruins, and says how they fit together. → BastionCores, BastionRemnants, BastionRuins, BastionStyle, BastionTerraces, BastionTowers, BastionWalks, BastionWings, BastionYards
+- **BastionTerraces** — The fourth large main building of the bastion: dwellings on three terraces. → BastionStyle
+- **BastionTowers** — The four towers of the bastion, each a dead end. → BastionStyle
+- **BastionWalks** — The five walks along the wall tops of the bastion, and the ledge where nothing else fits. → BastionStyle
+- **BastionWings** — The four halls of the bastion: barracks, armoury, shrine and stores. → BastionStyle
+- **BastionYards** — Five yards of the bastion over the void; the sixth is the old courtyard. → BastionStyle
 - **Built** — A finished piece: its blocks, what is in them, and names of blocks from other mods.
 - **BwgVillageTemplates** — The villages in the woods of Biomes We've Gone. Also holds `BwgVillageTemplates.Mat`, the kind of block that all villages describe their look with. → PathSurfacer, VillageHomes, VillageLandmarks, VillageLots, VillageShop
 - **CatacombsTemplates** — A crypt with the Dead King of Iron's Spells.
@@ -300,7 +309,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **PastimeFindTemplates** — The finds of what somebody was doing for fun: a picnic, a telescope, a board game, a music corner and a job half done. → FindTemplates
 - **PathSurfacer** — Turns the marked streets of a building into roads on land and bridges over the void, and puts supports under floors. → Footprint
 - **PieceDraft** — A piece of a building while it is being made: sets blocks, and joins up its fences, walls and panes at the end.
-- **PiglinTradingPostTemplates** — The market hall of the piglins. → BastionTemplates
+- **PiglinTradingPostTemplates** — The market hall of the piglins. → BastionStyle
 - **PortalChamberTemplates** — The End portal temple.
 - **QuietFindTemplates** — The finds where nobody is any more: a fallen column, half a wall, a seesaw and a rope ladder over the edge. → FindTemplates
 - **RareStructureTemplates** — Igloo, abandoned cottage, ocean ruin and impaled boat.
@@ -423,6 +432,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `gametest_common/` — Tests for both versions
 
+- **BastionRules** — The bastion: every layout is whole, the treasure is where it belongs, the lava stays in its place, and you can walk everywhere and out again.
 - **BuildingMemoryRules** — That the same rare building doesn't come twice in a row, and that the memory is saved.
 - **DebugMenuRules** — The debug seed and its menu.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.

@@ -110,6 +110,16 @@ the version-number sequence, so a version can appear in one changelog and not th
   one that is still being built. The chest with the elytra, the dragon head and the brewing stand are always on it, as
   before. There is a little more treasure: 2.6 chests on average, it was 2.2. A city reaches further out than it did and its island
   is a bit larger, so throw its seed where there is room.
+- **Hardly any two Bastions look the same.** It used to be one of three small ruins, sometimes with the same little yard beside it. Now one of
+  seven main buildings stands on the island. The three ruins are still there, and four are new and much larger: a treasury round a pit
+  of lava, a foundry with a tall chimney, dwellings on three terraces, and a great gate between two towers. The rest hangs off
+  it over the void: yards with a hoglin stable, a crimson garden or a well of lava, walks along the wall tops, halls such as a
+  barracks, an armoury or a shrine with a golden idol, and four kinds of tower. Never the same one twice, and no door leads into
+  nothing. The chest with the best loot, the lodestone and the magma cubes are only in the two buildings with a treasure, as before.
+  There is a bit more to find: 1.9 chests on average, it was 1.25. A bastion reaches further out than it did and its island is a bit
+  larger, so throw its seed where there is room.
+- **The small bastion ruin on the Large Nether islands comes in four kinds:** the one there was, a piglin's head sunk in the
+  ground, the foot of a tower, and a smithy.
 - **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
   over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
   buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.
@@ -141,6 +151,8 @@ same.
 
 ### Fixed
 - **The game remembers your throw mode.** If you changed it with the key, it was back to the old one after a restart.
+- **Hoglins and magma cubes don't start stuck in a wall any more.** On an island with a large building one could appear in a strip
+  that was too narrow for it, and suffocate.
 - **The small written guide names the right key** for the throw mode. It always said V, also if you had chosen another key.
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the
   Explore and Meteorite seeds come after the huge seeds instead of in between.
