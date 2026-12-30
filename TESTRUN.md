@@ -12,10 +12,10 @@ hundreds of islands. This list is about what they can't judge: does it look good
 
 ## 0. Before you start
 
-- [ ] Everything is in: pull requests [134](https://github.com/Gemberkoekje/Skyseed/pull/134) (meadow finds) and
-  [135](https://github.com/Gemberkoekje/Skyseed/pull/135) (faster builds, nothing to see in the game).
-- [ ] The new Skyseed is in your profiles. They still have 0.232.0. Claude builds both versions as soon as everything is in.
-- [ ] The repaired quests are in your Grow Your Own World profile. They aren't yet. Claude can copy them, with the game closed.
+- [x] Everything is in `main`, the meadow finds too.
+- [x] The profile "Skyseed Grow your own world" has the new Skyseed and the repaired quests. The old files are in its folder
+  `pack-backups`.
+- [ ] The new Skyseed in the other profiles: the vanilla pack, and the one for 26.1.2.
 - [ ] For the last part: JEI in your 26.1.2 profile ("test"). It only has Modonomicon now.
 
 ## 1. Grow Your Own World (1.21.1): what needs the mods
@@ -42,7 +42,7 @@ hundreds of islands. This list is about what they can't judge: does it look good
 
 ### Quest book
 
-- [ ] I opens the quest book. An old profile may still have no key for it; the new one comes with the quests.
+- [ ] I opens the quest book.
 - [ ] A few repaired quests in Create, Power and Storage. Are the texts readable, and do they fit in the window?
 - [ ] The page with ore heights is gone from JEI. It said nothing useful in a world of islands.
 
@@ -101,7 +101,7 @@ Choose Meadow, and click on "Shape: by chance" until it says the shape you want.
 
 - [ ] **Mods, Skyseed, Config** opens. Both packs have a Mods screen of their own (Catalogue), so this is worth a look in one of them.
 - [ ] Turn "Something to find" off: the next island has nothing. Then on again.
-- [ ] Change the throw mode with V, close the game and start it again: it is still what you chose.
+- [ ] Change the throw mode (J in Grow Your Own World, V in the vanilla pack), close the game and start it again: it is still what you chose.
 - [ ] A new world has Skyblock chosen already.
 - [ ] Once with another language, such as Dutch: the settings, the seeds and a signpost.
 
