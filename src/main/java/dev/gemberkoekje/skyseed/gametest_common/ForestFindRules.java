@@ -72,6 +72,9 @@ final class ForestFindRules {
     private static final String DESERT = "minecraft:desert";
     /** How deep something may lie that one still walks over, such as a carpet. */
     private static final double LOW = 0.2;
+    /** How many foxes are disturbed, and how many ticks each of them has to get away. Most need less than twenty. */
+    private static final int FOXES = 20;
+    private static final int IN_TIME = 200;
     /** How far from a log leaves can live. */
     private static final int LIVES = 6;
 
@@ -341,9 +344,20 @@ final class ForestFindRules {
             letLive(fox, 40);
             restless(level, find).ifPresent(fault -> helper.fail("with somebody who sneaks: " + fault));
             visitor.setShiftKeyDown(false);
-            letLive(fox, 100);
-            helper.assertTrue(!fox.isSleeping() && !fox.blockPosition().equals(cell) && !Entities.tags(fox).contains(WaitingAnimals.WAITS),
-                    "the fox didn't run away from somebody who doesn't sneak");
+            // More than one, for now and then a fox made up its mind to run before it was awake.
+            final CompoundTag asleep = Entities.save(fox);
+            fox.discard();
+            for (int n = 0; n < FOXES; n++) {
+                final Fox another = (Fox) Entities.create(EntityType.FOX, level);
+                Entities.change(another, asleep);
+                level.addFreshEntity(another);
+                for (int tick = 0; tick < IN_TIME && another.blockPosition().equals(cell); tick++) {
+                    letLive(another, 1);
+                }
+                helper.assertTrue(!another.isSleeping() && !another.blockPosition().equals(cell) && !Entities.tags(another).contains(WaitingAnimals.WAITS),
+                        "fox " + n + " didn't run away from somebody who doesn't sneak, asleep: " + another.isSleeping());
+                another.discard();
+            }
         } finally {
             level.getServer().getPlayerList().remove(visitor);
         }

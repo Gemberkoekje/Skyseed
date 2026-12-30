@@ -2,6 +2,7 @@ package dev.gemberkoekje.skyseed.entity;
 
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.event.WaitingAnimals;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -81,10 +82,18 @@ public final class StayUndisturbedGoal extends Goal {
         }
     }
 
-    /** It doesn't come back for more. */
+    /**
+     * It doesn't come back for more. In the game only the fox's own sleep can wake it. Without that a fox that wants to run away at
+     * once would do so asleep, and never get anywhere.
+     */
     @Override
     public void stop() {
         fox.removeTag(WaitingAnimals.WAITS);
+        if (fox.isSleeping()) {
+            final CompoundTag awake = new CompoundTag();
+            awake.putBoolean("Sleeping", false);
+            Entities.change(fox, awake);
+        }
         fox.setSitting(false);
     }
 }

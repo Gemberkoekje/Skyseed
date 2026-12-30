@@ -297,6 +297,9 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 - **A sleeping fox woke up at once.** The game looks at what an animal can do in the order in which it learned it, so its own sleep
   started first, and stopping that wakes the fox. Ours is now the first in the list. The pictures of the island check showed foxes that
   sat, which looked fine: only the test noticed.
+- **One fox in five ran away in its sleep,** and so never left its log. Only the game's own sleep can wake a fox, and running away can
+  start before that. Now ours wakes it. The test disturbed one fox and passed for a day, until it failed on GitHub; it now disturbs
+  twenty.
 - **A cherry tree hid a whole swing.** Its crown is far wider than that of any other tree.
 - **A pretend player can't stay in a game test.** On 26.1.2 the server stops if one is still there at the end of a tick. Let them come
   and go within one step of the test, and let time go by only for the animal.
