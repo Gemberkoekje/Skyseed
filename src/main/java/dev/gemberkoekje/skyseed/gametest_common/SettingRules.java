@@ -1,9 +1,11 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.core.io.WritingException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
+import dev.gemberkoekje.skyseed.LateSave;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
@@ -149,6 +151,74 @@ public final class SettingRules {
         helper.assertTrue(guides(helper, true) == 1, "a new player should get one guide");
         helper.assertTrue(guides(helper, false) == 0, "with the setting off, a new player shouldn't get the guide");
         helper.succeed();
+    }
+
+    public static void aKeyThatChangesASettingNeverStopsTheGame(GameTestHelper helper) {
+        // Two presses shortly after each other: the file is written once, when it is quiet, with the last choice.
+        final FakeFile quick = new FakeFile();
+        quick.choice.set(false);
+        quick.ticks(10);
+        quick.choice.set(true);
+        quick.ticks(19);
+        helper.assertTrue(quick.setting && quick.tries == 0, "it should wait until nobody presses the key any more");
+        quick.ticks(300);
+        helper.assertTrue(quick.tries == 1 && quick.saved, "the last choice should be saved once, not " + quick.tries + " times");
+
+        // The game reads the file again after a save, and by then the player has chosen something else.
+        final FakeFile late = new FakeFile();
+        late.choice.set(false);
+        late.ticks(5);
+        late.setting = late.saved;
+        helper.assertTrue(!late.choice.get(), "the choice shouldn't be lost because the file is read again");
+        late.ticks(20);
+        helper.assertTrue(!late.setting && !late.saved, "the choice should come back and be saved");
+
+        // Something else has the file for a while: this closed the whole game.
+        final FakeFile busy = new FakeFile();
+        busy.busy = 1;
+        busy.choice.set(false);
+        busy.ticks(30);
+        helper.assertTrue(busy.tries == 1 && busy.saved && !busy.setting, "the choice should stay if it can't be saved yet");
+        busy.ticks(300);
+        helper.assertTrue(busy.tries == 2 && !busy.saved, "it should be saved as soon as the file is free");
+
+        // Something else has it all the time: it doesn't go on forever, and tries once more at the end.
+        final FakeFile never = new FakeFile();
+        never.busy = 3;
+        never.choice.set(false);
+        never.ticks(5000);
+        helper.assertTrue(never.tries == 2 && !never.choice.get(), "it should give up after two tries, not " + never.tries);
+        never.choice.saveNow();
+        helper.assertTrue(never.tries == 3 && never.saved, "it should try once more when the player leaves");
+
+        // Whoever leaves right after a press doesn't lose the choice.
+        final FakeFile leaving = new FakeFile();
+        leaving.choice.set(false);
+        leaving.choice.saveNow();
+        leaving.choice.saveNow();
+        helper.assertTrue(!leaving.saved && leaving.tries == 1, "the choice should be saved when the player leaves");
+        helper.succeed();
+    }
+
+    /** A setting that is on, and its file. The first {@link #busy} times the file can't be written. */
+    private static final class FakeFile {
+        private boolean setting = true;
+        private boolean saved = true;
+        private int busy;
+        private int tries;
+        private final LateSave<Boolean> choice = new LateSave<>("a setting of a test", () -> setting, value -> setting = value, () -> {
+            tries++;
+            if (tries <= busy) {
+                throw new WritingException("a test keeps this file busy");
+            }
+            saved = setting;
+        });
+
+        private void ticks(int count) {
+            for (int tick = 0; tick < count; tick++) {
+                choice.tick();
+            }
+        }
     }
 
     /** How many of {@link #ISLANDS} islands get a rare building. {@code own}: how many buildings the island has anyway. */

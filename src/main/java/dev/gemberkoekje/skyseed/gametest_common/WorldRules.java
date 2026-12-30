@@ -163,6 +163,7 @@ public final class WorldRules {
         TESTS.put("rare_buildings_follow_the_setting", SettingRules::rareBuildingsFollowTheSetting);
         TESTS.put("islands_grow_at_the_speed_of_the_setting", SettingRules::islandsGrowAtTheSpeedOfTheSetting);
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
+        TESTS.put("a_key_that_changes_a_setting_never_stops_the_game", SettingRules::aKeyThatChangesASettingNeverStopsTheGame);
         TESTS.put("what_is_missing_is_said_once", WorldRules::whatIsMissingIsSaidOnce);
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(BuildingMemoryRules.tests());

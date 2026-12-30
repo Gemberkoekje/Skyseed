@@ -75,7 +75,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | A new language | Its file in `assets/skyseed/lang/`, and its name in the list in `SettingRules` |
 | The menu of the debug seed | `debugmenu/`. It reads the islands' files, so a new island shows up in it by itself |
 | The two pages in JEI | `IslandContents` for what there can be on an island: a new step in the generator that places something belongs in there too, and a test says so. `WhereFinder` makes rows of it, `Drops` says what blocks and mobs give, `WhereText` and `WhereView` how it reads and looks, `jei/` shows it |
-| Settings for players | `SkyseedClientConfig` (for one player) and `SkyseedCommonConfig` (for the world). Each needs a name and an explanation: `skyseed.configuration.<name>` and `skyseed.configuration.<name>.tooltip` in the language files. The screen itself is NeoForge's, see `SkyseedClient` |
+| Settings for players | `SkyseedClientConfig` (for one player) and `SkyseedCommonConfig` (for the world). Each needs a name and an explanation: `skyseed.configuration.<name>` and `skyseed.configuration.<name>.tooltip` in the language files. The screen itself is NeoForge's, see `SkyseedClient`. If a key changes a setting, save it with `LateSave` |
 | Something that differs between Minecraft versions | `compat/`. See the next part |
 | The modpacks | `Modpack-growyourownworld/` and `modpack-vanilla/`, with `modpack-tools/pack.py`; see `modpack-tools/README.md` |
 | What GitHub builds, tests and publishes | `.github/workflows/build.yml` (the mod), `.github/workflows/modpack.yml` and `.github/workflows/modpack-updates.yml` |
@@ -141,6 +141,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `/` — The start of the mod
 
+- **LateSave** — Saves a setting that a key changes, a moment after the last press; it never stops the game if the file is busy.
 - **Skyseed** — The mod's entry point: registers everything, and holds the mod's id and the log. → DevStructureGenerator, ModBlocks, ModChunkGenerators, ModCreativeTabs, ModDataComponents, ModEntities, ModFeatures, ModItems, ModLoot, ModRecipes, SkyseedClientConfig, SkyseedCommonConfig, SkyseedNetwork, SkyseedRegistries
 - **SkyseedClientConfig** — A player's own settings: throw precisely or in an arc, and Skyblock as the first choice for a new world.
 - **SkyseedCommonConfig** — The settings for the world: how often rare buildings come, how fast islands grow, whether they have finds, the guide for new players and wild meteors. → Ae2Compat
@@ -380,7 +381,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugSeedScreen** — The screen of the debug seed's menu. → ChooseDebugSeedPayload, DebugChoice, DebugIslands, DebugMenu, DebugMenuView, DebugSeedItem, DebugTexts, ScreenCanvas
 - **ScreenCanvas** — Draws that menu on the screen. → Canvas, ModItems
 - **SkyseedClient** — The part of the entry point that only a player's game has: the settings screen. → SkyseedCommonConfig
-- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, ModEntities, SkyseedClientConfig, SkyseedKeyMappings, WhereItGrows, WhereReceived
+- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, LateSave, ModEntities, SkyseedClientConfig, SkyseedKeyMappings, WhereItGrows, WhereReceived
 - **SkyseedKeyMappings** — The key that switches between ways of throwing. → SkyseedGuide
 
 ### `debugmenu/` — The menu of the debug seed, without a screen, so that tests can use it too
