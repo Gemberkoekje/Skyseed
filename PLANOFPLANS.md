@@ -43,12 +43,16 @@ Mystical Agriculture, portal twins, structure long tail, Wild seed and the first
 - **Rare buildings:** one roll of 5% per throw on every size, then a pick by weight, aimed at 50% common, 35% rare and 15% epic.
   Buildings with machines stay derelict and never hold an item that a mod uses as a gate. The 5% is the least: every different
   building that can come adds 1.5%, up to 20%; see SURPRISEPLAN.
+- **Island shapes:** four in ten islands are ordinary, and an island with a building always is. A shape gives as much ground, rock
+  and ore as an ordinary island of its size.
 - **Iron's Spells:** its world generation stays off. Its buildings and loot come through throwing seeds.
 - **Quests:** an item task on a tag doesn't work with the smart filter. Use an advancement task.
 
 ## Rules for new work
 
 - **Every size.** A change to an island goes to its normal, large and huge form.
+- **Every shape.** An island can have a hole in the middle, a bay, a crack or steps of two blocks. A new step in the generator has to
+  work there too; `ShapeRules` checks what can go wrong.
 - **Every height.** A height or biome band replaces a theme's whole ore list, so an override repeats its ores in each band.
   The gametest `oresOfOtherModsGrowAtEveryHeight` checks this.
 - **#19, #20** A new content mod gets its quest chapter and an island tier.

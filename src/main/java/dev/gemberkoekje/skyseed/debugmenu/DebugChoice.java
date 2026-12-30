@@ -6,6 +6,7 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.find.Finds;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -28,8 +29,9 @@ import java.util.Optional;
  *                 building better than its place in the theme's list does: that place moves with the installed mods
  * @param height the code of a {@link HeightBand}
  * @param find the id of something small to find on it, or {@link #NO_FIND}
+ * @param shape the code of an {@link IslandShape}. One of its own goes together with no building
  */
-public record DebugChoice(Id theme, String biome, String building, String height, String find) {
+public record DebugChoice(Id theme, String biome, String building, String height, String find, String shape) {
     /** The {@code building} for an island without its rare building. */
     public static final String NO_BUILDING = "none";
     /** The {@code building} for a ladder island whose shaft is a waterfall. */
@@ -45,12 +47,18 @@ public record DebugChoice(Id theme, String biome, String building, String height
             Codec.STRING.optionalFieldOf("biome", "").forGetter(DebugChoice::biome),
             Codec.STRING.optionalFieldOf("building", "").forGetter(DebugChoice::building),
             Codec.STRING.optionalFieldOf("height", "").forGetter(DebugChoice::height),
-            Codec.STRING.optionalFieldOf("find", "").forGetter(DebugChoice::find)
+            Codec.STRING.optionalFieldOf("find", "").forGetter(DebugChoice::find),
+            Codec.STRING.optionalFieldOf("shape", "").forGetter(DebugChoice::shape)
     ).apply(i, DebugChoice::new));
 
     /** A choice with whatever there is to find. */
     public DebugChoice(Id theme, String biome, String building, String height) {
         this(theme, biome, building, height, "");
+    }
+
+    /** A choice with whatever shape comes. */
+    public DebugChoice(Id theme, String biome, String building, String height, String find) {
+        this(theme, biome, building, height, find, "");
     }
 
     /** Sent the way it is saved, so that another choice only has to be added to {@link #CODEC}. */
@@ -60,7 +68,7 @@ public record DebugChoice(Id theme, String biome, String building, String height
      * Check this choice against what the server has, and turn it into what the generator is told. A player's game sends
      * the choice, so nothing in it is taken for granted.
      *
-     * @return empty if the island, biome, building, height or find isn't there (any more)
+     * @return empty if the island, biome, building, height, find or shape isn't there (any more)
      */
     public Optional<DebugForce> force(RegistryAccess access) {
         final IslandTheme island = DebugIslands.inMenu(theme) ? Themes.resolve(access, theme) : null;
@@ -69,15 +77,19 @@ public record DebugChoice(Id theme, String biome, String building, String height
         }
         final Optional<Integer> y = height.isEmpty() ? Optional.of(DebugForce.REAL_HEIGHT)
                 : HeightBand.of(island.biomeOverrides()).stream().filter(h -> h.code().equals(height)).map(HeightBand::y).findFirst();
-        if (y.isEmpty() || !find.isEmpty() && !find.equals(NO_FIND) && !Finds.exists(access, Id.of(find))) {
+        if (y.isEmpty() || !find.isEmpty() && !find.equals(NO_FIND) && !Finds.exists(access, Id.of(find))
+                || !shape.isEmpty() && !IslandShape.of(shape).code().equals(shape)) {
             return Optional.empty();
         }
-        return switch (building) {
-            case "" -> Optional.of(new DebugForce(DebugForce.BY_CHANCE, false, y.get(), find));
+        // An island with a shape of its own has no building, so whoever asks for the shape doesn't want one by chance either.
+        final int byChance = shape.isEmpty() || shape.equals(IslandShape.ORDINARY.code()) ? DebugForce.BY_CHANCE : DebugForce.NO_BUILDING;
+        final Optional<DebugForce> force = switch (building) {
+            case "" -> Optional.of(new DebugForce(byChance, false, y.get(), find));
             case NO_BUILDING -> Optional.of(new DebugForce(DebugForce.NO_BUILDING, false, y.get(), find));
             case WATERFALL -> island.ladderShaft().map(shaft -> new DebugForce(DebugForce.BY_CHANCE, true, y.get(), find));
             default -> rareIndex(access, island).map(index -> new DebugForce(index, false, y.get(), find));
         };
+        return force.map(it -> it.withShape(shape.isEmpty() ? DebugForce.SHAPE_BY_CHANCE : shape));
     }
 
     private Optional<Integer> rareIndex(RegistryAccess access, IslandTheme island) {

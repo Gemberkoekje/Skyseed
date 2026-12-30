@@ -3,6 +3,7 @@ package dev.gemberkoekje.skyseed.worldgen;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -42,20 +43,21 @@ import java.util.Set;
  * @param building the pool of the rare building that came, if one did
  * @param finds what there is to find, in the order it came; already part of {@code blocks} (see
  *              {@link dev.gemberkoekje.skyseed.worldgen.find.Finds})
+ * @param shape what the island looks like from afar
  */
 public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
                          List<BlockPos> hives, List<JigsawSite> jigsaws, List<AnimalSpawn> animals,
                          RandomSource random, Optional<Id> twinTheme, List<BlockPos> fluidTicks,
                          Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots,
-                         Ground ground, Optional<Id> building, List<PlacedFind> finds) {
+                         Ground ground, Optional<Id> building, List<PlacedFind> finds, IslandShape shape) {
 
-    /** An island without a rare building, on which nothing else will be put. */
+    /** An ordinary island without a rare building, on which nothing else will be put. */
     public IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
                       List<BlockPos> hives, List<JigsawSite> jigsaws, List<AnimalSpawn> animals,
                       RandomSource random, Optional<Id> twinTheme, List<BlockPos> fluidTicks,
                       Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots) {
         this(blocks, trees, mobs, hives, jigsaws, animals, random, twinTheme, fluidTicks, scatterPositions, snow, growSpots,
-                Ground.NONE, Optional.empty(), List.of());
+                Ground.NONE, Optional.empty(), List.of(), IslandShape.ORDINARY);
     }
 
     /** This plan with one more find, worked into its blocks. Bees move into the hives of it. */
@@ -70,7 +72,7 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
         });
         return new IslandPlan(newBlocks, trees, mobs, List.copyOf(allHives), jigsaws, animals, random, twinTheme, fluidTicks, newScatterPositions,
                 snow, growSpots.stream().filter(spot -> newScatterPositions.contains(spot.pos())).toList(), ground, building,
-                List.copyOf(all));
+                List.copyOf(all), shape);
     }
 
     /**
