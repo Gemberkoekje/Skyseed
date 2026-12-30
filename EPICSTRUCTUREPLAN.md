@@ -150,8 +150,29 @@ What we learned:
   mill fell off: there was a window behind them.
 - **Half a block of air is easy to miss**: candles on a low slab, a lantern under a high one, crystals on crystals, a path under hay. They
   stay until something beside them changes. `large_buildings_hold_together` asks the game about every block.
-- **Steps between two floors go over the building, not over a machine.** Every room can be reached with all machines standing still. Only
-  the terrace of the depot is reached over the lift, which has a lever in the loft.
+- **Steps between two floors go over the building, not over a machine.** Every room can be reached with all machines standing still,
+  the terrace of the depot too: through the doorway in the loft. A test takes the lift away and walks to every place.
+- **A lever for a machine must be in reach of whoever uses it.** The first levers of the lift hung on the wall of the hall, out of reach
+  from the lift itself; Arie found that in the test run. Now each is beside the gate, between the lift and the floor. In the cellar and
+  the hall it is on the corner post, with the gearshift right behind that post. In the loft it hangs from the beam that has the
+  gearshift on top. **No torch or repeater between a lever and a gearshift**: those switch in the middle of a tick, and then a lift
+  that is on its way falls apart into blocks for a moment. A pull by hand comes between two ticks, and the lift just turns round.
+- **Which end the lift starts at depends on how the building is turned**: in two of the four directions it waits in the loft, in the
+  other two it goes to the cellar by itself. It was so from the start, and every lever works the same in both.
+- **A mob can fall through a lift that turns round on its way.** Create moves a pulley to a whole block when its direction changes, so
+  the platform jumps up, by almost a block at most. In a trial with mobs as tall as a player, one in eight fell. The old levers did
+  the same, a platform in one piece made no difference, and Arie rode it without falling: on a player's own screen it moves in
+  small steps. So we left it.
+- **What Arie found by walking round, a test now looks for in all six** (`gap`, `blockedSteps` and `faults` in
+  `LargeBuildingRules.java`):
+  - *A low slab with a wall on it, or a post under a high slab*, leaves half a block of air. The floors of the train were low slabs. Where
+    something stands on it or under it, use a whole block. The scaffold of the chapel and the balcony of the farm's mill had it too.
+  - *A chain with nothing above it.* It hung where the canopy of the platform is broken away.
+  - *A lantern at head height*, in the doorway from the loft to the terrace. Under a low beam, hang it only over furniture.
+  - *Something that lies on a step.* In the workshop a piece of the roof lay on the top step; one side of the stairs was free, but
+    whoever came up the other side had to jump. It now lies beside the stairs, where it broke a fence. If one side of a staircase
+    can be walked, every step of it must be.
+  - A whole floor is half a block higher than a slab, so the carriages now have two steps instead of one.
 - **Cheap but not free.** `railway_casing` and `brass_casing` take brass, a step up. So at most one of each.
 
 **Batch C, the two with Immersive Engineering: built.** Arie approved the mock on 2026-12-30. Each stands beside its small version, on
@@ -210,7 +231,8 @@ What we learned:
 
 - **Ground that takes the colour of its island.** The Distillery stands in orange ground, which is wrong in a yellow desert. A
   processor list can look at the block that is there before the building comes (`location_predicate`). Where that is sand, the orange
-  ground becomes sand. On Badlands, and in a desert of red sand, it stays. In the file of the building that ground is red terracotta,
+  ground becomes sand, and so does the coarse dirt in it (Arie saw that in the test run: brown is as wrong there as orange). On
+  Badlands, and in a desert of red sand, it stays. In the file of the building that ground is red terracotta,
   so its ordinary terracotta is left alone.
 - **A cellar can take the rock that something hangs from.** On Ancient the glow berries in a cave lost their hold and lay about as
   items. The island tidied only its plants on the ground. Now it also takes away what hangs, and stalagmites, wherever a building

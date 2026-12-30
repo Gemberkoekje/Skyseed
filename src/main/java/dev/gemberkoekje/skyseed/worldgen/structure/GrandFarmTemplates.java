@@ -606,6 +606,7 @@ public final class GrandFarmTemplates {
         for (final Direction to : Direction.Plane.HORIZONTAL) { // struts under the balcony
             final Direction back = to.getOpposite();
             b.put(stair(Blocks.OAK_STAIRS, back, Half.TOP), MX + 4 * to.getStepX(), STAGE - 1, MZ + 4 * to.getStepZ());
+            b.put(Blocks.OAK_PLANKS, MX + 4 * to.getStepX(), STAGE, MZ + 4 * to.getStepZ()); // down to the bracket
             b.put(Blocks.OAK_LOG, MX + 4 * to.getStepX() - to.getStepX(), STAGE - 2, MZ + 4 * to.getStepZ() - to.getStepZ());
         }
         // The cap, a small gable with its ridge along the axle.

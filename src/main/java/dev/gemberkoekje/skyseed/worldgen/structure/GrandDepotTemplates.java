@@ -21,7 +21,8 @@ import java.util.Map;
 /**
  * The large <b>Sky-Freight Depot</b>, for huge rocky islands only: a freight hall beside a railway line, with a crane tower.
  * A leaking water tower turns the wheel that lifts the platform in the tower, from the cellar to the loft and back; a lever
- * on every floor sends it the other way. A chute and a belt take goods from the loft to the train. The line is in the north.
+ * on every floor, in reach from the lift as well, sends it the other way. A chute and a belt take goods from the loft to the
+ * train. The line is in the north.
  * Laid out round its anchor at (0, 0), under the floor of the hall.
  *
  * <p>Four parts come in three looks each: the train, the load on the flat wagon, the open west end of the hall and the yard. The
@@ -164,7 +165,7 @@ public final class GrandDepotTemplates {
             b.put(stair(Blocks.MANGROVE_STAIRS, Direction.SOUTH, Half.BOTTOM), x, 6, -6);
         }
         b.put(hangingLantern(), -1, 5, -5, 3, 5, -5); // on the beams
-        b.put(chain(), -7, 5, -5);
+        b.put(chain(), -9, 5, -5); // here the lantern is gone
         // The signal bridge over the line.
         for (int y = 1; y <= 9; y++) {
             b.put(y < 3 ? Blocks.STONE_BRICKS.defaultBlockState() : log(Direction.Axis.Y), -4, y, LINE - 3);
@@ -445,7 +446,7 @@ public final class GrandDepotTemplates {
         for (int k = 8; k <= y - 2; k++) {
             b.put(chain(), LX, k, LINE);
         }
-        b.put(topSlab(Blocks.SPRUCE_SLAB), LX, 7, LINE, LX - 1, 7, LINE, LX + 1, 7, LINE);
+        b.put(Blocks.SPRUCE_PLANKS, LX, 7, LINE, LX - 1, 7, LINE, LX + 1, 7, LINE);
         b.put(standingBarrel(), LX, 6, LINE);
         b.mod(IE + "crate", LX - 1, 6, LINE);
         b.put(Blocks.HAY_BLOCK, LX + 1, 6, LINE);
@@ -543,7 +544,7 @@ public final class GrandDepotTemplates {
             b.put(Blocks.GLASS_PANE, x, 4, 5);
         }
         b.put(Blocks.GLASS_PANE, 9, 5, 3, 9, 5, 4, 9, 4, 4);
-        b.clearBox(5, 5, 2, 3, 2, 2);  // from the hall
+        b.clearBox(5, 5, 2, 3, 3, 3);  // from the hall, between the two axles
         b.clearBox(5, 5, LOFT + 1, LOFT + 2, 2, 2);   // from the loft
         for (int y = LOFT + 1; y <= PULLEY; y++) {
             b.put(Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 8, y, 2);
@@ -552,30 +553,41 @@ public final class GrandDepotTemplates {
         b.mod(C + "andesite_encased_shaft[axis=x]", 9, 3, 2);
         b.mod(C + "large_cogwheel[axis=x]", 8, 3, 2, 7, 4, 3, 6, 5, 4);
         b.mod(C + "cogwheel[axis=x]", 8, 4, 3, 7, 5, 4, 6, 6, 3);
-        b.mod(C + "gearbox[axis=z]", 5, 6, 3);
-        for (int y = 5; y > CELLAR + 2; y--) {
-            b.mod(C + "shaft[axis=y]", 5, y, 3);
+        b.mod(C + "gearbox[axis=y]", 5, 6, 3);
+        b.mod(C + "gearbox[axis=x]", 5, 6, 2);
+        for (int y = 5; y > CELLAR + 1; y--) {
+            b.mod(C + "shaft[axis=y]", 5, y, 2);
         }
-        b.mod(C + "gearbox[axis=x]", 5, CELLAR + 1, 3, 5, CELLAR + 1, 4);
+        b.mod(C + "gearbox[axis=x]", 5, CELLAR + 1, 2, 5, CELLAR + 1, 4);
+        b.mod(C + "shaft[axis=z]", 5, CELLAR + 1, 3);
         for (int y = CELLAR + 2; y < PULLEY; y++) {
             b.mod(C + "shaft[axis=y]", 5, y, 4);
         }
-        switchAt(b, CELLAR + 2, 3);
-        switchAt(b, HALL + 2, 4);
-        switchAt(b, LOFT + 2, 4);
         b.mod(C + "gearbox[axis=x]", 5, PULLEY, 4);
         for (int z = 3; z > LZ; z--) {
             b.mod(C + "shaft[axis=z]", 5, PULLEY, z);
         }
         b.mod(C + "gearbox[axis=y]", 5, PULLEY, LZ);
         b.mod(C + "shaft[axis=x]", 6, PULLEY, LZ);
+        leverOnThePost(b, CELLAR + 2);
+        leverOnThePost(b, HALL + 2);
+        // In the loft it hangs from the beam under the axle to the pulley, with the gearshift on top.
+        b.mod(C + "gearshift[axis=z,powered=false]", 5, PULLEY, 0);
+        b.put(lever(AttachFace.CEILING, Direction.WEST), 5, PULLEY - 2, 0);
     }
 
-    /** A gearshift in the turning axle in the wall, with a lever on the side of the hall. */
-    private static void switchAt(MixedBuild b, int y, int z) {
-        b.mod(C + "gearshift[axis=y,powered=false]", 5, y, z);
-        b.put(Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL)
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 4, y, z);
+    /**
+     * A lever on the post beside the lift, in reach from the lift and from the floor, with a gearshift in the axle right behind the
+     * post. Nothing may come between them: a torch or a repeater switches it in the middle of a tick, and then the lift falls apart
+     * into blocks for a moment when somebody turns it round on its way.
+     */
+    private static void leverOnThePost(MixedBuild b, int y) {
+        b.put(lever(AttachFace.WALL, Direction.NORTH), 5, y, 0);
+        b.mod(C + "gearshift[axis=y,powered=false]", 5, y, 2);
+    }
+
+    private static BlockState lever(AttachFace on, Direction to) {
+        return Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, on).setValue(BlockStateProperties.HORIZONTAL_FACING, to);
     }
 
     /** The platform, hanging under its pulley at the loft, with a barrel on it. */
@@ -680,7 +692,7 @@ public final class GrandDepotTemplates {
         b.put(Blocks.WHITE_WOOL, 4, f, 6, 4, f + 1, 6);
         b.put(Blocks.WHITE_CARPET, 4, f + 2, 6);
         b.mod(IE + "crate", 4, f, 5);
-        b.put(hangingLantern(), 1, EAVES - 1, 2, 4, EAVES - 1, 2);
+        b.put(hangingLantern(), 2, EAVES - 1, -2, 3, EAVES - 1, 2); // the beams are low: only over something nobody walks through
         b.put(Blocks.COBWEB, 0, EAVES + 1, -2, 4, EAVES, 6);
         // A desk in the pulley room, for whoever steered the crane.
         b.put(standingBarrel(), 6, PULLEY + 1, 0);
@@ -757,9 +769,9 @@ public final class GrandDepotTemplates {
         b.mod(C + "andesite_casing", -11, 2, LINE, -10, 2, LINE, -8, 2, LINE);
         b.mod(C + "railway_casing", -7, 2, LINE);
         for (int x = -13; x <= -5; x++) {
-            b.put(Blocks.POLISHED_BLACKSTONE_SLAB, x, 3, LINE - 1, x, 3, LINE, x, 3, LINE + 1);
+            b.put(Blocks.POLISHED_BLACKSTONE, x, 3, LINE - 1, x, 3, LINE, x, 3, LINE + 1);
         }
-        b.put(stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), look == Train.COACH ? -8 : -6, 2, LINE + 2);
+        steps(b, look == Train.COACH ? -8 : -6);
         if (look == Train.COACH) {
             coach(b);
             return;
@@ -813,11 +825,17 @@ public final class GrandDepotTemplates {
         }
     }
 
+    /** Two steps from the platform up to the floor of a carriage. */
+    private static void steps(MixedBuild b, int x) {
+        b.put(stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), x, 2, LINE + 3, x, 3, LINE + 2);
+        b.put(stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, Half.TOP), x, 2, LINE + 2);
+    }
+
     private static void coach(MixedBuild b) {
         for (int x = -13; x <= -5; x++) {
             final boolean end = x == -13 || x == -5;
             for (int z = LINE - 1; z <= LINE + 1; z++) {
-                b.put(Blocks.DARK_OAK_SLAB, x, 3, z);
+                b.put(Blocks.DARK_OAK_PLANKS, x, 3, z);
                 final boolean side = z != LINE;
                 if (side || end) {
                     final boolean door = z == LINE && end || side && z > LINE && x == -8;
@@ -840,7 +858,7 @@ public final class GrandDepotTemplates {
         b.mod(C + "small_bogey[axis=x,waterlogged=false]", -1, 2, LINE, 3, 2, LINE);
         b.mod(C + "andesite_casing", 0, 2, LINE, 1, 2, LINE, 2, 2, LINE, -2, 2, LINE);
         for (int x = -3; x <= 4; x++) {
-            b.put(Blocks.SPRUCE_SLAB, x, 3, LINE - 1, x, 3, LINE, x, 3, LINE + 1);
+            b.put(Blocks.SPRUCE_PLANKS, x, 3, LINE - 1, x, 3, LINE, x, 3, LINE + 1);
         }
         switch (look) {
             case LOGS -> {
@@ -865,7 +883,7 @@ public final class GrandDepotTemplates {
                         if (x == -1 || x == 3 || z != LINE) {
                             b.put(Blocks.IRON_BARS, x, 4, z, x, 5, z);
                         }
-                        b.put(topSlab(Blocks.DARK_OAK_SLAB), x, 6, z);
+                        b.put(Blocks.DARK_OAK_SLAB, x, 6, z);
                     }
                 }
                 b.clear(1, 4, LINE + 1, 1, 5, LINE + 1, 2, 5, LINE + 1, 2, 6, LINE + 1);
@@ -898,7 +916,7 @@ public final class GrandDepotTemplates {
             }
         }
         b.clear(7, 4, LINE + 1, 7, 5, LINE + 1, 8, 4, LINE + 1, 8, 5, LINE + 1, 11, 5, LINE + 2, 10, 5, LINE + 2);
-        b.put(stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, Half.BOTTOM), 8, 2, LINE + 2);
+        steps(b, 8);
         b.put(standingBarrel(), 10, 3, LINE + 1);
         b.put(Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST), 11, 1, LINE + 3);
         b.put(Blocks.HAY_BLOCK, 12, 1, LINE + 3);

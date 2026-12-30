@@ -52,7 +52,8 @@ the version-number sequence, so a version can appear in one changelog and not th
   - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
     engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
   - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
-    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
+    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it, beside the
+    gate, so you can also pull it while you stand on the lift.
   These mods aren't there for 26.1.2 yet. Without them the three buildings don't come, and nothing else changes.
 - **Two more large buildings on huge islands, fed by wind and water.** That makes six. They too come on two kinds of islands,
   with four parts in three versions each, and three chests with the same loot as in the small one.

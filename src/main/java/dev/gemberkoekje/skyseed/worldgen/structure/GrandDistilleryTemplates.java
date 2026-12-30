@@ -50,7 +50,7 @@ public final class GrandDistilleryTemplates {
     private static final double NECK_OUT = 2.55, NECK_IN = 1.6;
     /**
      * The orange ground outside. The processor list {@code distillery_ground} makes terracotta of it, or sand where the island is
-     * of sand. It is a block of its own so that the terracotta in the walls and floors stays what it is.
+     * of sand, as it does with the coarse dirt between it. It is a block of its own so that the terracotta in the walls and floors stays what it is.
      */
     private static final Block GROUND = Blocks.RED_TERRACOTTA;
     /** The floor of the cellar and the floor at the top of the tower. */

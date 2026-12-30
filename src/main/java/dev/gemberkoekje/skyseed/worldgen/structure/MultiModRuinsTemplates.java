@@ -801,9 +801,9 @@ public final class MultiModRuinsTemplates {
         lay(m, mods, shaft(Direction.Axis.X), CREATE + "small_bogey", 3, 2, -2);
         lay(m, mods, cube(), CREATE + "andesite_casing", 2, 2, -2, 4, 2, -2);
         for (int x = 1; x <= 5; x++) {
-            lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, x, 3, -3, x, 3, -2);
+            lay(m, mods, Blocks.SPRUCE_PLANKS.defaultBlockState(), null, x, 3, -3, x, 3, -2);
             if (x < 5) {
-                lay(m, mods, Blocks.SPRUCE_SLAB.defaultBlockState(), null, x, 3, -1);
+                lay(m, mods, Blocks.SPRUCE_PLANKS.defaultBlockState(), null, x, 3, -1);
             }
         }
         lay(m, mods, Blocks.SPRUCE_FENCE.defaultBlockState(), null, 1, 4, -3, 1, 4, -2, 1, 4, -1, 5, 4, -3);
@@ -816,7 +816,7 @@ public final class MultiModRuinsTemplates {
         lay(m, mods, cube(), CREATE + "andesite_casing", -3, 2, -2);
         lay(m, mods, cube(), CREATE + "railway_casing", -2, 2, -2);
         for (int x = -5; x <= -1; x++) {
-            lay(m, mods, Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState(), null, x, 3, -3, x, 3, -2, x, 3, -1);
+            lay(m, mods, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), null, x, 3, -3, x, 3, -2, x, 3, -1);
         }
         lay(m, mods, cube(), CREATE + "copper_casing", -5, 4, -2, -3, 4, -2);
         lay(m, mods, cube(), CREATE + "brass_casing", -4, 4, -2);
