@@ -52,6 +52,8 @@ final class TrialChamberRules {
     static Map<String, Consumer<GameTestHelper>> tests() {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("trial_chambers_are_whole_and_varied", TrialChamberRules::trialChambersAreWholeAndVaried);
+        tests.put("the_pieces_of_a_trial_chamber_hold_together", helper ->
+                new JigsawBuilding("trial_chamber", "minecraft:plains", Set.of()).holdsTogether(helper, Set.of()));
         tests.put("trial_chambers_lie_in_the_rock", TrialChamberRules::trialChambersLieInTheRock);
         tests.put("you_can_walk_through_a_trial_chamber", helper -> youCanWalkThrough(helper, "trial_chamber", "minecraft:plains", 0));
         tests.put("you_can_walk_through_a_trial_chamber_in_the_mesa", helper -> youCanWalkThrough(helper, "huge_badlands", "minecraft:badlands", 1));

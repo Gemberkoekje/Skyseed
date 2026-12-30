@@ -163,10 +163,10 @@ All tests pass there too, so this is about what is on the screen.
 
 ## What came out of it
 
-Ticked means repaired, all in `0.233.0-test3`.
+Ticked means repaired. Everything is in 0.233.0.
 
-- [ ] **Large Sky-Freight Depot:** the lever of the lift in the loft is a bit hidden. It hangs under the beam over the fence, and on
-  the other two floors it is on the post beside the gate.
+- [x] **Large Sky-Freight Depot:** the lever of the lift in the loft is a bit hidden. It hangs under the beam over the fence, and on
+  the other two floors it is on the post beside the gate. It can't move, so a light sign on that post points up to it.
 - [x] **Large Sky-Freight Depot:** the lift works, but its levers are out of reach for somebody who is on it.
 - [x] **Large Sky-Freight Depot:** in the loft a lamp hangs in the doorway to the terrace, so nobody can get through.
 - [x] **Large Sky-Freight Depot:** half a block of air between the floor of the train and what stands on it.
@@ -187,8 +187,8 @@ Ticked means repaired, all in `0.233.0-test3`.
   midlands. The same for the Bastion Remnant, which fizzles in the basalt deltas. Repaired, with a test. In `0.233.0-test3`.
 - [x] **Rock at the bottom of the void,** in every world of Grow Your Own World: Biomes We've Gone builds it under three of its biomes,
   from height -64 up to about -30. Found while comparing Arie's old world with its copy. Repaired after `0.233.0-test3`.
-- [ ] **End City, the balloon:** its four chains end one block below the balloon (found while looking for loose chains).
-- [ ] **Nether Fortress, one of its blaze towers:** a loose brick floats half a block above the broken wall (found while
+- [x] **End City, the balloon:** its four chains ended one block below the balloon (found while looking for loose chains).
+- [x] **Nether Fortress, one of its blaze towers:** a loose brick floated half a block above the broken wall (found while
   looking for gaps).
 
 ## Short on time?

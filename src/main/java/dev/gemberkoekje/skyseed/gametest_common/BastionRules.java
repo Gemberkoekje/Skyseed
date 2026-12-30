@@ -30,11 +30,19 @@ final class BastionRules {
     /** Too small to stand on, and there is one in only one in fifteen bastions. */
     private static final String LEDGE = "ledge";
 
+    /**
+     * The chains on the winches of the gatehouse stand up from their drums on purpose. The others have half a block of air at a
+     * slab. They were found by the test, and are not repaired yet.
+     */
+    private static final Set<String> LOOSE = Set.of("core_gatehouse 7 12 3", "core_gatehouse 9 12 3",
+            "core_foundry 4 9 0", "core_treasury 7 9 0", "core_vault 2 3 3", "remnant_rampart 3 3 3", "remnant_smithy 4 4 2");
+
     private BastionRules() {}
 
     static Map<String, Consumer<GameTestHelper>> tests() {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("bastions_are_whole_and_varied", BastionRules::bastionsAreWholeAndVaried);
+        tests.put("the_pieces_of_a_bastion_hold_together", helper -> BASTION.holdsTogether(helper, LOOSE));
         tests.put("bastions_ask_for_the_room_they_take", BASTION::asksForItsRoom);
         tests.put("the_treasure_of_a_bastion_is_where_it_belongs", BastionRules::theTreasureOfABastionIsWhereItBelongs);
         tests.put("you_can_walk_through_a_bastion", BastionRules::youCanWalkThroughABastion);

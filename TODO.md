@@ -61,6 +61,9 @@ What is merged before the release comes along with it, and then somebody has to 
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
    - Buildings that are one single piece belong to 4: they need a second design instead of more pieces.
+   - Six small gaps of half a block, found by `JigsawBuilding`, which has the list with their places. A chain under a high slab in the
+     End City's `bridge_broken` and the Bastion's `core_vault`, `remnant_rampart` and `remnant_smithy`; stairs and gilded blackstone
+     over a low slab in its `core_foundry` and `core_treasury`.
 6. **New content:** End lighting, and the Quark and bee quests. The large versions of the six epic structures are there, each on two or
    more kinds of huge islands. What is left of [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should the small
    ones come on more kinds of islands too?

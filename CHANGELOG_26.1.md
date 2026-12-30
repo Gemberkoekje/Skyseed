@@ -207,6 +207,8 @@ same.
 - Two more about the large buildings: `the_lift_of_the_large_depot_has_its_levers_in_reach`, and
   `no_tree_grows_where_a_large_building_turns`, which puts a wide tree beside every sail and wheel. `large_buildings_hold_together`
   now also finds half a block of air, a chain that hangs from nothing, a lantern where somebody walks, and a step with something on it.
+- `the_pieces_of_a_trial_chamber_hold_together`, and the same for the Nether Fortress, the End City and the Bastion: reads the file of
+  every piece and finds chains that hang from nothing, and blocks that float half a block above a slab.
 - `the_large_distillery_stands_on_the_sand_of_its_island` is new too, and `a_building_leaves_no_loose_plants` now also looks in the
   caves of islands with a large chapel.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,
