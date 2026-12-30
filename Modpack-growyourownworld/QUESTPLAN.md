@@ -167,7 +167,7 @@ To understand this, start by reading `chapters/create.snbt` and `lang/en_us.snbt
 To understand this, start by reading "What gets checked" in `modpack-tools/README.md`, then `questneeds.py` and its tests in
 `test_questneeds.py`.
 
-### Batch 2: what changed
+### Batch 2: what changed ([#131](https://github.com/Gemberkoekje/Skyseed/pull/131))
 
 - **Two pages in JEI**, on 1.21.1 and on 26.1.2: "Grows on an Island" (R on an item) and "What Grows from It" (U on a seed).
   [This is what they look like](../images/quests/where_in_jei.png), drawn with the real numbers and the game's own font. JEI's window is
