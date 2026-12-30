@@ -9,7 +9,20 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
-## [Unreleased]
+## [0.233.0] - 2026-12-30
+
+### In short
+- **Something to find on every new island in the Overworld.** There are thirty-five small finds, such as a camp, a lost cart, a dog that
+  waits for you, or a hut in a tree.
+- **Islands come in seven shapes:** with terraces, a bay or a hole in the middle, broken in two, and more.
+- **A large Ruined Chapel on huge islands,** with a bell tower, a gallery and a crypt under the floor.
+- **No two are the same any more:** the Trial Chamber, the Nether Fortress, the End City and the Bastion are put together from many
+  new rooms, towers, bridges and ships.
+- **"Where do I find it?" in JEI.** Press R on any item to see which Skyseed grows it, how high to throw it and in which biomes.
+- **Settings in the game, and six more languages:** Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese.
+- **Rare buildings surprise you more often.** The same one never comes twice in a row, and huge islands get big ones much more often.
+
+Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Something small to find on every island in the Overworld.** The first six: a cart that lost its load, a camp somebody
@@ -141,7 +154,7 @@ the version-number sequence, so a version can appear in one changelog and not th
   gets its chance back while other buildings come. The large and the small version of a building count as the same one. The world
   keeps count for everybody in it, and Explore Skyseeds follow it too. How often a building comes stays the same.
 
-The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
+The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.233.0/BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
 same.
 
 - **The Ruined Chapel looks like a chapel.** A tall front with a round window, a portal and a bell in its cote, buttresses,
@@ -149,7 +162,7 @@ same.
   the grass. It used to be a low wall with three straight beams over it.
 - The Magitech Workshop, the FE→ME Substation, the Alchemist's Distillery, the Sky-Freight Depot and the Essence Farm are rebuilt
   too. They only grow when the two mods each of them belongs to are installed. See
-  [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) for what they look like now.
+  [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.233.0/CHANGELOG_1.21.1.md) for what they look like now.
 
 ### Removed
 - **The 562 old debug seeds,** one for every biome and building. The new one can do everything they could. Any you still have in a

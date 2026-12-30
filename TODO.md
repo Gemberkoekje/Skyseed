@@ -7,22 +7,22 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first thirty-five finds, the first six island shapes, the debug seed menu, the last six
-   rebuilt buildings, the six large buildings, the settings, the six languages and the page order of the guide are waiting for it.
-   First Arie does a test run. What to look at in the game, and what to choose in the menu of the debug seed, is in
-   [TESTRUN.md](TESTRUN.md). That list goes when the version is out.
-
-   After Skyseed itself come both modpacks with the new version, and the texts of the three CurseForge pages.
+1. **0.233.0:** the version number and both changelogs are ready, and Arie did the test run ([TESTRUN.md](TESTRUN.md)). After the
+   merge, push the tag `v0.233.0`, and see whether the new last step of the build puts both files on CurseForge. It has never run before.
+   TESTRUN.md goes when the version is out. Not looked at in the game: the way of the steam in the Large Distillery, the worn signs, two
+   large buildings on their second island, most of the finds, a server with two players, and a new world without rock in the void.
+2. **Both modpacks** with 0.233.0, following [modpack-tools/README.md](modpack-tools/README.md), and the texts of the three CurseForge
+   pages.
 
 ## Being worked on
 
-Numbers 2 and 4 below, each in a session of its own and in batches. How far they are is under "Progress" in
+Numbers 3 and 5 below, each in a session of its own and in batches. How far they are is under "Progress" in
 [SURPRISEPLAN.md](SURPRISEPLAN.md) and [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 What is merged before the release comes along with it, and then somebody has to look at it in the game too.
 
 ## Later
 
-2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
+3. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
@@ -34,7 +34,7 @@ What is merged before the release comes along with it, and then somebody has to 
    - The dog with its kennel, the pet's grave and the trader's rest have one design each; nearly all other finds have three or
      more. Two kennels on the same kind of ground only differ in the colour of the carpet and in the name. Give each of the three
      two more designs, with a picture first. Found by Arie, who got three kennels in a row.
-3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
+4. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
    - The ground under a building is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
      that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
@@ -52,7 +52,7 @@ What is merged before the release comes along with it, and then somebody has to 
      `IslandGenerator`), so a Huge Explore Skyseed, which always brings a building, never has another shape. Start with the terraces
      and the hanging points, because they keep a solid middle. A crescent, a ring, a broken island and a spiral need the land to make
      room first. Found by Arie.
-4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
+5. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber, the
      Nether Fortress, the End City and the Bastion are done.
@@ -60,14 +60,14 @@ What is merged before the release comes along with it, and then somebody has to 
      and wait for a yes from Arie.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
-   - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
-5. **New content:** End lighting, and the Quark and bee quests. The large versions of the six epic structures are there, each on two or
+   - Buildings that are one single piece belong to 4: they need a second design instead of more pieces.
+6. **New content:** End lighting, and the Quark and bee quests. The large versions of the six epic structures are there, each on two or
    more kinds of huge islands. What is left of [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should the small
    ones come on more kinds of islands too?
-6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
+7. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.
-7. **Decoration blocks from mods in our buildings.** Grow Your Own World is full of decoration blocks, and we use only a fraction of
+8. **Decoration blocks from mods in our buildings.** Grow Your Own World is full of decoration blocks, and we use only a fraction of
    them. Go through all buildings, villages and finds, and use those blocks where it makes sense. Without the mod the ordinary block
    is there, so that nothing is missing.
    - Today only the Biomes We've Gone villages and the few buildings made for a mod have blocks from other mods. Nothing of Quark,
@@ -76,7 +76,7 @@ What is merged before the release comes along with it, and then somebody has to 
      single blocks, or make two versions of a building), and "Finds from mods" which blocks are worth using.
    - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
    - Best after 4 and 5. Otherwise buildings that are about to change get done twice.
-8. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
+9. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
    wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
    quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. What
    is left is one road of seven chapters, quests with steps that tick themselves, and a chapter "Stuck?".

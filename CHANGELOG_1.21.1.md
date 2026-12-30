@@ -5,7 +5,21 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
-## [Unreleased]
+## [0.233.0] - 2026-12-30
+
+### In short
+- **Something to find on every new island in the Overworld.** There are thirty-five small finds, such as a camp, a lost cart, a dog that
+  waits for you, or a hut in a tree.
+- **Islands come in seven shapes:** with terraces, a bay or a hole in the middle, broken in two, and more.
+- **Six large buildings on huge islands.** One is a chapel with a crypt. The other five have machines that run, such as a lift, a
+  windmill and a harvester, and need Create, Immersive Engineering or other mods.
+- **No two are the same any more:** the Trial Chamber, the Nether Fortress, the End City and the Bastion are put together from many
+  new rooms, towers, bridges and ships.
+- **"Where do I find it?" in JEI.** Press R on any item to see which Skyseed grows it, how high to throw it and in which biomes.
+- **Settings in the game, and six more languages:** Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese.
+- **Rare buildings surprise you more often.** The same one never comes twice in a row, and huge islands get big ones much more often.
+
+Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Something small to find on every island in the Overworld.** The first six: a cart that lost its load, a camp somebody
@@ -136,7 +150,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   gets its chance back while other buildings come. The large and the small version of a building count as the same one. The world
   keeps count for everybody in it, and Explore Skyseeds follow it too. How often a building comes stays the same.
 
-The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
+The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.233.0/BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
 same.
 
 - **The Ruined Chapel looks like a chapel.** A tall front with a round window, a portal and a bell in its cote, buttresses,
