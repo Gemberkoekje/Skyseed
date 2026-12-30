@@ -146,7 +146,7 @@ One JSON per theme under `data/<namespace>/skyseed/theme/<id>.json` (the `skysee
 | `jigsaw` | JigsawConfig | — | Assemble a structure on the island from a vanilla template pool |
 | `animals` | AnimalPack[] | `[]` | Weighted farm-animal packs (Animal Islands; rare-structure mobs) |
 | `rare_structures` | RareStructure[] | `[]` | Chance-gated structures that roll in place of / onto the island |
-| `rare_structure_chance` | float | — | Optional single per-seed gate; when present the rare-structure table uses one weighted roll instead of each entry's own `chance`. This is the least it can be: every different building that can come here (biome, mods) adds 1.5%, up to 20% |
+| `rare_structure_chance` | float | — | Optional single per-seed gate; when present the rare-structure table uses one weighted roll instead of each entry's own `chance`. This is the least it can be: every different building that can come here (biome, mods) adds 1.5%, up to 20%. The building that came last in this world is left out of the pick, and it slowly gets its weight back while eight others come |
 | `lava` | Lava | — | Lava veins + Y-banded contained lava lakes |
 | `dimensions` | string[] | `["minecraft:overworld"]` | Which dimensions the base config implements; a seed thrown into one it doesn't implement (and no dimension-keyed override covers) **fizzles** |
 | `twin` | id | — | Grow this theme at the vanilla 8:1 linked coordinate in the other dimension (the Ruined Portal's cross-dimension twin) |
@@ -205,7 +205,7 @@ The setting `finds` turns them all off.
 | `size` | string | `tiny` (up to 3 blocks wide), `small` (5) or `medium` (7). Islands with a building of their own only get tiny ones |
 | `place` | string | `ground` (default), `under` for something that hangs below the island, or `edge` for something that goes over its edge |
 | `designs` | Design[] | Structure files to pick from by `weight`, each with optional `terrains`. The lowest layer of a file takes the place of the ground itself. At the edge the row at the north side of the file stands on the island, and everything south of it hangs outside |
-| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks (and loot tables), optional `terrains`, a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`), `names` that count instead of those of the find, and `signs`: the translation keys of what its signs say, from right to left as you stand in front |
+| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks (and loot tables), optional `terrains`, a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`), `names` that count instead of those of the find, and `signs`: the translation keys of what its signs say, from right to left as you stand in front. A sign with two lines has both keys, with a space between them |
 | `terrains` | string[] | The basic islands it belongs on, such as `desert`; empty = all of them |
 | `biomes` | string[] | Biome ids or `#tags`; empty = any biome |
 | `dimension` | id | `minecraft:overworld` by default |
@@ -216,10 +216,12 @@ The setting `finds` turns them all off.
 
 Build a find in oak and cobblestone: they become the wood and stone of the surroundings. Hold only ordinary blocks in the file and
 name the mod's blocks in a `swap`, so that nothing is missing without the mod. A dirt path in the lowest layer becomes gravel in
-sand and snow; coarse dirt, gravel, small flowers, ferns and carpets of moss are left out there.
+sand and snow; coarse dirt, gravel, podzol, small flowers, ferns, mushrooms and carpets of moss are left out there.
 
 Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of a
-cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. Hives are filled with bees.
+cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. A fox with that tag stays until somebody comes close without
+sneaking. An item display with the tag `skyseed.stuck` falls out as that item once the block below it is gone. Hives are filled
+with bees.
 
 ---
 
@@ -228,7 +230,7 @@ cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits 
 A near-pure function `planIsland(ServerLevel, BlockPos center, IslandTheme, Holder<Biome>, RandomSource) → IslandPlan`, then a scheduler applies the plan over several ticks.
 
 1. **Match** the first applicable `biome_override` (biome + germination Y), producing the effective shape/palette/ores/variants/pond/waterfalls.
-2. **Silhouette.** A 2D rim-radius **noise field** (never a clean sphere) extruded with a **teardrop** profile — flat-ish domed top, tapering underside.
+2. **Silhouette.** A 2D rim-radius **noise field** (never a clean sphere) extruded with a **teardrop** profile — flat-ish domed top, tapering underside. Six in ten islands without a building get a shape instead (`IslandShape`: terraces, crescent, ring, broken in two, hanging points, spiral), with as much ground and rock.
 3. **Layered fill.** surface → fill band (`fill_depth`) → core, with jitter.
 4. **Ores.** Per entry: roll `chance`, then place `count` clustered **veins** of `vein_size` within the core, weighted by `depth`. The random-walk strongly prefers orthogonal (face) steps so veins are compact, not diagonal specks.
 5. **Pond / waterfalls / decoration.** Carve the pond; pick weighted variant; place trees (vanilla features queued, or `skyseed:mangrove` hand-built into the plan) and per-column ground cover; add rim cascades.
@@ -275,7 +277,7 @@ Two CurseForge packs, both on NeoForge 1.21.1:
 - **Vanilla-like** — Skyseed plus a curated quality-of-life set, **no content mods** (nothing beyond vanilla blocks). In `modpack-vanilla/`.
 - **"Grow your own world"** (`Modpack-growyourownworld/`) — the full pack: 141 mods (`mods.txt`) built around **Create** (+ addons + the Crafts & Additions FE bridge + Flux Networks), **Oh The Biomes We've Gone**, **Mystical Agriculture / Botany Pots**, **Quark**, the **Farmer's Delight** family (base + End's / My Nether's / Ocean's / Autochef's / Chef's / Chopper's / FD Extended), **Immersive Engineering** (+ Petroleum + flight — the tech backbone), **Applied Energistics 2** (+ the meteorite island), Silent Gear, Sophisticated storage, a nine-chapter FTB quest spine, and a full shader/visual stack — each content mod wired into island generation via `theme_override` so its blocks have somewhere to grow. The whole content-mod wave (IE, AE2, Farmer's Delight, Quark) has shipped; remaining work is tracked in [PLANOFPLANS.md](PLANOFPLANS.md) and its plan docs (`Modpack-growyourownworld/*PLAN.md`).
 
-Skyseed itself optionally integrates with Modonomicon and Patchouli (guide backends) and ships first-party, inert-without-the-mod compat content for Oh The Biomes We've Gone, Mystical Agriculture, Create, Immersive Engineering, Applied Energistics 2, Quark, and the Farmer's Delight family — so it drops cleanly into either pack (or a vanilla install).
+Skyseed itself optionally integrates with Modonomicon and Patchouli (guide backends) and with JEI (on which islands an item grows, and what grows from a seed: `where/` works it out on the server, `jei/` shows it), and ships first-party, inert-without-the-mod compat content for Oh The Biomes We've Gone, Mystical Agriculture, Create, Immersive Engineering, Applied Energistics 2, Quark, and the Farmer's Delight family — so it drops cleanly into either pack (or a vanilla install).
 
 Both packs are checked, built and uploaded from this repo: `modpack-tools/pack.py sync` copies the tested CurseForge profile in, and a `growyourownworld-v*` or `skyseed-vanilla-v*` tag releases that pack. See [modpack-tools/README.md](modpack-tools/README.md). The repo holds no mod jars; the pack lists CurseForge file numbers.
 
@@ -298,12 +300,14 @@ One codebase, two version nodes via **Stonecutter** (`1.21.1` and `26.1.2`). Eac
 **Optional dependencies for testing.** The optional guide-backend mods (Patchouli + Modonomicon) are on the dev
 runtime classpath by default, so `runClient` shows the rich illustrated Almanac and the gametests exercise the
 Modonomicon/Patchouli path. Add **`-PnoOptionalDeps`** to any run/test task to strip them (`compileOnly` stays, so the
-build still compiles and the jar is byte-identical) and run Skyseed **stand-alone** — the way to verify the "works with
-no optional mod installed" contract (the vanilla written-book Almanac fallback, and the inert-without-the-mod data). The
-gametest suites branch on `ModList.isLoaded`, so `guideBookMatchesInstalledBackends` asserts the rich book with the flag
-off and the vanilla book with it on; CI runs the suite both ways. (The ~12 data-driven content integrations — Create,
-AE2, BWG, … — aren't Gradle dependencies at all; their compat is verified at the *resolved-data* layer, since those mods
-aren't published for every node and can't be loaded cross-version.)
+build still compiles and the jar is byte-identical) and run Skyseed **stand-alone** — the way to verify the "works
+with no optional mod installed" contract (the vanilla written-book Almanac fallback, and the inert-without-the-mod
+data). The gametest suites branch on `ModList.isLoaded`, so `guideBookMatchesInstalledBackends` asserts the rich book
+with the flag off and the vanilla book with it on; CI runs the suite both ways. JEI only comes along with
+**`-PwithJei`**, because it asks for a newer NeoForge than the oldest one Skyseed supports; that run then uses the
+newer one. (The ~12 data-driven content integrations — Create, AE2, BWG, … — aren't Gradle dependencies at all; their
+compat is verified at the *resolved-data* layer, since those mods aren't published for every node and can't be loaded
+cross-version.)
 
 **Actually-placed integration (Create).** For one of those content mods there's an opt-in run that loads the **real
 mod** so a gametest can assert its blocks are physically placed, not just that the id is in the resolved data:
@@ -322,7 +326,8 @@ every height.
 **The versions come from the modpack.** `build.gradle` reads the mods, the libraries they need and NeoForge from
 [pack.lock.json](Modpack-growyourownworld/pack.lock.json), so these tests always run on what players have; there is no version to bump. The
 **`content-integration`** CI job runs them on pull requests that change the mod, and also on a modpack update that changes a
-mod or NeoForge. This is the pattern to copy for a real placement test of any other content integration.
+mod or NeoForge. The check **`Tests with other mods`** is red when any of them is, so that is the one to require on `main`.
+This is the pattern to copy for a real placement test of any other content integration.
 
 CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 

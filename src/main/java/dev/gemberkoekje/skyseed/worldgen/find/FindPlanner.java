@@ -513,7 +513,7 @@ final class FindPlanner {
             return plan.snow() < SNOWY && NO_MOSS.stream().noneMatch(below::is) ? Optional.of(cell.state()) : Optional.empty();
         }
         final boolean ofTheGround = cell.pos().getY() <= 0 ? isTrodden(cell.state())
-                : cell.pos().getY() == 1 && (cell.state().is(BlockTags.SMALL_FLOWERS) || cell.state().is(Blocks.FERN));
+                : cell.pos().getY() == 1 && (cell.state().is(BlockTags.SMALL_FLOWERS) || cell.state().is(Blocks.FERN) || isMushroom(cell.state()));
         if (!ofTheGround || showsTracks(earth.getOrDefault(ground, blocks.get(ground)))) {
             return Optional.of(cell.state());
         }
@@ -522,9 +522,13 @@ final class FindPlanner {
                 ? Optional.of(Blocks.GRAVEL.defaultBlockState()) : Optional.empty();
     }
 
-    /** Ground that somebody walked on. */
+    /** Ground that somebody walked on, or that lies below a tree. */
     private static boolean isTrodden(BlockState state) {
-        return state.is(Blocks.COARSE_DIRT) || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH);
+        return state.is(Blocks.COARSE_DIRT) || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.PODZOL);
+    }
+
+    private static boolean isMushroom(BlockState state) {
+        return state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.BROWN_MUSHROOM);
     }
 
     private boolean showsTracks(BlockState ground) {

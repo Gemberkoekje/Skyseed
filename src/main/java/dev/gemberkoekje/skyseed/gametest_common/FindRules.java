@@ -115,6 +115,10 @@ final class FindRules {
             "snowball", "ice", "terracotta", "sweet_berries", "cocoa_beans", "bamboo", "apple").map(item -> "minecraft:" + item)
             .collect(Collectors.toUnmodifiableSet());
 
+    /** Kinds of ground and wood that the biomes of {@link #TERRAINS} don't show on an island that suits another one. */
+    private static final List<String> OTHER_BIOMES = List.of("minecraft:taiga", "minecraft:birch_forest", "minecraft:dark_forest",
+            "minecraft:cherry_grove", "minecraft:jungle", "minecraft:savanna", "minecraft:desert", "minecraft:mushroom_fields");
+
     private FindRules() {}
 
     /** The tests by their names, with one for every find. */
@@ -132,9 +136,10 @@ final class FindRules {
         out.putAll(PastimeFindRules.tests());
         out.putAll(HomelyFindRules.tests());
         out.putAll(QuietFindRules.tests());
+        out.putAll(ForestFindRules.tests());
         int n = 0;
         for (final String find : names()) {
-            final int place = 14 + n++;
+            final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45
             out.put("find_" + find.replace('/', '_') + "_fits_everywhere", helper -> fitsEverywhere(helper, find));
             out.put("find_" + find.replace('/', '_') + "_stands_well", helper -> standsWell(helper, find, place));
         }
@@ -286,21 +291,21 @@ final class FindRules {
         final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
         final BlockPos center = WorldRules.farAway(helper, 11);
         final int before = data.finds().islands();
-        throwSeed(level, center, DebugForce.NONE);
+        throwSeed(level, "skyseed:forest", center, DebugForce.NONE);
         helper.assertTrue(data.finds().islands() == before + 1, "the world didn't notice the find");
         helper.assertTrue(data.finds().last().containsValue(before + 1), "the world forgot which find it was: " + data.finds());
         // What a debug seed asks for says nothing about the game, so it doesn't count.
         final FindMemory now = data.finds();
         for (final String wish : List.of("skyseed:lantern_post", DebugForce.NO_FIND)) {
-            throwSeed(level, center.offset(0, 0, 60 * (wish.length() - 2)), new DebugForce(DebugForce.NO_BUILDING, false, DebugForce.REAL_HEIGHT, wish));
+            throwSeed(level, "skyseed:forest", center.offset(0, 0, 60 * (wish.length() - 2)), new DebugForce(DebugForce.NO_BUILDING, false, DebugForce.REAL_HEIGHT, wish));
             helper.assertTrue(data.finds().equals(now), "a debug seed changed what comes next: " + data.finds());
         }
         helper.succeed();
     }
 
-    private static void throwSeed(ServerLevel level, BlockPos at, DebugForce force) {
+    static void throwSeed(ServerLevel level, String theme, BlockPos at, DebugForce force) {
         final IslandSeedEntity seed = new IslandSeedEntity(ModEntities.ISLAND_SEED.get(), level);
-        seed.setTheme(Id.of("skyseed:forest"));
+        seed.setTheme(Id.of(theme));
         seed.setForce(force);
         seed.setPos(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5);
         seed.setNoGravity(true);
@@ -364,17 +369,20 @@ final class FindRules {
         helper.succeed();
     }
 
-    private static SkyseedWorldData savedAndLoaded(ServerLevel level, SkyseedWorldData data) {
+    /** The world's data as it comes back from the disk. If no island is growing: as from a world without any memory. */
+    static SkyseedWorldData savedAndLoaded(ServerLevel level, SkyseedWorldData data) {
         //? if >=26.1.2 {
         /*final var saved = SkyseedWorldData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         if (data.pendingIslands().isEmpty()) {
             ((CompoundTag) saved).remove("Finds");
+            ((CompoundTag) saved).remove("Buildings");
         }
         return SkyseedWorldData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();*/
         //?} else {
         final CompoundTag saved = data.save(new CompoundTag(), level.registryAccess());
         if (data.pendingIslands().isEmpty()) {
             saved.remove("Finds");
+            saved.remove("Buildings");
         }
         return SkyseedWorldData.load(saved, level.registryAccess());
         //?}
@@ -752,7 +760,9 @@ final class FindRules {
         final List<PlacedFind> grown = new ArrayList<>();
         int n = 0;
         for (final Map.Entry<String, String> terrain : TERRAINS.entrySet()) {
-            for (final String biome : List.of(terrain.getValue(), "minecraft:snowy_plains")) {
+            // What only comes on one kind of island has to do with all the ground and the kinds of wood there are.
+            final Stream<String> more = find.terrains().size() == 1 ? OTHER_BIOMES.stream() : Stream.empty();
+            for (final String biome : Stream.concat(Stream.of(terrain.getValue(), "minecraft:snowy_plains"), more).toList()) {
                 final BlockPos center = WorldRules.farAway(helper, place).offset(0, 0, 64 * n++);
                 final Finds.Where where = where(level, terrain.getKey(), biome, center);
                 if (!find.requiresPresent() || !Finds.candidates(level, where).containsKey(Id.of("skyseed:" + name))) {

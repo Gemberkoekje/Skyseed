@@ -71,6 +71,8 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
   islands too. A large one gets weight 3, three times its small one. Every different building on an island raises the chance of
   one by 1.5% (`IslandGenerator.buildingChance`), so the others hardly get rarer: a huge island that can have a large chapel gets
   one in 70 to 100 throws.
+- **D7 — A large building isn't unique** (Arie, 2026-12-30). Farming its machines doesn't pay, see "Chosen on 30 December 2026" in
+  [SURPRISEPLAN.md](SURPRISEPLAN.md). It never comes twice in a row, and its small version counts as the same one.
 
 ---
 
@@ -184,6 +186,10 @@ What we learned:
   `large_buildings_keep_running` looks so late.
 - **The jigsaw in the middle must be in the core**, not in the box of a part, or the building never comes. `LookWriter` checks this now too.
 - **Nothing that falls over a fire**, and no fence beside a cactus: both came to light when the islands had grown.
+- **Stone behind every block of another mod in a cellar.** Those of the Substation lay right against the island. With only Create in the
+  game they were air, and next to one was water, so the test said it could run in. A player who takes a crystal along would have found
+  the same. `backing` in `GrandSubstationTemplates` puts nine blocks there. GitHub tests with one mod at a time, so try that here too:
+  `-PwithCreate` found it on the six islands of the test, all mods together and none at all did not.
 
 ---
 
@@ -330,7 +336,8 @@ The golden master only locks five test themes (`gametest/*`), so there is nothin
 ## Cross-wiring: reuse each build across more seeds & biomes
 
 > **Not decided. This is Arie's call (open decision 1), so no batch does any of it.** What it says below about capturing the golden
-> master again is out of date: that only locks five test themes.
+> master again is out of date: that only locks five test themes. The same building no longer comes twice in a row, on whatever
+> islands (30 December 2026, see "The memory for buildings" in [SURPRISEPLAN.md](SURPRISEPLAN.md)).
 
 A structure is one `.nbt` + a one-line pool; **wiring it onto another theme costs only a theme entry + a golden-master
 re-capture — no new build.** That's the whole economy of the surprise engine (VARIETYSTRUCTUREPLAN §4). The catalog is

@@ -15,7 +15,7 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 | [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. All six are built. Still open: the same buildings on more kinds of islands |
 | [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
 | [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |
-| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book. The wrong quests are repaired; next are the check, "Where do I find it?" in JEI, seven chapters and "Stuck?". Also **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
+| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book. The wrong quests are repaired and checked with every update; "Where do I find it?" in JEI is built; next are seven chapters and "Stuck?". Also **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
 | [QUARKPLAN.md](Modpack-growyourownworld/QUARKPLAN.md) | The sketch for #43; Farmer's Cutting: Quark, if there is a build for 1.21.1 |
 | [QUARKISLANDPLAN.md](Modpack-growyourownworld/QUARKISLANDPLAN.md) | Optional: myalite on the large and huge End islands |
 | [IRONSTRUCTUREREBUILDPLAN.md](Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md) | Decide: an extra large tier for Iron's own Citadel, or keep our Mage's Sanctum. Leaning to keep |
@@ -43,12 +43,16 @@ Mystical Agriculture, portal twins, structure long tail, Wild seed and the first
 - **Rare buildings:** one roll of 5% per throw on every size, then a pick by weight, aimed at 50% common, 35% rare and 15% epic.
   Buildings with machines stay derelict and never hold an item that a mod uses as a gate. The 5% is the least: every different
   building that can come adds 1.5%, up to 20%; see SURPRISEPLAN.
+- **Island shapes:** four in ten islands are ordinary, and an island with a building always is. A shape gives as much ground, rock
+  and ore as an ordinary island of its size.
 - **Iron's Spells:** its world generation stays off. Its buildings and loot come through throwing seeds.
 - **Quests:** an item task on a tag doesn't work with the smart filter. Use an advancement task.
 
 ## Rules for new work
 
 - **Every size.** A change to an island goes to its normal, large and huge form.
+- **Every shape.** An island can have a hole in the middle, a bay, a crack or steps of two blocks. A new step in the generator has to
+  work there too; `ShapeRules` checks what can go wrong.
 - **Every height.** A height or biome band replaces a theme's whole ore list, so an override repeats its ores in each band.
   The gametest `oresOfOtherModsGrowAtEveryHeight` checks this.
 - **#19, #20** A new content mod gets its quest chapter and an island tier.

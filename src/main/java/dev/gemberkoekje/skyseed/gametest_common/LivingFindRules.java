@@ -32,10 +32,12 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 //? if >=26.1.2 {
 /*import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;*/
 //?} else {
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.npc.WanderingTrader;
@@ -95,11 +97,11 @@ final class LivingFindRules {
         }
     }
 
-    /** Everybody of this type at {@code find}, but not the wild cats and wolves that came with the island. */
+    /** Everybody of this type at {@code find}, but not the wild cats, wolves and foxes that came with the island. */
     private static <T extends Entity> List<T> near(ServerLevel level, Class<T> type, PlacedFind find) {
         return level.getEntitiesOfClass(type, new AABB(find.box().minX(), find.box().minY(), find.box().minZ(),
                 find.box().maxX() + 1, find.box().maxY() + 1, find.box().maxZ() + 1).inflate(8),
-                e -> !(e instanceof TamableAnimal) || Entities.tags(e).contains(WaitingAnimals.WAITS));
+                e -> !(e instanceof TamableAnimal || e instanceof Fox) || Entities.tags(e).contains(WaitingAnimals.WAITS));
     }
 
     /** Who should be at {@code find} a second after it grew and isn't, or stands in something. Traders and llamas may walk. */
@@ -117,7 +119,7 @@ final class LivingFindRules {
                 if (!level.noCollision(entity)) {
                     out.add(name + " stands in something");
                 }
-                if ((entity instanceof TamableAnimal || entity instanceof ArmorStand) && !entity.blockPosition().equals(guest.cell())) {
+                if ((entity instanceof TamableAnimal || entity instanceof Fox || entity instanceof ArmorStand) && !entity.blockPosition().equals(guest.cell())) {
                     out.add(name + " left its place");
                 }
             }
@@ -229,7 +231,7 @@ final class LivingFindRules {
         helper.succeed();
     }
 
-    private static void back(ServerLevel level, EntityType<?> type, CompoundTag saved) {
+    static void back(ServerLevel level, EntityType<?> type, CompoundTag saved) {
         final Entity again = Entities.create(type, level);
         Entities.change(again, saved);
         level.addFreshEntity(again);

@@ -1,0 +1,26 @@
+{
+  "size": "medium",
+  "terrains": ["forest"],
+  "designs": [
+    { "structure": "skyseed:find/swing/tree", "weight": 2 },
+    { "structure": "skyseed:find/swing/posts" },
+    { "structure": "skyseed:find/swing/bench" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:red_carpet": "minecraft:light_blue_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:orange_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:green_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:yellow_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:purple_carpet" } }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:poppy": "minecraft:dandelion" } },
+      { "swap": { "minecraft:poppy": "minecraft:cornflower" } },
+      { "swap": { "minecraft:poppy": "minecraft:oxeye_daisy" } },
+      { "swap": { "minecraft:poppy": "minecraft:lily_of_the_valley" } }
+    ]
+  ]
+}

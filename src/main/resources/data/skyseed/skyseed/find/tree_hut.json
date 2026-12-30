@@ -1,0 +1,27 @@
+{
+  "size": "medium",
+  "terrains": ["forest"],
+  "designs": [
+    { "structure": "skyseed:find/tree_hut/round", "weight": 2 },
+    { "structure": "skyseed:find/tree_hut/lookout", "weight": 2 },
+    { "structure": "skyseed:find/tree_hut/two_trunks", "weight": 2 }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:red_carpet": "minecraft:light_blue_carpet", "minecraft:red_wool": "minecraft:light_blue_wool" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:orange_carpet", "minecraft:red_wool": "minecraft:orange_wool" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:green_carpet", "minecraft:red_wool": "minecraft:green_wool" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:yellow_carpet", "minecraft:red_wool": "minecraft:yellow_wool" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:purple_carpet", "minecraft:red_wool": "minecraft:purple_wool" } }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:spruce_stairs": "minecraft:dark_oak_stairs", "minecraft:spruce_planks": "minecraft:dark_oak_planks", "minecraft:spruce_slab": "minecraft:dark_oak_slab", "minecraft:spruce_trapdoor": "minecraft:dark_oak_trapdoor" } }
+    ]
+  ],
+  "stays_oak": {
+    "spruce": ["minecraft:oak_planks"],
+    "dark_oak": ["minecraft:oak_planks"]
+  }
+}

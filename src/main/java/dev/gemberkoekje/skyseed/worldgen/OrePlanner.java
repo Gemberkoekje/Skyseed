@@ -40,12 +40,38 @@ final class OrePlanner {
 
     static void planOres(Map<BlockPos, BlockState> blockMap, List<OreEntry> ores, List<BlockPos> coreList,
                          int minCoreY, int maxCoreY, RandomSource random) {
+        planOres(blockMap, ores, coreList, minCoreY, maxCoreY, deepMaxY(minCoreY, maxCoreY), random);
+    }
+
+    /** The lower 40% of the core is where the {@code deep_core} ores are. */
+    private static int deepMaxY(int minCoreY, int maxCoreY) {
+        return minCoreY + (int) Math.round((maxCoreY - minCoreY) * DEEP_CORE_FRACTION);
+    }
+
+    /** Which part of the blocks of an ordinary island's core is deep. */
+    static double deepShare(List<BlockPos> coreList, int minCoreY, int maxCoreY) {
+        final int deepMaxY = deepMaxY(minCoreY, maxCoreY);
+        return coreList.stream().filter(p -> p.getY() <= deepMaxY).count() / (double) Math.max(1, coreList.size());
+    }
+
+    /**
+     * The ores of an island with a shape of its own. As large a part of its core is deep as on an ordinary island ({@code
+     * deepShare}). Going by height, there would hardly be deep ores in one whose lowest blocks are the tips of a few points.
+     */
+    static void planOres(Map<BlockPos, BlockState> blockMap, List<OreEntry> ores, List<BlockPos> coreList, double deepShare,
+                         RandomSource random) {
+        final int[] heights = coreList.stream().mapToInt(BlockPos::getY).sorted().toArray();
+        final int deepMaxY = heights[(int) Math.min(heights.length - 1, Math.round(heights.length * deepShare))];
+        planOres(blockMap, ores, coreList, heights[0], heights[heights.length - 1], deepMaxY, random);
+    }
+
+    private static void planOres(Map<BlockPos, BlockState> blockMap, List<OreEntry> ores, List<BlockPos> coreList,
+                                 int minCoreY, int maxCoreY, int deepMaxY, RandomSource random) {
         final Set<Long> coreSet = new HashSet<>(coreList.size() * 2);
         for (BlockPos p : coreList) {
             coreSet.add(p.asLong());
         }
-        final int deepMaxY = minCoreY + (int) Math.round((maxCoreY - minCoreY) * DEEP_CORE_FRACTION); // lower 40% = deep_core
-        final double volScale = Math.pow(Math.max(1.0, coreList.size() / REF_CORE), SCALE_EXP);
+        final double volScale = volumeScale(coreList.size());
         // A side RNG for the size-scaled extra veins — deterministic per island (its core span), never touches `random`.
         final RandomSource extra = RandomSource.create(coreList.size() * 2654435761L + minCoreY * 31L + maxCoreY);
 
@@ -80,6 +106,11 @@ final class OrePlanner {
                 }
             }
         }
+    }
+
+    /** How many times the veins of an ore's {@code count} an island gets that has {@code core} core blocks. */
+    static double volumeScale(double core) {
+        return Math.pow(Math.max(1.0, core / REF_CORE), SCALE_EXP);
     }
 
     private static BlockPos pickSeed(List<BlockPos> coreList, Set<Long> coreSet, OreDepth depth,

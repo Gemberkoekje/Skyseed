@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1 to 5 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 to 7 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -19,8 +19,9 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | [#120](https://github.com/Gemberkoekje/Skyseed/pull/120) |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | [#123](https://github.com/Gemberkoekje/Skyseed/pull/123) |
-| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
-| 7-16 | Five finds for each of the ten terrains, one terrain at a time | | |
+| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | [#132](https://github.com/Gemberkoekje/Skyseed/pull/132) |
+| 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
+| 8-16 | Five finds for each of the other nine terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
 | after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
 
@@ -35,7 +36,11 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
      [LivingFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/LivingFindTemplates.java) does. They
      look south, like the front of the find, and turn along with it. What differs per island goes in `guest`, names in `names`.
    - **Something to read?** Put a sign in the structure file, and the key of its text in `signs`. The text itself goes in all
-     seven language files. It has to be short: 60 pixels on a hanging sign, 90 on any other. A test measures it.
+     seven language files. It has to be short: 60 pixels on a hanging sign, 90 on any other. A test measures it. A sign with two
+     lines has both keys, with a space between them.
+   - **A tree of its own?** Its leaves should be alive, so that they fall when somebody cuts the trunk. Call `alive` in
+     [ForestFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/ForestFindTemplates.java): it tells every
+     leaf how far its log is, and stops when one is too far away.
    - **Over the edge?** Say `"place": "edge"`. The row at the north side of the file (z = 0) stands on the island, and everything
      south of it hangs outside. [QuietFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/QuietFindTemplates.java)
      has three of them.
@@ -268,12 +273,112 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the finds, and what is in their barrels; five tables for the wall |
 | `gametest_common/QuietFindRules` | what lies under the moss, the stones in the barrel, who sits on the seesaw, and the way down the ladder |
 
+### Batch 6: decisions
+
+- **Built as in the pictures Arie approved** (30 December 2026: "Build all six"). The spiral wasn't in this plan. It came up while drawing.
+- **As much ground and rock as an ordinary island.** The rim moves outward until there is as much ground, and the underside hangs
+  deeper or less deep until there is as much rock. So there is about as much ore too, and no shape is better than another.
+- **Four in ten are ordinary, and each other shape is one in ten.** Beside a pond only the hanging points come, two in ten: on the
+  others the water would run out. With a river or a waterfall over the rim the island is always ordinary.
+- **An island with a building, a village, a ladder, a portal or a meteor is ordinary.** So is one with a radius below 6, such as the
+  tiny one that a seed makes in a dimension that isn't its own. There a hole or a bay would cost too much ore.
+- **The world doesn't remember shapes,** and there is no setting for them. With seven of them the dice do well enough, and an island
+  only grows once. Finds and buildings do have a memory.
+- **The bridge of a broken island is a trunk of a tree that grows on it,** also of trees from other mods. Where there are no trees it
+  is a bar of the island's own rock.
+- **What a debug seed asks for goes before the pond.** That island comes up dry, and the menu says that the normal game never does it.
+- **Trees stand on the third block from an edge or further in,** and on a small island on the second. Where an island is narrow
+  everywhere, they stand where it is widest.
+- **Large and huge spirals and points stick out far:** a huge spiral climbs 23 blocks, and points can hang 60 below a huge island. The
+  search for room looks at the blocks of the plan, so it knows the real outline. Near the bottom of the world the points stay shorter.
+
+### Batch 6: pitfalls
+
+- **A shape can only be chosen after the rolls for the building and the water,** and those come after the ground and the ores. So the
+  ordinary island is always built first, with the shared dice, and a shape is built over it with dice of its own. That way ordinary
+  islands come out exactly as they did, and the fixed test islands stay valid.
+- **An island that was saved half-grown before there were shapes has to stay ordinary.** `DebugForce.shape` is therefore "ordinary" if
+  it isn't in the save, and only a thrown seed says "by chance". `PendingIsland` keeps the shape that came.
+- **A cave comes out at the side of a cliff.** On an ordinary island a cave only keeps its distance from the ground and the underside.
+  On a shape it also looks at the columns beside it.
+- **Lava runs down a step or a cliff.** Nether islands have single blocks of lava in their surface, and some islands have it in the
+  rock like an ore. On a shape such a block becomes ordinary ground or rock where it is open at a side.
+- **A lake as large as the island runs over at the edge.** On an ordinary huge Aquatic that is a small waterfall. On a shape the
+  columns of water at the edge are filled up.
+- **"Deep" can't be a height on a shape.** Ores such as diamond grow in the lowest 40% of the height of an island. With long points
+  that is hardly any rock. So on a shape the deepest part of the rock counts, as large a part as on an ordinary island.
+- **A cave can cut a column of ground free,** which then floats. On a shape these crumbs are cleared. Ordinary huge islands have them
+  too, and those are unchanged.
+- **Not every crack can be bridged.** About one in fourteen has no two sides at the right distance. Then it is torn again.
+
+### Batch 6: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/shape/IslandShape` | the list of shapes, how often each comes, and which may have a pond |
+| `worldgen/shape/ShapedGround`, `Grid`, `Form` | from a shape to columns of rock with the right amount of ground and rock |
+| `worldgen/shape/Terraces`, `Crescent`, `Ring`, `BrokenInTwo`, `HangingPoints`, `Spiral` | one class for each shape |
+| `worldgen/IslandGenerator.rollShape` | when an island has a shape |
+| `worldgen/ShapeBuilder.buildShaped`, `FallenTrunk` | the blocks: the layers of the island, and the bridge |
+| `debugmenu/DebugMenu.switches`, `DebugIslands.shapes` | the button in the debug seed's menu, and what can come where |
+| `gametest_common/ShapeRules` | the tests |
+| `island-check/check.py meadow@@1@@@ring` | grows a shape to look at |
+
+### Batch 7: decisions
+
+- **Built as in the pictures Arie approved** (30 December 2026). These five only come on forest islands, small, large and huge, in
+  the wood of whatever biome it is.
+- **The fox stays until somebody disturbs it.** In the game a fox wakes up for every cow and chicken within twelve blocks, so on an
+  island it would be gone before anybody saw it. This one only minds being hurt, and a player who comes within six blocks without
+  sneaking. From then on it is a wild fox like any other, so it also hunts chickens and rabbits. In creative it never minds.
+- **The axe in the stump falls out when its wood goes.** The game can only show an item there, and it would go on hanging in the
+  air. In the drawing the axe was just for show, with a used one in the barrel. Now the one you see is the used one.
+- **Leaves live with their tree.** Cut the trunk and they fall, and give saplings, like those of any tree. Only the branches of a
+  den stay: somebody put those there by hand.
+- **Mushrooms only come with the forest floor (podzol) they grow on.** In sand and snow both are left out, like moss and ferns.
+- **A hut has two barrels:** a good one upstairs, and one at the foot of the ladder with ladders, for whoever wants to build on.
+- **The roof of a hut is of another wood** than its tree, and in a taiga or a dark forest its walls are of oak, or everything would
+  be one brown.
+
+- **One sees every find from its front.** Trees keep three blocks farther away on that side, and branches that hang under something
+  of a find are cut away. This goes for all finds. A tree moves to another spot if there is one, so islands keep nearly all of them.
+
+### Batch 7: pitfalls
+
+- **A sleeping fox woke up at once.** The game looks at what an animal can do in the order in which it learned it, so its own sleep
+  started first, and stopping that wakes the fox. Ours is now the first in the list. The pictures of the island check showed foxes that
+  sat, which looked fine: only the test noticed.
+- **One fox in five ran away in its sleep,** and so never left its log. Only the game's own sleep can wake a fox, and running away can
+  start before that. Now ours wakes it, also when somebody is there already as it comes back into the world. The test disturbed one fox
+  and passed for a day, until it failed on GitHub. It now disturbs twenty, half of them in that second way.
+- **Two tests on one spot.** Every find has a place of its own in the test world, and with thirty finds the last ones came where the
+  large buildings are tested. When the tree stump was done, those buildings fell asleep. The finds now start at place 100.
+- **A cherry tree hid a whole swing.** Its crown is far wider than that of any other tree.
+- **A pretend player can't stay in a game test.** On 26.1.2 the server stops if one is still there at the end of a tick. Let them come
+  and go within one step of the test, and let time go by only for the animal.
+- **A forest in a desert is half sand and half grass,** so mushrooms do grow there on some spots.
+- **A lantern in the middle of a den blocks the way in.** Both lanterns of the drawing moved: to the back, and to the ground.
+- **What only comes on one kind of island was hardly tested.** The test that looks whether a find stands well took two biomes for
+  each kind of island. For such a find it now takes ten.
+
+### Batch 7: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/ForestFindTemplates` | the fifteen designs of the five finds, and the living leaves |
+| `entity/StayUndisturbedGoal`, `event/WaitingAnimals` | the fox that stays |
+| `event/StuckTools` | the axe that falls out |
+| `worldgen/BuildingSites`, `worldgen/GenerationJob` | trees that keep away from the front, and the branches that are cut |
+| `worldgen/find/FindPlanner`, `FindSigns`, `FindGuests` | forest floor and mushrooms, two lines on a sign, a white fox in the snow |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json`, `assets/skyseed/lang/` | the finds, six loot tables, and the sign of the den |
+| `gametest_common/ForestFindRules` | the way into a hut, the leaves, trees before a find, the mushrooms, the fox, the axe and the sign |
+
 ## Why throws look alike today
 
 | What can differ | Today |
 |---|---|
 | A building | 5% on all 31 seeds that can grow one, so 19 of 20 throws have none |
-| The shape of the island | one shape, in different sizes |
+| The shape of the island | one shape, in different sizes (seven since batch 6) |
 | The look within a biome | 13 of the 227 biome entries have more than one; Forest, Desert and Aquatic have one basic look |
 | Something small that stands out | nothing, only plants and animals |
 
@@ -281,7 +386,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 
 Every throw rolls five things that don't depend on each other. That is where most of the variety comes from.
 
-1. **Shape** — one of eight instead of one (part C).
+1. **Shape** — one of seven instead of one (part C); more may follow.
 2. **Look** — which trees, plants and ground (part D).
 3. **Building** — a chance that grows with the number of different buildings (part B).
 4. **Find** — always one, and usually one this world hasn't had yet (part A).
@@ -451,8 +556,37 @@ different buildings there are, the higher it may become. So the chance follows f
   ruins in a taiga, adds one.
 - **Adding a building hardly makes the others rarer any more**, except on the seeds that sit at 5% or 20%.
 - The Explore seed keeps its certain building.
-- Big ones such as the citadel stay rare through their weight, as now. The memory doesn't apply to buildings: it would make the
-  citadel certain as soon as you've had all the others. The one exception is something of which there is only one (part F).
+- Big ones such as the citadel stay rare through their weight, as now.
+
+### The memory for buildings
+
+_To understand this, start by reading
+[BuildingMemory.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/BuildingMemory.java), then `rollWeighted` in
+[IslandGenerator.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/IslandGenerator.java). The tests are in
+[BuildingMemoryRules.java](src/main/java/dev/gemberkoekje/skyseed/gametest_common/BuildingMemoryRules.java)._
+
+Asked for by Arie on 30 December 2026: a meadow and then a desert shouldn't bring practically the same distillery back to back. The
+plan first said that buildings get no memory, because it would make the citadel certain as soon as you've had all the others. That
+is true for a memory like that of the finds, where something gets likelier for ever. This one only takes away:
+
+- **The building that came last can't come next,** on whatever island, as long as another one can. After that its weight grows back
+  with the square of the number of other buildings, and after eight it is whole again. It never gets more than its own weight.
+- **How often a building comes doesn't change,** only which one it is.
+- **Large and small count as the same one.** The part of the pool's name before the `/` says which building it is, so give the
+  versions of one building the same folder.
+- One memory for the whole world, and the Explore Skyseed uses it as well. What a debug seed asks for doesn't count.
+- An island that is still growing keeps its building after a crash, also if the memory has moved on.
+
+Worked out for 60,000 buildings in a row:
+
+| Throwing only | The same one twice in a row | Now | Its rarest building | Now |
+|---|---|---|---|---|
+| Huge Rocky, without mods | 15% | 0% | 3.4% | 3.5% |
+| Huge Desert, in the modpack | 18% | 0% | 11% | 15% |
+| Huge Badlands, in the modpack | 12% | 0% | 2.7% | 2.9% |
+| all huge islands in turn, in the modpack | 4% | 0% | 0.2% | 0.2% |
+
+An island where only one building can come still gives that one twice in a row.
 
 ## C. Island shapes
 
@@ -465,8 +599,12 @@ different buildings there are, the higher it may become. So the chance follows f
   `BuildingSpot` looks for it anywhere on the island.
 - **Ponds:** no ring, crescent or broken island for a seed that carries a pond, because the water would run out.
 - Not on seeds that are about their shape or size: ladders, villages, portals, the start island.
-- **Room:** neighbours and needles reach further than the island does now. The search for a free spot has to know the real outline
-  before the island is planned.
+- **Room:** neighbours and needles reach further than the island does now. The search for a free spot looks at the planned blocks, so
+  it already knows the real outline.
+- **Built:** terraces, crescent, ring, broken in two, hanging points and the spiral (batch 6). The needle and the small neighbours
+  are for later, with part E.
+- **More ideas, for later batches with pictures first.** For one kind of island: a mesa, basalt columns, an iceberg, dunes, a volcano,
+  a hidden valley, mushroom shelves, a skull. For any island: shattered, a serpent, a stone arch, a paw print.
 
 ## D. More looks
 
@@ -772,6 +910,13 @@ Step 1 stands on its own and can go along with any version. Steps 2 and 3 are wh
 - It may give a few machines that the player wasn't ready for yet.
 - **Everything new can be tested with the debug seed's menu,** from the first batch on: every find has its own entry, and the shapes
   and looks get theirs with the batch that brings them. A test checks that nothing is missing from the menu.
+
+## Chosen on 30 December 2026
+
+- **Buildings get a memory too,** see "The memory for buildings" above.
+- **Large buildings aren't unique.** A given one comes on about 1 in 90 Huge Rocky islands, or 1 in 18 with a huge Explore Skyseed in
+  the mountains, and those islands are worth much more than its machines. Once per world would also mean that on a server only the
+  first player ever gets one. The Wool Carousel stays the only thing of which there is one.
 
 ## Still to choose
 

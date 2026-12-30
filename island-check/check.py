@@ -61,13 +61,13 @@ def list_themes():
 def requests(islands, seeds):
     known, lines = themes(), []
     for island in islands:
-        theme, biome, seed, rare, find = (island.split('@') + [''] * 4)[:5]
+        theme, biome, seed, rare, find, shape = (island.split('@') + [''] * 5)[:6]
         if theme not in known:
             close = [name for name in known if theme in name] or difflib.get_close_matches(theme, known, 3, .5)
             sys.exit(f"There is no island theme '{theme}'." + (f' Did you mean {", ".join(close)}?' if close else '')
                      + ' See --list.')
         for number in [seed] if seed else range(1, seeds + 1):
-            lines.append(f'{theme}|{biome}|{int(number)}|{rare}|{find}')
+            lines.append(f'{theme}|{biome}|{int(number)}|{rare}|{find}|{shape}')
     return list(dict.fromkeys(lines))
 
 

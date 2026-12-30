@@ -126,8 +126,8 @@ public final class CrashRecovery {
         // Deterministic re-plan — identical inputs (worldSeed ^ centre RNG, theme, biome, force) → identical plan, so the
         // saved progress indices line up with the blocks already on disk from the last world-save.
         final RandomSource random = RandomSource.create(level.getSeed() ^ center.asLong());
-        IslandPlan island = IslandGenerator.planIsland(level, center, theme, biome, random, p.force(), p.building(),
-                p.building().isPresent()); // an island saved before that was kept has its building in the middle
+        IslandPlan island = IslandGenerator.planIsland(level, center, theme, biome, random, p.force(), BuildingMemory.EMPTY,
+                p.building(), p.building().isPresent()); // an island saved before that was kept has its building in the middle
         for (final FindSite find : p.finds()) {
             island = Finds.again(level, island, new Finds.Where(Id.of(p.themeId()), theme, biome, center), find);
         }

@@ -1,0 +1,21 @@
+{
+  "size": "small",
+  "terrains": ["forest"],
+  "designs": [
+    { "structure": "skyseed:find/branch_den/ridge", "weight": 2 },
+    { "structure": "skyseed:find/branch_den/round" },
+    { "structure": "skyseed:find/branch_den/fallen_tree" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:green_carpet": "minecraft:red_carpet" } },
+      { "swap": { "minecraft:green_carpet": "minecraft:light_blue_carpet" } },
+      { "swap": { "minecraft:green_carpet": "minecraft:yellow_carpet" } },
+      { "swap": { "minecraft:green_carpet": "minecraft:brown_carpet" } }
+    ],
+    [
+      { "signs": ["skyseed.sign.secret skyseed.sign.keep_out"] }
+    ]
+  ]
+}

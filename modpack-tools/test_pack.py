@@ -63,13 +63,15 @@ class RepoTest(unittest.TestCase):
                 self.assertFalse([p for p in prefixes.values() if p != prefix and p.startswith(prefix)])
 
 
-    def test_the_build_uses_the_patchouli_of_the_pack(self):
-        # Every other mod in the build's tests comes straight from this list (build.gradle). Patchouli can't: the mod compiles with it.
+    def test_the_build_uses_the_patchouli_and_jei_of_the_pack(self):
+        # Every other mod in the build's tests comes straight from this list (build.gradle). These two can't: the mod compiles with them.
         repo = Path(__file__).resolve().parent.parent
         lock = json.loads((repo / 'Modpack-growyourownworld/pack.lock.json').read_text('utf-8'))
-        ours = next(f['mods']['patchouli'] for f in lock['files'] if 'patchouli' in f.get('mods', {}))
-        self.assertIn(f'patchouli_1.21.1={ours}\n', (repo / 'gradle.properties').read_text('utf-8'),
-                      'the pack has another Patchouli than the build: change patchouli_1.21.1 in gradle.properties')
+        for mod in ('patchouli', 'jei'):
+            with self.subTest(mod):
+                ours = next(f['mods'][mod] for f in lock['files'] if mod in f.get('mods', {}))
+                self.assertIn(f'{mod}_1.21.1={ours}\n', (repo / 'gradle.properties').read_text('utf-8'),
+                              f'the pack has another {mod} than the build: change {mod}_1.21.1 in gradle.properties')
 
     def test_the_pack_has_every_mod_the_build_tests_with(self):
         repo = Path(__file__).resolve().parent.parent
@@ -265,7 +267,7 @@ class PackTest(unittest.TestCase):
             'options.txt': 'fov:0.5\nresourcePacks:["vanilla","file/Look.zip"]\n', 'config/gears.toml': 'speed = 1\n',
             'kubejs/config/web_server.json': '{"auth": "abcdefghijklmnopqrstuvwxyz123456"}',
             'kubejs/startup_scripts/main.js': "console.info('Hello, World! (Loaded startup example script)')\n",
-            QUESTS + 'lang/en_us.snbt': '{ quest.00000000000000B1.title: "Make a Gear" }',
+            QUESTS + 'lang/en_us.snbt': self.texts('Make a Gear', 'Of stone.'),
             QUESTS + 'chapters/start.snbt': self.chapter('gears:gear')}
         for path, text in self.settings.items():
             self.write(self.profile / path, text)
@@ -285,6 +287,11 @@ class PackTest(unittest.TestCase):
                 '\t\t{ id: "00000000000000B2", dependencies: ["00000000000000B1"]\n'
                 '\t\t\ttasks: [{ id: "00000000000000C2", type: "advancement", advancement: "minecraft:story/root" }] }\n'
                 '\t]\n}\n') % item
+
+    @staticmethod
+    def texts(title, text):
+        return ('{ quest.00000000000000B1.title: "%s"\n quest.00000000000000B1.quest_desc: ["%s"]\n'
+                ' quest.00000000000000B2.quest_desc: ["Go."] }') % (title, text)
 
     def git(self, *args):
         subprocess.run(['git', '-C', str(self.root), *args], check=True, capture_output=True)
@@ -431,10 +438,21 @@ class PackTest(unittest.TestCase):
         self.fails('gears:cog can\'t be obtained', 'check')
 
     def test_check_wants_a_new_quest_check_after_an_edit(self):
-        self.write(self.repo(QUESTS + 'lang/en_us.snbt'), '{ quest.00000000000000B1.title: "Gear!" }')
+        self.write(self.repo(QUESTS + 'lang/en_us.snbt'), self.texts('Gear!', 'A stone.'))
         self.fails('changed after the last quest check', 'check')
         self.assertEqual(self.run_pack('quests'), 0, self.output)
         self.assertEqual(self.run_pack('check'), 0, self.output)
+
+    def test_a_mod_that_changes_a_recipe_makes_a_quest_wrong(self):
+        self.assertIn('Make a Gear (start)\n  find:     stone\n', (self.folder / 'quest-needs.txt').read_text())
+        self.install('gears', jar('gears', '2.0', files={'data/gears/recipe/gear.json': {
+            'type': 'minecraft:crafting_shapeless', 'ingredients': [{'item': 'minecraft:blaze_rod'}],
+            'result': {'id': 'gears:gear', 'count': 1}}}))
+        self.fails('quest "Make a Gear" needs blaze rod, the Nether, but neither it nor a quest before it says so', 'sync')
+        self.assertIn('Make a Gear (start): now needs blaze_rod, the Nether; no longer needs stone', self.output)
+        self.fails('needs blaze rod', 'check')
+        self.write(self.profile / QUESTS / 'lang/en_us.snbt', self.texts('Make a Gear', 'Of a blaze rod, from the Nether.'))
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
 
     def test_check_finds_a_look_that_would_be_dropped(self):
         self.install('Look', b'zip2', 12, 'Look2.zip')

@@ -7,9 +7,10 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first twenty-five finds, the debug seed menu, the last six rebuilt buildings, the six large
-   buildings, the settings, the six languages and the page order of the guide are waiting for it. Before that, somebody has to
-   look in the game:
+1. **Release the next version.** The first twenty-five finds, the first six island shapes, the debug seed menu, the last six
+   rebuilt buildings, the six large buildings, the settings, the six languages and the page order of the guide are waiting for it.
+   What is being worked on now still goes in (Arie, 30 December 2026): the pages in JEI, the Bastion, the forest and meadow finds,
+   and the large buildings on a second kind of island. When all of that is finished, Arie does a test run and looks in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
    - at the large Ruined Chapel. In the menu of the debug seed: Meadow, huge, and "Large Ruined Chapel" as the building.
    - at the three large buildings with machines, on 1.21.1 with the mods: Rocky, huge, "Large Magitech Workshop" or "Large
@@ -19,6 +20,10 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
    - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
+   - at a few Explore Skyseeds in a row: never the same building twice.
+   - at the six island shapes. In the menu of the debug seed: Meadow, and then click on the button "Shape: by chance" beside the
+     sizes until it says terraces, crescent, ring, broken in two, hanging points or spiral. Once each, and the ring and the spiral also
+     as Huge. Can one walk everywhere, also over the trunk of the broken island? Is anything of the hanging points in the way?
    - at a few End Cities, one with each main building: is it fun to climb to the roof and to cross to the ship?
    - at a few Bastions, in the Nether. In the menu of the debug seed: "Bastion Remnant" as the island. Throw it three or four times:
      which main building you get is chance. Is it hard enough, and can you find your way? Then the small ruin: Nether Rocky, large,
@@ -26,6 +31,9 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
      would stand: fifteen test islands had none to five, two on average.
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the quest book in Grow Your Own World: does I open it, are the texts readable, and is the page with ore heights gone from JEI?
+   - at the new pages in JEI, on both versions: R on redstone, a cherry log and a shulker shell, U on a Rocky and an Explore
+     Skyseed, and once more after `/reload`. Best once on a real server too. Does the tab with the Forest Skyseed stand
+     out enough beside the recipes, and is "Where Do I Find It?" in the guide?
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
    After Skyseed itself come both modpacks with the new version, and the texts of the three CurseForge pages.
@@ -42,7 +50,7 @@ What is merged before the release comes along with it, and then somebody has to 
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   five batches have the building chance and twenty-five finds.
+   seven batches have the building chance, thirty finds and six island shapes.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
@@ -69,11 +77,11 @@ What is merged before the release comes along with it, and then somebody has to 
    - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
    - Best after 4 and 5. Otherwise buildings that are about to change get done twice.
 8. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
-   wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)). What is left is one road of seven
-   chapters, quests with steps that tick themselves, a page in JEI that says on which islands something grows, and a chapter "Stuck?".
+   wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
+   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. What
+   is left is one road of seven chapters, quests with steps that tick themselves, and a chapter "Stuck?".
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Next is the check that keeps the quests true when a mod changes its recipes, and then the page in JEI. That page helps in both
-     modpacks.
+   - Next are chapters 1 to 3, with the crusher earlier.
 
 ## Done
 

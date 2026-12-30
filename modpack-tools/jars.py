@@ -62,12 +62,21 @@ def _walk(z, jar, minecraft, nested=False):
             raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
             ids = sorted({i.decode() for i in re.findall(rb'[a-z0-9_]+:[a-z0-9_/]+', raw)})
             jar.data.append(('skyseed', 'nbt', name, ids))
+        elif len(parts) == 5 and parts[2:4] == ['structure', 'multiblocks'] and name.endswith('.nbt'):
+            jar.data.append((parts[1], 'multiblock', 'multiblocks/' + parts[4][:-4], _blocks(z.read(name))))
         elif parts[0] == 'data' and len(parts) > 3 and parts[2] in DATA_KINDS and name.endswith('.json'):
             try:
                 content = json.loads(z.read(name).decode('utf-8-sig'))
             except ValueError:
                 continue    # the game skips a broken file too
             jar.data.append((parts[1], parts[2], '/'.join(parts[3:])[:-5], content))
+
+
+def _blocks(raw):
+    """The names of the blocks in a structure file."""
+    raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
+    starts = [m.end() for m in re.finditer(rb'\x08\x00\x04Name', raw)]      # a text called "Name", then its length
+    return sorted({raw[i + 2:i + 2 + int.from_bytes(raw[i:i + 2])].decode() for i in starts} - {'minecraft:air'})
 
 
 def _accepts(wanted, minecraft):
