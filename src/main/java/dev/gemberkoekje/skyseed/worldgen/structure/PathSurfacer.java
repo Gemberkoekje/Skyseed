@@ -8,7 +8,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -49,6 +51,7 @@ public final class PathSurfacer {
     private static final int SUPPORT_SEARCH = 8; // how far below a floating floor to look for ground to anchor onto
     private static final int SUPPORT_STUB = 2;   // over pure void (no ground found within the search): a short stub only
     private static final int TRESTLE_STUB = 4;   // a mineshaft trestle leg hangs a little longer over pure void
+    private static final int PILLAR_SEARCH = 12; // how far below the tip of a broken pillar to look for ground to stand on
     private static final int CLEAR_ABOVE = 8;    // how far above a laid path tile to strip a tree trunk/canopy that grew there
 
     /** The four woods a bridge/boardwalk lays: {@code deck} slab, {@code beam} edge, {@code fence} railing, {@code post}
@@ -224,6 +227,38 @@ public final class PathSurfacer {
     }
 
     /**
+     * For a structure on pillars of its own, the Nether fortress: over the void they are broken off, ending in a wall block
+     * below a full one. Where there is ground under such a tip after all the pillar isn't broken, and goes on down to that
+     * ground in the blocks it is made of.
+     */
+    public static void lengthenPillars(ServerLevel level, Footprint area) {
+        final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (final BoundingBox piece : area.pieces()) {
+            for (int x = piece.minX(); x <= piece.maxX(); x++) {
+                for (int z = piece.minZ(); z <= piece.maxZ(); z++) {
+                    for (int y = piece.minY(); y <= piece.maxY(); y++) {
+                        p.set(x, y, z);
+                        if (!(level.getBlockState(p).getBlock() instanceof WallBlock) || !level.getBlockState(p.below()).isAir()
+                                || !level.getBlockState(p.above()).isCollisionShapeFullBlock(level, p.above())) {
+                            continue;
+                        }
+                        int gap = 1;
+                        while (gap <= PILLAR_SEARCH && level.getBlockState(p.below(gap)).isAir()) {
+                            gap++;
+                        }
+                        if (gap <= PILLAR_SEARCH) {
+                            final BlockState pillar = level.getBlockState(p.above());
+                            for (int d = 0; d < gap; d++) {
+                                level.setBlock(p.below(d), pillar, FLAGS);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * The wooden-trestle variant of {@link #supportFloatingFloors}, for a mineshaft that ran off the island edge: under
      * a sparse (every-other-column) grid of the over-void floor tiles, hang an oak-fence leg down to the ground (within
      * {@link #SUPPORT_SEARCH}) or — over pure void — a short {@link #TRESTLE_STUB} stub, like a vanilla mine support
@@ -337,7 +372,8 @@ public final class PathSurfacer {
      * highest block" to behave. Scans each column from {@code max.y} down to {@code min.y} for the first non-air block;
      * the caller bounds {@code min.y} to a band near the top so open-void columns stay cheap. Only full blocks,
      * stairs and leaves receive it (skips fences, lanterns, crops, fluids, lamp posts). So do double slabs, but not single
-     * ones: snow lies on top of the whole block, which is half a block above a low slab.
+     * ones: snow lies on top of the whole block, which is half a block above a low slab. A note block stays free as well,
+     * since it makes no sound with anything on top of it.
      *
      * <p>By the game's own rules snow can't lie on most stairs, and a layer checks that as soon as something changes beside
      * it. Without {@link #SNOW_FLAGS} each layer made the one before it do that check, so a stair roof lost nearly all its
@@ -363,8 +399,8 @@ public final class PathSurfacer {
                     if (s.isAir()) {
                         continue;
                     }
-                    final boolean receives = s.isCollisionShapeFullBlock(level, p)
-                            || s.is(BlockTags.STAIRS) || s.is(BlockTags.LEAVES);
+                    final boolean receives = !s.is(Blocks.NOTE_BLOCK) && (s.isCollisionShapeFullBlock(level, p)
+                            || s.is(BlockTags.STAIRS) || s.is(BlockTags.LEAVES));
                     if (receives && level.getBlockState(p.above()).isAir()
                             && (chance >= 1.0f || random.nextFloat() < chance)) {
                         level.setBlock(p.above(), snow, SNOW_FLAGS);

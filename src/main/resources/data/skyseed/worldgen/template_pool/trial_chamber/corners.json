@@ -1,0 +1,9 @@
+{
+  "fallback": "minecraft:empty",
+  "_comment": "The corners between two rooms. Two rooms ask for the same corner, and the first one gets it: the doorways meet anyway.",
+  "elements": [
+    { "weight": 3, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/corner_lamp",   "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/corner_rubble", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/corner_cell",   "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}

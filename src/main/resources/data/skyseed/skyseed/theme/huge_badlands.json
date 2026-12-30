@@ -166,14 +166,15 @@
       "jigsaw": { "pool": "skyseed:war_barrow/barrow", "target": "minecraft:bottom", "depth": 1, "pad": 10 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:necromancer", "adults": 1 }, { "entity": "irons_spellbooks:cultist", "adults": 2 } ] } ] },
     {
-      "_comment": "A Trial Chamber buried in the mesa (trial spawners + vaults).",
+      "_comment": "A Trial Chamber buried in the mesa, a little smaller than the one of its own seed. encase 2: where the slope is too low for a room, the mesa grows round it.",
       "weight": 3,
       "jigsaw": {
-        "pool": "skyseed:trial_chamber/start",
+        "pool": "skyseed:trial_chamber/start_small",
         "target": "minecraft:bottom",
-        "depth": 3,
-        "pad": 10,
-        "sink": 7
+        "depth": 4,
+        "pad": 17,
+        "sink": 17,
+        "encase": 2
       },
       "mobs": []
     },

@@ -1,0 +1,8 @@
+{
+  "fallback": "minecraft:empty",
+  "_comment": "The ways in, always on the north side: a gatehouse with a broad stair, or a cave-in.",
+  "elements": [
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/entrance_stairs",  "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:trial_chamber/entrance_cave_in", "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}

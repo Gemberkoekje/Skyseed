@@ -543,7 +543,7 @@ public final class IslandGenerator {
             final BlockPos middle = center.above(topDome);
             final IslandPlan.JigsawSite inTheMiddle = new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(),
                     jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
-                    jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty());
+                    jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty(), jc.pillars(), jc.layout());
             // Both sides of a portal have to line up, and a ladder shaft comes up in the middle.
             final boolean anywhere = mayMove && BuildingSpot.mayMove(jc) && theme.ladderShaft().isEmpty() && theme.twin().isEmpty()
                     && (rare == null || rare.twin().isEmpty()) && cfg.shape().clusterOffsets().isEmpty();
@@ -552,6 +552,13 @@ public final class IslandGenerator {
                     RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L ^ jc.pool().value().hashCode()));
             final BlockPos spot = middle.offset(move);
             final int gy = spot.getY();
+            final IslandPlan.JigsawSite site = inTheMiddle.at(inTheMiddle.origin().offset(move));
+            // A building in the ground that asks for it gets rock on all sides. Before the pad: what the pad has to fill up
+            // is all one kind of block, and it would show in a cliff.
+            final Optional<RockCasing> casing = jc.encase() <= 0 ? Optional.empty() : Optional.of(new RockCasing(buffers,
+                    Footprint.of(level, site).room(), gy, jc.encase(), new RockCasing.Rock(cfg.surface(), cfg.fill(), cfg.core(),
+                    cfg.baseFill(), cfg.bands(), cfg.bandThickness())));
+            casing.ifPresent(RockCasing::grow);
             // A stilted (bayou) build skips the levelled pad entirely — no solid "footing" disc under the centre that
             // would displace the swamp water; the village stands on stilts over the open pond instead. But it must still
             // drop the island's surface decoration: the village is LIFTED, so a tree/plant rooted on the surface below
@@ -572,7 +579,8 @@ public final class IslandGenerator {
                 final int padY = jc.excavate() ? gy - jc.sink() : gy;
                 levelStructurePad(buffers.blockMap(), buffers.surfaceList(), spot, padY, jc.pad(), cfg.surface(), cfg.fill());
             }
-            jigsaws.add(inTheMiddle.at(inTheMiddle.origin().offset(move)));
+            casing.ifPresent(c -> c.cover(cfg.scatter(), RandomSource.create(spot.asLong())));
+            jigsaws.add(site);
             // An Animal Island (or a rare structure's mobs): roll one weighted pack onto the pad, a block above its floor.
             if (!animalPacks.isEmpty()) {
                 MobPlanner.rollAnimals(animalPacks, spot, animals, random);

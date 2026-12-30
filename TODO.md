@@ -7,7 +7,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first eleven finds, the debug seed menu, the last six rebuilt buildings, the first four large
+1. **Release the next version.** The first sixteen finds, the debug seed menu, the last six rebuilt buildings, the first four large
    buildings, the settings, the six languages and the page order of the guide are waiting for it. Before that, somebody has to
    look in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
@@ -15,6 +15,8 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    - at the three large buildings with machines, on 1.21.1 with the mods: Rocky, huge, "Large Magitech Workshop" or "Large
      Sky-Freight Depot", and Meadow, huge, "Large Essence Farm". Ride the lift, and pull the lever in the farm's engine room.
    - at the finds. Choose one under "To find" in the menu of the debug seed.
+   - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
+   - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
@@ -22,12 +24,9 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Being worked on
 
-Each in a session and on a branch of its own. The pull request that brings one takes its line out here. What is merged before the
-release comes along with it, and then somebody has to look at it in the game too.
-
-- **The second batch of finds:** a cat on a barrel, a dog with a kennel, a travelling trader, a bee stand and an armour stand with one
-  odd piece. Built, in its last tests. Part of 2 below.
-- **A Trial Chamber with a great hall** and large rooms round it, instead of many tiny ones. Being built and tested. Part of 4 below.
+Numbers 2, 4 and 5 below, each in a session of its own and in batches. How far they are is under "Progress" in
+[SURPRISEPLAN.md](SURPRISEPLAN.md), [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) and [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+What is merged before the release comes along with it, and then somebody has to look at it in the game too.
 
 ## Later
 
@@ -35,15 +34,15 @@ release comes along with it, and then somebody has to look at it in the game too
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   two batches have the building chance and eleven finds.
+   three batches have the building chance and sixteen finds.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
-   - The Trial Chamber comes first, because the gain is probably the easiest to see there. It has 8 rooms and 6 halls to pick from.
-     On Huge Badlands its outer rooms can stick out of the slope, so that needs a look too.
-   - Others with few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each kind), the
-     Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
+   - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber and the
+     Nether Fortress are done.
+   - Next, because they have few pieces: the End City (one to three of each kind), the Bastion, the Woodland Mansion, the
+     Mineshaft and the hamlet.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
    - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
@@ -53,6 +52,15 @@ release comes along with it, and then somebody has to look at it in the game too
 6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.
+7. **Decoration blocks from mods in our buildings.** Grow Your Own World is full of decoration blocks, and we use only a fraction of
+   them. Go through all buildings, villages and finds, and use those blocks where it makes sense. Without the mod the ordinary block
+   is there, so that nothing is missing.
+   - Today only the Biomes We've Gone villages and the few buildings made for a mod have blocks from other mods. Nothing of Quark,
+     Create Deco, Design n' Decor, Interiors, Rechiseled or Iron's Spells is in one of our buildings.
+   - The design is in [SURPRISEPLAN.md](SURPRISEPLAN.md): "Buildings and towns with mod decoration" says how the fallback works (swap
+     single blocks, or make two versions of a building), and "Finds from mods" which blocks are worth using.
+   - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
+   - Best after 4 and 5. Otherwise buildings that are about to change get done twice.
 
 ## Done
 
@@ -60,6 +68,12 @@ Since 0.231.0, on 28 and 29 December 2026:
 
 - Three more large buildings on huge islands, with machines that run: the Magitech Workshop, the Essence Farm and the Sky-Freight
   Depot. With Create and one more mod each. See "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+- The Nether Fortress has four main buildings, ten kinds of bridge and six endings, and the blaze room on the Large Nether islands
+  comes in four kinds ([#119](https://github.com/Gemberkoekje/Skyseed/pull/119)). Its bridges no longer stand on dirt, and every
+  one of them leads somewhere. It is the second batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
+- The Trial Chamber has one great hall with three large rooms round it, instead of a warren of small ones
+  ([#115](https://github.com/Gemberkoekje/Skyseed/pull/115)). On Huge Badlands it no longer sticks out of the slope. It is the
+  first batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - A large Ruined Chapel on huge Meadow, Rocky, Lush and Mushroom islands, beside the small one
   ([#116](https://github.com/Gemberkoekje/Skyseed/pull/116)). Four of its parts come in three versions each. It is the first of six
   large buildings, see "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).

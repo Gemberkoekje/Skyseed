@@ -11,6 +11,7 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 |---|---|
 | [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) | The building overhaul for 0.232.0, and ideas for later versions |
 | [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, a building chance that grows. In batches; the plan has a table of what is done |
+| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in what is put together from pieces. In batches: the Trial Chamber and the Nether Fortress are done, the End City is next |
 | [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. Planned, not built, and the plan still has open questions |
 | [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
 | [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |
@@ -19,13 +20,13 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 | [QUARKISLANDPLAN.md](Modpack-growyourownworld/QUARKISLANDPLAN.md) | Optional: myalite on the large and huge End islands |
 | [IRONSTRUCTUREREBUILDPLAN.md](Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md) | Decide: an extra large tier for Iron's own Citadel, or keep our Mage's Sanctum. Leaning to keep |
 | [BEAUTIFYPLAN.md](Modpack-growyourownworld/BEAUTIFYPLAN.md) | Optional: **#21** Distant Horizons. Dropped, but the recipes are kept: **#53** and **#54** resource packs |
-| [TRIALCHAMBERPLAN.md](TRIALCHAMBERPLAN.md) | Optional: a plinth along the walls. The chamber itself is signed off |
 | [plannednotes.md](plannednotes.md) | **#70** something with a waystone mod: undecided, no code |
 | [REFACTORPLAN.md](REFACTORPLAN.md) | **#56** tests through the compat layer (low), **#59** another Minecraft version (when one is worth it), **#57** and **#58** only if they are ever needed |
 
 Also without a plan of its own: **#50** an island for Mystical Agriculture's Prosperity (optional; its ores grow already).
 
-Nothing open, kept to look things up: [SIGNOFFPLAN.md](SIGNOFFPLAN.md) (what has been checked in the game or by tests, and what
+Nothing open, kept to look things up: [TRIALCHAMBERPLAN.md](TRIALCHAMBERPLAN.md) (the Trial Chamber before its great hall),
+[SIGNOFFPLAN.md](SIGNOFFPLAN.md) (what has been checked in the game or by tests, and what
 only a person can judge), [MODPLACEMENTTESTPLAN.md](MODPLACEMENTTESTPLAN.md) (how the tests with other mods work),
 [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (how a rare building is picked),
 [IEPLAN.md](Modpack-growyourownworld/IEPLAN.md) and [IRONSPELLSPLAN.md](Modpack-growyourownworld/IRONSPELLSPLAN.md).

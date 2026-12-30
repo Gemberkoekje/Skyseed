@@ -4,6 +4,7 @@ import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.registry.ModItems;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
@@ -159,7 +160,9 @@ public final class WorldRules {
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(SpotRules.tests());
+        TESTS.putAll(TrialChamberRules.tests());
         TESTS.putAll(LargeBuildingRules.tests());
+        TESTS.putAll(NetherFortressRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -437,7 +440,7 @@ public final class WorldRules {
             final BlockPos middle = helper.absolutePos(BlockPos.ZERO); // the floor of a village lies one below it
             final int height = Footprint.of(level, new IslandPlan.JigsawSite(Id.of(id.replace("/fillers", "/start")),
                             Id.of("minecraft:bottom"), 4, 5, 0, middle, 48, "shop_", 2, id, Optional.empty(), false, 0, false,
-                            Optional.empty())).room().stream()
+                            Optional.empty(), false, Jigsaw.Layout.ANY)).room().stream()
                     .mapToInt(room -> room.maxY() - middle.below().getY() + 1).min().orElse(0);
             helper.assertTrue(height > 0, "nothing of " + id + " was built");
             for (final String fillers : List.of(id, id + "_void")) {

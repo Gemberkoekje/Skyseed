@@ -17,6 +17,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Five more finds, with somebody at home.** A cat on a barrel, and a dog with its name on the kennel: both sit and wait until
   you tame them. A travelling trader who rests at a stall with a llama, and moves on after two days. A stand with one to three
   hives full of bees. And a niche with an armour stand that wears one odd piece, which you can take.
+- **Five more finds, of what somebody was doing for fun.** A picnic with most of the cake still there. A telescope, with the
+  stars laid out in candles or a chart on the table. A board game you can finish: candles against flower pots, with the
+  spare pieces in the barrel. A music corner that plays a tune when you walk past it, with a record for its jukebox. And a
+  workbench with half a cart, half a boat or half a kennel on it.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the
@@ -43,6 +47,25 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   texts have been checked. No native speaker has read the others yet, so corrections are very welcome.
 
 ### Changed
+- **The Trial Chamber has a great hall and real rooms.** It used to be a warren of small chambers and long corridors. Now you come
+  out on the gallery of one great hall, with the breeze on the floor far below. There are three halls: one with a bridge, one
+  with a wide double stair, and a round one with waterfalls. Around it are three large rooms out of eight, and most have their
+  own way of fighting: a crypt, a shooting range, a spider nest, a wind room over a drop, a twin hall, an altar, a treasury and
+  a fallen room. No chamber has the same room twice. Corners link them, so you can walk all the way round. You go in by the stair of a gatehouse or down a cave-in,
+  no longer by a ladder. On average there are as many spawners and vaults as before.
+- **On Huge Badlands the Trial Chamber stays in the mesa.** Its outer rooms stuck out of the slope. It is a little smaller there
+  than on its own island, and where the slope is too low, the mesa grows round it.
+- **No two Nether Fortresses look the same.** There used to be one main building, four kinds of bridge and one end. Now it is one
+  of four main buildings: the castle there was, a great tower, a long hall with a burning window, or a high bridge right across
+  the island. Out of it come ten kinds of bridge, with a gate tower, a covered way, a round square, a bend in a turret and one that
+  is half broken off. At the end of every bridge is something else, never the same twice: a watchtower, a chapel, a
+  glasshouse, a well that lets lava run into the depth, or just a bridge that snapped. One blaze spawner per fortress, as
+  before. A fortress reaches a bit further out than it did, so throw its seed where there is room.
+- **The Blaze Room on the Large Nether islands comes in four kinds:** the one there was, a stair to a throne, half a tower, and a
+  round kiln with a chimney.
+- **Bridges of the Nether Fortress no longer stand on dirt.** Their pillars are broken off over the void, and where there is ground
+  below they stand on it. One fortress in five was only a main building with a stub, and nearly half had a bridge that
+  ended in the open or the wrong way round. That is over too.
 - **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
   over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
   buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.
@@ -80,6 +103,12 @@ same.
   Explore and Meteorite seeds come after the huge seeds instead of in between.
 
 ### Internal
+- A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
+  island is too thin for that, it grows (`RockCasing`). Off by default.
+- Five new gametests about the Trial Chamber: `trial_chambers_are_whole_and_varied`, `trial_chambers_lie_in_the_rock`,
+  `you_can_walk_through_a_trial_chamber`, `you_can_walk_through_a_trial_chamber_in_the_mesa` and
+  `the_water_in_a_trial_chamber_stays_put`. They replace seven about its old pieces. `rebuiltBuildingsHoldTogether` covers all 22
+  new pieces.
 - `rareBuildings` is saved with an island that is still growing, so it comes out the same after a crash even if the setting has
   changed. A building with a chance of 1 isn't luck and doesn't follow the setting.
 - Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,

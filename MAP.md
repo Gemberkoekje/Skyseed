@@ -28,8 +28,8 @@ script can't see that. A pull request with a map that doesn't match the code can
    means a fizzle: the player gets the seed back.
 4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. In this
    order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building, `PondCarver` (water
-   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room,
-   `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
+   or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room
+   (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
    a few islands with a stored result. `BuildingSpot` has random numbers of its own, and so has `Finds.forThrow`, which adds
    something small to find at the end.
@@ -63,7 +63,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | How islands are shaped or filled | The classes of step 4 above |
 | A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
 | Which island an Explore or Wild seed picks | `ExploreThemes` |
-| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates` or `LivingFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
+| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates` or `PastimeFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
 | How often a building comes | `IslandGenerator`, and `rare_structure_chance` in the island's file |
 | Loot in our own chests | `data/skyseed/loot_table/chests/` |
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
@@ -170,16 +170,17 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
 - **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
-- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, Footprint, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
-- **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → PlacedFind
+- **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → Jigsaw, PlacedFind
 - **MeteorPlacer** — A crater with a meteor of Applied Energistics 2 in it. → MeteoriteCoreBlock, ModBlocks
 - **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MobEntry, Pond
 - **OrePlanner** — Ore veins through the inside of an island. → OreDepth, OreEntry
 - **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandPlan, PlacedFind
 - **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
 - **RimNoise** — The irregular edge of an island or pond.
+- **RockCasing** — Rock round a building in the ground, where the island is too thin, too low or too narrow for it. → Scatter, ShapeBuilder, TerrainBuffers
 - **Scatter** — A block that is mixed into the surface, with its chance.
 - **ShaftPlanner** — The ladder down through a Ladder island. → DebugForce, LadderShaft
 - **ShapeBuilder** — The ground: outline, dome, layers and the drop-shaped underside. → RimNoise, Scatter, Shape, TerrainBuffers
@@ -213,7 +214,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **GroundEntry** — A plant or block on the ground, with its chance. → IntRange
 - **IntRange** — A lowest and a highest number, and a random one in between.
 - **IslandTheme** — The whole file of one island; brings all the others together. → AnimalPack, BiomeOverride, Caves, FizzleRule, JigsawConfig, LadderShaft, Lava, Meteor, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
-- **JigsawConfig** — The building of an island: which pool, how many pieces, how large a pad.
+- **JigsawConfig** — The building of an island: which pool, how many pieces, how large a pad, and what its layout has to be like. → Jigsaw
 - **LadderShaft** — The ladder down: how deep, how large the landing is, and the chance of a waterfall instead.
 - **Lava** — Extra lava: veins and lakes, by height. → IntRange, Pond
 - **Meteor** — The size of a meteor and what its core gives. → IntRange
@@ -266,9 +267,15 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, and the glue of Create.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
-- **NetherFortressTemplates** — The Nether fortress, in pieces.
+- **NetherFortressBlazeRooms** — What is left of a fortress on the Large Nether islands: a throne, half a tower and a kiln. → NetherFortressKeeps, NetherFortressStyle
+- **NetherFortressBridges** — The ten kinds of bridge of the Nether fortress, with what is left of their pillars. → NetherFortressStyle
+- **NetherFortressEnds** — What is at the end of a fortress bridge: six things, from a chapel to a lava well. → NetherFortressBridges, NetherFortressStyle
+- **NetherFortressKeeps** — The great tower, the long hall and the high bridge: main buildings of the Nether fortress. → NetherFortressStyle
+- **NetherFortressStyle** — What all pieces of the Nether fortress share: old brick, broken pillars, lamps, thrones and connectors.
+- **NetherFortressTemplates** — The Nether fortress: writes the files of all its pieces, and holds the oldest main building and blaze room. → NetherFortressBlazeRooms, NetherFortressBridges, NetherFortressEnds, NetherFortressKeeps, NetherFortressStyle
 - **OceanMonumentTemplates** — The ocean monument, in two sizes.
 - **OutpostTemplates** — The pillager outpost and its camp. → StructureWriter
+- **PastimeFindTemplates** — The finds of what somebody was doing for fun: a picnic, a telescope, a board game, a music corner and a job half done. → FindTemplates
 - **PathSurfacer** — Turns the marked streets of a building into roads on land and bridges over the void, and puts supports under floors. → Footprint
 - **PiglinTradingPostTemplates** — The market hall of the piglins. → BastionTemplates
 - **PortalChamberTemplates** — The End portal temple.
@@ -280,7 +287,10 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **TradePostTemplates** — The Trade Post, a small village with streets, in four styles. The Village Center grows from the same pieces. → BwgVillageTemplates, PathSurfacer, VillageLandmarks, VillageLots, VillageShop
 - **TrailRuinsTemplates** — The half dug out trail ruins.
 - **Traps** — Puts back trap parts, such as tripwire, after the building stands. Coloured wool marks their places.
-- **TrialChamberTemplates** — The trial chamber: a hub and the rooms around it.
+- **TrialChamberHalls** — The three great halls of the trial chamber, each for its own island and a lower one for Huge Badlands. → TrialChamberStyle
+- **TrialChamberRooms** — The rooms, corners, cellars and ways in round the great hall of a trial chamber. → TrialChamberStyle
+- **TrialChamberStyle** — The materials of the trial chamber and the small things all its pieces share: pillars, lamps, doorways.
+- **TrialChamberTemplates** — The trial chamber: writes the files of its halls and rooms. → TrialChamberHalls, TrialChamberRooms
 - **VillageCenterTemplates** — The old Village Center, a square with four halls. No island uses it any more, see TradePostTemplates.
 - **VillageHomes** — The four plain homes of a village. → BwgVillageTemplates, VillageLandmarks, VillageShop
 - **VillageLandmarks** — The two large buildings of a village: forge and great hall. → BwgVillageTemplates, VillageShop
@@ -356,7 +366,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Entities** — Making and placing mobs.
 - **Id** — A name such as `minecraft:stone`, kept as text.
 - **Ids** — Turns names into the game's own kind of name, and back.
-- **Jigsaw** — Puts a building together from its pieces, and places it.
+- **Jigsaw** — Puts a building together from its pieces, again if the layout isn't what its island asks for (`Jigsaw.Layout`), and places it.
 - **Lookup** — Finds blocks, items, biomes and the like by name.
 - **ModonomiconCompat** — Everything that touches the guide mod Modonomicon.
 - **PatchouliCompat** — Everything that touches the guide mod Patchouli.
@@ -374,9 +384,13 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **GuideRules** — The guide as Modonomicon sees it.
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
+- **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.
+- **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.
+- **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
+- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 
 ### `gametest/` — Tests on 1.21.1

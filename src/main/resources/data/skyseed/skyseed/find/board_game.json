@@ -1,0 +1,28 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/board_game/one_move_to_win", "weight": 2 },
+    { "structure": "skyseed:find/board_game/just_begun" },
+    { "structure": "skyseed:find/board_game/won" }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:dark_oak_slab": "minecraft:spruce_slab" } },
+      { "swap": { "minecraft:birch_slab": "minecraft:smooth_stone_slab" } },
+      { "swap": { "minecraft:birch_slab": "minecraft:smooth_sandstone_slab", "minecraft:dark_oak_slab": "minecraft:acacia_slab" }, "terrains": ["desert", "badlands"] },
+      { "swap": { "minecraft:birch_slab": "minecraft:cherry_slab" }, "terrains": ["meadow", "lush", "mushroom"] }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:white_candle": "minecraft:orange_candle" } },
+      { "swap": { "minecraft:white_candle": "minecraft:red_candle" } }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:flower_pot": "minecraft:potted_fern" }, "terrains": ["forest", "meadow", "rocky", "aquatic", "lush", "mushroom", "ancient", "frozen"] },
+      { "swap": { "minecraft:flower_pot": "minecraft:potted_blue_orchid" }, "terrains": ["forest", "meadow", "rocky", "aquatic", "lush", "mushroom", "ancient"] },
+      { "swap": { "minecraft:flower_pot": "minecraft:potted_cactus" }, "terrains": ["desert", "badlands"] }
+    ]
+  ]
+}

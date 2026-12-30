@@ -112,6 +112,7 @@ public final class DevStructureGenerator {
         CatacombsTemplates.generateInto(base.resolve("catacombs"));         // IRONSCONTENTGAPPLAN §Catacombs — grand crypt + Dead King
         FindTemplates.generateInto(base.resolve("find")); // SURPRISEPLAN part A — small things to come across
         LivingFindTemplates.generateInto(base.resolve("find"));
+        PastimeFindTemplates.generateInto(base.resolve("find")); // a picnic, a telescope, a game, music, a workbench
         writeGameTestRegion(base.resolve("gametest").resolve("region.nbt"));
         writeBigGameTestRegion(base.resolve("gametest").resolve("big_region.nbt"));
     }

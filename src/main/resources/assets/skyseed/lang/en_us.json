@@ -184,6 +184,8 @@
   "skyseed.debug_menu.find.kennel": "Dog with a Kennel",
   "skyseed.debug_menu.find.trader_rest": "Travelling Trader's Rest",
   "skyseed.debug_menu.find.odd_armor_stand": "Odd Armour Stand",
+  "skyseed.debug_menu.find.stargazer": "Stargazer's Spot",
+  "skyseed.debug_menu.find.workbench": "Job Half Done",
   "skyseed.debug_menu.no_find": "nothing to find",
   "skyseed.debug_menu.no_room_for_find": "This island has no room for what you chose to find. Throw it again, or try a larger island.",
   "skyseed.debug_menu.at_height": "height %s",

@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
 import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -112,22 +113,24 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
      * {@code rotation}, when present, forces the start piece to that rotation instead of vanilla's random one — used
      * only for the Ruined-Portal frame so its cross-dimension twin faces the same axis and the two frames link
      * (PORTALTWINPLAN option B). Empty everywhere else = vanilla's per-position random rotation, unchanged.
+     * {@code pillars} and {@code layout} are those of the theme's {@code JigsawConfig}.
      */
     public record JigsawSite(Id pool, Id target,
                              int depth, int pad, int ironGolems, BlockPos origin, int reach,
                              String capPrefix, int capCount, String capFiller, Optional<Id> centerpiece,
-                             boolean trestles, int stiltHeight, boolean traps, Optional<Rotation> rotation) {
+                             boolean trestles, int stiltHeight, boolean traps, Optional<Rotation> rotation,
+                             boolean pillars, Jigsaw.Layout layout) {
 
         /** A copy that stands at {@code spot}. */
         public JigsawSite at(BlockPos spot) {
             return new JigsawSite(pool, target, depth, pad, ironGolems, spot, reach, capPrefix, capCount, capFiller,
-                    centerpiece, trestles, stiltHeight, traps, rotation);
+                    centerpiece, trestles, stiltHeight, traps, rotation, pillars, layout);
         }
 
         /** A copy with the start-piece {@code rotation} forced — see the {@code rotation} field (PORTALTWINPLAN). */
         public JigsawSite withRotation(Rotation r) {
             return new JigsawSite(pool, target, depth, pad, ironGolems, origin, reach, capPrefix, capCount, capFiller,
-                    centerpiece, trestles, stiltHeight, traps, Optional.of(r));
+                    centerpiece, trestles, stiltHeight, traps, Optional.of(r), pillars, layout);
         }
     }
 }
