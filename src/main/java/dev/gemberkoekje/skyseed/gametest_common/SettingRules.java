@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
  */
 public final class SettingRules {
     /** The languages Skyseed comes in besides English. A new one has to be added here. */
-    private static final List<String> LANGUAGES = List.of("nl_nl", "de_de", "fr_fr", "es_es", "pt_br", "zh_cn");
+    static final List<String> LANGUAGES = List.of("nl_nl", "de_de", "fr_fr", "es_es", "pt_br", "zh_cn");
     /** The menu of the debug seed is for testing and only in English. */
     private static final String ENGLISH_ONLY = "skyseed.debug_menu.";
     private static final String SETTING = "skyseed.configuration.";
@@ -217,7 +217,7 @@ public final class SettingRules {
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    private static Map<String, String> texts(String language) {
+    static Map<String, String> texts(String language) {
         final String file = "/assets/" + Skyseed.MODID + "/lang/" + language + ".json";
         try (InputStream in = Skyseed.class.getResourceAsStream(file)) {
             final JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();

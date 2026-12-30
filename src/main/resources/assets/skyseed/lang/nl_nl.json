@@ -138,5 +138,16 @@
   "skyseed.old_world.nether": "Je Nether is nog de gewone dimensie. Voer %s uit om er de lege Nether van Skyseed van te maken.",
   "skyseed.old_world.end": "Je End is nog de gewone dimensie. Voer %s uit om er de lege End van Skyseed van te maken.",
   "skyseed.old_world.note": "Elke opdracht vernieuwt alleen die dimensie, de volgende keer dat de wereld laadt. Je bovenwereld blijft zoals hij is. LET OP: deze opdrachten VERDWIJNEN in Skyseed 1.0. Voer ze uit voordat je bijwerkt, want daarna kan een oude wereld niet meer op deze manier worden omgezet.",
-  "skyseed.old_world.one_dragon": "[Skyseed] Let op: de End van deze wereld is gemaakt voordat het eiland in het midden bestond. Daardoor kun je de Enderdraak maar ÉÉN keer bevechten: om terug te komen heeft hij de fontein in het midden nodig, en die ontbreekt hier. Wil je vaker tegen de draak vechten, begin dan een nieuwe wereld."
+  "skyseed.old_world.one_dragon": "[Skyseed] Let op: de End van deze wereld is gemaakt voordat het eiland in het midden bestond. Daardoor kun je de Enderdraak maar ÉÉN keer bevechten: om terug te komen heeft hij de fontein in het midden nodig, en die ontbreekt hier. Wil je vaker tegen de draak vechten, begin dan een nieuwe wereld.",
+  "skyseed.sign.nowhere": "Nergens",
+  "skyseed.sign.anywhere": "Overal",
+  "skyseed.sign.up": "Omhoog",
+  "skyseed.sign.down": "Omlaag",
+  "skyseed.sign.right": "Goed",
+  "skyseed.sign.wrong": "Fout",
+  "skyseed.sign.sand": "Zand",
+  "skyseed.sign.more_sand": "Meer zand",
+  "skyseed.sign.best_dog": "Beste hond ooit",
+  "skyseed.sign.best_cat": "Beste kat ooit",
+  "skyseed.sign.fastest": "De allersnelste"
 }

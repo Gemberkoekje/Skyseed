@@ -1,0 +1,68 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/grave/grave" }
+  ],
+  "vary": [
+    [
+      {
+        "names": ["Biscuit", "Luna", "Bello", "Max", "Rex", "Nala", "Buddy", "Lola"],
+        "signs": ["skyseed.sign.best_dog"]
+      },
+      {
+        "swap": { "minecraft:bone_block": "minecraft:light_blue_wool" },
+        "names": ["Minou", "Simba", "Felix", "Misty", "Mimi", "Smokey", "Tommie", "Kitty"],
+        "signs": ["skyseed.sign.best_cat"]
+      },
+      {
+        "swap": { "minecraft:bone_block": "minecraft:hay_block" },
+        "names": ["Storm", "Flits", "Blitz", "Amigo", "Apollo", "Star", "Bella", "Comet"],
+        "signs": ["skyseed.sign.fastest"]
+      }
+    ],
+    [
+      {},
+      {
+        "swap": {
+          "minecraft:poppy": "minecraft:pink_tulip",
+          "minecraft:dandelion": "minecraft:azure_bluet",
+          "minecraft:cornflower": "minecraft:orange_tulip"
+        }
+      },
+      {
+        "swap": {
+          "minecraft:poppy": "minecraft:orange_tulip",
+          "minecraft:dandelion": "minecraft:oxeye_daisy",
+          "minecraft:cornflower": "minecraft:red_tulip"
+        }
+      }
+    ],
+    [
+      {
+        "terrains": ["frozen"],
+        "swap": {
+          "minecraft:mossy_stone_bricks": "minecraft:stone_bricks",
+          "minecraft:mossy_stone_brick_slab": "minecraft:stone_brick_slab",
+          "minecraft:potted_allium": "minecraft:potted_spruce_sapling"
+        }
+      },
+      { "terrains": ["lush"], "swap": { "minecraft:potted_allium": "minecraft:potted_fern" } },
+      {
+        "terrains": ["desert"],
+        "swap": {
+          "minecraft:mossy_stone_bricks": "minecraft:cut_sandstone",
+          "minecraft:mossy_stone_brick_slab": "minecraft:cut_sandstone_slab",
+          "minecraft:potted_allium": "minecraft:potted_cactus"
+        }
+      },
+      {
+        "terrains": ["badlands"],
+        "swap": {
+          "minecraft:mossy_stone_bricks": "minecraft:cut_red_sandstone",
+          "minecraft:mossy_stone_brick_slab": "minecraft:cut_red_sandstone_slab",
+          "minecraft:potted_allium": "minecraft:potted_cactus"
+        }
+      }
+    ]
+  ]
+}

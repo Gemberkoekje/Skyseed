@@ -1,0 +1,16 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/signpost/two_arms" },
+    { "structure": "skyseed:find/signpost/one_arm" },
+    { "structure": "skyseed:find/signpost/round_the_post" }
+  ],
+  "vary": [
+    [
+      { "signs": ["skyseed.sign.nowhere", "skyseed.sign.anywhere"] },
+      { "signs": ["skyseed.sign.up", "skyseed.sign.down"] },
+      { "signs": ["skyseed.sign.right", "skyseed.sign.wrong"] },
+      { "terrains": ["desert", "badlands"], "signs": ["skyseed.sign.sand", "skyseed.sign.more_sand"] }
+    ]
+  ]
+}

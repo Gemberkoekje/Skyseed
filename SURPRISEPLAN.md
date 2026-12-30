@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1, 2 and 3 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 to 4 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -17,7 +17,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built | [#111](https://github.com/Gemberkoekje/Skyseed/pull/111) |
 | 2 | Cat on a barrel, dog with a kennel, travelling trader's rest, bee stand, armour stand with one odd piece | built | [#117](https://github.com/Gemberkoekje/Skyseed/pull/117) |
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | [#120](https://github.com/Gemberkoekje/Skyseed/pull/120) |
-| 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | | |
+| 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | | |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
 | 7-16 | Five finds for each of the ten terrains, one terrain at a time | | |
@@ -34,6 +34,8 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
    - **Somebody at home?** Put them in the structure file as an entity, as
      [LivingFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/LivingFindTemplates.java) does. They
      look south, like the front of the find, and turn along with it. What differs per island goes in `guest`, names in `names`.
+   - **Something to read?** Put a sign in the structure file, and the key of its text in `signs`. The text itself goes in all
+     seven language files. It has to be short: 60 pixels on a hanging sign, 90 on any other. A test measures it.
 3. That is all. The debug menu, the island check (`theme@biome@seed@@find`) and the tests pick it up by themselves.
 
 ### Batch 1: decisions
@@ -176,8 +178,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
   numbers below zero are free from -4 on.
 - After a merge that deletes structure files the old ones stay in `versions/*/src` and `versions/*/build/resources`, and a test
   that lists all structures still finds them. Delete them there too.
-- An island check stops at the first island without room for the find that was asked for. Small rocky islands have none in about
-  1 of 12 throws; choose another seed then.
+- Small rocky islands have no room for a find in about 1 of 12 throws.
 
 ### Batch 3: where everything is
 
@@ -188,6 +189,44 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the five finds and what is in their barrels |
 | `gametest_common/PastimeFindRules` | somebody walks past and hears the tune; a game can be finished |
 | `gametest_common/FindRules` | no lightning rods |
+
+### Batch 4: decisions
+
+- **Built as in the pictures Arie approved** (29 December 2026). Each looks as if somebody lives nearby.
+- **Everybody reads a sign in their own language.** The sign holds the key of its text and not the text itself. A signpost says
+  Nowhere and Anywhere, Up and Down, Right and Wrong, or in a desert Sand and More sand. A hanging sign says it on both sides.
+- **A version of a find can bring its own names and texts** (`names` and `signs` in `vary`). That is how the bone, the ball of
+  wool and the hay on a grave each go with the right name and the right line.
+- **The path is of gravel in sand and snow,** and the snow keeps off it. Bare earth and wild flowers are left out there.
+- **The axe in the chopping block is a lever.** A real one can't stand there, so a stone axe is always in the barrel.
+- **There is nothing to take from a grave,** only to look at.
+- **One pot holds something to eat.** Whoever breaks a pot with a tool gets its sherds and bricks. That is a lucky side step:
+  sherds are only good for making another pot.
+- **The two lowest rungs of the ladder to the kite are gone.** The barrel always has at least three new ones, and string.
+
+### Batch 4: pitfalls
+
+- **A small find can still be high.** The first carp hung in a tree, and a branch hid one arm of a signpost. Trees now keep three
+  blocks away from everything that is more than five high, as they did from a balloon.
+- **Panes attach themselves to whatever is placed after them.** On half of the islands the ribbon of the kite stuck to its pole,
+  depending on which way the find was turned. `GenerationJob` now puts the panes of a find back as the file has them.
+- **A decorated pot looks the other way than its block says.** Its front is opposite to `facing`, and its patterns are kept as back,
+  left, right, front.
+- **"friend_pottery_sherd" has `end_` in it.** The test that keeps out everything from the End now only looks at whole words.
+- An island check used to stop when one island had no room for the find. It now leaves that island out, says so, and grows the
+  rest. Small Lush islands have no room for the firewood in half of the throws.
+
+### Batch 4: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/HomelyFindTemplates` | the thirteen designs of the five finds |
+| `worldgen/find/FindSigns` | writes names and texts on signs; `Find.Version` has the new fields `names` and `signs` |
+| `worldgen/find/FindPlanner` | the path of gravel, and no flowers where they can't live |
+| `worldgen/GenerationJob`, `worldgen/BuildingSites` | no snow on a path, panes as in the file, and room between trees and a high find |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json`, `assets/skyseed/lang/` | the finds, what is in their barrels, and the texts |
+| `gametest_common/HomelyFindRules` | the signs in every language, the path, the grave, the pots and the ladder |
+| `islandcheck/IslandExport`, `island-check/` | the report says what is on every sign; an island without room no longer stops the check |
 
 ## Why throws look alike today
 

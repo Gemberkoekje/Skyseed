@@ -50,8 +50,10 @@ final class BuildingSites {
         this.level = level;
         this.plan = plan;
         buildings.forEach(building -> boxes.addAll(boxes(building)));
-        // A find is smaller than a tree, so trees leave a little more room there, and most for a large one such as a balloon.
-        plan.finds().stream().map(PlacedFind::box).forEach(box -> boxes.add(box.inflatedBy(box.getXSpan() > 5 || box.getZSpan() > 5 ? 3 : 1)));
+        // A find is smaller than a tree, so trees leave a little more room there, and most for one that would disappear between
+        // the leaves: a wide one such as a balloon, or a high one such as a kite.
+        plan.finds().stream().map(PlacedFind::box).forEach(box -> boxes.add(
+                box.inflatedBy(box.getXSpan() > 5 || box.getZSpan() > 5 || box.getYSpan() > 5 ? 3 : 1)));
     }
 
     private static List<BoundingBox> boxes(Jigsaw.Assembly building) {

@@ -20,9 +20,10 @@ import java.util.Optional;
  * @param bed where a real sleeping bag may take the place of the carpets
  * @param guests who comes to it once the island is there
  * @param name what they are called, and what is on its sign
+ * @param signs the keys of the other texts on its signs
  */
 public record PlacedFind(FindSite site, BoundingBox box, Map<BlockPos, BlockState> blocks, Map<BlockPos, CompoundTag> contents,
-                         Optional<Bed> bed, List<Guest> guests, Optional<String> name) {
+                         Optional<Bed> bed, List<Guest> guests, Optional<String> name, Map<BlockPos, String> signs) {
     /** The places of {@link Find.Bedroll} in the world. */
     public record Bed(BlockPos pillow, BlockPos feet, BlockPos backpack) {}
 

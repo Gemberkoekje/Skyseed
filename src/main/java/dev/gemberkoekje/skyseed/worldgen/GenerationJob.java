@@ -9,6 +9,7 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.SleepingBags;
 import dev.gemberkoekje.skyseed.worldgen.find.FindGuests;
+import dev.gemberkoekje.skyseed.worldgen.find.FindSigns;
 import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.Traps;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
@@ -816,13 +818,16 @@ public final class GenerationJob {
                 if (!there.is(state.getBlock()) && !spared.contains(pos.asLong()) && (there.isAir() || BuildingSites.isGrowth(there))) {
                     level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
+                if (there.is(state.getBlock()) && state.getBlock() instanceof IronBarsBlock) { // the ribbon of a kite stays clear of its pole
+                    level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
                 if (state.is(Blocks.NOTE_BLOCK) && BuildingSites.isGrowth(level.getBlockState(pos.above()))) { // a branch would silence it
                     level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
             });
             find.contents().forEach((pos, contents) -> BlockEntities.load(level, pos, contents));
             find.bed().ifPresent(this::makeBed);
-            FindGuests.writeName(level, find);
+            FindSigns.write(level, find);
         });
     }
 
@@ -884,6 +889,13 @@ public final class GenerationJob {
                 }
             }
         }
+        // The path of a find is of gravel here. Whoever walks there keeps it clear.
+        final LongSet path = new LongOpenHashSet();
+        plan.finds().forEach(find -> find.blocks().forEach((pos, state) -> {
+            if (state.is(Blocks.GRAVEL)) {
+                path.add(BlockPos.asLong(pos.getX(), 0, pos.getZ()));
+            }
+        }));
         minX -= CANOPY_RADIUS;
         minZ -= CANOPY_RADIUS;
         maxX += CANOPY_RADIUS;
@@ -900,7 +912,8 @@ public final class GenerationJob {
         final int top = maxY + 16;                      // headroom above the tallest roof / tree canopy
         final int bottom = Math.max(minY, maxY - 24);   // a band near the top — covers sloped edges, skips the deep void
         PathSurfacer.snowCover(level, new BlockPos(minX, bottom, minZ), new BlockPos(maxX, top, maxZ),
-                (x, z) -> own.contains(BlockPos.asLong(x, 0, z)) || structures.covers(x, z), plan.snow(), plan.random());
+                (x, z) -> !path.contains(BlockPos.asLong(x, 0, z))
+                        && (own.contains(BlockPos.asLong(x, 0, z)) || structures.covers(x, z)), plan.snow(), plan.random());
     }
 
     /**

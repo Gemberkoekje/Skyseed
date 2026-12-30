@@ -112,6 +112,9 @@ def report(scene, blocks):
         if any(part in name for part in NOTABLE) and state.get('half') != 'upper' and state.get('part') != 'foot':
             notable[_short(name)].append(pos)
     lines += [f'  {name} x{len(found)}: {_listed(found)}' for name, found in sorted(notable.items())]
+    for detail in data['details']:
+        if 'says' in detail:
+            lines.append('  The sign at %s says: %s' % (_listed([detail['pos']]), detail['says'].replace('\n', ' / ') or '(nothing)'))
     for pos, (name, _) in sorted(scene.blocks.items()):
         above = scene.blocks.get((pos[0], pos[1] + 1, pos[2]))
         if name.endswith('chest') and above and blocks.full(above):

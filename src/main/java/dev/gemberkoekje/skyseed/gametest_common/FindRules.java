@@ -40,10 +40,10 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -98,7 +98,7 @@ final class FindRules {
      * things of other mods that a player has to work for.
      */
     private static final Pattern STEP_UP = Pattern.compile("diamond|emerald|netherite|ancient_debris|nether|blaze|ghast|quartz|glowstone"
-            + "|shroomlight|soul_|crimson|warped|piglin|ender|end_|shulker|elytra|chorus|purpur|obsidian|beacon|conduit|totem|trident"
+            + "|shroomlight|soul_|crimson|warped|piglin|ender|(?<![a-z])end_|shulker|elytra|chorus|purpur|obsidian|beacon|conduit|totem|trident"
             + "|spawner|vault|enchant|experience_bottle|sky_stone|_press$|essence|upgrade_orb|steel|waystone|certus|fluix");
     private static final Pattern ITEM = Pattern.compile("\"name\":\\s*\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
 
@@ -127,6 +127,7 @@ final class FindRules {
         out.put("a_building_and_a_find_keep_apart", FindRules::aBuildingAndAFindKeepApart);
         out.putAll(LivingFindRules.tests());
         out.putAll(PastimeFindRules.tests());
+        out.putAll(HomelyFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 14 + n++;
@@ -408,6 +409,10 @@ final class FindRules {
                         final Matcher tables = Pattern.compile("LootTable:\\s*\"([^\"]+)\"").matcher(nbt);
                         while (tables.find()) {
                             names.addAll(items(level, Id.of(tables.group(1)), wrong));
+                        }
+                        final Matcher sherds = Pattern.compile("\"(minecraft:[a-z_]+_pottery_sherd)\"").matcher(nbt); // a pot falls apart into these
+                        while (sherds.find()) {
+                            names.addAll(List.of(sherds.group(1), "minecraft:brick"));
                         }
                         final Matcher worn = Pattern.compile("\\bid:\\s*\"([^\"]+)\"").matcher(nbt); // and what an armour stand has
                         while (worn.find()) {
@@ -791,8 +796,8 @@ final class FindRules {
             BlockPos.betweenClosedStream(placed.box().inflatedBy(1)).map(level::getBlockState).filter(FindRules::hurts)
                     .forEach(state -> out.add(Lookup.blockId(state.getBlock()) + " is in the way"));
         }
-        placed.contents().keySet().forEach(p -> {
-            if (!(level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest) || chest.getLootTable() == null) {
+        placed.contents().forEach((p, nbt) -> { // a decorated pot can also be just that
+            if (nbt.contains("LootTable") && (!(level.getBlockEntity(p) instanceof RandomizableContainer chest) || chest.getLootTable() == null)) {
                 out.add("nothing in the " + Lookup.blockId(level.getBlockState(p).getBlock()));
             }
         });

@@ -140,6 +140,9 @@ def grow(minecraft, lines, mods, neoforge, log):
                               env={**os.environ, 'JAVA_HOME': java_home(minecraft)}).returncode
     if code != 0:
         sys.exit('\n'.join(['The islands were not grown.', *reasons(log.read_text('utf-8', 'replace')), f'Everything: {log}']))
+    for line in log.read_text('utf-8', 'replace').splitlines():
+        if 'island left out: ' in line:
+            print('LEFT OUT: ' + line.split('island left out: ')[1] + '. Ask for another seed.', flush=True)
     return sorted((run / 'islands').glob('*.nbt'))
 
 

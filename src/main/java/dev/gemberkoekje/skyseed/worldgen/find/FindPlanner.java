@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.biome.Biome;
@@ -157,19 +158,26 @@ final class FindPlanner {
         }
         final Map<Id, Id> swap = new HashMap<>();
         final CompoundTag guest = new CompoundTag();
+        final List<String> names = new ArrayList<>(find.names());
+        final List<String> signs = new ArrayList<>();
         for (final List<Find.Version> part : find.vary()) {
             final List<Find.Version> here = part.stream().filter(v -> Find.isOn(v.terrains(), terrain)).toList();
             if (!here.isEmpty()) {
                 final Find.Version version = here.get(dice.nextInt(here.size()));
                 swap.putAll(version.swap());
                 guest.merge(version.guest());
+                if (!version.names().isEmpty()) {
+                    names.clear();
+                    names.addAll(version.names());
+                }
+                signs.addAll(version.signs());
             }
         }
-        final Optional<String> name = find.names().isEmpty() ? Optional.empty() : Optional.of(find.names().get(dice.nextInt(find.names().size())));
+        final Optional<String> name = names.isEmpty() ? Optional.empty() : Optional.of(names.get(dice.nextInt(names.size())));
         return design.map(d -> d.with(state -> {
             final Id id = Id.of(Lookup.blockId(state.getBlock()));
             return surroundings.adapt(swap.containsKey(id) ? Surroundings.swapped(state, swap.get(id)) : state, find.staysOak());
-        }).with(nbt -> FindGuests.suited(level, nbt, biome).merge(guest), name));
+        }).with(nbt -> FindGuests.suited(level, nbt, biome).merge(guest), name).saying(signs));
     }
 
     // --- The place --------------------------------------------------------------------------------------------------
@@ -352,12 +360,14 @@ final class FindPlanner {
 
         final Map<BlockPos, BlockState> own = new LinkedHashMap<>();
         final Map<BlockPos, CompoundTag> contents = new HashMap<>();
+        final Map<BlockPos, String> signs = new HashMap<>();
         design.cells().stream().sorted(Comparator.comparing(FindDesign.Cell::pos)).forEach(cell -> {
             final BlockPos p = cell.pos().offset(corner);
-            if (cell.pos().getY() > 0 || find.place() == Find.Place.UNDER || !isTrodden(cell.state()) || showsTracks(earth.getOrDefault(p, blocks.get(p)))) {
-                own.put(p, cell.state());
+            (find.place() == Find.Place.UNDER ? Optional.of(cell.state()) : here(cell, p, earth)).ifPresent(state -> {
+                own.put(p, state);
                 cell.contents().ifPresent(nbt -> contents.put(p, nbt));
-            }
+                cell.text().ifPresent(text -> signs.put(p, text));
+            });
         });
         gone.addAll(own.keySet());
         if (find.place() == Find.Place.GROUND) {
@@ -389,7 +399,7 @@ final class FindPlanner {
                 plain.get().turned(roll.pillow(), site.rotation()).offset(corner), plain.get().turned(roll.feet(), site.rotation()).offset(corner),
                 plain.get().turned(roll.backpack(), site.rotation()).offset(corner)));
         return plan.with(out, cover, new PlacedFind(site, box, own, contents, bed, design.guests().stream()
-                .map(guest -> new PlacedFind.Guest(guest.cell().offset(corner), guest.yaw(), guest.nbt())).toList(), design.name()));
+                .map(guest -> new PlacedFind.Guest(guest.cell().offset(corner), guest.yaw(), guest.nbt())).toList(), design.name(), signs));
     }
 
     /** Bring one column to the height {@code y}, with the same surface as before and nothing on it. */
@@ -404,6 +414,21 @@ final class FindPlanner {
                     ? Blocks.DIRT.defaultBlockState() : surface);
             earth.put(top.above(), surface);
         }
+    }
+
+    /**
+     * What a block of a find becomes at {@code p}, or nothing if it doesn't belong there. Bare earth and wild flowers are only
+     * for ground that has them. A path goes on over sand and snow, but then of gravel, and only where that can't fall.
+     */
+    private Optional<BlockState> here(FindDesign.Cell cell, BlockPos p, Map<BlockPos, BlockState> earth) {
+        final BlockPos ground = cell.pos().getY() <= 0 ? p : p.below();
+        final boolean ofTheGround = cell.pos().getY() <= 0 ? isTrodden(cell.state()) : cell.pos().getY() == 1 && cell.state().is(BlockTags.SMALL_FLOWERS);
+        if (!ofTheGround || showsTracks(earth.getOrDefault(ground, blocks.get(ground)))) {
+            return Optional.of(cell.state());
+        }
+        final BlockState below = earth.getOrDefault(p.below(), blocks.getOrDefault(p.below(), Blocks.AIR.defaultBlockState()));
+        return cell.state().is(Blocks.DIRT_PATH) && below.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, p.below())
+                ? Optional.of(Blocks.GRAVEL.defaultBlockState()) : Optional.empty();
     }
 
     /** Ground that somebody walked on. */

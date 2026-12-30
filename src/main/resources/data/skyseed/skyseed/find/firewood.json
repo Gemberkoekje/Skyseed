@@ -1,0 +1,8 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/firewood/shed" },
+    { "structure": "skyseed:find/firewood/sawbuck" },
+    { "structure": "skyseed:find/firewood/round_stack" }
+  ]
+}

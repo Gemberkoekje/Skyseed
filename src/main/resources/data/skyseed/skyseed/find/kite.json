@@ -1,0 +1,30 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/kite/kite", "weight": 2 },
+    { "structure": "skyseed:find/kite/carp", "weight": 1 }
+  ],
+  "vary": [
+    [
+      {},
+      {
+        "swap": {
+          "minecraft:red_stained_glass_pane": "minecraft:light_blue_stained_glass_pane",
+          "minecraft:yellow_stained_glass_pane": "minecraft:lime_stained_glass_pane",
+          "minecraft:orange_stained_glass_pane": "minecraft:light_blue_stained_glass_pane",
+          "minecraft:orange_wool": "minecraft:light_blue_wool",
+          "minecraft:orange_carpet": "minecraft:light_blue_carpet"
+        }
+      },
+      {
+        "swap": {
+          "minecraft:red_stained_glass_pane": "minecraft:magenta_stained_glass_pane",
+          "minecraft:yellow_stained_glass_pane": "minecraft:orange_stained_glass_pane",
+          "minecraft:orange_stained_glass_pane": "minecraft:pink_stained_glass_pane",
+          "minecraft:orange_wool": "minecraft:pink_wool",
+          "minecraft:orange_carpet": "minecraft:pink_carpet"
+        }
+      }
+    ]
+  ]
+}
