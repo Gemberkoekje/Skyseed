@@ -17,7 +17,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 1 | The building chance (B), the engine for finds with its memory, setting and list in the debug menu, and six finds: lost cart, camp, small well, lantern on a post, chest on a chain, balloon | built | [#111](https://github.com/Gemberkoekje/Skyseed/pull/111) |
 | 2 | Cat on a barrel, dog with a kennel, travelling trader's rest, bee stand, armour stand with one odd piece | built | [#117](https://github.com/Gemberkoekje/Skyseed/pull/117) |
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | [#120](https://github.com/Gemberkoekje/Skyseed/pull/120) |
-| 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | |
+| 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | | |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
 | 7-16 | Five finds for each of the ten terrains, one terrain at a time | | |
