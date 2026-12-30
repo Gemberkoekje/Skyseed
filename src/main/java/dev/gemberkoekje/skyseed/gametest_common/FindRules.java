@@ -286,21 +286,21 @@ final class FindRules {
         final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
         final BlockPos center = WorldRules.farAway(helper, 11);
         final int before = data.finds().islands();
-        throwSeed(level, center, DebugForce.NONE);
+        throwSeed(level, "skyseed:forest", center, DebugForce.NONE);
         helper.assertTrue(data.finds().islands() == before + 1, "the world didn't notice the find");
         helper.assertTrue(data.finds().last().containsValue(before + 1), "the world forgot which find it was: " + data.finds());
         // What a debug seed asks for says nothing about the game, so it doesn't count.
         final FindMemory now = data.finds();
         for (final String wish : List.of("skyseed:lantern_post", DebugForce.NO_FIND)) {
-            throwSeed(level, center.offset(0, 0, 60 * (wish.length() - 2)), new DebugForce(DebugForce.NO_BUILDING, false, DebugForce.REAL_HEIGHT, wish));
+            throwSeed(level, "skyseed:forest", center.offset(0, 0, 60 * (wish.length() - 2)), new DebugForce(DebugForce.NO_BUILDING, false, DebugForce.REAL_HEIGHT, wish));
             helper.assertTrue(data.finds().equals(now), "a debug seed changed what comes next: " + data.finds());
         }
         helper.succeed();
     }
 
-    private static void throwSeed(ServerLevel level, BlockPos at, DebugForce force) {
+    static void throwSeed(ServerLevel level, String theme, BlockPos at, DebugForce force) {
         final IslandSeedEntity seed = new IslandSeedEntity(ModEntities.ISLAND_SEED.get(), level);
-        seed.setTheme(Id.of("skyseed:forest"));
+        seed.setTheme(Id.of(theme));
         seed.setForce(force);
         seed.setPos(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5);
         seed.setNoGravity(true);
@@ -364,17 +364,20 @@ final class FindRules {
         helper.succeed();
     }
 
-    private static SkyseedWorldData savedAndLoaded(ServerLevel level, SkyseedWorldData data) {
+    /** The world's data as it comes back from the disk. If no island is growing: as from a world without any memory. */
+    static SkyseedWorldData savedAndLoaded(ServerLevel level, SkyseedWorldData data) {
         //? if >=26.1.2 {
         /*final var saved = SkyseedWorldData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         if (data.pendingIslands().isEmpty()) {
             ((CompoundTag) saved).remove("Finds");
+            ((CompoundTag) saved).remove("Buildings");
         }
         return SkyseedWorldData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();*/
         //?} else {
         final CompoundTag saved = data.save(new CompoundTag(), level.registryAccess());
         if (data.pendingIslands().isEmpty()) {
             saved.remove("Finds");
+            saved.remove("Buildings");
         }
         return SkyseedWorldData.load(saved, level.registryAccess());
         //?}
