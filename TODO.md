@@ -27,8 +27,24 @@ What is merged before the release comes along with it, and then somebody has to 
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
    eight batches have the building chance, thirty-five finds and six island shapes.
+   - Islands exactly 64 blocks apart from west to east mostly get the same kind, such as glacier after glacier (80% instead of
+     33%). `IslandSeedEntity.planAt` makes the dice from the world seed and the place, and those are too much alike for the first
+     throw. Mix them better, in `CrashRecovery` and `TwinPlacer` too. Every place then gets another island than before, the fixed
+     ones of the tests included, so at the start of a new version. Wherever you happen to throw, the chances are right.
+   - The dog with its kennel, the pet's grave and the trader's rest have one design each; nearly all other finds have three or
+     more. Two kennels on the same kind of ground only differ in the colour of the carpet and in the name. Give each of the three
+     two more designs, with a picture first. Found by Arie, who got three kennels in a row.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
+   - The ground under a building is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
+     that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
+     Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
+     changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
+   - **A huge seed always pays off** (Arie's idea): when a huge island gets a small building, it gets two or three different ones,
+     each in a place of its own. It belongs with the small houses above, and with the land that makes room below.
+   - Together with that: **let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
+     it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
+     large one moves ten blocks at most. Cut a terrace in the slope, and let the island grow a bit where the plot is over the edge.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber, the

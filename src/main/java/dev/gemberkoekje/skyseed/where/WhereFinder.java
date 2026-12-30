@@ -126,7 +126,8 @@ public final class WhereFinder {
 
     /** Adds the rows and pages of one seed in one dimension. */
     private void survey(Item seed, IslandTheme theme, String dimension) {
-        final List<Holder.Reference<Biome>> here = biomes.get(dimension).stream().filter(biome -> !theme.fizzlesIn(biome)).toList();
+        // With the biomes where the seed fizzles. Nothing grows there, and without them it would say "in every biome" of the others.
+        final List<Holder.Reference<Biome>> here = biomes.get(dimension);
         final List<Integer> steps = List.copyOf(IslandContents.steps(theme, dimension));
         final boolean say = !dimension.equals(OVERWORLD) || !theme.baseValidIn(OVERWORLD);
         final Table table = new Table(dimension, say, here, steps);

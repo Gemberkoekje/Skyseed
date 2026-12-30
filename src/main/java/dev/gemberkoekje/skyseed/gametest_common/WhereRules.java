@@ -7,6 +7,7 @@ import dev.gemberkoekje.skyseed.item.IslandSeedItem;
 import dev.gemberkoekje.skyseed.where.WhereFinder;
 import dev.gemberkoekje.skyseed.where.WhereItGrows;
 import dev.gemberkoekje.skyseed.where.WhereItGrows.Amount;
+import dev.gemberkoekje.skyseed.where.WhereItGrows.Page;
 import dev.gemberkoekje.skyseed.where.WhereItGrows.Row;
 import dev.gemberkoekje.skyseed.where.WhereItGrows.When;
 import dev.gemberkoekje.skyseed.where.WhereText;
@@ -31,6 +32,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -47,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -58,6 +61,7 @@ public final class WhereRules {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("where_it_grows_is_what_really_grows", WhereRules::theListSaysWhatReallyGrows);
         tests.put("where_it_grows_has_the_numbers_of_the_files", WhereRules::redstoneIsWhereTheIslandFilesSay);
+        tests.put("where_it_grows_leaves_out_where_a_seed_fizzles", WhereRules::theListLeavesOutWhereASeedFizzles);
         tests.put("where_it_grows_knows_what_things_drop", WhereRules::theListKnowsWhatThingsDrop);
         tests.put("where_it_grows_has_a_page_for_every_seed", WhereRules::everySeedHasAPage);
         tests.put("where_it_grows_arrives_as_it_was_sent", WhereRules::theListArrivesAsItWasSent);
@@ -215,6 +219,40 @@ public final class WhereRules {
         final Row witch = row(helper, rows, "skyseed:witch_hut_skyseed", When.ANY_LOW, When.ANY_HIGH);
         says(helper, witch, "At any height", "In every biome", "Every island", "1 × Witch");
         helper.assertTrue(rows.indexOf(witch) > rows.indexOf(higher), "one witch isn't a better place for redstone than a few veins");
+        helper.succeed();
+    }
+
+    /** An End City only grows in the highlands and the midlands, a Bastion Remnant everywhere but in the basalt deltas. */
+    public static void theListLeavesOutWhereASeedFizzles(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final WhereItGrows list = WhereFinder.find(level.getServer());
+        final Set<String> wrong = new TreeSet<>();
+        final Set<String> fizzle = new TreeSet<>();
+        for (final Item item : BuiltInRegistries.ITEM) {
+            final IslandTheme theme = item instanceof IslandSeedItem seed && !(item instanceof DebugSeedItem)
+                    && !ExploreThemes.isAdaptive(seed.theme()) ? Themes.resolve(level.registryAccess(), seed.theme()) : null;
+            if (theme == null || theme.fizzle().isEmpty()) {
+                continue;
+            }
+            fizzle.add(Lookup.itemId(item));
+            final List<When> said = Stream.concat(list.rows().stream().filter(row -> row.seeds().contains(item)).map(Row::when),
+                    list.pages().stream().filter(page -> page.seed() == item).map(Page::when)).distinct().toList();
+            helper.assertTrue(!said.isEmpty(), "the list says nothing about " + Lookup.itemId(item));
+            for (final When when : said) {
+                final var tag = switch (when.dimension()) {
+                    case "minecraft:the_nether" -> BiomeTags.IS_NETHER;
+                    case "minecraft:the_end" -> BiomeTags.IS_END;
+                    default -> BiomeTags.IS_OVERWORLD;
+                };
+                Lookup.elements(Lookup.registry(level.registryAccess(), Registries.BIOME))
+                        .filter(biome -> biome.is(tag) && theme.fizzlesIn(biome))
+                        .map(Holder::getRegisteredName)
+                        .filter(biome -> when.biomes().isEmpty() ? !when.except().contains(biome) : when.biomes().contains(biome))
+                        .forEach(biome -> wrong.add(Lookup.itemId(item) + " in " + biome));
+            }
+        }
+        helper.assertTrue(fizzle.containsAll(Set.of("skyseed:end_city_skyseed", "skyseed:bastion_skyseed")), "only these fizzle somewhere: " + fizzle);
+        helper.assertTrue(wrong.isEmpty(), "the list says that these grow where they fizzle: " + wrong);
         helper.succeed();
     }
 
