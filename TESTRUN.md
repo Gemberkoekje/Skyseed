@@ -15,7 +15,7 @@ hundreds of islands. This list is about what they can't judge: does it look good
 - [x] Everything is in `main`, the meadow finds too.
 - [x] The profile "Skyseed Grow your own world" has the new Skyseed and the repaired quests. The old files are in its folder
   `pack-backups`.
-- [ ] The new Skyseed in the other profiles: the vanilla pack, and the one for 26.1.2.
+- [x] The new Skyseed in the other profiles: the vanilla pack, and the one for 26.1.2. All three have test version 3 now.
 - [ ] For the last part: JEI in your 26.1.2 profile ("test"). It only has Modonomicon now.
 
 ## 1. Grow Your Own World (1.21.1): what needs the mods
