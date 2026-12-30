@@ -12,14 +12,16 @@ _To understand this, start by reading `check.py` (the command), then
 python island-check/check.py hamlet village_center@minecraft:desert@7
 ```
 
-An island is `theme@biome@seed@rare structure@find`, and all but the theme may be left out. Without a biome it grows in plains,
+An island is `theme@biome@seed@rare structure@find@shape`, and all but the theme may be left out. Without a biome it grows in plains,
 nether wastes or the End highlands; without a seed it uses seed 1. A part of the name of the rare structure or the find (one of
-the small things to come across) is enough. With `any` as the find it gets whichever comes; without one it gets none.
+the small things to come across) is enough. With `any` as the find it gets whichever comes; without one it gets none. A shape is
+`terraces`, `crescent`, `ring`, `broken`, `points` or `spiral`; without one the island has the ordinary shape.
 
 | Command | What it does |
 | --- | --- |
 | `check.py --list` | All themes with their rare structures, and which mod or biome those need; and all finds |
 | `check.py forest@@1@@camp desert@@2@@any` | With something to find; `find.png` shows it from close by |
+| `check.py meadow_large@@1@@@ring` | With a shape |
 | `check.py hamlet dungeon --seeds 3` | Seeds 1, 2 and 3 of both |
 | `check.py huge_rocky@@1@ie_factory --mods immersiveengineering` | With mods from the modpack profile, their libraries included |
 | `check.py stable --minecraft 26.1.2` | On the other Minecraft version |

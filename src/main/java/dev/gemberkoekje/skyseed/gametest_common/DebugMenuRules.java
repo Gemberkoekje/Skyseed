@@ -25,12 +25,14 @@ import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.find.Finds;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -46,6 +48,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 //? if >=26.1.2 {
 /*import net.minecraft.world.level.storage.TagValueInput;
@@ -54,6 +58,7 @@ import net.minecraft.world.level.storage.TagValueOutput;*/
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -211,9 +216,11 @@ public final class DebugMenuRules {
                             rows.get(r).click().run();
                         }
                         out.add(menu.choice());
-                        for (int s = 0; s < 8 && !menu.switches().isEmpty(); s++) {
-                            menu.switches().get(0).click().run();
-                            out.add(menu.choice());
+                        for (int one = 0; one < menu.switches().size(); one++) {
+                            for (int s = 0; s < 8 && menu.switches().get(one).enabled(); s++) {
+                                menu.switches().get(one).click().run();
+                                out.add(menu.choice());
+                            }
                         }
                     }
                 }
@@ -357,6 +364,69 @@ public final class DebugMenuRules {
         helper.succeed();
     }
 
+    public static void theMenuHasEveryShape(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        final List<String> all = Stream.of(IslandShape.values()).map(IslandShape::code).toList();
+        for (final Island island : DebugIslands.all(Surroundings.of(level.registryAccess()))) {
+            for (final Form form : island.forms()) {
+                final IslandTheme theme = Themes.resolve(level.registryAccess(), form.theme());
+                final DebugMenu menu = new DebugMenu(List.of(island), new DebugChoice(form.theme(), "", "", ""));
+                final List<String> offered = new ArrayList<>();
+                for (int n = 0; n <= all.size() && !form.shapes().isEmpty(); n++) {
+                    menu.switches().get(0).click().run();
+                    offered.add(menu.choice().shape());
+                }
+                if (IslandGenerator.mayHaveShape(theme) && !form.alwaysBuilding()
+                        ? !offered.equals(Stream.concat(all.stream(), Stream.of("")).toList()) : !offered.isEmpty()) {
+                    wrong.add(form.theme() + " offers " + offered);
+                }
+                // What it calls impossible never comes, and what comes by chance is not called impossible.
+                for (final Map.Entry<String, Set<IslandShape>> here : form.shapes().entrySet()) {
+                    final Holder<Biome> biome = here.getKey().isEmpty() ? null : Lookup.biomeHolder(level.registryAccess(), Id.of(here.getKey()));
+                    for (int n = 0; biome != null && n < (form.size() == 2 ? 1 : 3); n++) {
+                        final BlockPos center = new BlockPos(900 * n, 120, 40);
+                        final String dimension = form.biome(here.getKey()).map(DebugIslands.BiomeOption::dimension).filter(d -> !d.isEmpty()).orElse(theme.dimensions().get(0));
+                        final IslandPlan plan = IslandGenerator.planIsland(level(level, dimension), center, theme, biome, RandomSource.create(n),
+                                new DebugForce(DebugForce.NO_BUILDING, false).withShape(DebugForce.SHAPE_BY_CHANCE));
+                        if (!here.getValue().contains(plan.shape())) {
+                            wrong.add(form.theme() + " in " + here.getKey() + " is a " + plan.shape().code() + ", and the menu only knows " + here.getValue());
+                        }
+                    }
+                }
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong with the shapes in the menu: " + wrong);
+
+        final Talk menu = new Talk(helper);
+        menu.shape("Shape: ring").says("Forest", "shape: ring", "");
+        helper.assertTrue(DebugTexts.seedName(menu.menu.choice()).getString().equals("Debug: Forest (shape: ring)"),
+                "the seed is called " + DebugTexts.seedName(menu.menu.choice()).getString());
+        menu.island("Aquatic").says("Aquatic", "shape: ring", "Not possible in the normal game: this island never has that shape here.");
+        menu.shape("Shape: hanging points").says("Aquatic", "shape: hanging points", "");
+        // An island with a building always has the ordinary shape.
+        menu.island("Forest").building("Graveyard").says("Forest", "Graveyard", "");
+        final Button off = menu.menu.switches().get(0);
+        helper.assertTrue(off.text().equals("Shape: ordinary") && !off.enabled(), "beside a building there is a button '" + off.text() + "'");
+        menu.building("None").shape("Shape: spiral").says("Forest", "no building, shape: spiral", "");
+        menu.menu.startOver();
+        helper.assertTrue(menu.menu.choice().shape().isEmpty(), "starting over keeps the shape");
+
+        final Id forest = Id.of("skyseed:forest");
+        final Optional<DebugForce> ring = new DebugChoice(forest, "", "", "", "", "ring").force(level.registryAccess());
+        helper.assertTrue(ring.filter(force -> force.shape().equals("ring") && force.rareIndex() == DebugForce.NO_BUILDING).isPresent(),
+                "whoever asks for a ring can get a building instead: " + ring);
+        helper.assertTrue(new DebugChoice(forest, "", "", "", "", "").force(level.registryAccess())
+                .filter(force -> force.shape().equals(DebugForce.SHAPE_BY_CHANCE)).isPresent(), "without a choice no shape comes by chance");
+        helper.assertTrue(new DebugChoice(forest, "", "", "", "", "banana").force(level.registryAccess()).isEmpty(), "a shape that isn't there is taken");
+        helper.succeed();
+    }
+
+    private static ServerLevel level(ServerLevel any, String dimension) {
+        return Stream.of(Level.OVERWORLD, Level.NETHER, Level.END).filter(key -> Lookup.dimensionId(key).equals(dimension))
+                .map(key -> any.getServer().getLevel(key)).findFirst().orElseThrow();
+    }
+
     /** Clicks on the menu by the words on it. */
     private static final class Talk {
         private final GameTestHelper helper;
@@ -388,6 +458,15 @@ public final class DebugMenuRules {
 
         private Talk find(String name) {
             return click(menu.findRows(), name, "");
+        }
+
+        /** Clicks on the shape until it says {@code text}. */
+        private Talk shape(String text) {
+            for (int n = 0; n <= IslandShape.values().length && !menu.switches().get(0).text().equals(text); n++) {
+                menu.switches().get(0).click().run();
+            }
+            helper.assertTrue(menu.switches().get(0).text().equals(text), "there is no '" + text + "'");
+            return this;
         }
 
         private Talk found(String name, String note) {
@@ -432,7 +511,7 @@ public final class DebugMenuRules {
         // every button and line does what it says where it is drawn.
         final List<Island> islands = DebugIslands.all(everything(helper.getLevel()));
         final List<DebugChoice> openedOn = List.of(DebugChoice.DEFAULT,
-                new DebugChoice(Id.of("skyseed:rocky_large"), "", "", "8-"),
+                new DebugChoice(Id.of("skyseed:rocky_large"), "", "", "8-", "", "points"),
                 new DebugChoice(Id.of("skyseed:forest"), "minecraft:warped_forest", "skyseed:graveyard/plot", ""),
                 new DebugChoice(Id.of("skyseed:ladder_large"), "", DebugChoice.WATERFALL, ""),
                 new DebugChoice(Id.of("skyseed:huge_rocky"), "minecraft:taiga", "", "8-", "skyseed:hanging_chest"),
@@ -548,7 +627,7 @@ public final class DebugMenuRules {
 
     public static void aDebugSeedRemembersItsChoice(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final DebugChoice choice = new DebugChoice(Id.of("skyseed:rocky"), "minecraft:taiga", DebugChoice.NO_BUILDING, "8-", "skyseed:camp");
+        final DebugChoice choice = new DebugChoice(Id.of("skyseed:rocky"), "minecraft:taiga", DebugChoice.NO_BUILDING, "8-", "skyseed:camp", "crescent");
         final ByteBuf sent = Unpooled.buffer();
         DebugChoice.STREAM_CODEC.encode(sent, choice);
         helper.assertTrue(DebugChoice.STREAM_CODEC.decode(sent).equals(choice), "the choice changes on its way to the server");
@@ -566,7 +645,7 @@ public final class DebugMenuRules {
         final IslandSeedEntity again = savedAndLoaded(level, flying);
         for (final IslandSeedEntity it : List.of(flying, again)) {
             helper.assertTrue(it.getTheme().equals(choice.theme()) && Id.of(choice.biome()).equals(it.getForcedBiome())
-                            && it.debugForce().equals(new DebugForce(DebugForce.NO_BUILDING, false, 8, "skyseed:camp")),
+                            && it.debugForce().equals(new DebugForce(DebugForce.NO_BUILDING, false, 8, "skyseed:camp").withShape("crescent")),
                     "a seed in the air is " + it.getTheme() + ", " + it.getForcedBiome() + ", " + it.debugForce());
         }
         helper.assertTrue(DebugSeedItem.choice(seed).equals(Optional.of(choice)), "the seed forgets its choice when it is thrown");

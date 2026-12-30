@@ -100,6 +100,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     private int armTicks = 0;
     private int forcedHeight = DebugForce.REAL_HEIGHT;
     private String forcedFind = "";
+    private String forcedShape = DebugForce.SHAPE_BY_CHANCE;
     /** Whether this seed's island has been handed to the scheduler — from then on the seed is spent. */
     private boolean planted = false;
 
@@ -183,11 +184,13 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         setForcedWaterfall(force.waterfall());
         this.forcedHeight = force.height();
         this.forcedFind = force.find();
+        this.forcedShape = force.shape();
     }
 
     /** Bundle the debug forcing flags and the player's setting for {@link IslandGenerator#planIsland}. */
     public DebugForce debugForce() {
-        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, forcedFind, SkyseedCommonConfig.rareBuildings());
+        return new DebugForce(getForcedRare(), getForcedWaterfall(), forcedHeight, forcedFind, SkyseedCommonConfig.rareBuildings(),
+                forcedShape);
     }
 
     /**
@@ -567,6 +570,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (!this.forcedFind.isEmpty()) {
             output.putString("ForcedFind", this.forcedFind);
         }
+        if (!this.forcedShape.isEmpty()) {
+            output.putString("ForcedShape", this.forcedShape);
+        }
         output.putBoolean("Precise", this.precise);
         if (this.precise) {
             output.putDouble("TX", this.targetX);
@@ -599,6 +605,9 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (!this.forcedFind.isEmpty()) {
             tag.putString("ForcedFind", this.forcedFind);
         }
+        if (!this.forcedShape.isEmpty()) {
+            tag.putString("ForcedShape", this.forcedShape);
+        }
         tag.putBoolean("Precise", this.precise);
         if (this.precise) {
             tag.putDouble("TX", this.targetX);
@@ -619,6 +628,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         setForcedWaterfall(input.getBooleanOr("ForcedWaterfall", false));
         this.forcedHeight = input.getIntOr("ForcedHeight", DebugForce.REAL_HEIGHT);
         this.forcedFind = input.getStringOr("ForcedFind", "");
+        this.forcedShape = input.getStringOr("ForcedShape", DebugForce.SHAPE_BY_CHANCE);
         this.precise = input.getBooleanOr("Precise", false);
         if (this.precise) {
             this.targetX = input.getDoubleOr("TX", 0.0);
@@ -647,6 +657,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
             this.forcedHeight = tag.getInt("ForcedHeight");
         }
         this.forcedFind = tag.getString("ForcedFind");
+        this.forcedShape = tag.getString("ForcedShape");
         this.precise = tag.getBoolean("Precise");
         if (this.precise) {
             this.targetX = tag.getDouble("TX");

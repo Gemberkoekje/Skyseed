@@ -79,6 +79,11 @@ public final class DebugTexts {
         return Component.translatableWithFallback(KEY + "find." + path.replace('/', '.'), title(path)).getString();
     }
 
+    /** The shape of an island by its code: "broken in two". */
+    static String shape(String shape) {
+        return string("shape." + shape);
+    }
+
     /** The mod something needs, short enough to stand beside it. Empty for the game itself and for Skyseed. */
     static String mod(String modId) {
         return modId.isEmpty() || modId.equals("minecraft") || modId.equals("skyseed") ? ""
@@ -105,7 +110,7 @@ public final class DebugTexts {
     }
 
     /** What is chosen besides the island: "Witch Hut in Swamp, to find: Camp". Empty if that is nothing. */
-    static String details(String biome, String building, String find, String height) {
+    static String details(String biome, String building, String find, String height, String shape) {
         final List<String> parts = new ArrayList<>();
         final boolean none = building.equals(DebugChoice.NO_BUILDING);
         if (!building.isEmpty() && !none) {
@@ -115,6 +120,9 @@ public final class DebugTexts {
         }
         if (none) {
             parts.add(string("no_building"));
+        }
+        if (!shape.isEmpty()) {
+            parts.add(string("with_shape", shape(shape)));
         }
         if (!find.isEmpty()) {
             parts.add(find.equals(DebugChoice.NO_FIND) ? string("no_find") : string("to_find", find(find)));
@@ -128,7 +136,7 @@ public final class DebugTexts {
     /** The name of a seed that was told what to grow: "Debug: Large Forest (Witch Hut in Swamp)". */
     public static Component seedName(DebugChoice choice) {
         final String island = DebugIslands.fullName(choice.theme());
-        final String details = details(choice.biome(), choice.building(), choice.find(), choice.height());
+        final String details = details(choice.biome(), choice.building(), choice.find(), choice.height(), choice.shape());
         return details.isEmpty() ? text("seed", island) : text("seed.details", island, details);
     }
 

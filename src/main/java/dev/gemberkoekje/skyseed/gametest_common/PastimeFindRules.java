@@ -78,7 +78,7 @@ final class PastimeFindRules {
     /** The same island without its animals and bees: a sheep that steps on a plate plays a note as well. */
     private static IslandPlan quiet(IslandPlan plan) {
         return new IslandPlan(plan.blocks(), plan.trees(), List.of(), List.of(), plan.jigsaws(), List.of(), plan.random(), plan.twinTheme(),
-                plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds());
+                plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds(), plan.shape());
     }
 
     /** The places of {@code block} in a find. */

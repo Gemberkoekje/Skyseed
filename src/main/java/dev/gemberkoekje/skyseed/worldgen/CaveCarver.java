@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntBinaryOperator;
 
 /**
  * Carves an internal cave system into a (huge) island's body — SKYHUGEPLAN Phase 2. A ring of ellipsoid chambers in
@@ -33,6 +34,7 @@ final class CaveCarver {
 
     private static final int SURFACE_MARGIN = 4; // solid blocks kept between a cave and the surface
     private static final int UNDER_MARGIN = 3;   // solid blocks kept between a cave and the underside
+    private static final int SIDE_MARGIN = 2;    // and to the side, on an island with steep sides
     private static final int TUNNEL_R = 2;
 
     /** Default cave dressing for themes whose variant has no underside palette: a little dripstone + glow lichen. */
@@ -44,13 +46,16 @@ final class CaveCarver {
         return (((long) dx) << 32) | (dz & 0xffffffffL);
     }
 
+    /** @param steep whether the island has holes, cliffs or points, where a cave would come out at the side */
     static void carve(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList, List<BlockPos> bottomList,
-                      BlockPos center, int baseRadius, Caves caves, List<GroundEntry> underside, RandomSource random) {
+                      BlockPos center, int baseRadius, Caves caves, List<GroundEntry> underside, boolean steep, RandomSource random) {
         // Per-column surface (top) and underside (bottom) Y, so carving keeps its margins from both skins.
-        final Map<Long, Integer> topY = new HashMap<>();
-        final Map<Long, Integer> botY = new HashMap<>();
-        for (BlockPos p : surfaceList) topY.merge(key(p.getX() - center.getX(), p.getZ() - center.getZ()), p.getY(), Math::max);
-        for (BlockPos p : bottomList) botY.merge(key(p.getX() - center.getX(), p.getZ() - center.getZ()), p.getY(), Math::min);
+        final Map<Long, Integer> surfaceY = new HashMap<>();
+        final Map<Long, Integer> undersideY = new HashMap<>();
+        for (BlockPos p : surfaceList) surfaceY.merge(key(p.getX() - center.getX(), p.getZ() - center.getZ()), p.getY(), Math::max);
+        for (BlockPos p : bottomList) undersideY.merge(key(p.getX() - center.getX(), p.getZ() - center.getZ()), p.getY(), Math::min);
+        final Map<Long, Integer> topY = steep ? inward(surfaceY, Math::min) : surfaceY;
+        final Map<Long, Integer> botY = steep ? inward(undersideY, Math::max) : undersideY;
 
         final Set<BlockPos> carved = new HashSet<>();
         final List<BlockPos> rooms = new ArrayList<>();
@@ -79,7 +84,25 @@ final class CaveCarver {
             return;
         }
         decorate(blockMap, carved, underside.isEmpty() ? DEFAULT_DECO : underside, random);
-        breach(blockMap, surfaceList, topY, center, rooms, random);
+        breach(blockMap, surfaceList, surfaceY, center, rooms, random);
+    }
+
+    /** Every column with the least room of all within {@link #SIDE_MARGIN} blocks. One that is too close to an edge is left out. */
+    private static Map<Long, Integer> inward(Map<Long, Integer> skin, IntBinaryOperator leastRoom) {
+        final Map<Long, Integer> out = new HashMap<>();
+        skin.forEach((column, y) -> {
+            Integer least = y;
+            for (int dx = -SIDE_MARGIN; dx <= SIDE_MARGIN && least != null; dx++) {
+                for (int dz = -SIDE_MARGIN; dz <= SIDE_MARGIN && least != null; dz++) {
+                    final Integer beside = skin.get(key((int) (column >> 32) + dx, column.intValue() + dz));
+                    least = beside == null ? null : Integer.valueOf(leastRoom.applyAsInt(least, beside));
+                }
+            }
+            if (least != null) {
+                out.put(column, least);
+            }
+        });
+        return out;
     }
 
     /** Hollow a sphere of radius {@code r} around {@code c}, clipped to interior cells (margins from both skins). */

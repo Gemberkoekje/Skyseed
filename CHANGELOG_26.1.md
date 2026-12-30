@@ -116,6 +116,10 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
   different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
   Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.
+- **Islands come in seven shapes.** Four in ten look as they always did. The others have terraces, a bay like a crescent moon, a hole
+  in the middle, or a crack with a fallen trunk across it, hang full of long points of rock, or wind up like a snail's shell. Small,
+  large and huge ones, in all three dimensions. A shape gives as much ground and ore as an ordinary island of that size. An island
+  with a building keeps the ordinary shape, and beside a pond only the hanging points come. The debug seed's menu has a button for it.
 - **The same rare building never comes twice in a row,** whatever islands you throw, as long as something else can come. It slowly
   gets its chance back while other buildings come. The large and the small version of a building count as the same one. The world
   keeps count for everybody in it, and Explore Skyseeds follow it too. How often a building comes stays the same.

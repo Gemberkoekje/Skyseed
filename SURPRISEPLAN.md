@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1 to 5, 7 and 8 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 to 8 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -19,7 +19,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | [#120](https://github.com/Gemberkoekje/Skyseed/pull/120) |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | [#123](https://github.com/Gemberkoekje/Skyseed/pull/123) |
-| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
+| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | [#132](https://github.com/Gemberkoekje/Skyseed/pull/132) |
 | 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
 | 8 | The meadow: hay bales, scarecrow in a small field, beehives in a row, shepherd's bench, sunflower maze | built | |
 | 9-16 | Five finds for each of the other eight terrains, one terrain at a time | | |
@@ -274,10 +274,61 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the finds, and what is in their barrels; five tables for the wall |
 | `gametest_common/QuietFindRules` | what lies under the moss, the stones in the barrel, who sits on the seesaw, and the way down the ladder |
 
+### Batch 6: decisions
+
+- **Built as in the pictures Arie approved** (30 December 2026: "Build all six"). The spiral wasn't in this plan. It came up while drawing.
+- **As much ground and rock as an ordinary island.** The rim moves outward until there is as much ground, and the underside hangs
+  deeper or less deep until there is as much rock. So there is about as much ore too, and no shape is better than another.
+- **Four in ten are ordinary, and each other shape is one in ten.** Beside a pond only the hanging points come, two in ten: on the
+  others the water would run out. With a river or a waterfall over the rim the island is always ordinary.
+- **An island with a building, a village, a ladder, a portal or a meteor is ordinary.** So is one with a radius below 6, such as the
+  tiny one that a seed makes in a dimension that isn't its own. There a hole or a bay would cost too much ore.
+- **The world doesn't remember shapes,** and there is no setting for them. With seven of them the dice do well enough, and an island
+  only grows once. Finds and buildings do have a memory.
+- **The bridge of a broken island is a trunk of a tree that grows on it,** also of trees from other mods. Where there are no trees it
+  is a bar of the island's own rock.
+- **What a debug seed asks for goes before the pond.** That island comes up dry, and the menu says that the normal game never does it.
+- **Trees stand on the third block from an edge or further in,** and on a small island on the second. Where an island is narrow
+  everywhere, they stand where it is widest.
+- **Large and huge spirals and points stick out far:** a huge spiral climbs 23 blocks, and points can hang 60 below a huge island. The
+  search for room looks at the blocks of the plan, so it knows the real outline. Near the bottom of the world the points stay shorter.
+
+### Batch 6: pitfalls
+
+- **A shape can only be chosen after the rolls for the building and the water,** and those come after the ground and the ores. So the
+  ordinary island is always built first, with the shared dice, and a shape is built over it with dice of its own. That way ordinary
+  islands come out exactly as they did, and the fixed test islands stay valid.
+- **An island that was saved half-grown before there were shapes has to stay ordinary.** `DebugForce.shape` is therefore "ordinary" if
+  it isn't in the save, and only a thrown seed says "by chance". `PendingIsland` keeps the shape that came.
+- **A cave comes out at the side of a cliff.** On an ordinary island a cave only keeps its distance from the ground and the underside.
+  On a shape it also looks at the columns beside it.
+- **Lava runs down a step or a cliff.** Nether islands have single blocks of lava in their surface, and some islands have it in the
+  rock like an ore. On a shape such a block becomes ordinary ground or rock where it is open at a side.
+- **A lake as large as the island runs over at the edge.** On an ordinary huge Aquatic that is a small waterfall. On a shape the
+  columns of water at the edge are filled up.
+- **"Deep" can't be a height on a shape.** Ores such as diamond grow in the lowest 40% of the height of an island. With long points
+  that is hardly any rock. So on a shape the deepest part of the rock counts, as large a part as on an ordinary island.
+- **A cave can cut a column of ground free,** which then floats. On a shape these crumbs are cleared. Ordinary huge islands have them
+  too, and those are unchanged.
+- **Not every crack can be bridged.** About one in fourteen has no two sides at the right distance. Then it is torn again.
+
+### Batch 6: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/shape/IslandShape` | the list of shapes, how often each comes, and which may have a pond |
+| `worldgen/shape/ShapedGround`, `Grid`, `Form` | from a shape to columns of rock with the right amount of ground and rock |
+| `worldgen/shape/Terraces`, `Crescent`, `Ring`, `BrokenInTwo`, `HangingPoints`, `Spiral` | one class for each shape |
+| `worldgen/IslandGenerator.rollShape` | when an island has a shape |
+| `worldgen/ShapeBuilder.buildShaped`, `FallenTrunk` | the blocks: the layers of the island, and the bridge |
+| `debugmenu/DebugMenu.switches`, `DebugIslands.shapes` | the button in the debug seed's menu, and what can come where |
+| `gametest_common/ShapeRules` | the tests |
+| `island-check/check.py meadow@@1@@@ring` | grows a shape to look at |
+
 ### Batch 7: decisions
 
 - **Built as in the pictures Arie approved** (30 December 2026). These five only come on forest islands, small, large and huge, in
-  the wood of whatever biome it is. Batch 6, the island shapes, waits for a session of its own.
+  the wood of whatever biome it is.
 - **The fox stays until somebody disturbs it.** In the game a fox wakes up for every cow and chicken within twelve blocks, so on an
   island it would be gone before anybody saw it. This one only minds being hurt, and a player who comes within six blocks without
   sneaking. From then on it is a wild fox like any other, so it also hunts chickens and rabbits. In creative it never minds.
@@ -362,7 +413,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | What can differ | Today |
 |---|---|
 | A building | 5% on all 31 seeds that can grow one, so 19 of 20 throws have none |
-| The shape of the island | one shape, in different sizes |
+| The shape of the island | one shape, in different sizes (seven since batch 6) |
 | The look within a biome | 13 of the 227 biome entries have more than one; Forest, Desert and Aquatic have one basic look |
 | Something small that stands out | nothing, only plants and animals |
 
@@ -370,7 +421,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 
 Every throw rolls five things that don't depend on each other. That is where most of the variety comes from.
 
-1. **Shape** — one of eight instead of one (part C).
+1. **Shape** — one of seven instead of one (part C); more may follow.
 2. **Look** — which trees, plants and ground (part D).
 3. **Building** — a chance that grows with the number of different buildings (part B).
 4. **Find** — always one, and usually one this world hasn't had yet (part A).
@@ -583,8 +634,12 @@ An island where only one building can come still gives that one twice in a row.
   `BuildingSpot` looks for it anywhere on the island.
 - **Ponds:** no ring, crescent or broken island for a seed that carries a pond, because the water would run out.
 - Not on seeds that are about their shape or size: ladders, villages, portals, the start island.
-- **Room:** neighbours and needles reach further than the island does now. The search for a free spot has to know the real outline
-  before the island is planned.
+- **Room:** neighbours and needles reach further than the island does now. The search for a free spot looks at the planned blocks, so
+  it already knows the real outline.
+- **Built:** terraces, crescent, ring, broken in two, hanging points and the spiral (batch 6). The needle and the small neighbours
+  are for later, with part E.
+- **More ideas, for later batches with pictures first.** For one kind of island: a mesa, basalt columns, an iceberg, dunes, a volcano,
+  a hidden valley, mushroom shelves, a skull. For any island: shattered, a serpent, a stone arch, a paw print.
 
 ## D. More looks
 

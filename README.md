@@ -231,7 +231,7 @@ that item once the block below it is gone. Hives are filled with bees.
 A near-pure function `planIsland(ServerLevel, BlockPos center, IslandTheme, Holder<Biome>, RandomSource) → IslandPlan`, then a scheduler applies the plan over several ticks.
 
 1. **Match** the first applicable `biome_override` (biome + germination Y), producing the effective shape/palette/ores/variants/pond/waterfalls.
-2. **Silhouette.** A 2D rim-radius **noise field** (never a clean sphere) extruded with a **teardrop** profile — flat-ish domed top, tapering underside.
+2. **Silhouette.** A 2D rim-radius **noise field** (never a clean sphere) extruded with a **teardrop** profile — flat-ish domed top, tapering underside. Six in ten islands without a building get a shape instead (`IslandShape`: terraces, crescent, ring, broken in two, hanging points, spiral), with as much ground and rock.
 3. **Layered fill.** surface → fill band (`fill_depth`) → core, with jitter.
 4. **Ores.** Per entry: roll `chance`, then place `count` clustered **veins** of `vein_size` within the core, weighted by `depth`. The random-walk strongly prefers orthogonal (face) steps so veins are compact, not diagonal specks.
 5. **Pond / waterfalls / decoration.** Carve the pond; pick weighted variant; place trees (vanilla features queued, or `skyseed:mangrove` hand-built into the plan) and per-column ground cover; add rim cascades.

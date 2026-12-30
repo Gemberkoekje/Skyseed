@@ -46,8 +46,9 @@ final class DecorationPlanner {
 
     private DecorationPlanner() {}
 
+    /** @param treeGround where trees may stand: all of the surface on an ordinary island */
     static void planDecoration(ServerLevel level, Map<BlockPos, BlockState> blockMap, List<TreeSite> trees,
-                               List<BlockPos> surfaceList, List<BlockPos> bottomList, Decoration deco,
+                               List<BlockPos> surfaceList, List<BlockPos> treeGround, List<BlockPos> bottomList, Decoration deco,
                                Set<BlockPos> scatter, List<IslandPlan.GrowSpot> growSpots, RandomSource random) {
         if (surfaceList.isEmpty()) {
             return;
@@ -74,7 +75,7 @@ final class DecorationPlanner {
             }
             final int spacingSq = tree.spacing() * tree.spacing();
             for (int i = 0; i < tree.tries(); i++) {
-                final BlockPos base = surfaceList.get(random.nextInt(surfaceList.size()));
+                final BlockPos base = treeGround.get(random.nextInt(treeGround.size()));
                 boolean tooClose = false;
                 for (BlockPos t : treeBases) {
                     if (t.distSqr(base) < spacingSq) {

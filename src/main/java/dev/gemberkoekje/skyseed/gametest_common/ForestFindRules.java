@@ -101,7 +101,7 @@ final class ForestFindRules {
         final IslandPlan plan = planned(helper.getLevel(), terrain, biome, name, center, wanted);
         // Without the trees and the animals of the island itself, so that it is only about the find.
         final IslandPlan quiet = new IslandPlan(plan.blocks(), List.of(), List.of(), List.of(), plan.jigsaws(), List.of(), plan.random(),
-                plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds());
+                plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds(), plan.shape());
         WorldRules.grow(helper, helper.getLevel(), quiet);
         return plan.finds().get(0);
     }

@@ -177,7 +177,8 @@ public final class WhereRules {
         final Map<String, Double> out = new HashMap<>();
         for (int n = 0; n < islands; n++) {
             final IslandPlan plan = IslandGenerator.planIsland(level, new BlockPos(n * 512, HEIGHT, 0), theme, biome,
-                    RandomSource.create(n * 7919L), new DebugForce(DebugForce.NO_BUILDING, false));
+                    RandomSource.create(n * 7919L),
+                    new DebugForce(DebugForce.NO_BUILDING, false).withShape(DebugForce.SHAPE_BY_CHANCE)); // as a thrown seed does
             plan.blocks().forEach(block -> blocks.merge(Lookup.blockId(block.state().getBlock()), 1, Integer::sum));
             final Set<String> here = new HashSet<>();
             plan.blocks().stream().map(block -> block.state().getBlock()).distinct().map(Lookup::blockId).filter(id -> !id.equals("minecraft:air"))

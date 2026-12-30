@@ -7,10 +7,10 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first thirty-five finds, the debug seed menu, the last six rebuilt buildings, the six large
-   buildings, the settings, the six languages and the page order of the guide are waiting for it. What is being worked on now
-   still goes in (Arie, 30 December 2026): the pages in JEI, the Bastion, the forest and meadow finds, the large buildings on a
-   second kind of island, and the first island shapes. When all of that is finished, Arie does a test run and looks in the game:
+1. **Release the next version.** The first thirty-five finds, the first six island shapes, the debug seed menu, the last six
+   rebuilt buildings, the six large buildings, the settings, the six languages and the page order of the guide are waiting for it.
+   What is being worked on now still goes in (Arie, 30 December 2026): the pages in JEI, the Bastion, the forest and meadow finds,
+   and the large buildings on a second kind of island. When all of that is finished, Arie does a test run and looks in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
    - at the large Ruined Chapel. In the menu of the debug seed: Meadow, huge, and "Large Ruined Chapel" as the building.
    - at the three large buildings with machines, on 1.21.1 with the mods: Rocky, huge, "Large Magitech Workshop" or "Large
@@ -26,6 +26,9 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
    - at a few Explore Skyseeds in a row: never the same building twice.
+   - at the six island shapes. In the menu of the debug seed: Meadow, and then click on the button "Shape: by chance" beside the
+     sizes until it says terraces, crescent, ring, broken in two, hanging points or spiral. Once each, and the ring and the spiral also
+     as Huge. Can one walk everywhere, also over the trunk of the broken island? Is anything of the hanging points in the way?
    - at a few End Cities, one with each main building: is it fun to climb to the roof and to cross to the ship?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the quest book in Grow Your Own World: does I open it, are the texts readable, and is the page with ore heights gone from JEI?
@@ -47,8 +50,8 @@ What is merged before the release comes along with it, and then somebody has to 
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
-   ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). Batches 1
-   to 5, 7 and 8 have the building chance and thirty-five finds. Batch 6, the island shapes, hasn't been started.
+   ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
+   eight batches have the building chance, thirty-five finds and six island shapes.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with

@@ -11,6 +11,7 @@ import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.find.FindMemory;
 import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -179,7 +180,8 @@ public final class IslandExport {
         final Island island = new Island();
         island.name = part[0].replace('/', '_') + "-" + biomeId.substring(biomeId.indexOf(':') + 1) + "-" + part[2]
                 + (part[3].isEmpty() ? "" : "-" + part[3].replaceAll("[^a-z0-9_]", "_"))
-                + (part[4].isEmpty() ? "" : "-" + part[4].replaceAll("[^a-z0-9_]", "_"));
+                + (part[4].isEmpty() ? "" : "-" + part[4].replaceAll("[^a-z0-9_]", "_"))
+                + (part[5].isEmpty() ? "" : "-" + part[5]);
         island.level = levelFor(overworld, biome);
         final boolean open = island.level == overworld;
         final int hash = request.hashCode();
@@ -191,6 +193,10 @@ public final class IslandExport {
             throw new IllegalArgumentException("a '" + part[0] + "' seed grows nothing in " + biomeId + " (" + dimension + ")");
         }
         final int rare = part[3].isEmpty() ? -1 : rareIndex(theme, part[3]);
+        final IslandShape shape = part[5].isEmpty() ? IslandShape.ORDINARY : IslandShape.of(part[5]);
+        if (!part[5].isEmpty() && !shape.code().equals(part[5])) {
+            throw new IllegalArgumentException("there is no shape '" + part[5] + "'");
+        }
         final int cx = island.center.getX() >> 4;
         final int cz = island.center.getZ() >> 4;
         for (int x = -5; x <= 5; x++) {
@@ -199,7 +205,7 @@ public final class IslandExport {
             }
         }
         final IslandPlan plan = withFind(island.level, IslandGenerator.planIsland(island.level, island.center, theme, biome,
-                RandomSource.create(Long.parseLong(part[2])), new DebugForce(rare, false)),
+                RandomSource.create(Long.parseLong(part[2])), new DebugForce(rare, false).withShape(shape.code())),
                 new Finds.Where(Id.of("skyseed:" + part[0]), theme, biome, island.center), part[4], Long.parseLong(part[2]));
         final GenerationJob job = new GenerationJob(island.level, plan);
         int guard = 0;
