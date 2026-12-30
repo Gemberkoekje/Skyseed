@@ -68,7 +68,8 @@ What is merged before the release comes along with it, and then somebody has to 
 Since 0.231.0, on 28 and 29 December 2026:
 
 - The last two of the six large buildings on huge islands: the Substation and the Distillery, with a windmill and a water wheel that
-  feed lamps and crystals. See "Progress" in [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+  feed lamps and crystals ([#124](https://github.com/Gemberkoekje/Skyseed/pull/124)). See "Progress" in
+  [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
 - Three more large buildings on huge islands, with machines that run: the Magitech Workshop, the Essence Farm and the Sky-Freight
   Depot ([#121](https://github.com/Gemberkoekje/Skyseed/pull/121)). With Create and one more mod each. See "Progress" in
   [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
