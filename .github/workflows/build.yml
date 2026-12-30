@@ -208,8 +208,8 @@ jobs:
   # real content mod via -Pwith<Mod> and runs the 1.21.1 gametest suite, so that mod's <mod>…ActuallyPlaces gametest
   # asserts a real block is placed (the rest self-skip). The versions come from our modpack's list, so this also runs when
   # only that list changed. Isolated per mod (fail-fast: false) so one mod can't mask the others, and NONE of them gate jar
-  # publishing (this job is separate from `build`). PR + manual dispatch only (not every tag/main push), since each leg is a
-  # slow, heavy mod load. See MODPLACEMENTTESTPLAN.md.
+  # publishing (this job is separate from `build`). `mods-pass` below sums them up. PR + manual dispatch only (not every
+  # tag/main push), since each leg is a slow, heavy mod load. See MODPLACEMENTTESTPLAN.md.
   content-integration:
     name: Content integration (${{ matrix.mod }})
     needs: changes
@@ -257,6 +257,29 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :1.21.1:runGameTestServer -P${{ matrix.flag }} --stacktrace --no-daemon
+
+  # One answer for all legs of `content-integration` together, so that ONE check can be required on main and a red leg stops
+  # a merge. Don't require the legs themselves: when they are skipped, GitHub never reports them under their own names and
+  # the pull request waits forever. `always()`, because a skipped check counts as passed: this job has to run, and fail,
+  # also after a red or a stopped leg. It passes on skipped legs only when `changes` said that there was nothing to test.
+  mods-pass:
+    name: Tests with other mods
+    needs: [changes, content-integration]
+    if: ${{ always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Did every mod pass?
+        env:
+          RESULT: ${{ needs.content-integration.result }}
+          CONTENT: ${{ needs.changes.outputs.content }}
+        run: |
+          case "$RESULT/$CONTENT" in
+            success/*) echo "The tests passed with every mod." ;;
+            skipped/false) echo "Nothing changed that the tests with other mods look at." ;;
+            *) echo "::error::The tests with other mods didn't all pass (result: $RESULT). See the red \"Content integration\" above."
+               exit 1 ;;
+          esac
 
   # On a version tag, publish each node's jar to CurseForge as a Release file — ONE upload per Minecraft
   # version (a node whose changelog has no entry for the tagged version didn't change this release and is

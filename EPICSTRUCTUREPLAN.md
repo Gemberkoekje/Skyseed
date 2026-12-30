@@ -184,6 +184,10 @@ What we learned:
   `large_buildings_keep_running` looks so late.
 - **The jigsaw in the middle must be in the core**, not in the box of a part, or the building never comes. `LookWriter` checks this now too.
 - **Nothing that falls over a fire**, and no fence beside a cactus: both came to light when the islands had grown.
+- **Stone behind every block of another mod in a cellar.** Those of the Substation lay right against the island. With only Create in the
+  game they were air, and next to one was water, so the test said it could run in. A player who takes a crystal along would have found
+  the same. `backing` in `GrandSubstationTemplates` puts nine blocks there. GitHub tests with one mod at a time, so try that here too:
+  `-PwithCreate` found it on the six islands of the test, all mods together and none at all did not.
 
 ---
 
