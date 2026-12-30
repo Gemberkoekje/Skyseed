@@ -5,6 +5,11 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
+## [Unreleased]
+
+### Added
+- **Skyseed has its own picture in the list of mods.** It shows the Forest Skyseed with a seedling growing out of it.
+
 ## [0.233.0] - 2026-12-30
 
 ### In short

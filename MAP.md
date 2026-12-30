@@ -77,6 +77,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | The two pages in JEI | `IslandContents` for what there can be on an island: a new step in the generator that places something belongs in there too, and a test says so. `WhereFinder` makes rows of it, `Drops` says what blocks and mobs give, `WhereText` and `WhereView` how it reads and looks, `jei/` shows it |
 | Settings for players | `SkyseedClientConfig` (for one player) and `SkyseedCommonConfig` (for the world). Each needs a name and an explanation: `skyseed.configuration.<name>` and `skyseed.configuration.<name>.tooltip` in the language files. The screen itself is NeoForge's, see `SkyseedClient`. If a key changes a setting, save it with `LateSave` |
 | Something that differs between Minecraft versions | `compat/`. See the next part |
+| The icons | `icon.png` for the mod, and `icon.png` in the folder of each modpack; they go on CurseForge by hand. `src/main/resources/skyseed.png` is the mod's icon at 256 pixels, for the list of mods in the game; `src/main/templates/META-INF/neoforge.mods.toml` names it |
 | The modpacks | `Modpack-growyourownworld/` and `modpack-vanilla/`, with `modpack-tools/pack.py`; see `modpack-tools/README.md` |
 | What GitHub builds, tests and publishes | `.github/workflows/build.yml` (the mod), `.github/workflows/modpack.yml` and `.github/workflows/modpack-updates.yml` |
 

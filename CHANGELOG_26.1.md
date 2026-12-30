@@ -9,6 +9,11 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
+## [Unreleased]
+
+### Added
+- **Skyseed has its own picture in the list of mods.** It shows the Forest Skyseed with a seedling growing out of it.
+
 ## [0.233.0] - 2026-12-30
 
 ### In short

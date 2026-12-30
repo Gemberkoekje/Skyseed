@@ -12,6 +12,7 @@ modpack-vanilla/
 ├── mods.txt           the same mod list, for people (written by the tools)
 ├── CHANGELOG.md       what changed in the pack itself, per version
 ├── modlist.md         why each mod is in the pack, and which side it runs on
+├── icon.png           the picture on CurseForge, put there by hand
 ├── CONFIG.md          the settings that were tuned; Vein Mining is the important one
 └── overrides/         the settings that are copied into the player's profile
 ```
