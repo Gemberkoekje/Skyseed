@@ -1,0 +1,21 @@
+{
+  "name": "Where Do I Find It?",
+  "category": "skyseed:basics",
+  "icon": "minecraft:compass",
+  "sortnum": 1,
+  "flag": "mod:jei",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Which island has redstone? Where do cherry trees grow? $(bold)JEI$() can tell you.$(br2)Point at any item, in your inventory or in JEI's own list, and press $(bold)R$().$(br2)Do you see a recipe instead? Click the tab with the $(item)Forest Skyseed$() on it, at the top."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)What it says$()$(br)Every line is a $(item)Skyseed$() that grows the item, with the one that gives the most at the top. It says how high to throw it, over which biomes, how many of those islands have it, and how much there is.$(br2)Hold the mouse over a line to read more, such as the names of the biomes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Before you throw$()$(br)Point at a $(item)Skyseed$() and press $(bold)U$() to see everything that can grow from it. The same seed can grow other things high up than deep down, so look there first.$(br2)What lies in chests isn't listed, and neither are the rare buildings and the small things you find on an island. Those stay a surprise."
+    }
+  ]
+}

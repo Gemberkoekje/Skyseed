@@ -15,6 +15,19 @@ import java.util.Map;
  * that won't place dry on a freshly-grown island, so {@link DecorationPlanner} stamps them in block by block.
  */
 final class CustomTrees {
+    /** Puts one tree on {@code ground}. */
+    interface Builder {
+        void build(Map<BlockPos, BlockState> blockMap, BlockPos ground, RandomSource random);
+    }
+
+    /** The trees by the name an island's file has for them, without the {@code skyseed:} in front. */
+    static final Map<String, Builder> ALL = Map.of(
+            "mangrove", CustomTrees::buildMangrove,
+            "azalea", CustomTrees::buildAzalea,
+            "ice_spike", CustomTrees::buildIceSpike,
+            "crimson_tree", CustomTrees::buildCrimsonTree,
+            "warped_tree", CustomTrees::buildWarpedTree);
+
     private CustomTrees() {}
 
     /** A hand-built mangrove (logs + roots + persistent leaves) added straight into the block plan. */

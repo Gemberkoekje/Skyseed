@@ -21,6 +21,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Writes a large building of which some parts come in several looks (EPICSTRUCTUREPLAN D5): one file for the core, which is
@@ -32,7 +33,8 @@ import java.util.function.Predicate;
  * change anything outside its box. All of that is checked here.
  *
  * <p>Blocks of other mods and entities go along with the part their cell belongs to. A moving contraption and the glue that
- * holds it may lie in several parts: everything is placed in the same tick, before any of it can move.
+ * holds it may lie in several parts: everything is placed in the same tick, before any of it can move. A wire can't go from
+ * one piece to another.
  */
 final class LookWriter {
     private LookWriter() {}
@@ -77,6 +79,10 @@ final class LookWriter {
             require(parts.stream().noneMatch(other -> inside(other.box(), part.door())) && inside(part.box(), part.door().relative(part.into())),
                     part.name() + " has its door in the wrong place");
         }
+        final Set<BlockPos> anchor = whole.blocks().entrySet().stream().filter(cell -> cell.getValue().is(Blocks.JIGSAW)).map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
+        require(anchor.size() == 1 && parts.stream().noneMatch(part -> anchor.stream().anyMatch(p -> inside(part.box(), p))),
+                "the core has to keep the one anchor, but it is at " + anchor);
         final String pool = "skyseed:" + folder.getFileName() + "/" + name + "/";
         final Built core = only(whole, p -> parts.stream().noneMatch(part -> inside(part.box(), p)));
         for (final Part part : parts) {
@@ -98,7 +104,10 @@ final class LookWriter {
 
     /** A copy of {@code b} with only the cells that {@code mine} says yes to. */
     private static Built only(Built b, Predicate<BlockPos> mine) {
-        return new Built(only(b.blocks(), mine), only(b.blockEntities(), mine), only(b.entities(), mine), only(b.modNames(), mine));
+        b.wires().forEach(wire -> require(mine.test(wire.from()) == mine.test(wire.to()),
+                "a wire goes to another piece, from " + wire.from().toShortString() + " to " + wire.to().toShortString()));
+        return new Built(only(b.blocks(), mine), only(b.blockEntities(), mine), only(b.entities(), mine), only(b.modNames(), mine),
+                b.wires().stream().filter(wire -> mine.test(wire.from())).toList());
     }
 
     private static <T> Map<BlockPos, T> only(Map<BlockPos, T> cells, Predicate<BlockPos> mine) {
@@ -127,6 +136,7 @@ final class LookWriter {
                 && Objects.equals(whole.entities().get(p), look.entities().get(p))
                 && Objects.equals(whole.modNames().get(p), look.modNames().get(p)));
         require(cells.isEmpty(), name + " changes something outside its box: " + cells.stream().limit(5).map(Vec3i::toShortString).toList());
+        require(only(whole, p -> !inside(box, p)).wires().equals(only(look, p -> !inside(box, p)).wires()), name + " changes a wire outside its box");
     }
 
     private static Built moved(Built b, BlockPos corner) {

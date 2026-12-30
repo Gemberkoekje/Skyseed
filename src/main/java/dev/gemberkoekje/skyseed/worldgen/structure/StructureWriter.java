@@ -4,6 +4,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
@@ -64,6 +65,14 @@ public final class StructureWriter {
     public static void write(Map<BlockPos, BlockState> blocks, Map<BlockPos, String> modNames,
                              Map<BlockPos, CompoundTag> blockEntities, Map<BlockPos, CompoundTag> entities,
                              Path file) throws IOException {
+        write(new Built(blocks, blockEntities, entities, modNames), file);
+    }
+
+    /** As above, with everything a building can have. Without Immersive Engineering nothing looks at its wires. */
+    public static void write(Built building, Path file) throws IOException {
+        final Map<BlockPos, BlockState> blocks = building.blocks();
+        final Map<BlockPos, String> modNames = building.modNames();
+        final Map<BlockPos, CompoundTag> blockEntities = building.blockEntities();
         int sx = 0, sy = 0, sz = 0;
         for (BlockPos p : blocks.keySet()) {
             sx = Math.max(sx, p.getX());
@@ -119,7 +128,7 @@ public final class StructureWriter {
         root.put("blocks", blocksTag);
 
         final ListTag entitiesTag = new ListTag();
-        for (Map.Entry<BlockPos, CompoundTag> e : entities.entrySet()) {
+        for (Map.Entry<BlockPos, CompoundTag> e : building.entities().entrySet()) {
             final BlockPos bp = e.getKey();
             final CompoundTag ent = new CompoundTag();
             final ListTag pos = new ListTag(); // entity world pos (doubles), centred on the cell at its floor
@@ -137,8 +146,27 @@ public final class StructureWriter {
         }
         root.put("entities", entitiesTag);
 
+        if (!building.wires().isEmpty()) {
+            final ListTag wires = new ListTag();
+            for (final Built.Wire wire : building.wires()) {
+                final CompoundTag tag = new CompoundTag();
+                tag.put("endA", wireEnd(wire.from(), wire.fromPoint()));
+                tag.put("endB", wireEnd(wire.to(), wire.toPoint()));
+                tag.putString("type", wire.type());
+                wires.add(tag);
+            }
+            root.put("immersiveengineering:connections", wires);
+        }
+
         Files.createDirectories(file.getParent());
         NbtIo.writeCompressed(root, file);
+    }
+
+    private static CompoundTag wireEnd(BlockPos p, int point) {
+        final CompoundTag end = new CompoundTag();
+        end.put("position", new IntArrayTag(new int[]{p.getX(), p.getY(), p.getZ()}));
+        end.putInt("index", point);
+        return end;
     }
 
     /** Give a palette entry its mod block id, and the properties written behind it: {@code mod:block[key=value,…]}. */

@@ -233,7 +233,7 @@ key_artifacts.key.scarf_of_invisibility.toggle:key.keyboard.unknown
 key_artifacts.key.universal_attractor.toggle:key.keyboard.unknown
 key_key.configured.open_mod_list:key.keyboard.unknown
 key_key.guideme.guide:key.keyboard.g
-key_key.ftbquests.quests:key.keyboard.unknown
+key_key.ftbquests.quests:key.keyboard.i
 key_key.ftbquests.cycle_pinned_tracker:key.keyboard.unknown
 key_key.ftbquests.gui.zoom_in:key.keyboard.equal
 key_key.ftbquests.gui.zoom_out:key.keyboard.minus

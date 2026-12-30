@@ -8,6 +8,7 @@ import dev.gemberkoekje.skyseed.compat.Players;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
 import dev.gemberkoekje.skyseed.registry.ModItems;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
+import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
@@ -16,6 +17,7 @@ import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
+import dev.gemberkoekje.skyseed.worldgen.SkyseedWorldData;
 import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
 import dev.gemberkoekje.skyseed.worldgen.find.Finds;
 import dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes;
@@ -57,7 +59,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -194,37 +195,21 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
      * among the theme's {@code rare_structures} that can roll here — dimension-, biome- and mod-gated, whose jigsaw pool
      * is actually registered (an absent mod structure is skipped, staying inert), and that is {@code explorable} (a
      * rewardless filler is barred — the premium Explore seed is guaranteed, so it must never land junk; VARIETYSTRUCTUREPLAN
-     * D3). Weighting is by {@code weight} for a weighted-gate theme, else the legacy {@code chance} (so repeat throws in
-     * the same biome vary either way). Returns -1 when none fit, so the island still grows via the usual roll — usually a
-     * plain, biome-adapted island.
+     * D3). Weighting is by {@code weight} for a weighted-gate theme, else the legacy {@code chance}, and by how long ago each
+     * of them came: never the one that came last, if there is another ({@link BuildingMemory#weights}). Returns -1 when none
+     * fit, so the island still grows via the usual roll — usually a plain, biome-adapted island.
      */
-    private int pickFittingRare(ServerLevel level, IslandTheme theme, Holder<Biome> biome, BlockPos base) {
+    private static int pickFittingRare(ServerLevel level, IslandTheme theme, Holder<Biome> biome, BlockPos base,
+                                       BuildingMemory memory) {
         final String dim = Lookup.dimensionId(level.dimension());
         final boolean baseValidHere = theme.baseValidIn(dim);
         final boolean weighted = theme.rareStructureChance().isPresent();
-        final List<RareStructure> rares = theme.rareStructures();
-        final List<Integer> fitting = new ArrayList<>();
-        float total = 0f;
-        for (int i = 0; i < rares.size(); i++) {
-            final RareStructure rs = rares.get(i);
-            if (rs.explorable() && rs.rollsIn(dim, baseValidHere) && rs.matchesBiome(biome) && rs.requiresPresent()
-                    && Lookup.hasTemplatePool(level.registryAccess(), rs.jigsaw().pool())) {
-                fitting.add(i);
-                total += weight(rs, weighted);
-            }
-        }
-        if (fitting.isEmpty()) {
-            return -1;
-        }
+        final List<RareStructure> fitting = theme.rareStructures().stream()
+                .filter(rs -> rs.explorable() && rs.rollsIn(dim, baseValidHere) && rs.matchesBiome(biome) && rs.requiresPresent()
+                        && Lookup.hasTemplatePool(level.registryAccess(), rs.jigsaw().pool())).toList();
         final RandomSource rng = RandomSource.create(level.getSeed() ^ base.asLong() ^ 0x5EED_E5CA9EL);
-        float roll = rng.nextFloat() * total;
-        for (final int idx : fitting) {
-            roll -= weight(rares.get(idx), weighted);
-            if (roll <= 0f) {
-                return idx;
-            }
-        }
-        return fitting.get(fitting.size() - 1);
+        final int chosen = BuildingMemory.pick(memory.weights(fitting, rs -> weight(rs, weighted)), rng.nextFloat());
+        return chosen < 0 ? -1 : theme.rareStructures().indexOf(fitting.get(chosen));
     }
 
     /** The Explore-pick weight of a rare structure: its {@code weight} under the weighted-gate model, else its legacy
@@ -337,6 +322,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         // biome's own seed would grow. The Explore seed then FORCES a biome-appropriate rare structure onto it (a
         // guaranteed build); the Wild seed leaves the theme's ordinary ~5% roll alone (forcesRare == false).
         DebugForce force = debugForce();
+        final SkyseedWorldData world = SkyseedWorldData.get(level.getServer());
         if (adaptive) {
             themeId = ExploreThemes.resolveFor(getTheme(), biome);
             theme = Themes.resolve(level.registryAccess(), themeId);
@@ -347,7 +333,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
                 return;
             }
             if (ExploreThemes.forcesRare(getTheme())) {
-                force = force.withRare(pickFittingRare(level, theme, biome, base));
+                force = force.withRare(pickFittingRare(level, theme, biome, base, world.buildings()));
             }
         }
         // Dimension gate: a seed only grows where it has an implementation (its base dimensions, or a dimension-keyed
@@ -365,7 +351,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         }
         final Player owner = this.getOwner() instanceof Player player ? player : null;
         final IslandClearance clearance = new IslandClearance(level, owner);
-        final IslandPlan island = findClearSpot(level, theme, force, base, clearance);
+        final IslandPlan island = findClearSpot(level, theme, force, base, clearance, world.buildings());
         if (island == null) {
             if (owner != null) {
                 Players.actionBar(owner, Component.translatable(
@@ -399,6 +385,11 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
                 getForcedBiome() == null ? "" : getForcedBiome().value(), force).of(plan);
         IslandGrowth.enqueue(new GenerationJob(level, plan, descriptor));
         planted = true;
+        // Likewise its building, whether it came by chance or an Explore Skyseed chose it. One that a debug seed asked for says
+        // nothing about the game, so that doesn't count.
+        if (getForcedRare() == DebugForce.BY_CHANCE) {
+            plan.building().ifPresent(building -> world.setBuildings(world.buildings().after(building)));
+        }
 
         // Cross-dimension twin (the Ruined Portal): grow the plan's twin theme at the vanilla-linked coordinate in
         // the other dimension. The plan carries it whether it came from the seed's own theme (the dedicated portal
@@ -431,11 +422,11 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
      * per-candidate re-check the nudge would grow an island the gate had already rejected at the rest point.
      */
     private IslandPlan findClearSpot(ServerLevel level, IslandTheme theme, DebugForce force, BlockPos base,
-                                     IslandClearance clearance) {
+                                     IslandClearance clearance, BuildingMemory memory) {
         final String dim = Lookup.dimensionId(level.dimension());
         BlockPos cursor = base;
         for (int attempt = 0; attempt < MAX_H_ATTEMPTS; attempt++) {
-            final IslandPlan candidate = planAt(level, theme, cursor, forcedBiomeHolder(level), force);
+            final IslandPlan candidate = planAt(level, theme, cursor, forcedBiomeHolder(level), force, memory);
             final IslandPlacement.Fit fit = clearance.check(candidate);
             if (fit.ok()) {
                 if (growableAt(level, theme, force, cursor, dim)) {
@@ -462,7 +453,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         }
         for (int lift : V_FALLBACK) {
             final BlockPos c = base.above(lift);
-            final IslandPlan candidate = planAt(level, theme, c, forcedBiomeHolder(level), force);
+            final IslandPlan candidate = planAt(level, theme, c, forcedBiomeHolder(level), force, memory);
             if (growableAt(level, theme, force, c, dim) && clearance.check(candidate).ok()) {
                 this.setPos(c.getX() + 0.5, c.getY() + 0.5, c.getZ() + 0.5);
                 return candidate;
@@ -481,9 +472,10 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
 
     /** Plan the island at {@code c} as {@code forced} (a debug seed's biome) or, when null, the planting biome at
      *  {@code c}; RNG is decorrelated per island via {@code worldSeed ^ centre}. */
-    private static IslandPlan planAt(ServerLevel level, IslandTheme theme, BlockPos c, Holder<Biome> forced, DebugForce force) {
+    private static IslandPlan planAt(ServerLevel level, IslandTheme theme, BlockPos c, Holder<Biome> forced, DebugForce force,
+                                     BuildingMemory memory) {
         final RandomSource random = RandomSource.create(level.getSeed() ^ c.asLong());
-        return IslandGenerator.planIsland(level, c, theme, forced != null ? forced : level.getBiome(c), random, force);
+        return IslandGenerator.planIsland(level, c, theme, forced != null ? forced : level.getBiome(c), random, force, memory);
     }
 
     /**

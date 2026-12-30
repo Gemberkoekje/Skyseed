@@ -1,0 +1,234 @@
+package dev.gemberkoekje.skyseed.gametest_common;
+
+import dev.gemberkoekje.skyseed.compat.Id;
+import dev.gemberkoekje.skyseed.compat.Ids;
+import dev.gemberkoekje.skyseed.compat.Jigsaw;
+import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.Footprint;
+import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
+import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
+import dev.gemberkoekje.skyseed.worldgen.theme.JigsawConfig;
+import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * A building that is put together from pieces, and what its tests ask of every such building: that its layout is whole, that it
+ * asks for the room it takes, and that you can walk everywhere in it and out again on islands that really grew.
+ */
+final class JigsawBuilding {
+    /** How many islands are planned to choose the ones to grow from. */
+    private static final int ISLANDS = 100;
+
+    private final String folder;
+    private final String biome;
+    private final Set<Block> avoid;
+    private final Pattern pieceName;
+
+    /**
+     * @param folder the folder of its pieces and pools, and the name of the island that is made for it
+     * @param biome where that island grows
+     * @param avoid what nobody walks into
+     */
+    JigsawBuilding(String folder, String biome, Set<Block> avoid) {
+        this.folder = folder;
+        this.biome = biome;
+        this.avoid = avoid;
+        this.pieceName = Pattern.compile("skyseed:" + folder + "/(\\w+)"); // the game has an end_city of its own
+    }
+
+    private static IslandTheme theme(ServerLevel level, String island) {
+        return Themes.resolve(level.registryAccess(), Id.of("skyseed:" + island));
+    }
+
+    String name(PoolElementStructurePiece piece) {
+        final Matcher name = pieceName.matcher(piece.getElement().toString());
+        return name.find() ? name.group(1) : piece.getElement().toString();
+    }
+
+    List<String> names(List<PoolElementStructurePiece> pieces) {
+        return pieces.stream().map(this::name).toList();
+    }
+
+    /** Every piece there is a file of. */
+    Set<String> all(ServerLevel level) {
+        return level.getStructureManager().listTemplates().map(t -> pieceName.matcher(t.toString())).filter(Matcher::find)
+                .map(m -> m.group(1)).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    StructureTemplate template(ServerLevel level, String piece) {
+        return level.getStructureManager().get(Ids.mod(folder + "/" + piece)).orElseThrow();
+    }
+
+    /** How many of {@code block} there are in {@code pieces} together. */
+    int count(ServerLevel level, List<String> pieces, Block block) {
+        return pieces.stream().mapToInt(p -> template(level, p).filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block).size()).sum();
+    }
+
+    /**
+     * How it is put together on its own island at the {@code place}th of many places, one world and many places as in the game.
+     * With seeds in a row instead, the first thing it chooses is always the same.
+     */
+    List<PoolElementStructurePiece> layout(ServerLevel level, int place) {
+        final JigsawConfig config = theme(level, folder).jigsaw().orElseThrow();
+        return Jigsaw.assembleCapped(level, Lookup.templatePool(level.registryAccess(), config.pool()), config.target(), config.depth(),
+                at(place), "", 0, null, level.getSeed(), config.layout()).pieces();
+    }
+
+    private static BlockPos at(int place) {
+        return new BlockPos(1717 * place, 0, 971 * place);
+    }
+
+    /** What is wrong with the {@link #layout} at that place: a side that is left open, a piece twice, or one that is too far away. */
+    Set<String> faults(ServerLevel level, int place, List<PoolElementStructurePiece> pieces) {
+        final Set<String> wrong = new TreeSet<>();
+        final Jigsaw.Layout layout = theme(level, folder).jigsaw().orElseThrow().layout();
+        final List<String> names = names(pieces);
+        final String which = folder + " " + place + " of " + names;
+        // Every piece hangs on one connector of its own and one of the piece before it. What is left over leads nowhere.
+        final int open = count(level, names, Blocks.JIGSAW) - 1 - 2 * (names.size() - 1); // the 1 sets it on its island
+        if (open != 0) {
+            wrong.add(which + " has " + open + " open sides");
+        }
+        final Set<String> used = new HashSet<>();
+        for (final String name : names) {
+            if (layout.once().stream().anyMatch((folder + "/" + name)::contains) && !used.add(name)) {
+                wrong.add(which + " has " + name + " twice");
+            }
+        }
+        for (final PoolElementStructurePiece piece : pieces) {
+            final BoundingBox b = piece.getBoundingBox().moved(-at(place).getX(), 0, -at(place).getZ());
+            if (Math.max(Math.max(-b.minX(), b.maxX()), Math.max(-b.minZ(), b.maxZ())) > layout.within()) {
+                wrong.add(which + " reaches too far: " + b);
+            }
+        }
+        return wrong;
+    }
+
+    /** The room for an island is checked before anything of it stands there, so that has to be the room of the same layout. */
+    void asksForItsRoom(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final IslandPlan.JigsawSite first = plan(level, folder, new BlockPos(300_000, 120, 300_000), 1).jigsaws().get(0);
+        final Set<Integer> sizes = new TreeSet<>();
+        for (int n = 0; n < ISLANDS; n++) {
+            final IslandPlan.JigsawSite site = first.at(first.origin().offset(173 * n, 0, 411 * n));
+            final List<BoundingBox> built = pieces(level, site).stream().map(PoolElementStructurePiece::getBoundingBox).toList();
+            helper.assertTrue(built.equals(Footprint.of(level, site).pieces()), "the " + folder + " at " + site.origin() + " is built in "
+                    + built + " but asked for " + Footprint.of(level, site).pieces());
+            sizes.add(built.size());
+        }
+        helper.assertTrue(sizes.size() > 3, "the test needs many different layouts");
+        helper.succeed();
+    }
+
+    /** The plan of an island that has it, its own or one where it is a rare find. */
+    private IslandPlan plan(ServerLevel level, String island, BlockPos center, long seed) {
+        final IslandTheme theme = theme(level, island);
+        int rare = DebugForce.NO_BUILDING;
+        for (int i = 0; i < theme.rareStructures().size(); i++) {
+            rare = theme.rareStructures().get(i).jigsaw().pool().path().startsWith(folder + "/") ? i : rare;
+        }
+        return IslandGenerator.planIsland(level, center, theme, Lookup.biomeHolder(level.registryAccess(), Id.of(biome)),
+                RandomSource.create(seed), island.equals(folder) ? DebugForce.NONE : DebugForce.rare(rare));
+    }
+
+    /** The pieces of the building on this island. */
+    List<PoolElementStructurePiece> pieces(ServerLevel level, IslandPlan plan) {
+        return pieces(level, plan.jigsaws().get(0));
+    }
+
+    private static List<PoolElementStructurePiece> pieces(ServerLevel level, IslandPlan.JigsawSite site) {
+        return Jigsaw.assembleCapped(level, Lookup.templatePool(level.registryAccess(), site.pool()), site.target(), site.depth(),
+                site.origin(), site.capPrefix(), site.capCount(), null, level.getSeed(), site.layout()).pieces();
+    }
+
+    private Set<String> on(ServerLevel level, IslandPlan plan) {
+        return new TreeSet<>(names(pieces(level, plan)));
+    }
+
+    /**
+     * Islands that have every one of {@code pieces} at least {@code times} times between them, and not many more than that takes.
+     *
+     * @param row where they are, a number for every test that grows something: see {@link WorldRules#farAway}
+     */
+    List<IslandPlan> islandsWith(GameTestHelper helper, String island, int row, Set<String> pieces, int times) {
+        final ServerLevel level = helper.getLevel();
+        final Map<IslandPlan, Set<String>> on = new LinkedHashMap<>();
+        for (int n = 0; n < ISLANDS; n++) {
+            // The tests of the finds and of the Trial Chamber have their own rows of places; this is beyond them.
+            final IslandPlan plan = plan(level, island, WorldRules.farAway(helper, row).offset(0, 0, 8000 + 120 * n), n);
+            on.put(plan, on(level, plan));
+        }
+        final List<IslandPlan> chosen = new ArrayList<>();
+        for (int time = 0; time < times; time++) {
+            final Set<String> missing = new TreeSet<>(pieces);
+            while (!missing.isEmpty()) {
+                final IslandPlan next = on.keySet().stream().max(Comparator.comparingLong((IslandPlan p) ->
+                        on.get(p).stream().filter(missing::contains).count())).orElseThrow();
+                helper.assertTrue(missing.removeAll(on.remove(next)), "not enough of " + ISLANDS + " islands have " + missing);
+                chosen.add(next);
+            }
+        }
+        return chosen;
+    }
+
+    /**
+     * Grows the island and walks a player's box over it: from the ground onto every piece and to every chest and spawner, without
+     * a jump, and back out.
+     *
+     * @param noFloor pieces nobody can stand on, like a window sill
+     * @return what is wrong with it
+     */
+    Set<String> growAndWalk(GameTestHelper helper, IslandPlan plan, Set<String> noFloor) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        WorldRules.grow(helper, level, plan);
+        final Footprint area = Footprint.of(level, plan);
+        final Walk walk = new Walk(level, area.pieces(), avoid);
+        walk.from(plan.jigsaws().get(0).origin().getY() - 1, cell -> !area.contains(cell));
+        final String name = " of " + on(level, plan) + " at " + plan.jigsaws().get(0).origin().toShortString();
+        helper.assertTrue(!walk.seen.isEmpty(), "no open ground to start from" + name);
+        final Set<String> closed = new TreeSet<>();
+        for (final PoolElementStructurePiece piece : pieces(level, plan)) {
+            final BoundingBox b = piece.getBoundingBox();
+            if (!noFloor.contains(name(piece)) && walk.seen.keySet().stream().filter(b::isInside).count() < 4) {
+                closed.add(name(piece) + " at " + b.getCenter().toShortString());
+            }
+            BlockPos.betweenClosedStream(b).filter(p -> level.getBlockState(p).is(Blocks.CHEST) || level.getBlockState(p).is(Blocks.SPAWNER))
+                    .map(BlockPos::immutable).filter(p -> !walk.reaches(p))
+                    .forEach(p -> wrong.add("no way to the " + Lookup.blockId(level.getBlockState(p).getBlock()) + " at " + p.toShortString() + name));
+        }
+        if (!closed.isEmpty()) {
+            wrong.add("no way onto " + closed + name);
+        }
+        final Set<BlockPos> trapped = walk.trapped(plan.blocks().stream().filter(b -> level.getBlockState(b.pos()).equals(b.state()))
+                .map(IslandPlan.BlockPlacement::pos).collect(Collectors.toSet()));
+        if (!trapped.isEmpty()) {
+            wrong.add("no way out from " + trapped.size() + " places, like " + trapped.stream().sorted().limit(3).map(p ->
+                    level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + p.toShortString()).toList() + name);
+        }
+        return wrong;
+    }
+}

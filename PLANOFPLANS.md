@@ -11,11 +11,11 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 |---|---|
 | [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) | The building overhaul for 0.232.0, and ideas for later versions |
 | [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, a building chance that grows. In batches; the plan has a table of what is done |
-| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in what is put together from pieces. In batches: the Trial Chamber and the Nether Fortress are done, the End City is next |
-| [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. Planned, not built, and the plan still has open questions |
+| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in what is put together from pieces. In batches: the Trial Chamber, the Nether Fortress and the End City are done. The pictures for the Bastion, the Woodland Mansion, the Mineshaft and the hamlet wait for a yes |
+| [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. All six are built. Still open: the same buildings on more kinds of islands |
 | [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
 | [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |
-| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
+| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book. The wrong quests are repaired and checked with every update; "Where do I find it?" in JEI is built; next are seven chapters and "Stuck?". Also **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
 | [QUARKPLAN.md](Modpack-growyourownworld/QUARKPLAN.md) | The sketch for #43; Farmer's Cutting: Quark, if there is a build for 1.21.1 |
 | [QUARKISLANDPLAN.md](Modpack-growyourownworld/QUARKISLANDPLAN.md) | Optional: myalite on the large and huge End islands |
 | [IRONSTRUCTUREREBUILDPLAN.md](Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md) | Decide: an extra large tier for Iron's own Citadel, or keep our Mage's Sanctum. Leaning to keep |

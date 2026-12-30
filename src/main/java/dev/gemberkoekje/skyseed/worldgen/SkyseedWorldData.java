@@ -55,6 +55,8 @@ public final class SkyseedWorldData extends SavedData {
     private final Map<String, PendingIsland> pendingIslands = new LinkedHashMap<>();
     /** Which finds came when: one memory for everybody in this world. */
     private FindMemory finds = FindMemory.EMPTY;
+    /** Which rare buildings came when: one memory for everybody in this world, too. */
+    private BuildingMemory buildings = BuildingMemory.EMPTY;
 
     /** No-arg constructor used for a fresh instance (and by the codec's {@code SavedDataType} supplier on 26.1.2). */
     public SkyseedWorldData() {
@@ -103,7 +105,8 @@ public final class SkyseedWorldData extends SavedData {
             UUID_STRING_SET.optionalFieldOf("Spawned", new HashSet<>()).forGetter(d -> d.spawned),
             Codec.STRING.listOf().optionalFieldOf("ForcedChunks", new ArrayList<>()).forGetter(d -> new ArrayList<>(d.forcedChunks)),
             PENDING_CODEC.listOf().optionalFieldOf("PendingIslands", new ArrayList<>()).forGetter(d -> new ArrayList<>(d.pendingIslands.values())),
-            FindMemory.CODEC.optionalFieldOf("Finds", FindMemory.EMPTY).forGetter(d -> d.finds)
+            FindMemory.CODEC.optionalFieldOf("Finds", FindMemory.EMPTY).forGetter(d -> d.finds),
+            BuildingMemory.CODEC.optionalFieldOf("Buildings", BuildingMemory.EMPTY).forGetter(d -> d.buildings)
     ).apply(i, SkyseedWorldData::new));
 
     public static final SavedDataType<SkyseedWorldData> TYPE =
@@ -112,7 +115,8 @@ public final class SkyseedWorldData extends SavedData {
     private SkyseedWorldData(boolean startPlaced, Optional<Integer> spawnX, Optional<Integer> spawnY,
                              Optional<Integer> spawnZ, Optional<String> createdVersion,
                              Set<UUID> guided, Set<UUID> spawned,
-                             List<String> forcedChunks, List<PendingIsland> pendingIslands, FindMemory finds) {
+                             List<String> forcedChunks, List<PendingIsland> pendingIslands, FindMemory finds,
+                             BuildingMemory buildings) {
         this.startPlaced = startPlaced;
         if (spawnX.isPresent() && spawnY.isPresent() && spawnZ.isPresent()) {
             this.startSpawn = new BlockPos(spawnX.get(), spawnY.get(), spawnZ.get());
@@ -125,6 +129,7 @@ public final class SkyseedWorldData extends SavedData {
             this.pendingIslands.put(p.key(), p);
         }
         this.finds = finds;
+        this.buildings = buildings;
     }
     *///?} else {
     public static SavedData.Factory<SkyseedWorldData> factory() {
@@ -150,6 +155,7 @@ public final class SkyseedWorldData extends SavedData {
             data.pendingIslands.put(p.key(), p);
         }
         data.finds = FindMemory.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("Finds")).result().orElse(FindMemory.EMPTY);
+        data.buildings = BuildingMemory.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("Buildings")).result().orElse(BuildingMemory.EMPTY);
         return data;
     }
 
@@ -177,6 +183,7 @@ public final class SkyseedWorldData extends SavedData {
         }
         tag.put("PendingIslands", pi);
         tag.put("Finds", FindMemory.CODEC.encodeStart(NbtOps.INSTANCE, finds).getOrThrow());
+        tag.put("Buildings", BuildingMemory.CODEC.encodeStart(NbtOps.INSTANCE, buildings).getOrThrow());
         return tag;
     }
 
@@ -288,6 +295,18 @@ public final class SkyseedWorldData extends SavedData {
     public void setFinds(FindMemory memory) {
         if (!memory.equals(finds)) {
             finds = memory;
+            setDirty();
+        }
+    }
+
+    /** What this world remembers of its rare buildings. */
+    public BuildingMemory buildings() {
+        return buildings;
+    }
+
+    public void setBuildings(BuildingMemory memory) {
+        if (!memory.equals(buildings)) {
+            buildings = memory;
             setDirty();
         }
     }

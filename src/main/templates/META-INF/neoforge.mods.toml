@@ -100,6 +100,15 @@ A terraforming skyblock — craft and throw a Skyseed and a procedurally generat
     ordering="AFTER"
     side="BOTH"
 
+# JEI is OPTIONAL: with it, a player can look up on which islands an item grows and what grows from a seed. The server
+# works that out and only sends it to players who have JEI.
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[19,)"
+    ordering="NONE"
+    side="CLIENT"
+
 # The remaining optional integrations are all DATA-DRIVEN and inert without the mod: their theme_override /
 # loot content references the mod's ids, which simply don't resolve (and are skipped) when the mod is absent,
 # so Skyseed generates byte-identically without any of them. Declared here purely so NeoForge lists them as

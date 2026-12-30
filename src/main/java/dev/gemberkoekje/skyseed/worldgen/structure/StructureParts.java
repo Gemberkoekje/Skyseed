@@ -157,6 +157,21 @@ public final class StructureParts {
         }
     }
 
+    /** The cells of an eight-sided floor round (0, 0): {@code r} is how far it reaches, {@code sum} cuts the corners off. */
+    static BiPredicate<Integer, Integer> octagon(int r, int sum) {
+        return (x, z) -> Math.abs(x) <= r && Math.abs(z) <= r && Math.abs(x) + Math.abs(z) <= sum;
+    }
+
+    /** Whether (x, z) is in {@code cells} but has a neighbour that isn't. */
+    static boolean rim(BiPredicate<Integer, Integer> cells, int x, int z) {
+        return cells.test(x, z) && !(cells.test(x - 1, z) && cells.test(x + 1, z) && cells.test(x, z - 1) && cells.test(x, z + 1));
+    }
+
+    /** The way out of an eight-sided floor from a cell on its rim. */
+    static Direction outward(int x, int z) {
+        return Math.abs(x) >= Math.abs(z) ? x > 0 ? Direction.EAST : Direction.WEST : z > 0 ? Direction.SOUTH : Direction.NORTH;
+    }
+
     /** Take away what stands at every x, y, z triple in {@code cells}. */
     static void clear(Map<BlockPos, BlockState> m, int... cells) {
         for (int i = 0; i < cells.length; i += 3) {
@@ -298,7 +313,7 @@ public final class StructureParts {
     /** As {@link #shifted(Built, int, int)}, for a piece that also reaches below its own zero, such as a dig. */
     static Built shifted(Built b, int dx, int dy, int dz) {
         return new Built(shift(b.blocks(), dx, dy, dz), shift(b.blockEntities(), dx, dy, dz), shift(b.entities(), dx, dy, dz),
-                shift(b.modNames(), dx, dy, dz));
+                shift(b.modNames(), dx, dy, dz), b.wires().stream().map(wire -> wire.shifted(dx, dy, dz)).toList());
     }
 
     private static <T> Map<BlockPos, T> shift(Map<BlockPos, T> cells, int dx, int dy, int dz) {
@@ -388,7 +403,7 @@ public final class StructureParts {
     /** Write {@code b} to {@code file} as a structure {@code .nbt}, unless the file already exists (dev-time gen). */
     public static void writeIfAbsent(Path file, Built b) throws IOException {
         if (!Files.exists(file)) {
-            StructureWriter.write(b.blocks(), b.modNames(), b.blockEntities(), b.entities(), file);
+            StructureWriter.write(b, file);
             Skyseed.LOGGER.info("[skyseed] generated structure template {}", file.getFileName());
         }
     }

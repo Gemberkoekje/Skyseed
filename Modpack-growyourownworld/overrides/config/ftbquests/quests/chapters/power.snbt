@@ -12,7 +12,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["5C0000000000B203"]
+			dependencies: ["5C0000000000B904"]
 			id: "5C0000000000BA01"
 			rewards: [{
 				count: 6
@@ -25,14 +25,17 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CA01"
-				item: { count: 1, id: "createaddition:alternator" }
+				item: { count: 1, id: "immersiveengineering:dynamo" }
 				type: "item"
 			}]
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000BA01"]
+			dependencies: [
+				"5C0000000000BA03"
+				"5C0000000000B205"
+			]
 			id: "5C0000000000BA02"
 			rewards: [{
 				count: 4
@@ -45,14 +48,17 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CA02"
-				item: { count: 1, id: "createaddition:capacitor" }
+				item: { count: 1, id: "createaddition:modular_accumulator" }
 				type: "item"
 			}]
 			x: 1.5d
 			y: -1.0d
 		}
 		{
-			dependencies: ["5C0000000000BA01"]
+			dependencies: [
+				"5C0000000000BA01"
+				"5C0000000000B207"
+			]
 			id: "5C0000000000BA03"
 			rewards: [{
 				count: 4
@@ -72,7 +78,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000BA03"]
+			dependencies: [
+				"5C0000000000BA03"
+				"5C0000000000B212"
+			]
 			id: "5C0000000000BA04"
 			rewards: [{
 				count: 8

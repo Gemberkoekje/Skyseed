@@ -2,7 +2,7 @@
   "name": "Exotic Woods",
   "category": "skyseed:basics",
   "icon": "minecraft:oak_sapling",
-  "sortnum": 3,
+  "sortnum": 4,
   "flag": "mod:biomeswevegone",
   "advancement": "skyseed:reveal_exotic_woods",
   "pages": [

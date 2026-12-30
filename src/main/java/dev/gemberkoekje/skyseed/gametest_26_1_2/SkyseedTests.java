@@ -289,10 +289,6 @@ public final class SkyseedTests {
         // batch b — End-chapter / monument / ancient-city structure assembly:
         reg(event, "end_portal_chamber_has_twelve_empty_frames", BIG_REGION, SkyseedTests::endPortalChamberHasTwelveEmptyFrames);
         reg(event, "return_portal_shrine_has_end_portal", BIG_REGION, SkyseedTests::returnPortalShrineHasEndPortal);
-        reg(event, "end_city_has_purpur_tower_and_ship_chest", BIG_REGION, SkyseedTests::endCityHasPurpurTowerAndShipChest);
-        reg(event, "end_city_sprouts_towers", BIG_REGION, SkyseedTests::endCitySproutsTowers);
-        reg(event, "end_city_bridges_across_void", BIG_REGION, SkyseedTests::endCityBridgesAcrossVoid);
-        reg(event, "end_city_tiers_are_detailed", REGION, SkyseedTests::endCityTiersAreDetailed);
         reg(event, "dragon_trophy_monument_has_empty_egg_pedestal", BIG_REGION, SkyseedTests::dragonTrophyMonumentHasEmptyEggPedestal);
         reg(event, "roof_stairs_climb_toward_the_ridge", REGION, SkyseedTests::roofStairsClimbTowardTheRidge);
         reg(event, "block_fronts_face_open_space", REGION, SkyseedTests::blockFrontsFaceOpenSpace);
@@ -310,7 +306,6 @@ public final class SkyseedTests {
         reg(event, "rebuilt_buildings_can_be_walked_into", BIG_REGION, SkyseedTests::rebuiltBuildingsCanBeWalkedInto);
         reg(event, "mobs_never_start_inside_a_block", BIG_REGION, SkyseedTests::mobsNeverStartInsideABlock);
         reg(event, "dungeon_stairs_need_no_jump", BIG_REGION, SkyseedTests::dungeonStairsNeedNoJump);
-        reg(event, "end_city_always_has_its_ship", BIG_REGION, SkyseedTests::endCityAlwaysHasItsShip);
         reg(event, "skyseed_recipes_sync_to_clients", REGION, SkyseedTests::skyseedRecipesSyncToClients);
         reg(event, "grand_ocean_monument_places", BIG_REGION, SkyseedTests::grandOceanMonumentPlaces);
         reg(event, "monument_water_stays_in_the_basin", BIG_REGION, 200, SkyseedTests::monumentWaterStaysInTheBasin);
@@ -4544,132 +4539,6 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    static void endCityHasPurpurTowerAndShipChest(GameTestHelper helper) {
-        // Full jigsaw: a base section + stacking overhanging tiers + a terraced roof, and a guaranteed fat tower off the
-        // base's east arm carrying the End ship. Verify it stacks vertically (not one box) — purpur, magenta-glass,
-        // two loot chests, and the ship's dragon-head bow riding ELEVATED on the fat tower.
-        final ServerLevel level = helper.getLevel();
-        final BlockPos origin = helper.absolutePos(new BlockPos(24, 2, 24));
-        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("end_city/start"));
-        Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 3, origin, false, "", 0, null, 1L);
-        int purpur = 0, chests = 0, maxPurpurY = Integer.MIN_VALUE, dragonY = Integer.MIN_VALUE;
-        boolean glass = false;
-        for (int x = 0; x < 48; x++) {
-            for (int z = 0; z < 48; z++) {
-                for (int y = 0; y < 24; y++) {
-                    final var st = helper.getBlockState(new BlockPos(x, y, z));
-                    if (st.is(Blocks.PURPUR_BLOCK) || st.is(Blocks.PURPUR_PILLAR) || st.is(Blocks.PURPUR_STAIRS) || st.is(Blocks.PURPUR_SLAB)) {
-                        purpur++;
-                        if (Math.abs(x - 24) <= 5 && Math.abs(z - 24) <= 5) {
-                            maxPurpurY = Math.max(maxPurpurY, y); // the tower itself, not the mast of the ship beside it
-                        }
-                    } else if (st.is(Blocks.CHEST)) {
-                        chests++;
-                    } else if (st.is(Blocks.DRAGON_HEAD)) {
-                        dragonY = Math.max(dragonY, y);
-                    } else if (st.is(Blocks.MAGENTA_STAINED_GLASS)) {
-                        glass = true;
-                    }
-                }
-            }
-        }
-        helper.assertTrue(purpur > 80, "the End City should be built of purpur (got " + purpur + ")");
-        helper.assertTrue(chests >= 2, "the End City needs a tower chest and a ship chest (got " + chests + ")");
-        helper.assertTrue(glass, "the tiers should carry magenta-glass windows");
-        helper.assertTrue(maxPurpurY > 13, "the End City should stack tiers above its base, not be one box (top purpur Y " + maxPurpurY + ")");
-        helper.assertTrue(dragonY > 8, "the End ship (dragon-head bow) should ride the elevated fat tower, not the base (dragon head Y " + dragonY + ")");
-        helper.succeed();
-    }
-
-    static void endCitySproutsTowers(GameTestHelper helper) {
-        // Phase 2: the spire pieces assemble into a tall, end-rod-lit purpur tower. Place the tower_piece pool directly;
-        // sample plenty of seeds and assert the BEST rises well past a single segment, lit by end rods.
-        final ServerLevel level = helper.getLevel();
-        final BlockPos origin = helper.absolutePos(new BlockPos(24, 2, 24));
-        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("end_city/tower_piece"));
-        int bestSpan = 0;
-        boolean rods = false;
-        for (long seed = 1; seed <= 24; seed++) {
-            for (int x = 0; x < 48; x++) {
-                for (int z = 0; z < 48; z++) {
-                    for (int y = 0; y < 24; y++) {
-                        helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
-                    }
-                }
-            }
-            Jigsaw.placeCapped(level, pool, Id.of("skyseed:ec_spire"), 6, origin, false, "", 0, null, seed);
-            int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
-            for (int x = 0; x < 48; x++) {
-                for (int z = 0; z < 48; z++) {
-                    for (int y = 0; y < 24; y++) {
-                        final var st = helper.getBlockState(new BlockPos(x, y, z));
-                        if (st.is(Blocks.PURPUR_BLOCK)) {
-                            minY = Math.min(minY, y);
-                            maxY = Math.max(maxY, y);
-                        } else if (st.is(Blocks.END_ROD)) {
-                            rods = true;
-                        }
-                    }
-                }
-            }
-            if (maxY > minY) {
-                bestSpan = Math.max(bestSpan, maxY - minY);
-            }
-        }
-        helper.assertTrue(bestSpan > 6, "the spire should rise tall, not a stub (best purpur Y-span " + bestSpan + ")");
-        helper.assertTrue(rods, "the tower should be end-rod-lit");
-        helper.succeed();
-    }
-
-    static void endCityBridgesAcrossVoid(GameTestHelper helper) {
-        // Phase 3: side branches fling end-stone-brick bridges out over the void to a second 'wing' section. Sample
-        // plenty of seeds and assert the BEST flings a bridge well beyond the tiered core.
-        final ServerLevel level = helper.getLevel();
-        final BlockPos origin = helper.absolutePos(new BlockPos(24, 2, 24));
-        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("end_city/start"));
-        int bestBrickReach = 0;
-        for (long seed = 1; seed <= 24; seed++) {
-            for (int x = 0; x < 48; x++) {
-                for (int z = 0; z < 48; z++) {
-                    for (int y = 0; y < 24; y++) {
-                        helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
-                    }
-                }
-            }
-            Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 6, origin, false, "", 0, null, seed);
-            for (int x = 0; x < 48; x++) {
-                for (int z = 0; z < 48; z++) {
-                    for (int y = 12; y < 24; y++) { // above the ship, whose deck is end stone brick too
-                        if (helper.getBlockState(new BlockPos(x, y, z)).is(Blocks.END_STONE_BRICKS)) {
-                            bestBrickReach = Math.max(bestBrickReach, Math.max(Math.abs(x - 24), Math.abs(z - 24)));
-                        }
-                    }
-                }
-            }
-        }
-        helper.assertTrue(bestBrickReach > 6, "the End City should bridge out over the void to a second section (best reach " + bestBrickReach + ")");
-        helper.succeed();
-    }
-
-    static void endCityTiersAreDetailed(GameTestHelper helper) {
-        // Phase 5 detailing: every tier gets an end-stone-brick foundation course AND a corbel — a ring of upside-down
-        // purpur stairs under the lip (at y0, the lip floor). Checked on the templates.
-        final ServerLevel level = helper.getLevel();
-        for (final String id : new String[]{"end_city/floor_a", "end_city/floor_b"}) {
-            final StructureTemplate t = level.getServer().getStructureManager().get(skyseed(id)).orElseThrow();
-            final boolean brick = !t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.END_STONE_BRICKS).isEmpty();
-            int corbel = 0;
-            for (final var s : t.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.PURPUR_STAIRS)) {
-                if (s.pos().getY() == 0) {
-                    corbel++;
-                }
-            }
-            helper.assertTrue(brick, id + " should carry an end-stone-brick accent course");
-            helper.assertTrue(corbel >= 8, id + " should bevel its lip with a corbel ring (got " + corbel + " y0 stairs)");
-        }
-        helper.succeed();
-    }
-
     static void dragonTrophyMonumentHasEmptyEggPedestal(GameTestHelper helper) {
         // Phase 6 capstone: the Dragon Trophy grows a monument — a purpur-capped pedestal + four dragon heads — but
         // NO dragon egg (the egg is unique; the player sets their own). Every head must look
@@ -4836,7 +4705,13 @@ public final class SkyseedTests {
             "animal/stable", "abandoned/cottage", "wizard_tower/tower",
             "witch_hut/hut", "wither_arena/arena",
             "animal/poultry_coop", "bandit_camp/camp", "prospectors_camp/camp", "desert_temple/chamber",
-            "end_city/start", "end_city/wing", "end_city/fat_tower", "end_city/ship",
+            "end_city/heart_keep", "end_city/heart_hall", "end_city/heart_gate", "end_city/heart_drum", "end_city/tier_library",
+            "end_city/tier_hothouse", "end_city/tier_loggia", "end_city/tier_sail_loft", "end_city/tier_kitchen", "end_city/crown_ziggurat",
+            "end_city/crown_observatory", "end_city/crown_garden", "end_city/crown_claws", "end_city/crown_needle", "end_city/bridge_plain",
+            "end_city/bridge_steps", "end_city/bridge_arcade", "end_city/bridge_broken", "end_city/bridge_hanging", "end_city/bridge_plaza",
+            "end_city/balcony", "end_city/balcony_oriel", "end_city/balcony_ledge", "end_city/end_house", "end_city/end_lighthouse",
+            "end_city/end_bowl", "end_city/end_balloon", "end_city/end_globe", "end_city/harbour_tower", "end_city/harbour_quay",
+            "end_city/harbour_stair", "end_city/ship_sloop", "end_city/ship_galleon", "end_city/ship_wings", "end_city/ship_yard",
             "dungeon/lair_zombie", "dungeon/lair_skeleton", "dungeon/lair_spider",
             "dungeon/buried_zombie", "dungeon/buried_skeleton", "dungeon/buried_spider",
             "nether_fortress/keep", "nether_fortress/keep_tower", "nether_fortress/keep_hall", "nether_fortress/keep_viaduct",
@@ -5382,8 +5257,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** You must be able to walk in: down the lair's stair to its door, through the End City's front door to the treasure
-     *  and out along the arm, over the End ship's deck into the cabin with the elytra, through the gate of the fortress
+    /** You must be able to walk in: down the lair's stair to its door, through the gate of the fortress
      *  keep and of the blaze room, up the steps of the aquarium onto its rim, through the
      *  graveyard to the crypt, from the doorway of every dungeon and mineshaft room to its
      *  chest, into the cabin and the shed, down the mine, to the farmstead's stores, through the
@@ -5405,9 +5279,6 @@ public final class SkyseedTests {
                 new Way("dungeon/lair_zombie", 5, 3, 6, 13, 3, 1, 7),
                 new Way("dungeon/lair_skeleton", 5, 3, 6, 13, 3, 1, 7),
                 new Way("dungeon/lair_spider", 5, 3, 6, 13, 3, 1, 7),
-                new Way("end_city/start", 0, 5, 1, -1, 5, 2, 4),
-                new Way("end_city/start", 0, 5, 1, -1, 10, 1, 5),
-                new Way("end_city/ship", 0, 1, 3, 2, 7, 3, 2),
                 new Way("nether_fortress/keep", 0, 10, 3, 5, 8, 3, 5),
                 new Way("nether_fortress/keep", 0, -1, 1, 5, 4, 3, 7),
                 new Way("nether_fortress/blaze_room", 0, 10, 1, 5, 7, 1, 5),
@@ -5764,26 +5635,6 @@ public final class SkyseedTests {
         final long rare = finds.stream().filter(f -> f.nbt().toString().contains("archaeology/trail_ruins_rare")).count();
         final long common = finds.stream().filter(f -> f.nbt().toString().contains("archaeology/trail_ruins_common")).count();
         helper.assertTrue(rare == 1 && common == 6, "expected six common finds and a rare one (got " + common + " and " + rare + ")");
-        helper.succeed();
-    }
-
-    /** The ship carries the guaranteed elytra, so no layout may leave it out. It docks through two pieces, and the jigsaw
-     *  silently drops a piece that would touch another one. */
-    static void endCityAlwaysHasItsShip(GameTestHelper helper) {
-        final ServerLevel level = helper.getLevel();
-        final BlockPos origin = helper.absolutePos(new BlockPos(24, 2, 24));
-        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("end_city/start"));
-        for (long seed = 1; seed <= 12; seed++) {
-            for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            }
-            Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 6, origin, false, "", 0, null, seed);
-            int heads = 0;
-            for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
-                heads += level.getBlockState(p).is(Blocks.DRAGON_HEAD) ? 1 : 0;
-            }
-            helper.assertTrue(heads == 1, "seed " + seed + ": expected one End ship (got " + heads + ")");
-        }
         helper.succeed();
     }
 

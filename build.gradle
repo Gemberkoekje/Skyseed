@@ -50,6 +50,13 @@ if (wantedMods) {
     logger.lifecycle("Tests with the modpack's NeoForge ${ext.neo_version} and ${modpackJars*.file.join(', ')}")
 }
 
+// `-PwithJei` (and `-PwithContentMods`) loads JEI, for the pages of package `jei`: `runClient -PwithJei` shows them. Not by
+// default, because JEI asks for a newer NeoForge than the oldest one we support, which is what we build with.
+def withJei = project.hasProperty('withJei') || project.hasProperty('withContentMods')
+if (withJei && !wantedMods && !gradle.startParameter.projectProperties.containsKey("neo_${mcv}".toString())) {
+    ext.neo_version = property("neo_for_jei_${mcv}")
+}
+
 // Prefix the Minecraft version so jars and the in-game version are distinguishable across MC versions once we
 // target more than one (e.g. skyseed-1.21.1_0.60.0.jar). minecraft_version is per-node under Stonecutter.
 version = "${minecraft_version}_${mod_version}"
@@ -99,9 +106,10 @@ tasks.withType(ProcessResources).configureEach {
 // keeps it. That node copy is only refreshed when Stonecutter re-chisels, so a freshly generated — or freshly pulled —
 // structure template gets silently shadowed by a stale node copy (a footgun that cost real debugging time). Refresh
 // the node's structure dir from the repo root before resources are processed, so a single `runClient` always sees the
-// current templates with no manual wipe of versions/<v>/src.
+// current templates with no manual wipe of versions/<v>/src. Sync, not Copy: a piece that was deleted has to go there too, or
+// the tests find buildings with pieces that no longer exist.
 if (project != rootProject) {
-    def syncDevStructures = tasks.register('syncDevStructures', Copy) {
+    def syncDevStructures = tasks.register('syncDevStructures', Sync) {
         from rootProject.file('src/main/resources/data/skyseed/structure')
         into project.file('src/main/resources/data/skyseed/structure')
     }
@@ -280,8 +288,14 @@ def generateGuide = tasks.register('generateGuide') {
                         conditions << [type: 'modonomicon:research_node_unlocked', node_id: researchId(e.advancement)]
                     }
                     if (conditions) out.condition = conditions.size() == 1 ? conditions[0] : [type: 'modonomicon:and', children: conditions]
-                } else if (e.advancement) {
-                    out.condition = [type: 'modonomicon:advancement', advancement_id: e.advancement]
+                } else {
+                    def conditions = []
+                    if (e.flag?.startsWith('mod:')) {
+                        conditions << [type: 'modonomicon:mod_loaded', mod_id: e.flag.substring(4)]
+                        out.hide_while_locked = true // 1.x would show it with a lock on it
+                    }
+                    if (e.advancement) conditions << [type: 'modonomicon:advancement', advancement_id: e.advancement]
+                    if (conditions) out.condition = conditions.size() == 1 ? conditions[0] : [type: 'modonomicon:and', children: conditions]
                 }
                 write(new File(outBook, "entries/${f.name}"), out)
             }
@@ -329,7 +343,7 @@ if (mcv != "1.21.1") {
 
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
-    maven { url = "https://maven.blamejared.com" } // Patchouli (guide book)
+    maven { url = "https://maven.blamejared.com" } // Patchouli (guide book) and JEI
     maven { url = "https://dl.cloudsmith.io/public/klikli-dev/mods/maven/" } // Modonomicon (guide book)
     // The content mods of the opt-in tests, by CurseForge project and file number (`-Pwith<Mod>`, see the top of this file).
     // Added only then, so a normal build never needs this site.
@@ -382,6 +396,9 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Without a limit Java takes a quarter of the PC's memory and only cleans up when that is full: 8 GB for tests that
+            // need less than half of it.
+            jvmArgument '-Xmx4G'
         }
 
         // Grows islands and writes them down. Started by island-check/check.py, which says what to grow and turns the files
@@ -499,6 +516,10 @@ dependencies {
         compileOnly("com.klikli_dev:modonomicon-${mcv}-neoforge:${property("modonomicon_${mcv}")}") { transitive = false }
         if (includeOptionalRuntimeDeps) localRuntime("com.klikli_dev:modonomicon-${mcv}-neoforge:${property("modonomicon_${mcv}")}") { transitive = false }
     }
+    // JEI: OPTIONAL, for the pages that say on which island something grows (package `jei`). We only compile against its API;
+    // the game in dev gets the whole mod with `-PwithJei` (see the top of this file).
+    compileOnly "mezz.jei:jei-${mcv}-neoforge-api:${property("jei_${mcv}")}"
+    if (withJei) localRuntime "mezz.jei:jei-${mcv}-neoforge:${property("jei_${mcv}")}"
     // The real content mods of the opt-in tests (`-Pwith<Mod>`), in the versions of our modpack; see the top of this file.
     // Libraries packed inside a mod's jar load by themselves, also in dev.
     modpackJars.each { localRuntime "curse.maven:${it.mods.keySet().first()}-${it.project}:${it.id}" }

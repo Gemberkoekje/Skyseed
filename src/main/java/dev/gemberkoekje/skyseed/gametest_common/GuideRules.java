@@ -71,6 +71,11 @@ public final class GuideRules {
                 helper.assertTrue(ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, page, reader),
                         "a page should open when its island is within reach")
         ).thenExecute(() -> {
+            final Id aboutJei = Id.of("skyseed:where_do_i_find_it");
+            final boolean shown = ModonomiconCompat.pages(level, SkyseedGuide.BOOK_ID).contains(aboutJei.value())
+                    && ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, aboutJei, reader);
+            helper.assertTrue(shown == ModList.get().isLoaded("jei"),
+                    "the page about JEI is " + (shown ? "there without JEI" : "missing, although JEI is there"));
             // now as a player who earned the page before Modonomicon was there
             ModonomiconCompat.forget(SkyseedGuide.BOOK_ID, reader);
             helper.assertTrue(!ModonomiconCompat.isOpen(SkyseedGuide.BOOK_ID, page, reader), "Modonomicon didn't forget the page");

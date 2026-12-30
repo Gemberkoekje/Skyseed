@@ -540,8 +540,37 @@ different buildings there are, the higher it may become. So the chance follows f
   ruins in a taiga, adds one.
 - **Adding a building hardly makes the others rarer any more**, except on the seeds that sit at 5% or 20%.
 - The Explore seed keeps its certain building.
-- Big ones such as the citadel stay rare through their weight, as now. The memory doesn't apply to buildings: it would make the
-  citadel certain as soon as you've had all the others. The one exception is something of which there is only one (part F).
+- Big ones such as the citadel stay rare through their weight, as now.
+
+### The memory for buildings
+
+_To understand this, start by reading
+[BuildingMemory.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/BuildingMemory.java), then `rollWeighted` in
+[IslandGenerator.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/IslandGenerator.java). The tests are in
+[BuildingMemoryRules.java](src/main/java/dev/gemberkoekje/skyseed/gametest_common/BuildingMemoryRules.java)._
+
+Asked for by Arie on 30 December 2026: a meadow and then a desert shouldn't bring practically the same distillery back to back. The
+plan first said that buildings get no memory, because it would make the citadel certain as soon as you've had all the others. That
+is true for a memory like that of the finds, where something gets likelier for ever. This one only takes away:
+
+- **The building that came last can't come next,** on whatever island, as long as another one can. After that its weight grows back
+  with the square of the number of other buildings, and after eight it is whole again. It never gets more than its own weight.
+- **How often a building comes doesn't change,** only which one it is.
+- **Large and small count as the same one.** The part of the pool's name before the `/` says which building it is, so give the
+  versions of one building the same folder.
+- One memory for the whole world, and the Explore Skyseed uses it as well. What a debug seed asks for doesn't count.
+- An island that is still growing keeps its building after a crash, also if the memory has moved on.
+
+Worked out for 60,000 buildings in a row:
+
+| Throwing only | The same one twice in a row | Now | Its rarest building | Now |
+|---|---|---|---|---|
+| Huge Rocky, without mods | 15% | 0% | 3.4% | 3.5% |
+| Huge Desert, in the modpack | 18% | 0% | 11% | 15% |
+| Huge Badlands, in the modpack | 12% | 0% | 2.7% | 2.9% |
+| all huge islands in turn, in the modpack | 4% | 0% | 0.2% | 0.2% |
+
+An island where only one building can come still gives that one twice in a row.
 
 ## C. Island shapes
 
@@ -861,6 +890,13 @@ Step 1 stands on its own and can go along with any version. Steps 2 and 3 are wh
 - It may give a few machines that the player wasn't ready for yet.
 - **Everything new can be tested with the debug seed's menu,** from the first batch on: every find has its own entry, and the shapes
   and looks get theirs with the batch that brings them. A test checks that nothing is missing from the menu.
+
+## Chosen on 30 December 2026
+
+- **Buildings get a memory too,** see "The memory for buildings" above.
+- **Large buildings aren't unique.** A given one comes on about 1 in 90 Huge Rocky islands, or 1 in 18 with a huge Explore Skyseed in
+  the mountains, and those islands are worth much more than its machines. Once per world would also mean that on a server only the
+  first player ever gets one. The Wool Carousel stays the only thing of which there is one.
 
 ## Still to choose
 

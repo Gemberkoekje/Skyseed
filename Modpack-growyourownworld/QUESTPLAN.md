@@ -1,9 +1,215 @@
-# FTB Quests line — open items only
+# The quest book
 
-> **Shipped:** ten chapters, incl. the post-2026-07-02 additions — Farmer's Delight (A008), Immersive Engineering
-> (A009), AE2 (B404–B419, in-game verified), and Iron's Spells (BB01–BB0B). See the changelogs + git. Trimmed to OPEN.
+**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 and 1 are built: the wrong quests in
+the book we have are repaired, and a check keeps them right. The page on CurseForge says "You won't need the wiki open". This is the
+plan to make that true. The ten chapters we have now, and the items that were open before this design, are at the bottom.
 
-## What's left
+To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
+[one quest, now and new](../images/quests/quest.png) and [where do I find it](../images/quests/where.png).
+
+## Why a player still needs a wiki
+
+All 115 quests were compared with the real recipes of the mods in the pack (version with Skyseed 0.232.0). This is what we found. The
+quests in the table are repaired, see "Batch 0" below.
+
+**Quests that leave out what you need, or have it wrong**
+
+| Quest | What goes wrong |
+| --- | --- |
+| Brass (B205) | Needs a Blaze Burner with a blaze in it, so a Nether Fortress. No quest in the whole book mentions the Blaze Burner. The text calls it "the zinc gate". |
+| Double Your Ore (B204) | Crushing wheels are made in mechanical crafters, and those need brass. The Brass quest only opens after this one. |
+| First Watts (BA01), Power Up (B206) | Need brass too. First Watts opens right after the water wheel, and the whole Power chapter hangs on it. |
+| Take Flight (B216) | The jetpack needs an elytra from an End City, a copper backtank and precision mechanisms. The text names none of them, and says it flies on electricity. It flies on compressed air. |
+| Inscriber Presses (B407) | The text says you press them from sky stone. They really drop from the core of the meteorite. |
+| Crude Blast Furnace (B907) | Needs nether bricks and magma blocks. Not mentioned. |
+| Catch the Wind (B904) | Needs treated wood, so creosote from the Coke Oven. That is on another branch, and not mentioned. |
+| Set Your Home (B501) | Open from the start, but needs an ender pearl, amethyst, an emerald and obsidian. Not mentioned. |
+| Wireless Watts (B212), Across the Void (BA04) | Need flux dust and an Eye of Ender. Not mentioned. They are also the same quest twice. |
+| Local Wiring (BA03), Upgrade Your Pack (B402) | Need slime, and Local Wiring a rolling mill. Not mentioned. |
+| Buffer It (BA02) | Asks for a Capacitor and calls it a battery. It is only a part, and stores nothing. The battery is the Accumulator, and that needs brass. |
+| Double Your Ore (B204), again | Advises a Millstone, but that does nothing with ore. Crushing raw iron doesn't double it either: only the ore block does. |
+| Coke Oven (B906) | Sixteen loose coal give one coke. Two blocks of coal give nine. Not mentioned. |
+| Wire It Up (B905), The Engineer's Hammer (B902) | Say that you connect wires with the hammer. You click with the wire coil. |
+| Fluix (B409) | Asks for plain certus as well. It is charged certus, redstone and nether quartz. |
+| The Meteorite Seed (B405) | Needs a precision mechanism. Not mentioned. |
+| Bigger Motors (B211) | Needs about 270 tuff per motor, and lava quartz from a spout. Not mentioned. |
+| All Aboard (B213) | Asks for a whistle. You can finish it without ever having a train. |
+| First Flight, Build an Engine, Take to the Skies, The Airship (B916 to B919) | Have no text at all. |
+
+**What is missing everywhere**
+
+- **Where to find things.** No quest mentions lapis, slime, string, leather, gunpowder, amethyst or clay. Redstone is named once, but not
+  where it grows. Worse: Just Enough Resources adds a page to JEI with the ore heights of an ordinary Minecraft world. Those are wrong
+  on our islands. It does this in both modpacks. (Found in the mod's code, not yet looked at in the game.)
+- **What to do when it doesn't work.** No quest says a word about it.
+- **The book itself.** It has no key, the player doesn't get it, and nothing at the start mentions it. The only way in is a small
+  button in the inventory.
+- **A road.** Ten chapters lie next to each other. Twenty quests wait for one in another chapter, but the big step isn't among them:
+  Brass, First Watts and Take Flight open without the Nether, and without a word about it.
+- **Useful rewards.** 58 of the 115 quests give a bottle of experience.
+
+## The design
+
+The book answers the four questions you would open a wiki for.
+
+### 1. What now? One road
+
+Seven chapters in the order that really works. Each has one goal, and that goal opens the next chapter. The next step is always on
+the screen. About sixty quests; the numbers are quests we already have.
+
+| Chapter | Goal | Quests |
+| --- | --- | --- |
+| 1 Land | A Rocky island | Welcome (B001), the Almanac (B002), first seed (B101), grow your world (B102, B103), *new:* aim your throw: height, biome and the J key, tools (B003), Rocky (B104), backpack (B401) |
+| 2 First machines | A machine that runs on power | Andesite (B201, B202), water wheel (B203), press (B207), *new:* basin and mixer, goggles (B215), Coke Oven (B902, B906), *new:* treated wood, windmill (B904), first power with a dynamo (BA01), wires (B905), Ancient and large islands (B105, B106) |
+| 3 Into the Nether | A burning Blaze Burner | Portal (B109), quartz (B110), *new:* magma and nether bricks, blast furnace (B907), steel (B908), *new:* Nether Forest, Nether Fortress (B111), *new:* catch a blaze, Bastion (split off from B111, optional) |
+| 4 Brass | Power on every island | Brass (B205), *new:* electron tubes, *new:* mechanical crafters, crushing wheels (B204), alternator and motor (B206), battery (BA02), Flux network (B212, BA04 goes into it), helpers (B209), *new:* precision mechanism, a real train (B213) |
+| 5 One network | The network makes things for you | Certus (B404), charger (B408), meteorite (B405, B406), presses (B407), *new:* inscriber, processors (B410), fluix (B409), controller (B411), drive (B412), terminal (B413), power (B414, BA07 goes into it), *new:* autocrafting |
+| 6 The End | The dragon | Ruins and relics (B108), portal (B112), *new:* the dragon, the way to the outer islands (B113), *new:* End City and elytra, jetpack (B216), Dragon Trophy seed (B114) |
+| 7 No limits | Any three of the list | Huge islands (B116), the rare catch (B115), Excavator (B910), Insanium (B609), MEGA cells (B417) |
+
+- Everything else moves to a **workshop** per subject: Create, Immersive Engineering, Applied Energistics, Mystical Agriculture,
+  kitchen, magic, tools and travel, building and decoration. All optional. A workshop says from which chapter on you can do it.
+- First power is Immersive Engineering's windmill with a dynamo. That can be built with only the Overworld. The alternator can't.
+- Quests keep their number when they move, so nobody loses progress in an existing world.
+
+### 2. How? Steps that tick themselves
+
+Every quest has the same form, see [the picture](../images/quests/quest.png):
+
+- **Steps:** two to five small ones that tick themselves: have it, make it, go there, look at the machine you placed.
+- **What for:** one or two sentences.
+- **Where:** where the ingredients come from, for everything that isn't obvious.
+- **Not working?** For every machine, the one or two mistakes people really make.
+- **Links** to the Ponder film or the mod's own guide, and to the next quest.
+
+Rewards help with the next step: for example the copper and zinc for your first brass. Things you had to tick yourself get a real check
+where possible. For "I grew an island" that needs a small advancement in Skyseed itself.
+
+### 3. Where do I find it? A page in JEI
+
+Point at any item and press R, and you see which islands it grows on, how often, and how high to throw. Point at a seed and press U,
+and you see what grows on it. [The picture](../images/quests/where.png) shows redstone with the real numbers.
+
+- It is part of Skyseed, not of the modpack. So the vanilla pack and everybody who only uses the mod get it too.
+- It reads the island files themselves, with the additions for other mods, so it can't go out of date.
+- The game's client doesn't have those files when it plays on a server, and no loot tables either. So the server works it out, and
+  sends the answer.
+- The wrong ore heights go. Just Enough Resources can hide tabs in its settings (`hiddenTabs`).
+- What mobs drop is already in JEI, from the same mod. Which island a mob lives on belongs on our page.
+
+### 4. Why doesn't it work? A chapter "Stuck?"
+
+Some 25 questions, in the words players use. "My mixer turns but nothing happens." "I have no slime." "My island didn't grow." "My
+machines have power but do nothing." Each has a short answer and a link to the quest. The answers on "Where do I find…?" open the JEI
+page directly.
+
+### The book is in your hand
+
+- You start with the Almanac and the quest book, and the first message says which key opens it.
+- The quest book gets a key that is still free: I.
+- The Almanac tells about islands, the quest book about what to do. Each has a page that points to the other.
+
+### A check that keeps it true
+
+`modpack-tools/questcheck.py` already proves that every quest can be finished. It didn't look at the order: it was content with brass
+before the blaze, and took every vanilla item for granted. Since batch 1 there are four more rules, in `questneeds.py`:
+
+1. If something needs the Nether, a blaze, the End or a certain machine, the quest for that comes earlier.
+2. Everything a quest item needs that isn't obvious is named in the quest, or in one before it.
+3. No quest without text, and no two quests that ask for the same thing.
+4. Every machine has a "Not working?".
+
+It runs with every update of the pack, and GitHub refuses a pack whose quests weren't checked. A mod that changes a recipe no longer
+makes a quest wrong without anybody noticing.
+
+## Batches
+
+| | What | Why in this order |
+| --- | --- | --- |
+| 0 ✔ | Repair the quests in the table above, in the book we have. Hide the wrong ore heights. Give the book a key. | Small, and players of today have the most trouble with it |
+| 1 ✔ | The check | So that the rest can't go wrong again |
+| 2 ✔ | "Where do I find it?" in JEI | Answers the most questions, in both modpacks |
+| 3 | Chapters 1 to 3 | Every player sees these |
+| 4 | Chapters 4 and 5 | |
+| 5 | Chapters 6 and 7 | |
+| 6 | "Stuck?" and the workshops | |
+
+### Batch 0: what changed ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126))
+
+- **Two new quests:** "Catch a Blaze" (B219) before Brass, and "Mechanical Crafters" (B21A) after it. The big machines come after that.
+- **Another order** for 19 quests, so that what you need comes earlier. Quests keep their number, so nobody loses progress.
+- **Another task** for three: a dynamo (BA01), an Accumulator (BA02), and a train that runs instead of a whistle (B213).
+- **New texts** for about forty quests: what you need, where it comes from, and sometimes "Not working?".
+- The key I, and no ore heights in JEI any more, in both modpacks.
+- Measured with a script that compares every quest with the recipes: 20 quests asked for something the book had never mentioned, now
+  none that matters. That script is the start of batch 1.
+- **Not tried in the game:** whether I opens the book, whether the tab with ore heights is gone, and how the longer texts look.
+- **Still double, harmless:** Powering the ME (B414) with One Grid, Every Machine (BA07), and Burn for Power (B915) with Heavy
+  Generation (BA06). They become one quest in batches 4 and 6.
+- Numbers B208 and B210 belonged to quests that were removed. Never use them again.
+
+To understand this, start by reading `chapters/create.snbt` and `lang/en_us.snbt` in `overrides/config/ftbquests/quests/`.
+
+### Batch 1: what changed ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127))
+
+- **For every quest the check works out what you can't do without**, whichever way you make things: from the jetpack down to the
+  blaze rod. Then it looks whether the book says so in time. It takes a few seconds.
+- **On the old book it finds what we found by hand:** 45 gaps, from the blaze for brass to the coke oven for the windmill. What it
+  can't find is a text that is wrong about amounts, or about how you use something.
+- **In the repaired book it still found fourteen**, now repaired. Some we had missed completely: the Distillation Tower doesn't make
+  clean diesel, the Excavator needs nickel and silver, and the jetpack needs Deployers.
+- **`quest-needs.txt`** lists per quest what you need. After a mod update `sync` says for which quests that has changed.
+- **What still has to be written is on a list**, `questsLater` in `pack.json`: 27 quests about a machine without a "Not working?", and
+  the two pairs that ask for the same thing. Each line names the batch that solves it. The check says when a line can go, so at the
+  end of batch 6 the list is empty.
+- A new kind of machine, or a machine that makes nothing, has to be added by hand. `modpack-tools/README.md` says where.
+
+To understand this, start by reading "What gets checked" in `modpack-tools/README.md`, then `questneeds.py` and its tests in
+`test_questneeds.py`.
+
+### Batch 2: what changed ([#131](https://github.com/Gemberkoekje/Skyseed/pull/131))
+
+- **Two pages in JEI**, on 1.21.1 and on 26.1.2: "Grows on an Island" (R on an item) and "What Grows from It" (U on a seed).
+  [This is what they look like](../images/quests/where_in_jei.png), drawn with the real numbers and the game's own font. JEI's window is
+  narrower than our first picture, so everything about a seed stands under each other. The biomes got a line of their own: a third
+  of the rows needs one.
+- **The numbers come from the same steps that grow the island.** A test grows dozens of islands of nearly every seed and counts.
+  The first time it found six things we had forgotten, such as the clay at the bottom of a pond. Later it found that the caves in
+  huge islands take away half of the ore. Larger islands get more veins than their file says, and that is counted too.
+- **It says what you get, not only what grows:** raw iron as well as iron ore, berries of a ripe bush, a shulker's shell. A row is
+  about the chance per island that you get at least one.
+- **The island that gives the most comes first**, counted over all islands of that kind. A witch always drops 4 to 8 redstone, but
+  four Rocky islands out of five have a few veins of it, and that is worth much more. The tooltip says about how many you get.
+- **Few rows.** Heights and biomes with about the same chance are one row, and so are the sizes of a seed. The tooltip has the rest.
+- **Players hear about it in two places:** an entry of its own in the guide, "Where Do I Find It?", only there with JEI, and a line in
+  the quest that explains JEI. Our page is one tab among those with recipes, so both say which tab to click.
+- The server works it out when the first player with JEI joins (less than a second) and keeps it until `/reload`.
+- Not on the pages: what is in chests, the small finds, the rare buildings and the meteors that come by themselves. An Explore or
+  Wild Skyseed shows which seed's island it grows in which biome.
+- `modpack-tools` says when the pack gets another JEI than the mod is built with. JEI asks for a newer NeoForge than we build with, so
+  `-PwithJei` brings both along for a test run or for `runClient`.
+
+To understand this, start by reading `worldgen/IslandContents.java`, then `where/WhereFinder.java` and the tests in
+`gametest_common/WhereRules.java`.
+
+### After batch 6
+
+Then comes the real test: somebody who doesn't know the pack plays it, and writes down every time they want to look something up.
+Each note is a missing line in the book.
+
+## To find out while building
+
+- **Slime.** None of our island files gives any. Players can make it: dough (wheat flour and water) with lime dye. The quests say so
+  now. Whether an island should have it is still open.
+- **Reggarfonite.** The ore of Better Motors grows on none of our islands, so players have to crush hundreds of tuff for one motor.
+  An Ancient island could have it.
+- Whether a quest can tick when you place a machine, or only when you look at it. The mod has a task for looking at a block. Not tried yet.
+- Whether the next step can be pinned to the screen for everybody from the start. Now a player has to switch it on.
+- A quest you did long ago stays done when a new quest comes before it, and the quests after it stay open. But the book draws it grey
+  until the new one is done (read in the code of FTB Quests, not tried). See in a copy of a world whether that bothers, before batch 3.
+- Whether a link in a quest can open a page of our Almanac.
+
+## Older open items
 - **#43 Quark chapter** — build from the 3-quest sketch in `QUARKPLAN.md`; gated on the #15 smoke pass (Quark is
   installed). Low marginal value — decide keep-or-drop.
 - **#44 Productive Bees chapter** — deferred; mod not installed, overlaps shipped content. Decide keep-or-drop.
