@@ -103,14 +103,15 @@ Choose Meadow, and click on "Shape: by chance" until it says the shape you want.
 ### Fights, in survival
 
 - [x] **Badlands, Huge, Trial Chamber.** It looks amazing, and there is enough room to fight, for a bad fighter too.
-- [ ] **Trial Chamber**, the ordinary one. Do the fights work well in the big rooms there too?
+- [x] **Trial Chamber**, the ordinary one. Do the fights work well in the big rooms there too?
 - [x] **Nether Fortress**, a few times: there are four main buildings. Is the way up to the blaze a good fight?
 - [x] **Nether Rocky, Large, Blaze Room.** There are four kinds.
 - [x] **Bastion Remnant** as the island, three or four times: which of the seven main buildings comes is chance. Is it hard enough, and can
   you find your way?
 - [x] **Nether Rocky, Large**, with **Bastion Remnant** as the building. Are there enough piglins? There were none to five on our
   islands, two on average. Two thrown, three piglins on each: fine.
-- [ ] **End City**, a few times: there are four main buildings. Is it fun to climb to the roof and to cross to the ship?
+- [x] **End City**, a few times: there are four main buildings. Is it fun to climb to the roof and to cross to the ship?
+  "Looks amazing."
 
 ## 3. In either pack (1.21.1): the rest
 
