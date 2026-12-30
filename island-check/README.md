@@ -30,8 +30,8 @@ graphics card. Don't start two checks at the same time in the same checkout.
 
 Each island gets a folder in `build/island-check/` (or `--out`):
 
-- `report.txt`: blocks per mod, where the doors, chests, beds and spawners are, which rooms are dark, where a villager can't
-  walk to, which mobs spawned, what popped off, who found no bed at night, and a plan of the largest floors with their light.
+- `report.txt`: blocks per mod, where the doors, chests, beds and spawners are, what the signs say, which rooms are dark, where a
+  villager can't walk to, which mobs spawned, what popped off, who found no bed at night, and a plan of the largest floors with their light.
 - `day.png` and `night.png`: the whole island from two sides, with its real light.
 - `floor-<height>.png`: the largest floors with the roof taken off. Orange is dark, red is out of reach.
 - `island.nbt`: all of it as data, for a closer look.
@@ -55,6 +55,7 @@ python island-check/render.py stable.png src/main/resources/data/skyseed/structu
   are nearly always wrong.
 - **Out of reach** means that a villager from outside finds no way in. They open wooden doors, but don't climb ladders and don't
   open iron doors, trapdoors or fence gates. Tops of furniture and beams show up here too.
+- **`LEFT OUT`** means that an island had no room for the find you asked for. The others did grow. Ask for another seed.
 - **The same request gives the same layout**, because the place in the world is worked out from the request. Grass, flowers,
   open doors and where the mobs stand still differ a little. So you can compare before and after a change to a building.
 - **The pictures are simple.** Signs, banners and mobs are plain boxes. A bright magenta block is one without a normal

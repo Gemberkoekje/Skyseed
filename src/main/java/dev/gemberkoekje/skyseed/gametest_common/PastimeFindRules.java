@@ -65,7 +65,11 @@ final class PastimeFindRules {
 
     /** The first island on which the find {@code name} comes in a version that {@code wanted} says yes to, not grown yet. */
     private static IslandPlan planned(ServerLevel level, String name, BlockPos center, Predicate<PlacedFind> wanted) {
-        final Finds.Where where = FindRules.where(level, "meadow", "minecraft:plains", center);
+        return planned(level, "meadow", "minecraft:plains", name, center, wanted);
+    }
+
+    static IslandPlan planned(ServerLevel level, String terrain, String biome, String name, BlockPos center, Predicate<PlacedFind> wanted) {
+        final Finds.Where where = FindRules.where(level, terrain, biome, center);
         return IntStream.range(0, 200).mapToObj(n -> Finds.wished(level, IslandGenerator.planIsland(level, center, where.island(), where.biome(),
                 RandomSource.create(n % 10), new DebugForce(DebugForce.NO_BUILDING, false)), where, Id.of("skyseed:" + name), n, p -> true))
                 .filter(plan -> plan.finds().stream().anyMatch(wanted)).findFirst().orElseThrow();
@@ -78,12 +82,12 @@ final class PastimeFindRules {
     }
 
     /** The places of {@code block} in a find. */
-    private static List<BlockPos> places(PlacedFind find, Block block) {
+    static List<BlockPos> places(PlacedFind find, Block block) {
         return find.blocks().entrySet().stream().filter(e -> e.getValue().is(block)).map(Map.Entry::getKey).sorted().toList();
     }
 
     /** What is in the only barrel of a find that holds something. */
-    private static List<ItemStack> contents(ServerLevel level, PlacedFind find) {
+    static List<ItemStack> contents(ServerLevel level, PlacedFind find) {
         final Container barrel = (Container) level.getBlockEntity(find.contents().keySet().iterator().next());
         return IntStream.range(0, barrel.getContainerSize()).mapToObj(barrel::getItem).filter(stack -> !stack.isEmpty()).toList();
     }

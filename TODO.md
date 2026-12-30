@@ -7,7 +7,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first sixteen finds, the debug seed menu, the last six rebuilt buildings, the large Ruined
+1. **Release the next version.** The first twenty-one finds, the debug seed menu, the last six rebuilt buildings, the large Ruined
    Chapel, the settings, the six languages and the page order of the guide are waiting for it. Before that, somebody has to look
    in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
@@ -31,7 +31,7 @@ What is merged before the release comes along with it, and then somebody has to 
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   three batches have the building chance and sixteen finds.
+   four batches have the building chance and twenty-one finds.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with

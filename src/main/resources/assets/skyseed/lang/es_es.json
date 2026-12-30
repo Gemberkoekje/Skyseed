@@ -138,5 +138,16 @@
   "skyseed.old_world.nether": "Tu Nether todavía es la dimensión normal. Ejecuta %s para convertirlo en el Nether vacío de Skyseed.",
   "skyseed.old_world.end": "Tu End todavía es la dimensión normal. Ejecuta %s para convertirlo en el End vacío de Skyseed.",
   "skyseed.old_world.note": "Cada comando solo renueva esa dimensión, la próxima vez que se cargue el mundo. Tu mundo superior no cambia. ATENCIÓN: estos comandos se ELIMINARÁN en Skyseed 1.0. Ejecútalos antes de actualizar, porque después un mundo antiguo ya no se podrá convertir así.",
-  "skyseed.old_world.one_dragon": "[Skyseed] Aviso: el End de este mundo se creó antes de que existiera su isla central. Por eso solo puedes luchar contra el Enderdragón UNA vez: para volver necesita la fuente central, y aquí falta. Si quieres repetir la batalla, empieza un mundo nuevo."
+  "skyseed.old_world.one_dragon": "[Skyseed] Aviso: el End de este mundo se creó antes de que existiera su isla central. Por eso solo puedes luchar contra el Enderdragón UNA vez: para volver necesita la fuente central, y aquí falta. Si quieres repetir la batalla, empieza un mundo nuevo.",
+  "skyseed.sign.nowhere": "Ningún sitio",
+  "skyseed.sign.anywhere": "Algún sitio",
+  "skyseed.sign.up": "Arriba",
+  "skyseed.sign.down": "Abajo",
+  "skyseed.sign.right": "Bien",
+  "skyseed.sign.wrong": "Mal",
+  "skyseed.sign.sand": "Arena",
+  "skyseed.sign.more_sand": "Más arena",
+  "skyseed.sign.best_dog": "El mejor perro",
+  "skyseed.sign.best_cat": "El mejor gato",
+  "skyseed.sign.fastest": "El más rápido"
 }

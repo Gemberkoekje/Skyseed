@@ -138,5 +138,16 @@
   "skyseed.old_world.nether": "Dein Nether ist noch die normale Dimension. Führe %s aus, um daraus den leeren Nether von Skyseed zu machen.",
   "skyseed.old_world.end": "Dein Ende ist noch die normale Dimension. Führe %s aus, um daraus das leere Ende von Skyseed zu machen.",
   "skyseed.old_world.note": "Jeder Befehl erneuert nur diese Dimension, wenn die Welt das nächste Mal lädt. Deine Oberwelt bleibt, wie sie ist. ACHTUNG: Diese Befehle werden in Skyseed 1.0 ENTFERNT. Führe sie vor dem Aktualisieren aus, denn danach lässt sich eine alte Welt so nicht mehr umwandeln.",
-  "skyseed.old_world.one_dragon": "[Skyseed] Achtung: Das Ende dieser Welt entstand, bevor es die Insel in der Mitte gab. Darum kannst du den Enderdrachen nur EINMAL bekämpfen: Für seine Rückkehr braucht er den Brunnen in der Mitte, und der fehlt hier. Wenn du öfter gegen den Drachen kämpfen willst, beginne eine neue Welt."
+  "skyseed.old_world.one_dragon": "[Skyseed] Achtung: Das Ende dieser Welt entstand, bevor es die Insel in der Mitte gab. Darum kannst du den Enderdrachen nur EINMAL bekämpfen: Für seine Rückkehr braucht er den Brunnen in der Mitte, und der fehlt hier. Wenn du öfter gegen den Drachen kämpfen willst, beginne eine neue Welt.",
+  "skyseed.sign.nowhere": "Nirgendwo",
+  "skyseed.sign.anywhere": "Irgendwo",
+  "skyseed.sign.up": "Hoch",
+  "skyseed.sign.down": "Runter",
+  "skyseed.sign.right": "Richtig",
+  "skyseed.sign.wrong": "Falsch",
+  "skyseed.sign.sand": "Sand",
+  "skyseed.sign.more_sand": "Mehr Sand",
+  "skyseed.sign.best_dog": "Der beste Hund",
+  "skyseed.sign.best_cat": "Die beste Katze",
+  "skyseed.sign.fastest": "Das schnellste"
 }

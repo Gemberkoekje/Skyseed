@@ -63,7 +63,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | How islands are shaped or filled | The classes of step 4 above |
 | A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
 | Which island an Explore or Wild seed picks | `ExploreThemes` |
-| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates` or `PastimeFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
+| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates` or `HomelyFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
 | How often a building comes | `IslandGenerator`, and `rare_structure_chance` in the island's file |
 | Loot in our own chests | `data/skyseed/loot_table/chests/` |
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
@@ -168,7 +168,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, or a height. Also holds how often rare buildings come, so an island comes out the same after a crash.
 - **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, TreeEntry
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
-- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
+- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
 - **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, Footprint, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
@@ -195,10 +195,11 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 - **Find** — What the file of a find says: size, designs, versions, and the islands and mods it belongs with.
 - **FindDesign** — The blocks of one design and who is in it, read from its building file. → PlacedFind
-- **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find, and writes the name on its sign. → Entities, PlacedFind
+- **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find. → Entities, PlacedFind
 - **FindMemory** — What a world remembers of its finds, and the chance of each that follows from it.
 - **FindPlanner** — Looks for room for a find on a planned island and works it into the plan, away from buildings, ladders and other finds. → Find, FindDesign, FindGuests, FindSite, Footprint, IslandPlan, PlacedFind, Surroundings
 - **Finds** — Start here: picks a find for a throw, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
+- **FindSigns** — Writes on the signs of a find: the name of its animal, and a text that everybody reads in their own language. → PlacedFind
 - **FindSite** — Which find stands where, in what version: enough to make it again after a crash.
 - **PlacedFind** — A find in the plan: its blocks, its box, who belongs to it, and what has to be filled later. → FindSite
 - **Surroundings** — The wood and stone a find is made of, after the biome and the ground.
@@ -255,6 +256,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
 - **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
 - **HamletTemplates** — The cottages of a Hamlet.
+- **HomelyFindTemplates** — The finds that look as if somebody lives nearby: firewood, a signpost, decorated pots, the grave of a pet and a kite in a pole. → FindTemplates
 - **IeRuinsTemplates** — A factory and a fallen power line, with Immersive Engineering.
 - **IronsRuinsTemplates** — Wizard's hut, wizard's tower and cursed obelisk, with Iron's Spells.
 - **JungleTempleTemplates** — The jungle temple. → StructureWriter
@@ -373,6 +375,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugMenuRules** — The debug seed and its menu.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **GuideRules** — The guide as Modonomicon sees it.
+- **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.

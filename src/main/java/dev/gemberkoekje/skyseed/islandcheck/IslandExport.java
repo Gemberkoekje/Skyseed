@@ -23,6 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
@@ -43,6 +44,8 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.pathfinder.Path;
@@ -57,6 +60,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Grows real islands on the headless test server and writes down what is there, so that somebody without a game client
@@ -118,11 +123,27 @@ public final class IslandExport {
         }
     }
 
+    /** An island that has no room for the find it was asked with. The others can still grow. */
+    private static final class NoRoomException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        NoRoomException(String message) {
+            super(message);
+        }
+    }
+
     /** The body of the test. */
     public static void run(GameTestHelper helper) {
         final List<Island> islands = new ArrayList<>();
         for (final String request : requests()) {
-            islands.add(grow(helper.getLevel(), request));
+            try {
+                islands.add(grow(helper.getLevel(), request));
+            } catch (NoRoomException e) {
+                Skyseed.LOGGER.warn("[skyseed] island left out: {}", e.getMessage()); // check.py looks for this line
+            }
+        }
+        if (islands.isEmpty()) {
+            throw new IllegalArgumentException("none of the islands has room for what was asked");
         }
         helper.runAtTickTime(LOOK_AT, () -> {
             islands.forEach(IslandExport::look);
@@ -212,7 +233,7 @@ public final class IslandExport {
                 new IllegalArgumentException("no find '" + wanted + "'; there are: " + all));
         final IslandPlan out = Finds.wished(level, plan, where, id, seed, p -> true);
         if (out.finds().isEmpty()) {
-            throw new IllegalArgumentException("there is no room for '" + id + "' on " + where.theme() + " with seed " + seed);
+            throw new NoRoomException("there is no room for '" + id + "' on " + where.theme() + " with seed " + seed);
         }
         return out;
     }
@@ -316,6 +337,28 @@ public final class IslandExport {
         island.file.putByteArray("sky_light", skyLight);
         island.file.putByteArray("places", places);
         island.file.put("entities", entities(island));
+        island.file.put("details", details(island));
+    }
+
+    /** What is written on the signs and which patterns the pots have: one can't tell that from the blocks. */
+    private static ListTag details(Island island) {
+        final ListTag list = new ListTag();
+        for (final BlockPos p : BlockPos.betweenClosed(island.min, island.max)) {
+            final CompoundTag tag = new CompoundTag();
+            if (island.level.getBlockEntity(p) instanceof SignBlockEntity sign) {
+                tag.putString("says", Stream.of(sign.getText(true).getMessages(false)).map(Component::getString)
+                        .filter(line -> !line.isBlank()).collect(Collectors.joining("\n")));
+            } else if (island.level.getBlockEntity(p) instanceof DecoratedPotBlockEntity pot) {
+                tag.putString("sides", Stream.of(pot.getDecorations().back(), pot.getDecorations().left(), pot.getDecorations().right(),
+                        pot.getDecorations().front()).map(side -> side.map(item -> BuiltInRegistries.ITEM.getKey(item).getPath()).orElse("brick"))
+                        .collect(Collectors.joining(" ")));
+            }
+            if (!tag.isEmpty()) {
+                tag.putIntArray("pos", new int[]{p.getX() - island.min.getX(), p.getY() - island.min.getY(), p.getZ() - island.min.getZ()});
+                list.add(tag);
+            }
+        }
+        return list;
     }
 
     private static ListTag entities(Island island) {

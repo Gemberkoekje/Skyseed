@@ -205,7 +205,7 @@ The setting `finds` turns them all off.
 | `size` | string | `tiny` (up to 3 blocks wide), `small` (5) or `medium` (7). Islands with a building of their own only get tiny ones |
 | `place` | string | `ground` (default), or `under` for something that hangs below the island |
 | `designs` | Design[] | Structure files to pick from by `weight`. The lowest layer of a file takes the place of the ground itself |
-| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks, optional `terrains`, and a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`) |
+| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks, optional `terrains`, a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`), `names` that count instead of those of the find, and `signs`: the translation keys of what its signs say, from right to left as you stand in front |
 | `terrains` | string[] | The basic islands it belongs on, such as `desert`; empty = all of them |
 | `biomes` | string[] | Biome ids or `#tags`; empty = any biome |
 | `dimension` | id | `minecraft:overworld` by default |
@@ -215,7 +215,8 @@ The setting `finds` turns them all off.
 | `names` | string[] | Names for its animal. One is picked, and it is written on every sign of the find too |
 
 Build a find in oak and cobblestone: they become the wood and stone of the surroundings. Hold only ordinary blocks in the file and
-name the mod's blocks in a `swap`, so that nothing is missing without the mod.
+name the mod's blocks in a `swap`, so that nothing is missing without the mod. A dirt path in the lowest layer becomes gravel in
+sand and snow; coarse dirt, gravel and small flowers are left out there.
 
 Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of a
 cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. Hives are filled with bees.

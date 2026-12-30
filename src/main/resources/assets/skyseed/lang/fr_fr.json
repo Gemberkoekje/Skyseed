@@ -138,5 +138,16 @@
   "skyseed.old_world.nether": "Votre Nether est encore la dimension d'origine. Exécutez %s pour en faire le Nether vide de Skyseed.",
   "skyseed.old_world.end": "Votre End est encore la dimension d'origine. Exécutez %s pour en faire l'End vide de Skyseed.",
   "skyseed.old_world.note": "Chaque commande ne recrée que cette dimension, au prochain chargement du monde. Votre Surface ne change pas. ATTENTION : ces commandes seront SUPPRIMÉES dans Skyseed 1.0. Exécutez-les avant de mettre à jour, car ensuite un ancien monde ne pourra plus être converti ainsi.",
-  "skyseed.old_world.one_dragon": "[Skyseed] Attention : l'End de ce monde a été créé avant que son île centrale n'existe. Vous ne pouvez donc combattre l'Ender Dragon qu'UNE SEULE fois : pour revenir, il lui faut la fontaine centrale, qui manque ici. Si vous voulez l'affronter à nouveau, commencez un nouveau monde."
+  "skyseed.old_world.one_dragon": "[Skyseed] Attention : l'End de ce monde a été créé avant que son île centrale n'existe. Vous ne pouvez donc combattre l'Ender Dragon qu'UNE SEULE fois : pour revenir, il lui faut la fontaine centrale, qui manque ici. Si vous voulez l'affronter à nouveau, commencez un nouveau monde.",
+  "skyseed.sign.nowhere": "Nulle part",
+  "skyseed.sign.anywhere": "Partout",
+  "skyseed.sign.up": "En haut",
+  "skyseed.sign.down": "En bas",
+  "skyseed.sign.right": "Juste",
+  "skyseed.sign.wrong": "Faux",
+  "skyseed.sign.sand": "Sable",
+  "skyseed.sign.more_sand": "+ de sable",
+  "skyseed.sign.best_dog": "Meilleur chien",
+  "skyseed.sign.best_cat": "Meilleur chat",
+  "skyseed.sign.fastest": "Le plus rapide"
 }
