@@ -33,6 +33,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   tree stump with the axe still in it: cut away the wood and the axe falls out. A hut in a tree that you can climb into, with a
   barrel upstairs. A den of branches, and one of them says "Keep out". And a fox on its hollow log, a white one in the snow. It
   stays there until you come close without sneaking, and from then on it is a wild fox like any other.
+- **Five finds that only a meadow has.** Hay under a little roof with room for a nap, or in a stack, or round a pole. A scarecrow in a
+  small field of wheat, carrots, potatoes or beetroots; one of them scares nobody, and has a chicken on its head. A row of beehives,
+  each with a cloth of its own colour and flowers to match, a cart that brings the hives to the flowers, or nests in hollow logs. A
+  shepherd's bench or cart with one sheep that isn't white. And a maze of sunflowers with a barrel in the middle.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the

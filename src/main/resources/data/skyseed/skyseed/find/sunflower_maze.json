@@ -1,0 +1,14 @@
+{
+  "size": "medium",
+  "terrains": ["meadow"],
+  "designs": [
+    { "structure": "skyseed:find/sunflower_maze/gate", "weight": 2 },
+    { "structure": "skyseed:find/sunflower_maze/snail_shell", "weight": 2 },
+    { "structure": "skyseed:find/sunflower_maze/lookout", "weight": 2 }
+  ],
+  "vary": [
+    [
+      { "signs": ["skyseed.sign.maze skyseed.sign.good_luck"]}
+    ]
+  ]
+}

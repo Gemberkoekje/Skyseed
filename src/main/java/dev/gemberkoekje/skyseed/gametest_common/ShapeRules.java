@@ -331,14 +331,18 @@ public final class ShapeRules {
 
     // --- Saving -----------------------------------------------------------------------------------------------------
 
+    /** Far more islands than it takes before every shape has come. */
+    private static final int MOST_ISLANDS = 600;
+
     public static void aShapeSurvivesACrash(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final SkyseedWorldData data = new SkyseedWorldData();
         final Map<String, IslandPlan> plans = new HashMap<>();
         final Set<IslandShape> seen = new HashSet<>();
-        for (int n = 0; n < 60; n++) {
+        // Which shape an island gets is luck, so on after the first sixty until every shape has come.
+        for (int n = 0; n < 60 || seen.size() < IslandShape.values().length && n < MOST_ISLANDS; n++) {
             final String island = List.of("rocky", "forest_large", "aquatic").get(n % 3);
-            final BlockPos center = WorldRules.farAway(helper, 47).offset(n * 64, 0, 0);
+            final BlockPos center = WorldRules.farAway(helper, 47).offset(n * 37, 0, n % 7 * 61);
             final Where where = where(helper, island, "minecraft:plains").orElseThrow();
             final DebugForce thrown = DebugForce.NONE.withShape(DebugForce.SHAPE_BY_CHANCE);
             final IslandPlan plan = where.plan(center, level.getSeed() ^ center.asLong(), thrown);

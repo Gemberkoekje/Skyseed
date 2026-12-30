@@ -64,7 +64,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | Another shape for islands | A line in `IslandShape` with a class of its own beside `Ring` in `worldgen/shape/`, and its name in `src/main/resources/assets/skyseed/lang/en_us.json` (`skyseed.debug_menu.shape.<code>`); the menu and the tests take it from the list |
 | A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
 | Which island an Explore or Wild seed picks | `ExploreThemes` |
-| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates`, `QuietFindTemplates` or `ForestFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
+| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates`, `QuietFindTemplates`, `ForestFindTemplates` or `MeadowFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
 | How often a building comes | `IslandGenerator`, and `rare_structure_chance` in the island's file |
 | Loot in our own chests | `data/skyseed/loot_table/chests/` |
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
@@ -152,7 +152,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `entity/` — The seed in the air
 
 - **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BuildingMemory, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
-- **StayUndisturbedGoal** — Keeps a fox on its log until somebody disturbs it; then it is a wild one. → Entities, WaitingAnimals
+- **StayUndisturbedGoal** — Keeps a fox on its log and a chicken on its scarecrow until somebody disturbs it; then it is a wild one. → Entities, WaitingAnimals
 - **WaitForFriendGoal** — Lets the cat or dog of a find sit and wait until somebody tames it.
 
 ### `network/` — Messages between the player's game and the server
@@ -203,7 +203,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 - **Find** — What the file of a find says: size, designs, versions, and the islands and mods it belongs with.
 - **FindDesign** — The blocks of one design and who is in it, read from its building file. → PlacedFind
-- **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find. → Entities, PlacedFind
+- **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find. Whoever doesn't wait stays near. → Entities, PlacedFind, WaitingAnimals
 - **FindMemory** — What a world remembers of its finds, and the chance of each that follows from it.
 - **FindPlanner** — Looks for room for a find on, under or at the edge of a planned island and works it into the plan, away from buildings, ladders and other finds. → Find, FindDesign, FindGuests, FindSite, Footprint, IslandPlan, PlacedFind, Surroundings
 - **Finds** — Start here: picks a find for a throw, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
@@ -293,6 +293,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **JungleTempleTemplates** — The jungle temple. → StructureWriter
 - **LivingFindTemplates** — The finds with somebody at home: a cat, a dog, a trader, bees and an armour stand. → FindTemplates, WaitingAnimals
 - **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
+- **MeadowFindTemplates** — The finds of the meadow: hay bales, scarecrow in its field, row of beehives, shepherd with one coloured sheep, sunflower maze (drawn in letters). → FindTemplates, LivingFindTemplates, QuietFindTemplates
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
 - **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, the glue of Create and the wires of Immersive Engineering.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
@@ -343,7 +344,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
 - **StuckTools** — An axe that sticks in the wood falls out when the wood goes. → Entities
 - **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
-- **WaitingAnimals** — Tells the animals of a find to wait, and a fox to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
+- **WaitingAnimals** — Tells the animals of a find to wait, and one that can't be tamed to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
 
 ### `registry/` — Makes our things known to the game
 
@@ -442,6 +443,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **JigsawBuilding** — What the tests ask of every building that is put together from pieces: a whole layout, the room it asks for, and a walk over islands that really grew.
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
+- **MeadowFindRules** — Tests the meadow finds: the way into a maze and up its lookout, the chicken, the field, the bees, the sheep and the cart.
 - **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **QuietFindRules** — Those finds on grown islands: what lies under the moss, the missing stones of a wall, who sits on the seesaw, and a ladder one can climb down and up again.

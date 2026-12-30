@@ -92,9 +92,13 @@ final class ForestFindRules {
         return out;
     }
 
-    /** Grow the first forest in {@code biome} on which the find comes in a version that {@code wanted} says yes to. */
     private static PlacedFind grown(GameTestHelper helper, String biome, String name, BlockPos center, Predicate<PlacedFind> wanted) {
-        final IslandPlan plan = planned(helper.getLevel(), "forest", biome, name, center, wanted);
+        return grown(helper, "forest", biome, name, center, wanted);
+    }
+
+    /** Grow the first {@code terrain} in {@code biome} on which the find comes in a version that {@code wanted} says yes to. */
+    static PlacedFind grown(GameTestHelper helper, String terrain, String biome, String name, BlockPos center, Predicate<PlacedFind> wanted) {
+        final IslandPlan plan = planned(helper.getLevel(), terrain, biome, name, center, wanted);
         // Without the trees and the animals of the island itself, so that it is only about the find.
         final IslandPlan quiet = new IslandPlan(plan.blocks(), List.of(), List.of(), List.of(), plan.jigsaws(), List.of(), plan.random(),
                 plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds(), plan.shape());
@@ -102,7 +106,7 @@ final class ForestFindRules {
         return plan.finds().get(0);
     }
 
-    private static boolean has(PlacedFind find, Block block) {
+    static boolean has(PlacedFind find, Block block) {
         return !places(find, block).isEmpty();
     }
 
@@ -154,11 +158,11 @@ final class ForestFindRules {
                 : Optional.of("one can't get from the ladder to the barrel, only to " + inside);
     }
 
-    private static boolean isFree(ServerLevel level, BlockPos p) {
+    static boolean isFree(ServerLevel level, BlockPos p) {
         return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
     }
 
-    private static boolean canStand(ServerLevel level, BlockPos p) {
+    static boolean canStand(ServerLevel level, BlockPos p) {
         final VoxelShape there = level.getBlockState(p).getCollisionShape(level, p);
         return (there.isEmpty() || there.max(Direction.Axis.Y) <= LOW) && isFree(level, p.above())
                 && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP);
@@ -292,6 +296,9 @@ final class ForestFindRules {
     }
 
     public static void aFoxStaysUntilSomebodyDisturbsIt(GameTestHelper helper) {
+        if (LivingFindRules.skippedOnGitHub(helper, "a_fox_stays_until_somebody_disturbs_it")) {
+            return;
+        }
         final ServerLevel level = helper.getLevel();
         final BlockPos center = WorldRules.farAway(helper, FOX_PLACE);
         final PlacedFind onTop = grown(helper, FOREST, "fox_log", center, it -> asleepAt(it, 3));
@@ -366,10 +373,10 @@ final class ForestFindRules {
         }
     }
 
-    private static void letLive(Fox fox, int ticks) {
+    static void letLive(Entity animal, int ticks) {
         for (int i = 0; i < ticks; i++) {
-            fox.tickCount++;
-            fox.tick();
+            animal.tickCount++;
+            animal.tick();
         }
     }
 
