@@ -71,7 +71,8 @@ Since 0.231.0, on 28 and 29 December 2026:
   Depot ([#121](https://github.com/Gemberkoekje/Skyseed/pull/121)). With Create and one more mod each. See "Progress" in
   [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
 - The End City has four main buildings, five kinds of floor, five roofs, four ships and five things at the end of its bridges, and
-  you can walk up to the top. It is the third batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
+  you can walk up to the top ([#125](https://github.com/Gemberkoekje/Skyseed/pull/125)). It is the third batch of
+  [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - The Nether Fortress has four main buildings, ten kinds of bridge and six endings, and the blaze room on the Large Nether islands
   comes in four kinds ([#119](https://github.com/Gemberkoekje/Skyseed/pull/119)). Its bridges no longer stand on dirt, and every
   one of them leads somewhere. It is the second batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
