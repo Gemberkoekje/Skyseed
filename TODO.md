@@ -48,6 +48,10 @@ What is merged before the release comes along with it, and then somebody has to 
    - Together with that: **let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
      it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
      large one moves ten blocks at most. Cut a terrace in the slope, and let the island grow a bit where the plot is over the edge.
+   - And then: **a shape for islands with a building too.** Now they are always the ordinary round hill (`rollShape` in
+     `IslandGenerator`), so a Huge Explore Skyseed, which always brings a building, never has another shape. Start with the terraces
+     and the hanging points, because they keep a solid middle. A crescent, a ring, a broken island and a spiral need the land to make
+     room first. Found by Arie.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber, the
