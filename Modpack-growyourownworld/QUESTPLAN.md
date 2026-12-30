@@ -92,7 +92,8 @@ and you see what grows on it. [The picture](../images/quests/where.png) shows re
 
 - It is part of Skyseed, not of the modpack. So the vanilla pack and everybody who only uses the mod get it too.
 - It reads the island files themselves, with the additions for other mods, so it can't go out of date.
-- The game's client doesn't have those files yet when it plays on a server. `SkyseedRegistries` has to send them along.
+- The game's client doesn't have those files when it plays on a server, and no loot tables either. So the server works it out, and
+  sends the answer.
 - The wrong ore heights go. Just Enough Resources can hide tabs in its settings (`hiddenTabs`).
 - What mobs drop is already in JEI, from the same mod. Which island a mob lives on belongs on our page.
 
@@ -127,7 +128,7 @@ makes a quest wrong without anybody noticing.
 | --- | --- | --- |
 | 0 ✔ | Repair the quests in the table above, in the book we have. Hide the wrong ore heights. Give the book a key. | Small, and players of today have the most trouble with it |
 | 1 ✔ | The check | So that the rest can't go wrong again |
-| 2 | "Where do I find it?" in JEI | Answers the most questions, in both modpacks |
+| 2 ✔ | "Where do I find it?" in JEI | Answers the most questions, in both modpacks |
 | 3 | Chapters 1 to 3 | Every player sees these |
 | 4 | Chapters 4 and 5 | |
 | 5 | Chapters 6 and 7 | |
@@ -166,6 +167,31 @@ To understand this, start by reading `chapters/create.snbt` and `lang/en_us.snbt
 To understand this, start by reading "What gets checked" in `modpack-tools/README.md`, then `questneeds.py` and its tests in
 `test_questneeds.py`.
 
+### Batch 2: what changed ([#131](https://github.com/Gemberkoekje/Skyseed/pull/131))
+
+- **Two pages in JEI**, on 1.21.1 and on 26.1.2: "Grows on an Island" (R on an item) and "What Grows from It" (U on a seed).
+  [This is what they look like](../images/quests/where_in_jei.png), drawn with the real numbers and the game's own font. JEI's window is
+  narrower than our first picture, so everything about a seed stands under each other. The biomes got a line of their own: a third
+  of the rows needs one.
+- **The numbers come from the same steps that grow the island.** A test grows dozens of islands of nearly every seed and counts.
+  The first time it found six things we had forgotten, such as the clay at the bottom of a pond. Later it found that the caves in
+  huge islands take away half of the ore. Larger islands get more veins than their file says, and that is counted too.
+- **It says what you get, not only what grows:** raw iron as well as iron ore, berries of a ripe bush, a shulker's shell. A row is
+  about the chance per island that you get at least one.
+- **The island that gives the most comes first**, counted over all islands of that kind. A witch always drops 4 to 8 redstone, but
+  four Rocky islands out of five have a few veins of it, and that is worth much more. The tooltip says about how many you get.
+- **Few rows.** Heights and biomes with about the same chance are one row, and so are the sizes of a seed. The tooltip has the rest.
+- **Players hear about it in two places:** an entry of its own in the guide, "Where Do I Find It?", only there with JEI, and a line in
+  the quest that explains JEI. Our page is one tab among those with recipes, so both say which tab to click.
+- The server works it out when the first player with JEI joins (less than a second) and keeps it until `/reload`.
+- Not on the pages: what is in chests, the small finds, the rare buildings and the meteors that come by themselves. An Explore or
+  Wild Skyseed shows which seed's island it grows in which biome.
+- `modpack-tools` says when the pack gets another JEI than the mod is built with. JEI asks for a newer NeoForge than we build with, so
+  `-PwithJei` brings both along for a test run or for `runClient`.
+
+To understand this, start by reading `worldgen/IslandContents.java`, then `where/WhereFinder.java` and the tests in
+`gametest_common/WhereRules.java`.
+
 ### After batch 6
 
 Then comes the real test: somebody who doesn't know the pack plays it, and writes down every time they want to look something up.
@@ -182,7 +208,6 @@ Each note is a missing line in the book.
 - A quest you did long ago stays done when a new quest comes before it, and the quests after it stay open. But the book draws it grey
   until the new one is done (read in the code of FTB Quests, not tried). See in a copy of a world whether that bothers, before batch 3.
 - Whether a link in a quest can open a page of our Almanac.
-- Whether JEI exists for 26.1.2, and works the same there.
 
 ## Older open items
 - **#43 Quark chapter** — build from the 3-quest sketch in `QUARKPLAN.md`; gated on the #15 smoke pass (Quark is

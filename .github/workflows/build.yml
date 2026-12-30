@@ -453,7 +453,7 @@ jobs:
           # Optional-dependency relations, by CurseForge slug (relations take slugs, not ids). All are
           # inert-without-the-mod integrations; keep in sync with neoforge.mods.toml's optional deps.
           REL=$(jq -nc '[
-            "patchouli","modonomicon","oh-the-biomes-weve-gone","farmers-delight","quark",
+            "patchouli","modonomicon","jei","oh-the-biomes-weve-gone","farmers-delight","quark",
             "immersive-engineering","irons-spells-n-spellbooks","applied-energistics-2","mystical-agriculture",
             "create","immersive-petroleum","my-nethers-delight","ends-delight","artifacts"
           ] | map({slug: ., type: "optionalDependency"})')

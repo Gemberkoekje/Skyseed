@@ -5,6 +5,8 @@ import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
+import dev.gemberkoekje.skyseed.where.WhereItGrows;
+import dev.gemberkoekje.skyseed.where.WhereReceived;
 import net.minecraft.client.Minecraft;
 //? if <26.1.2 {
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -140,6 +143,12 @@ public final class SkyseedClientEvents {
                         Component.translatable(precise ? "skyseed.throw_mode.precise" : "skyseed.throw_mode.classic"), false);
             }
         }
+    }
+
+    /** What grows where belongs to the world the player leaves; the next one may have other islands. */
+    @SubscribeEvent
+    static void onLeaveWorld(ClientPlayerNetworkEvent.LoggingOut event) {
+        WhereReceived.set(WhereItGrows.NOTHING);
     }
 
     /** Pre-select the Skyblock world type when the create-world screen first opens (still switchable), unless a setting says no. */

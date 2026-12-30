@@ -66,7 +66,7 @@ public final class IslandGenerator {
      *  link (PORTALTWINPLAN option B). Any single value works — the point is that source and twin agree. */
     private static final Rotation PORTAL_ROTATION = Rotation.NONE;
     /** Fallback shape for a dimension override that omits one — small, so it never inherits the overworld silhouette. */
-    private static final Shape NEUTRAL_SHAPE = new Shape(new IntRange(3, 3), 0.2f, Underside.TEARDROP,
+    static final Shape NEUTRAL_SHAPE = new Shape(new IntRange(3, 3), 0.2f, Underside.TEARDROP,
             new IntRange(1, 1), java.util.Optional.empty(), java.util.List.of());
 
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme,
@@ -225,7 +225,7 @@ public final class IslandGenerator {
         final String dim = Lookup.dimensionId(level.dimension());
         final boolean useBase = theme.baseValidIn(dim);
         final BiomeOverride ov = matchOverride(theme.biomeOverrides(), biome, height, dim, useBase);
-        final Id neutralBlock = Id.of(Id.of(dim).path().equals("the_end") ? "minecraft:end_stone" : "minecraft:netherrack");
+        final Id neutralBlock = neutralBlock(dim);
         final Palette pal = theme.palette();
         final Shape shape = eff(ov, BiomeOverride::shape, useBase, theme::shape, NEUTRAL_SHAPE);
         final List<OreEntry> ores = eff(ov, BiomeOverride::ores, useBase, theme::ores, List.<OreEntry>of());
@@ -254,6 +254,11 @@ public final class IslandGenerator {
         final int bandThickness = Math.max(1, pal.bandThickness());
         return new Resolved(ov, useBase, dim, shape, ores, variant, surface, fill, core, snow, scatter, bands,
                 bandThickness, baseFill);
+    }
+
+    /** What an island is made of in a dimension that isn't the theme's own, unless the override says otherwise. */
+    static Id neutralBlock(String dim) {
+        return Id.of(Id.of(dim).path().equals("the_end") ? "minecraft:end_stone" : "minecraft:netherrack");
     }
 
     /**
@@ -651,8 +656,8 @@ public final class IslandGenerator {
      * default — so a foreign-dimension override is a complete spec and never inherits overworld content. The single
      * place planIsland's per-field "override over base over neutral" resolution lives (one call per overridable field).
      */
-    private static <T> T eff(BiomeOverride ov, Function<BiomeOverride, Optional<T>> field,
-                             boolean useBase, Supplier<T> base, T neutral) {
+    static <T> T eff(BiomeOverride ov, Function<BiomeOverride, Optional<T>> field,
+                     boolean useBase, Supplier<T> base, T neutral) {
         final Optional<T> overridden = ov != null ? field.apply(ov) : Optional.empty();
         return overridden.orElseGet(() -> useBase ? base.get() : neutral);
     }
@@ -730,17 +735,20 @@ public final class IslandGenerator {
     private static BiomeOverride matchOverride(List<BiomeOverride> overrides, Holder<Biome> biome, int y,
                                                String dim, boolean baseValidHere) {
         for (BiomeOverride o : overrides) {
-            // A non-dimensioned override belongs to the base config's home dimension(s); it must not leak into a
-            // foreign dimension (e.g. an overworld biome tweak applying to a seed thrown in the Nether). Only
-            // dimension-keyed overrides for the current dimension are eligible there.
-            if (o.dimension().isEmpty() && !baseValidHere) {
-                continue;
-            }
-            if (o.matches(biome, y, dim)) {
+            if (canMatch(o, baseValidHere) && o.matches(biome, y, dim)) {
                 return o;
             }
         }
         return null;
+    }
+
+    /**
+     * A non-dimensioned override belongs to the base config's home dimension(s); it must not leak into a foreign dimension
+     * (e.g. an overworld biome tweak applying to a seed thrown in the Nether). Only dimension-keyed overrides for the
+     * current dimension are eligible there.
+     */
+    static boolean canMatch(BiomeOverride override, boolean baseValidHere) {
+        return baseValidHere || override.dimension().isPresent();
     }
 
     /**

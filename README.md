@@ -277,7 +277,7 @@ Two CurseForge packs, both on NeoForge 1.21.1:
 - **Vanilla-like** — Skyseed plus a curated quality-of-life set, **no content mods** (nothing beyond vanilla blocks). In `modpack-vanilla/`.
 - **"Grow your own world"** (`Modpack-growyourownworld/`) — the full pack: 141 mods (`mods.txt`) built around **Create** (+ addons + the Crafts & Additions FE bridge + Flux Networks), **Oh The Biomes We've Gone**, **Mystical Agriculture / Botany Pots**, **Quark**, the **Farmer's Delight** family (base + End's / My Nether's / Ocean's / Autochef's / Chef's / Chopper's / FD Extended), **Immersive Engineering** (+ Petroleum + flight — the tech backbone), **Applied Energistics 2** (+ the meteorite island), Silent Gear, Sophisticated storage, a nine-chapter FTB quest spine, and a full shader/visual stack — each content mod wired into island generation via `theme_override` so its blocks have somewhere to grow. The whole content-mod wave (IE, AE2, Farmer's Delight, Quark) has shipped; remaining work is tracked in [PLANOFPLANS.md](PLANOFPLANS.md) and its plan docs (`Modpack-growyourownworld/*PLAN.md`).
 
-Skyseed itself optionally integrates with Modonomicon and Patchouli (guide backends) and ships first-party, inert-without-the-mod compat content for Oh The Biomes We've Gone, Mystical Agriculture, Create, Immersive Engineering, Applied Energistics 2, Quark, and the Farmer's Delight family — so it drops cleanly into either pack (or a vanilla install).
+Skyseed itself optionally integrates with Modonomicon and Patchouli (guide backends) and with JEI (on which islands an item grows, and what grows from a seed: `where/` works it out on the server, `jei/` shows it), and ships first-party, inert-without-the-mod compat content for Oh The Biomes We've Gone, Mystical Agriculture, Create, Immersive Engineering, Applied Energistics 2, Quark, and the Farmer's Delight family — so it drops cleanly into either pack (or a vanilla install).
 
 Both packs are checked, built and uploaded from this repo: `modpack-tools/pack.py sync` copies the tested CurseForge profile in, and a `growyourownworld-v*` or `skyseed-vanilla-v*` tag releases that pack. See [modpack-tools/README.md](modpack-tools/README.md). The repo holds no mod jars; the pack lists CurseForge file numbers.
 
@@ -300,12 +300,14 @@ One codebase, two version nodes via **Stonecutter** (`1.21.1` and `26.1.2`). Eac
 **Optional dependencies for testing.** The optional guide-backend mods (Patchouli + Modonomicon) are on the dev
 runtime classpath by default, so `runClient` shows the rich illustrated Almanac and the gametests exercise the
 Modonomicon/Patchouli path. Add **`-PnoOptionalDeps`** to any run/test task to strip them (`compileOnly` stays, so the
-build still compiles and the jar is byte-identical) and run Skyseed **stand-alone** — the way to verify the "works with
-no optional mod installed" contract (the vanilla written-book Almanac fallback, and the inert-without-the-mod data). The
-gametest suites branch on `ModList.isLoaded`, so `guideBookMatchesInstalledBackends` asserts the rich book with the flag
-off and the vanilla book with it on; CI runs the suite both ways. (The ~12 data-driven content integrations — Create,
-AE2, BWG, … — aren't Gradle dependencies at all; their compat is verified at the *resolved-data* layer, since those mods
-aren't published for every node and can't be loaded cross-version.)
+build still compiles and the jar is byte-identical) and run Skyseed **stand-alone** — the way to verify the "works
+with no optional mod installed" contract (the vanilla written-book Almanac fallback, and the inert-without-the-mod
+data). The gametest suites branch on `ModList.isLoaded`, so `guideBookMatchesInstalledBackends` asserts the rich book
+with the flag off and the vanilla book with it on; CI runs the suite both ways. JEI only comes along with
+**`-PwithJei`**, because it asks for a newer NeoForge than the oldest one Skyseed supports; that run then uses the
+newer one. (The ~12 data-driven content integrations — Create, AE2, BWG, … — aren't Gradle dependencies at all; their
+compat is verified at the *resolved-data* layer, since those mods aren't published for every node and can't be loaded
+cross-version.)
 
 **Actually-placed integration (Create).** For one of those content mods there's an opt-in run that loads the **real
 mod** so a gametest can assert its blocks are physically placed, not just that the id is in the resolved data:

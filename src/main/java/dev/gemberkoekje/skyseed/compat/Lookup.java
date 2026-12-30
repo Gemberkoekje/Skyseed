@@ -50,6 +50,15 @@ public final class Lookup {
         return modId != null && ModList.get().isLoaded(modId);
     }
 
+    /** Whether this is a server of its own, so not the game of a player. */
+    public static boolean isServer() {
+        //? if >=26.1.2 {
+        /*return net.neoforged.fml.loading.FMLEnvironment.getDist().isDedicatedServer();*/
+        //?} else {
+        return net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer();
+        //?}
+    }
+
     // --- Blocks -------------------------------------------------------------------------------------------------
 
     /** Whether a block is registered under {@code id} (a {@code null}/unparseable id → false). */
@@ -98,6 +107,11 @@ public final class Lookup {
     /** The item under {@code id} (vanilla returns AIR for an unknown id; callers gate with {@link #hasItem(Id)}). */
     public static Item item(Id id) {
         return byId(BuiltInRegistries.ITEM, id);
+    }
+
+    /** The registry id of an item, as a {@code namespace:path} string. */
+    public static String itemId(Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
     // --- Biomes -------------------------------------------------------------------------------------------------

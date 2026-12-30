@@ -2,7 +2,7 @@
   "name": "Where to Begin",
   "category": "skyseed:basics",
   "icon": "skyseed:rocky_skyseed",
-  "sortnum": 1,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",
