@@ -1,6 +1,5 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
-import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.theme.AnimalPack;
@@ -140,12 +139,12 @@ final class MobPlanner {
         return f;
     }
 
-    /** @return the entity type for {@code id}, or {@code null} (logged) if it isn't a registered entity. */
+    /** @return the entity type for {@code id}, or {@code null} (said once) if it isn't a registered entity. */
     private static EntityType<?> resolveEntity(Id id) {
         if (Lookup.hasEntityType(id)) {
             return Lookup.entityType(id);
         }
-        Skyseed.LOGGER.warn("[skyseed] theme references unknown entity '{}' — skipping", id);
+        MissingContent.say("entity", id, "skipping");
         return null;
     }
 }

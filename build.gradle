@@ -399,6 +399,13 @@ neoForge {
             // Without a limit Java takes a quarter of the PC's memory and only cleans up when that is full: 8 GB for tests that
             // need less than half of it.
             jvmArgument '-Xmx4G'
+            // The same islands on every run. `-PtestStart=random` takes others, `-PtestStart=<number>` those of an earlier run.
+            systemProperty 'skyseed.testStart', project.findProperty('testStart') ?: '1'
+            // 1.21.1 keeps the world of its tests, and there the same islands would find those of the last run. So it gets a world
+            // of its own, apart from the one of runServer, and that is thrown away first (below). 26.1.2 does so by itself.
+            if (mcv == "1.21.1") {
+                programArguments.addAll '--world', 'gametestworld'
+            }
         }
 
         // Grows islands and writes them down. Started by island-check/check.py, which says what to grow and turns the files
@@ -460,6 +467,15 @@ neoForge {
             if (!log.exists() || !(log.getText('UTF-8') =~ /All \d+ required tests passed/)) {
                 throw new GradleException("No tests were run. A mod probably failed to load: see ${log}")
             }
+        }
+    }
+}
+
+tasks.named('runGameTestServer').configure {
+    def testWorld = file('run/gametestworld')
+    doFirst {
+        if (testWorld.exists() && !testWorld.deleteDir()) {
+            throw new GradleException("The world of the last tests is still in use: ${testWorld}")
         }
     }
 }

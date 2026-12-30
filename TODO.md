@@ -9,42 +9,8 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
 
 1. **Release the next version.** The first thirty-five finds, the first six island shapes, the debug seed menu, the last six
    rebuilt buildings, the six large buildings, the settings, the six languages and the page order of the guide are waiting for it.
-   What is being worked on now still goes in (Arie, 30 December 2026): the pages in JEI, the Bastion, the forest and meadow finds,
-   and the large buildings on a second kind of island. When all of that is finished, Arie does a test run and looks in the game:
-   - at a few large and huge islands with a building: it doesn't stand in the middle any more.
-   - at the large Ruined Chapel. In the menu of the debug seed: Meadow, huge, and "Large Ruined Chapel" as the building.
-   - at the three large buildings with machines, on 1.21.1 with the mods: Rocky, huge, "Large Magitech Workshop" or "Large
-     Sky-Freight Depot", and Meadow, huge, "Large Essence Farm". Ride the lift, and pull the lever in the farm's engine room.
-   - at the two large buildings with wind and water, on 1.21.1 with the mods: Rocky, huge, "Large Substation", and Badlands, huge,
-     "Large Distillery". Do the lamps burn, and does the switch in the control room work?
-   - at two of these five on their second island, on 1.21.1 with the mods. In the menu of the debug seed, everything else as it is:
-     - Desert, huge, biome Desert, "Large Distillery": does it look at home on sand, with no orange ground round its foot?
-     - Frozen, huge, biome Snowy Plains, "Large Substation": does the windmill turn in the snow, and is the snow on the glass dome nice?
-     - Less urgent: Ancient, huge, "Large Magitech Workshop"; Badlands, huge, "Large Sky-Freight Depot"; Forest, huge, "Large
-       Essence Farm".
-   - at the finds. Choose one under "To find" in the menu of the debug seed.
-   - at the fox, in survival, for in creative it never minds you: Forest, and "Fox on a Hollow Log". Sneak up to it: it stays. Then stop
-     sneaking: it wakes up and runs away.
-   - at the chicken that isn't afraid of the scarecrow: Meadow, and "Scarecrow". One in three has it on its head, so throw a few. Come
-     close with wheat seeds in your hand: it flutters down.
-   - at the lookout in a maze: Meadow, and "Sunflower Maze", one in three again. Is it easy to climb up there and step off the ladder?
-   - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
-   - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
-   - at a few Explore Skyseeds in a row: never the same building twice.
-   - at the six island shapes. In the menu of the debug seed: Meadow, and then click on the button "Shape: by chance" beside the
-     sizes until it says terraces, crescent, ring, broken in two, hanging points or spiral. Once each, and the ring and the spiral also
-     as Huge. Can one walk everywhere, also over the trunk of the broken island? Is anything of the hanging points in the way?
-   - at a few End Cities, one with each main building: is it fun to climb to the roof and to cross to the ship?
-   - at a few Bastions, in the Nether. In the menu of the debug seed: "Bastion Remnant" as the island. Throw it three or four times:
-     which main building you get is chance. Is it hard enough, and can you find your way? Then the small ruin: Nether Rocky, large,
-     and "Bastion Remnant" as the building. Are there enough piglins? The large buildings take up much of the ground where they
-     would stand: fifteen test islands had none to five, two on average.
-   - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
-   - at the quest book in Grow Your Own World: does I open it, are the texts readable, and is the page with ore heights gone from JEI?
-   - at the new pages in JEI, on both versions: R on redstone, a cherry log and a shulker shell, U on a Rocky and an Explore
-     Skyseed, and once more after `/reload`. Best once on a real server too. Does the tab with the Forest Skyseed stand
-     out enough beside the recipes, and is "Where Do I Find It?" in the guide?
-   - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
+   First Arie does a test run. What to look at in the game, and what to choose in the menu of the debug seed, is in
+   [TESTRUN.md](TESTRUN.md). That list goes when the version is out.
 
    After Skyseed itself come both modpacks with the new version, and the texts of the three CurseForge pages.
 

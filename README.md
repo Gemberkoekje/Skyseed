@@ -130,7 +130,7 @@ A normal datapack shaped-crafting recipe whose `result` is the theme's seed item
 
 ### Theme (data)
 
-One JSON per theme under `data/<namespace>/skyseed/theme/<id>.json` (the `skyseed:theme` datapack registry). Block/feature ids resolve at gen time; a **missing id is skipped with a warning**, so a theme can optionally reference modded content and still load cleanly without that mod. A sibling **`skyseed:theme_override`** registry (`data/<namespace>/skyseed/theme_override/<id>.json`) lets a datapack, modpack, or another mod **extend** a theme without editing it — each override patch appends/prepends `biome_overrides` onto its target theme (merge-by-selector); this is how the first-party Create / Mystical Agriculture / BWG compat ships.
+One JSON per theme under `data/<namespace>/skyseed/theme/<id>.json` (the `skyseed:theme` datapack registry). Block/feature ids resolve at gen time; a **missing id is skipped**, so a theme can optionally reference modded content and still load cleanly without that mod. The log says so once per id: as a warning if the mod is there and the name is wrong, and only in `debug.log` if the mod isn't installed. A sibling **`skyseed:theme_override`** registry (`data/<namespace>/skyseed/theme_override/<id>.json`) lets a datapack, modpack, or another mod **extend** a theme without editing it — each override patch appends/prepends `biome_overrides` onto its target theme (merge-by-selector); this is how the first-party Create / Mystical Agriculture / BWG compat ships.
 
 **Top-level keys**
 
@@ -294,9 +294,16 @@ One codebase, two version nodes via **Stonecutter** (`1.21.1` and `26.1.2`). Eac
 ./gradlew chiseledBuild                 # build EVERY version node in one go
 ./gradlew :26.1.2:runGameTestServer     # run a node's GameTest suite (exits 0 on pass)
 ./gradlew chiseledRunGameTestServer     # run the gametests on every node
+./gradlew :26.1.2:runGameTestServer -PtestStart=random   # ...on other islands than usual
 ./gradlew chiseledRunGameTestServer -PnoOptionalDeps   # ...but stand-alone: optional guide mods stripped
 ./gradlew runClient                     # dev client for the active node
 ```
+
+**The same islands on every run.** What grows on an island follows from its place in the world, and Minecraft's test server starts at
+a random one. `TestPlaces` gives every test a fixed place, so a failure can be repeated and comes from the change itself.
+Every run starts with an empty world (`run/gametestworld` on 1.21.1), or the islands of the last run would still stand there.
+`-PtestStart=random` takes other islands and writes the start number in the log; `-PtestStart=<number>` grows those again. Do both before a
+pull request. Once a week `.github/workflows/random-islands.yml` runs all tests on random islands and opens an issue if one fails.
 
 Two tests in which animals live for a while (`a_waiting_cat_and_dog_stay_between_sheep` and `a_fox_stays_until_somebody_disturbs_it`)
 are skipped on GitHub, because they failed there now and then. So run all tests on your own PC as well before you open a pull request.
