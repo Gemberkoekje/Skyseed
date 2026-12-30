@@ -294,16 +294,23 @@ final class MeadowFindRules {
                 WorldRules.farAway(helper, SHEEP_PLACE).offset(0, 0, -64 * finds.size()), it -> has(it, flower) && has(it, Blocks.OAK_FENCE)
                         && isShorn(it) == (color.getId() % 2 == 0))));
         finds.values().forEach(find -> LivingFindRules.awake(level, find.box().getCenter(), true));
+        // As it came: a sheep that eats grass has its wool back, and it can do that any moment.
+        final Map<DyeColor, Boolean> shorn = new HashMap<>();
+        helper.onEachTick(() -> finds.forEach((color, find) -> sheepOf(level, find).forEach(it -> shorn.putIfAbsent(color, it.isSheared()))));
         helper.runAfterDelay(100, () -> {
             finds.forEach((color, find) -> {
-                final List<Sheep> sheep = level.getEntitiesOfClass(Sheep.class, AABB.of(find.box()).inflate(8), it -> !it.isRemoved());
+                final List<Sheep> sheep = sheepOf(level, find);
                 helper.assertTrue(sheep.size() == 1 && sheep.get(0).getColor() == color && colors(find).equals(Set.of(color)),
                         "between " + color + " flowers and " + colors(find) + " cloths is " + sheep.stream().map(Sheep::getColor).toList());
-                helper.assertTrue(sheep.get(0).isSheared() == isShorn(find), "the sheep is shorn: " + sheep.get(0).isSheared());
+                helper.assertTrue(Optional.of(isShorn(find)).equals(Optional.ofNullable(shorn.get(color))), "the " + color + " sheep came shorn: " + shorn.get(color));
                 LivingFindRules.awake(level, find.box().getCenter(), false);
             });
             helper.succeed();
         });
+    }
+
+    private static List<Sheep> sheepOf(ServerLevel level, PlacedFind find) {
+        return level.getEntitiesOfClass(Sheep.class, AABB.of(find.box()).inflate(8), it -> !it.isRemoved());
     }
 
     private static boolean isShorn(PlacedFind find) {

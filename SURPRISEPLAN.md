@@ -397,6 +397,8 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
   sat on the scarecrow for good. It gets a small hop when it is disturbed.
 - **A ladder doesn't stand on a dirt path:** a path is a bit lower than a whole block. Under the lookout there is ordinary ground.
 - **A chicken doesn't sit on an arm of the scarecrow:** that is a fence, and a fence is higher than a block. It sits on the head.
+- **A shorn sheep doesn't stay shorn:** it eats grass and has its wool back, after a minute and three quarters on average. That is
+  how the game does it, so it stays. A test has to look at the sheep when it comes, not five seconds later.
 
 ### Batch 8: where everything is
 
