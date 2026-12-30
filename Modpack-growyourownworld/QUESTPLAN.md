@@ -132,7 +132,7 @@ then no longer makes a quest wrong without anybody noticing.
 | 5 | Chapters 6 and 7 | |
 | 6 | "Stuck?" and the workshops | |
 
-### Batch 0: what changed
+### Batch 0: what changed ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126))
 
 - **Two new quests:** "Catch a Blaze" (B219) before Brass, and "Mechanical Crafters" (B21A) after it. The big machines come after that.
 - **Another order** for 19 quests, so that what you need comes earlier. Quests keep their number, so nobody loses progress.
