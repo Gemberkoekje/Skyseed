@@ -1,0 +1,175 @@
+"""Tests for the rules of the quest book: python -m unittest discover -s modpack-tools"""
+import tempfile
+import unittest
+from pathlib import Path
+
+import jars
+import questcheck
+import questneeds
+
+HELP = ' §eNot working?§r Turn it on.'
+
+
+def crafted(result, *ingredients, kind='minecraft:crafting_shapeless', **more):
+    return {'type': kind, 'ingredients': [{'item': i} for i in ingredients], 'result': {'id': result}, **more}
+
+
+class NeedsTest(unittest.TestCase):
+    """A small mod: ore, which grows on islands, is pressed into plates, and plates and rods make a robot."""
+
+    def setUp(self):
+        self.recipes = {
+            'press': crafted('create:mechanical_press', 'minecraft:iron_ingot'),
+            'plate': crafted('toys:plate', 'toys:ore', kind='create:pressing'),
+            'rod': crafted('toys:rod', 'minecraft:blaze_rod'),
+            'robot': crafted('toys:robot', 'toys:plate', 'toys:rod')}
+        self.grows, self.multiblocks, self.advancements = {'theme/rocky': ['toys:ore', 'minecraft:iron_ore']}, {}, {}
+        self.quests, self.lang, self.tags = {}, {}, {}
+        self.quest('ore', 'toys:ore', 'Mine it on a Rocky island.')
+        self.quest('press', 'create:mechanical_press', 'It presses ore.' + HELP, 'ore')
+        self.quest('nether', 'minecraft:quartz', 'Go to the Nether.')
+        self.quest('robot', 'toys:robot', 'A plate and a blaze rod.', 'press', 'nether')
+
+    def quest(self, name, item, text, *after):
+        self.quests[name] = {'id': name, 'dependencies': list(after), 'tasks': [
+            {'id': 't' + name, 'type': 'item', 'item': {'id': item}} if ':' in item else
+            {'id': 't' + name, 'type': 'advancement', 'advancement': 'toys:' + item}]}
+        self.lang |= {f'quest.{name}.title': name.capitalize(), f'quest.{name}.quest_desc': [text]}
+
+    def data(self):
+        files = [('toys', 'recipe', name, recipe) for name, recipe in self.recipes.items()]
+        files += [('toys', 'advancement', name, {'criteria': {'x': {'conditions': c}}}) for name, c in self.advancements.items()]
+        files += [('toys', 'multiblock', name, blocks) for name, blocks in self.multiblocks.items()]
+        files += [('c', 'tags', 'item/' + name, {'values': ids}) for name, ids in self.tags.items()]
+        files += [('skyseed', 'skyseed', name, {'blocks': ids}) for name, ids in self.grows.items()]
+        with tempfile.TemporaryDirectory() as empty:
+            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', data=files)], jars.Jar('minecraft.jar'))
+
+    def problems(self, later=None):
+        return questneeds.check({'start': {'quests': list(self.quests.values())}}, self.lang, self.data(), later=later)[0]
+
+    def needs(self, item):
+        return questneeds.Needs(self.data(), {item}).of(item)
+
+    # ---------- what an item needs ----------
+    def test_needs_go_all_the_way_down(self):
+        self.assertEqual(self.needs('toys:robot'), {
+            'toys:robot', 'toys:plate', 'toys:ore', 'toys:rod', 'create:mechanical_press', 'minecraft:iron_ingot',
+            'minecraft:blaze_rod', '@the Nether'})
+
+    def test_only_what_every_way_has_in_common_counts(self):
+        self.recipes['rod2'] = crafted('toys:rod', 'minecraft:iron_ingot', 'minecraft:stick')
+        self.assertNotIn('minecraft:blaze_rod', self.needs('toys:robot'))
+        self.recipes['rod']['ingredients'].append({'item': 'minecraft:stick'})
+        self.assertIn('minecraft:stick', self.needs('toys:robot'))
+
+    def test_a_choice_of_ingredients_is_no_need(self):
+        self.recipes['rod']['ingredients'] = [[{'item': 'minecraft:blaze_rod'}, {'item': 'minecraft:stick'}]]
+        self.assertFalse({'minecraft:blaze_rod', 'minecraft:stick', '@the Nether'} & self.needs('toys:robot'))
+
+    def test_the_same_metal_from_two_mods_is_a_need(self):
+        self.recipes['rod']['ingredients'] = [{'tag': 'c:ingots/tin'}]
+        self.recipes |= {'tin1': crafted('toys:tin', 'minecraft:dirt'), 'tin2': crafted('cans:tin', 'minecraft:sand')}
+        self.tags = {'ingots/tin': ['toys:tin', 'cans:tin']}
+        self.assertIn('#c:ingots/tin', self.needs('toys:robot'))
+        self.assertEqual(self.problems(), ['quest "Robot" needs tin, but neither it nor a quest before it says so'])
+
+    def test_a_roundabout_way_does_not_count(self):
+        self.recipes['old'] = crafted('toys:plate', 'minecraft:dirt', kind='immersiveengineering:cloche')
+        self.assertIn('toys:ore', self.needs('toys:robot'))
+
+    def test_going_round_in_circles_makes_nothing(self):
+        self.recipes = {'a': crafted('toys:a', 'toys:b'), 'b': crafted('toys:b', 'toys:a')}
+        self.assertIsNone(self.needs('toys:a'))
+
+    def test_heat_and_multiblocks_are_machines(self):
+        self.recipes['hot'] = crafted('toys:hot', 'toys:ore', kind='create:mixing', heat_requirement='heated')
+        self.recipes |= {name: crafted(f'create:{name}', 'minecraft:stone')
+                         for name in ('basin', 'mechanical_mixer', 'empty_blaze_burner')}
+        self.assertLessEqual({'create:basin', 'create:mechanical_mixer', 'create:blaze_burner', '@the Nether'},
+                             self.needs('toys:hot'))
+        self.multiblocks['multiblocks/oven'] = ['toys:plate']
+        self.assertIn('toys:ore', self.needs('+toys:multiblocks/oven'))
+
+    def test_an_ore_from_the_nether_needs_the_nether(self):
+        self.grows = {'theme/nether_soul': ['toys:ore']}
+        self.assertIn('@the Nether', self.needs('toys:plate'))
+        self.grows['theme/rocky'] = ['toys:ore']
+        self.assertNotIn('@the Nether', self.needs('toys:plate'))
+
+    # ---------- the rules ----------
+    def test_a_good_book_has_no_problems(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_a_machine_with_a_quest_comes_first(self):
+        self.quests['robot']['dependencies'] = ['nether', 'ore']
+        self.assertEqual(self.problems(), [
+            'quest "Robot" needs mechanical press, so quest "Press" has to come before it'])
+
+    def test_a_place_with_a_quest_comes_first(self):
+        self.advancements['to_nether'] = {'to': 'minecraft:the_nether'}
+        self.quest('nether', 'to_nether', 'Go to the Nether.')
+        self.assertEqual(self.problems(), [])
+        self.quests['robot']['dependencies'] = ['press']
+        self.assertEqual(self.problems(), ['quest "Robot" needs the Nether, so quest "Nether" has to come before it'])
+
+    def test_what_is_not_obvious_has_to_be_told_in_time(self):
+        self.lang['quest.robot.quest_desc'] = ['A plate and a rod.']
+        self.assertEqual(self.problems(), ['quest "Robot" needs blaze rod, but neither it nor a quest before it says so'])
+        self.lang['quest.nether.quest_desc'] = ['The Nether has §eblaze§r rods.']       # "rod" may be left out, but "blaze" may not
+        self.assertEqual(self.problems(), [])
+        self.lang['quest.nether.quest_desc'] = ['The Nether is ablaze.']
+        self.assertEqual(len(self.problems()), 1)
+
+    def test_a_gap_is_reported_once(self):
+        self.lang['quest.robot.quest_desc'] = ['A plate and a rod.']
+        self.recipes['army'] = crafted('toys:army', 'toys:robot')
+        self.quest('army', 'toys:army', 'More of them.', 'robot')
+        self.assertEqual(len(self.problems()), 1)
+
+    def test_a_metal_with_several_ores_has_to_be_told_too(self):
+        self.recipes['rod'] = crafted('toys:rod', 'toys:tin')
+        self.recipes |= {'tin1': crafted('toys:tin', 'toys:tin_ore'), 'tin2': crafted('toys:tin', 'toys:raw_tin')}
+        self.grows['theme/rocky'] += ['toys:tin_ore', 'toys:raw_tin']
+        self.assertEqual(self.problems(), ['quest "Robot" needs tin, but neither it nor a quest before it says so'])
+
+    def test_a_machine_the_check_does_not_know(self):
+        self.recipes['rod'] = crafted('toys:rod', 'minecraft:blaze_rod', kind='toys:zapping')
+        self.assertEqual(self.problems(), ['quest "Robot" needs a recipe of the kind toys:zapping, and questneeds.py '
+                                           'doesn\'t know which machine makes those'])
+        del self.recipes['rod']
+        self.assertEqual(self.problems(), ['quest "Robot": questneeds.py finds no way to get robot'])
+
+    def test_a_quest_has_a_text(self):
+        self.lang['quest.ore.quest_desc'] = []
+        self.assertEqual(self.problems(), ['quest "Ore" has no text'])
+
+    def test_no_two_quests_ask_for_the_same_thing(self):
+        self.quest('again', 'toys:ore', 'Once more.')
+        found = ['quest "Ore" asks for the same thing as "Again"', 'quest "Again" asks for the same thing as "Ore"']
+        self.assertEqual(self.problems(), found)
+        self.assertEqual(self.problems({'same': ['ore Ore (one quest in batch 4)']}), found[1:])
+
+    def test_a_machine_has_a_not_working(self):
+        self.lang['quest.press.quest_desc'] = ['It presses ore.']
+        self.assertEqual(self.problems(), ['quest "Press" is about a machine, but has no "Not working?"'])
+        self.assertEqual(self.problems({'help': ['press Press (batch 3)']}), [])
+
+    def test_an_exception_goes_when_it_is_solved(self):
+        self.assertEqual(self.problems({'help': ['press Press (batch 3)', 'gone Gone (batch 3)']}), [
+            'pack.json: questsLater.help still lists gone, which is fine now',
+            'pack.json: questsLater.help still lists "Press", which is fine now'])
+
+    # ---------- the list for people ----------
+    def test_says_what_changed(self):
+        text = lambda: questneeds.check({'start': {'quests': list(self.quests.values())}}, self.lang, self.data())[1]
+        old = text()
+        self.assertIn('robot Robot (start)\n  go to:    the Nether\n  machines: create:mechanical_press\n'
+                      '  find:     blaze_rod, iron_ingot, toys:ore\n  make:     toys:plate, toys:rod\n', old)
+        self.assertEqual(questneeds.changes(old, text()), [])
+        self.recipes['rod'] = crafted('toys:rod', 'minecraft:quartz')
+        self.assertEqual(questneeds.changes(old, text()), ['Robot (start): now needs quartz; no longer needs blaze_rod'])
+
+
+if __name__ == '__main__':
+    unittest.main()

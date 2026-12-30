@@ -322,7 +322,8 @@ every height.
 **The versions come from the modpack.** `build.gradle` reads the mods, the libraries they need and NeoForge from
 [pack.lock.json](Modpack-growyourownworld/pack.lock.json), so these tests always run on what players have; there is no version to bump. The
 **`content-integration`** CI job runs them on pull requests that change the mod, and also on a modpack update that changes a
-mod or NeoForge. This is the pattern to copy for a real placement test of any other content integration.
+mod or NeoForge. The check **`Tests with other mods`** is red when any of them is, so that is the one to require on `main`.
+This is the pattern to copy for a real placement test of any other content integration.
 
 CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 

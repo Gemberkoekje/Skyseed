@@ -65,11 +65,11 @@ What is merged before the release comes along with it, and then somebody has to 
    - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
    - Best after 4 and 5. Otherwise buildings that are about to change get done twice.
 8. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
-   wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)). What is left is one road of seven
-   chapters, quests with steps that tick themselves, a page in JEI that says on which islands something grows, and a chapter "Stuck?".
+   wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
+   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). What is left is one road of seven chapters, quests with steps that tick themselves, a page in JEI that says on
+   which islands something grows, and a chapter "Stuck?".
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Next is the check that keeps the quests true when a mod changes its recipes, and then the page in JEI. That page helps in both
-     modpacks.
+   - Next is the page in JEI. That one helps in both modpacks.
 
 ## Done
 

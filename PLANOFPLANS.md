@@ -15,7 +15,7 @@ _Checked against the code and the modpack on 28 December 2026. Everything below 
 | [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. All six are built. Still open: the same buildings on more kinds of islands |
 | [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
 | [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |
-| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book. The wrong quests are repaired; next are the check, "Where do I find it?" in JEI, seven chapters and "Stuck?". Also **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
+| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book. The wrong quests are repaired and checked with every update; next are "Where do I find it?" in JEI, seven chapters and "Stuck?". Also **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
 | [QUARKPLAN.md](Modpack-growyourownworld/QUARKPLAN.md) | The sketch for #43; Farmer's Cutting: Quark, if there is a build for 1.21.1 |
 | [QUARKISLANDPLAN.md](Modpack-growyourownworld/QUARKISLANDPLAN.md) | Optional: myalite on the large and huge End islands |
 | [IRONSTRUCTUREREBUILDPLAN.md](Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md) | Decide: an extra large tier for Iron's own Citadel, or keep our Mage's Sanctum. Leaning to keep |
