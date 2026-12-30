@@ -14,6 +14,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    - at the large Ruined Chapel. In the menu of the debug seed: Meadow, huge, and "Large Ruined Chapel" as the building.
    - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
+   - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
@@ -36,9 +37,10 @@ What is merged before the release comes along with it, and then somebody has to 
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
-   - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber is done.
-   - Next, because they have few pieces: the Nether Fortress (one ending, one blaze room), the End City (one to three of each
-     kind), the Bastion, the Woodland Mansion, the Mineshaft and the hamlet.
+   - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber and the
+     Nether Fortress are done.
+   - Next, because they have few pieces: the End City (one to three of each kind), the Bastion, the Woodland Mansion, the
+     Mineshaft and the hamlet.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
    - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
@@ -62,6 +64,9 @@ What is merged before the release comes along with it, and then somebody has to 
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- The Nether Fortress has four main buildings, ten kinds of bridge and six endings, and the blaze room on the Large Nether islands
+  comes in four kinds ([#119](https://github.com/Gemberkoekje/Skyseed/pull/119)). Its bridges no longer stand on dirt, and every
+  one of them leads somewhere. It is the second batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - The Trial Chamber has one great hall with three large rooms round it, instead of a warren of small ones
   ([#115](https://github.com/Gemberkoekje/Skyseed/pull/115)). On Huge Badlands it no longer sticks out of the slope. It is the
   first batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).

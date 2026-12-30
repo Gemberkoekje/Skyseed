@@ -12,10 +12,8 @@ import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -26,12 +24,8 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.phys.AABB;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -41,6 +35,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -179,170 +174,49 @@ final class TrialChamberRules {
 
     /**
      * Walks a player's box through a really grown chamber, from the open air to everywhere it gets without a jump. That has
-     * to be in front of every vault and into every piece. From everywhere it must be able to get out again.
+     * to be in front of every vault and into every piece. From everywhere in it, it must be able to get out again, and never
+     * through a hole in a wall. A cave or a shaft of the island beside the chamber is no part of it: you may get stuck there.
      */
     private static void youCanWalkThrough(GameTestHelper helper, String island, String biome, int place) {
         final ServerLevel level = helper.getLevel();
         final Set<String> wrong = new TreeSet<>();
         for (int n = 0; n < 2; n++) {
             final IslandPlan plan = plan(level, island, biome, farAway(helper, place).offset(0, 0, 120 * n), 40 + n);
-            WorldRules.grow(helper, level, plan);
-            final List<BoundingBox> pieces = Footprint.of(level, plan.jigsaws().get(0)).room();
-            final Walk walk = new Walk(level, pieces);
-            final int ground = plan.jigsaws().get(0).origin().getY() + 16;
-            walk.from(ground);
-            final String name = island + " " + n + ": ";
-            helper.assertTrue(!walk.seen.isEmpty(), name + "no open ground to start from");
-            for (final BoundingBox b : pieces) {
-                if (walk.seen.keySet().stream().filter(p -> p.getY() < ground && b.isInside(p)).count() < 8) {
-                    wrong.add(name + "no way into the piece at " + b);
-                }
-                BlockPos.betweenClosedStream(new BlockPos(b.minX(), b.minY(), b.minZ()), new BlockPos(b.maxX(), b.maxY(), b.maxZ()))
-                        .filter(p -> level.getBlockState(p).is(Blocks.VAULT)).map(BlockPos::immutable)
-                        .filter(p -> walk.seen.keySet().stream().noneMatch(q -> Math.abs(q.getX() - p.getX()) <= 2
-                                && Math.abs(q.getZ() - p.getZ()) <= 2 && Math.abs(q.getY() - p.getY()) <= 1))
-                        .forEach(p -> wrong.add(name + "no way to the vault at " + p.toShortString()));
-            }
-            final Set<BlockPos> trapped = walk.trapped();
-            if (!trapped.isEmpty()) {
-                wrong.add(name + "no way out from " + trapped.size() + " places, like " + trapped.stream().sorted().limit(3).map(p -> {
-                    final BlockPos in = pieces.stream().filter(b -> b.isInside(p)).findFirst().map(b -> p.offset(-b.minX(), -b.minY(), -b.minZ())).orElse(p);
-                    return level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + in.toShortString() + " in its piece, ground at " + ground;
-                }).toList() + " of " + plan.jigsaws().get(0).origin());
-            }
+            walk(helper, plan, island + " " + n + ": ", wrong);
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();
     }
 
-    /** Where a player can go, cell by cell. */
-    private static final class Walk {
-        private static final double STEP = 0.6;
-        private static final double JUMP = 1.25;
-        private final ServerLevel level;
-        private final int minX;
-        private final int minZ;
-        private final int maxX;
-        private final int maxZ;
-        private final int minY;
-        /** The cells a player stands in after walking there, with the exact height of the feet. */
-        final Map<BlockPos, Double> seen = new HashMap<>();
-        private final Set<BlockPos> outside = new HashSet<>();
-
-        Walk(ServerLevel level, List<BoundingBox> pieces) {
-            this.level = level;
-            final BoundingBox all = BoundingBox.encapsulatingBoxes(pieces).orElseThrow();
-            minX = all.minX() - 2;
-            minZ = all.minZ() - 2;
-            maxX = all.maxX() + 2;
-            maxZ = all.maxZ() + 2;
-            minY = all.minY() - 3;
+    private static void walk(GameTestHelper helper, IslandPlan plan, String name, Set<String> wrong) {
+        final ServerLevel level = helper.getLevel();
+        WorldRules.grow(helper, level, plan);
+        final List<BoundingBox> pieces = Footprint.of(level, plan.jigsaws().get(0)).room();
+        final Walk walk = new Walk(level, pieces, Set.of());
+        final int ground = plan.jigsaws().get(0).origin().getY() + 16;
+        walk.fromTheEdge(ground);
+        helper.assertTrue(!walk.seen.isEmpty(), name + "no open ground to start from");
+        for (final BoundingBox b : pieces) {
+            if (walk.seen.keySet().stream().filter(p -> p.getY() < ground && b.isInside(p)).count() < 8) {
+                wrong.add(name + "no way into the piece at " + b);
+            }
+            BlockPos.betweenClosedStream(new BlockPos(b.minX(), b.minY(), b.minZ()), new BlockPos(b.maxX(), b.maxY(), b.maxZ()))
+                    .filter(p -> level.getBlockState(p).is(Blocks.VAULT)).map(BlockPos::immutable)
+                    .filter(p -> !walk.reaches(p))
+                    .forEach(p -> wrong.add(name + "no way to the vault at " + p.toShortString()));
         }
-
-        private boolean free(AABB body) {
-            return !level.getBlockCollisions(null, body).iterator().hasNext();
-        }
-
-        private static AABB body(BlockPos cell, double feet) {
-            return new AABB(-0.3, 0, -0.3, 0.3, 1.8, 0.3).deflate(0.001).move(cell.getX() + 0.5, feet, cell.getZ() + 0.5);
-        }
-
-        /** Start from every open spot on the ground round the chamber. */
-        void from(int ground) {
-            final Deque<BlockPos> queue = new ArrayDeque<>();
-            for (int x = minX; x <= maxX; x++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    final BlockPos cell = new BlockPos(x, ground + 1, z);
-                    if ((x == minX || x == maxX || z == minZ || z == maxZ) && free(body(cell, ground + 1)) && !free(body(cell, ground + 0.9))) {
-                        seen.put(cell, ground + 1.0);
-                        outside.add(cell);
-                        queue.add(cell);
-                    }
-                }
-            }
-            while (!queue.isEmpty()) {
-                final BlockPos cell = queue.remove();
-                for (final Map.Entry<BlockPos, Double> next : next(cell, seen.get(cell), STEP).entrySet()) {
-                    if (near(next.getKey()) && seen.putIfAbsent(next.getKey(), next.getValue()) == null) {
-                        queue.add(next.getKey());
-                    }
-                }
-            }
-        }
-
-        /** Whether a cell is in the part of the island this walk looks at. */
-        private boolean near(BlockPos cell) {
-            return cell.getX() >= minX && cell.getX() <= maxX && cell.getZ() >= minZ && cell.getZ() <= maxZ;
-        }
-
-        private Map<BlockPos, Double> next(BlockPos cell, double feet, double most) {
-            final Map<BlockPos, Double> next = new HashMap<>();
-            for (final Direction way : Direction.Plane.HORIZONTAL) {
-                AABB body = body(cell, feet);
-                for (int i = 0; i < 10 && body != null; i++) {
-                    body = move(body, way, most);
-                }
-                if (body != null) {
-                    next.put(BlockPos.containing(body.getCenter().x, body.minY + 0.01, body.getCenter().z), body.minY);
-                }
-            }
-            final BlockState here = level.getBlockState(cell);
-            if ((here.is(BlockTags.CLIMBABLE) || !here.getFluidState().isEmpty()) && free(body(cell, feet + 1))) {
-                next.put(cell.above(), feet + 1); // up a ladder, a vine or a waterfall
-            }
-            return next;
-        }
-
-        /** A tenth of a block on, up a step of at most {@code most} if there is one, and down as far as it goes. */
-        private AABB move(AABB body, Direction way, double most) {
-            final AABB on = body.move(way.getStepX() * 0.1, 0, way.getStepZ() * 0.1);
-            double rise = 0;
-            while (!(free(body.move(0, rise, 0)) && free(on.move(0, rise, 0)))) {
-                rise += 1 / 16.0;
-                if (rise > most) {
-                    return null;
-                }
-            }
-            AABB at = on.move(0, rise, 0);
-            while (at.minY > minY && free(at.move(0, -1 / 16.0, 0))) {
-                at = at.move(0, -1 / 16.0, 0);
-            }
-            return at.minY > minY ? at : null; // never off the island
-        }
-
-        /**
-         * The cells from where even jumping doesn't lead back to the open air. A cell from where you can walk on past the
-         * edge isn't one: that is a cave of the island itself with a hole in its roof, and its way out can be further on.
-         */
-        Set<BlockPos> trapped() {
-            final Set<BlockPos> home = new HashSet<>(outside);
-            final Map<BlockPos, List<BlockPos>> back = new HashMap<>();
-            final Map<BlockPos, Double> jumped = new HashMap<>(seen); // and where only a jump leads, like the rim of a basin
-            final Deque<BlockPos> from = new ArrayDeque<>(seen.keySet());
-            while (!from.isEmpty()) {
-                final BlockPos cell = from.remove();
-                next(cell, jumped.get(cell), JUMP).forEach((to, feet) -> {
-                    if (!near(to)) {
-                        home.add(cell);
-                        return;
-                    }
-                    back.computeIfAbsent(to, k -> new ArrayList<>()).add(cell);
-                    if (jumped.putIfAbsent(to, feet) == null) {
-                        from.add(to);
-                    }
-                });
-            }
-            final Deque<BlockPos> queue = new ArrayDeque<>(home);
-            while (!queue.isEmpty()) {
-                for (final BlockPos cell : back.getOrDefault(queue.remove(), List.of())) {
-                    if (home.add(cell)) {
-                        queue.add(cell);
-                    }
-                }
-            }
-            final Set<BlockPos> trapped = new HashSet<>(seen.keySet());
-            trapped.removeAll(home);
-            return trapped;
+        final Predicate<BlockPos> inside = p -> pieces.stream().anyMatch(b -> b.isInside(p));
+        walk.seen.keySet().stream().filter(p -> p.getY() < ground && inside.test(p)).forEach(p -> walk.on(p).stream()
+                .filter(to -> to.getY() < ground && !inside.test(to))
+                .forEach(to -> wrong.add(name + "a hole in the wall leads to " + to.toShortString())));
+        final Set<BlockPos> trapped = walk.trapped();
+        trapped.removeIf(inside.negate());
+        if (!trapped.isEmpty()) {
+            wrong.add(name + "no way out from " + trapped.size() + " places, like " + trapped.stream().sorted().limit(3).map(p -> {
+                final BoundingBox b = pieces.stream().filter(piece -> piece.isInside(p)).findFirst().orElseThrow();
+                final BlockPos in = p.offset(-b.minX(), -b.minY(), -b.minZ());
+                return level.getBlockState(p) + " on " + level.getBlockState(p.below()) + " at " + in.toShortString() + " in its piece, ground at " + ground;
+            }).toList() + " of " + plan.jigsaws().get(0).origin());
         }
     }
 

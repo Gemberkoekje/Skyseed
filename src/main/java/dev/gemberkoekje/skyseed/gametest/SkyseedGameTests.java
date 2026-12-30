@@ -2775,48 +2775,6 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = BIG_REGION)
-    public static void netherFortressAssemblesABoundedBridge(GameTestHelper helper) {
-        // Assemble the fortress jigsaw with the production span_ cap, in a dozen layouts, and confirm the pieces chain AND
-        // stay bounded: the keep places exactly one (blaze) spawner, something is docked at its gate, and the cap (≤ 8
-        // span_ pieces, surplus re-stamped as wart-garden ends) keeps it a compact fortress — not a runaway sprawl that
-        // fills the 48² template. (Loads dev-generated .nbt; syncDevStructures keeps the node copy current.)
-        final ServerLevel level = helper.getLevel();
-        final BlockPos origin = helper.absolutePos(new BlockPos(24, 3, 24));
-        final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("nether_fortress/start"));
-        final var ends = Lookup.templatePool(level.registryAccess(), Ids.mod("nether_fortress/ends"));
-        int longest = 0;
-        for (long seed = 1; seed <= 12; seed++) {
-            for (final BlockPos p : BlockPos.betweenClosed(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(47, 23, 47)))) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            }
-            Jigsaw.placeCapped(level, pool, Id.of("minecraft:bottom"), 5, origin, false, "span_", 8, ends, seed);
-            int spawners = 0, netherBrick = 0, beyondTheKeep = 0;
-            for (int x = 0; x < 48; x++) {
-                for (int z = 0; z < 48; z++) {
-                    for (int y = 1; y <= 16; y++) {
-                        final BlockState s = helper.getBlockState(new BlockPos(x, y, z));
-                        if (s.is(Blocks.SPAWNER)) {
-                            spawners++;
-                        } else if (s.is(Blocks.NETHER_BRICKS)) {
-                            netherBrick++;
-                            beyondTheKeep += Math.max(Math.abs(x - 24), Math.abs(z - 24)) > 5 ? 1 : 0; // the keep reaches 5 out
-                        }
-                    }
-                }
-            }
-            final String where = "seed " + seed + " at " + origin.toShortString() + ": ";
-            helper.assertTrue(spawners == 1, where + "the keep must place exactly one blaze spawner (got " + spawners + ")");
-            // A short bridge end docks straight onto the keep in 2 layouts out of 11, so this counts any piece. A keep that
-            // reached past its gate would have none, without an error: the jigsaw drops a piece that touches another one.
-            helper.assertTrue(beyondTheKeep > 0, where + "the keep must have a bridge at its gate");
-            helper.assertTrue(netherBrick < 1400, where + "the span_ cap should keep it bounded, not sprawling (got " + netherBrick + ")");
-            longest = Math.max(longest, beyondTheKeep);
-        }
-        helper.assertTrue(longest > 60, "no layout grew a real bridge (most nether brick beyond the keep: " + longest + ")");
-        helper.succeed();
-    }
-
     @GameTest(template = REGION)
     public static void bastionIsNetherNativeWithBastionJigsaw(GameTestHelper helper) {
         // Nether-native bastion remnant island: a blackstone island that assembles the hand-built bastion (a
@@ -5346,7 +5304,14 @@ public final class SkyseedGameTests {
             "end_city/start", "end_city/wing", "end_city/fat_tower", "end_city/ship",
             "dungeon/lair_zombie", "dungeon/lair_skeleton", "dungeon/lair_spider",
             "dungeon/buried_zombie", "dungeon/buried_skeleton", "dungeon/buried_spider",
-            "nether_fortress/keep", "nether_fortress/blaze_room", "nether_fortress/end", "animal/aquarium", "graveyard/plot",
+            "nether_fortress/keep", "nether_fortress/keep_tower", "nether_fortress/keep_hall", "nether_fortress/keep_viaduct",
+            "nether_fortress/span_bridge", "nether_fortress/span_bridge_worn", "nether_fortress/span_balcony",
+            "nether_fortress/span_crossing", "nether_fortress/span_stair_down", "nether_fortress/span_broken", "nether_fortress/span_gate",
+            "nether_fortress/span_gallery", "nether_fortress/span_bend", "nether_fortress/span_rotunda",
+            "nether_fortress/end", "nether_fortress/end_snapped", "nether_fortress/end_watchtower", "nether_fortress/end_lava_well",
+            "nether_fortress/end_garden", "nether_fortress/end_chapel",
+            "nether_fortress/blaze_room", "nether_fortress/blaze_throne", "nether_fortress/blaze_tower", "nether_fortress/blaze_kiln",
+            "animal/aquarium", "graveyard/plot",
             "trial_chamber/hall_bridge", "trial_chamber/hall_nave", "trial_chamber/hall_rotunda",
             "trial_chamber/hall_bridge_small", "trial_chamber/hall_nave_small", "trial_chamber/hall_rotunda_small",
             "trial_chamber/room_crypt", "trial_chamber/room_range", "trial_chamber/room_nest", "trial_chamber/room_wind",
@@ -5574,7 +5539,7 @@ public final class SkyseedGameTests {
         final var site = like.jigsaws().get(0);
         final var cottage = new IslandPlan.JigsawSite(site.pool(), site.target(), site.depth(), site.pad(), 0, middle.above(),
                 site.reach(), site.capPrefix(), site.capCount(), site.capFiller(), site.centerpiece(), site.trestles(),
-                site.stiltHeight(), site.traps(), site.rotation());
+                site.stiltHeight(), site.traps(), site.rotation(), site.pillars(), site.layout());
         final var box = Jigsaw.assembleCapped(level, Lookup.templatePool(level.registryAccess(), site.pool()), site.target(), site.depth(),
                 middle.above(), site.capPrefix(), site.capCount(), null, level.getSeed()).pieces().get(0).getBoundingBox();
         final var bare = new java.util.HashMap<BlockPos, BlockState>();
@@ -7420,7 +7385,7 @@ public final class SkyseedGameTests {
                 level.getBiome(center), RandomSource.create(11L));
         final var broken = good.jigsaws().stream().map(js -> new IslandPlan.JigsawSite(js.pool(), js.target(), js.depth(),
                 js.pad(), js.ironGolems(), js.origin(), js.reach(), null, 1, "", js.centerpiece(), js.trestles(),
-                js.stiltHeight(), js.traps(), js.rotation())).toList();
+                js.stiltHeight(), js.traps(), js.rotation(), js.pillars(), js.layout())).toList();
         helper.assertTrue(!broken.isEmpty(), "the test theme should have a structure");
         final GenerationJob job = new GenerationJob(level, withParts(good, good.blocks(), broken));
         int guard = 0;

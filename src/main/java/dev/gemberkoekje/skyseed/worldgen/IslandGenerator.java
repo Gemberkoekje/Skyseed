@@ -543,7 +543,7 @@ public final class IslandGenerator {
             final BlockPos middle = center.above(topDome);
             final IslandPlan.JigsawSite inTheMiddle = new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(),
                     jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
-                    jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty());
+                    jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty(), jc.pillars(), jc.layout());
             // Both sides of a portal have to line up, and a ladder shaft comes up in the middle.
             final boolean anywhere = mayMove && BuildingSpot.mayMove(jc) && theme.ladderShaft().isEmpty() && theme.twin().isEmpty()
                     && (rare == null || rare.twin().isEmpty()) && cfg.shape().clusterOffsets().isEmpty();
