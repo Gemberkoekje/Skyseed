@@ -683,7 +683,7 @@ public final class WorldRules {
         blocks.addAll(plan.blocks());
         return new IslandPlan(List.copyOf(blocks), plan.trees(), plan.mobs(), plan.hives(), plan.jigsaws(), plan.animals(), plan.random(),
                 plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(),
-                plan.finds());
+                plan.finds(), plan.shape());
     }
 
     /**

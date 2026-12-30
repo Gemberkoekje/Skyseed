@@ -470,7 +470,7 @@ final class LargeBuildingRules {
         }
         final Map<Block, Map<Block, Integer>> ground = new HashMap<>();
         for (final Block sand : List.of(Blocks.SAND, Blocks.RED_SAND)) {
-            final Built built = build(level, entry, WorldRules.farAway(helper, 46).offset(0, 0, 64 * ground.size()), seed);
+            final Built built = build(level, entry, WorldRules.farAway(helper, 60).offset(0, 0, 64 * ground.size()), seed);
             final int floor = built.anchor().getY();
             final BoundingBox around = built.box().inflatedBy(1);
             fill(level, around, floor - 1, Blocks.SANDSTONE.defaultBlockState());
