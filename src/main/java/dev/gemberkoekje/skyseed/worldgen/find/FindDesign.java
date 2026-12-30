@@ -10,9 +10,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -27,8 +29,8 @@ import java.util.stream.Stream;
 record FindDesign(Vec3i size, List<Cell> cells, List<PlacedFind.Guest> guests, Optional<String> name) {
     private static final float QUARTER = 90;
 
-    /** One block, with what it holds. */
-    record Cell(BlockPos pos, BlockState state, Optional<CompoundTag> contents) {}
+    /** One block, with what it holds and the key of what is written on it. */
+    record Cell(BlockPos pos, BlockState state, Optional<CompoundTag> contents, Optional<String> text) {}
 
     private record Saved(List<Integer> pos, int state, Optional<CompoundTag> nbt) {
         private static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -65,19 +67,33 @@ record FindDesign(Vec3i size, List<Cell> cells, List<PlacedFind.Guest> guests, O
                 File.CODEC.parse(NbtOps.INSTANCE, template.save(new CompoundTag())).result().map(file -> new FindDesign(
                         template.getSize(), file.blocks().stream().map(saved -> new Cell(
                                 new BlockPos(saved.pos().get(0), saved.pos().get(1), saved.pos().get(2)),
-                                file.palette().get(saved.state()), saved.nbt())).toList(),
+                                file.palette().get(saved.state()), saved.nbt(), Optional.empty())).toList(),
                         file.entities().stream().map(SavedGuest::guest).toList(), Optional.empty())));
     }
 
     /** This design with every block changed by {@code change}. */
     FindDesign with(UnaryOperator<BlockState> change) {
-        return new FindDesign(size, cells.stream().map(c -> new Cell(c.pos(), change.apply(c.state()), c.contents())).toList(), guests, name);
+        return new FindDesign(size, cells.stream().map(c -> new Cell(c.pos(), change.apply(c.state()), c.contents(), c.text())).toList(), guests, name);
+    }
+
+    /** This design with {@code change} made to what its chests, barrels and pots hold. */
+    FindDesign holding(UnaryOperator<CompoundTag> change) {
+        return new FindDesign(size, cells.stream().map(c -> new Cell(c.pos(), c.state(), c.contents().map(CompoundTag::copy).map(change), c.text())).toList(),
+                guests, name);
     }
 
     /** This design with {@code change} made to everybody in it, and with a name for them. */
     FindDesign with(UnaryOperator<CompoundTag> change, Optional<String> newName) {
         return new FindDesign(size, cells, guests.stream()
                 .map(guest -> new PlacedFind.Guest(guest.cell(), guest.yaw(), change.apply(guest.nbt().copy()))).toList(), newName);
+    }
+
+    /** This design with {@code texts} on its signs, from right to left. A sign for which there is none stays empty. */
+    FindDesign saying(List<String> texts) {
+        final List<BlockPos> signs = cells.stream().filter(c -> c.state().getBlock() instanceof SignBlock).map(Cell::pos)
+                .sorted(Comparator.comparingInt(p -> -p.getX())).toList();
+        return new FindDesign(size, cells.stream().map(c -> new Cell(c.pos(), c.state(), c.contents(),
+                texts.stream().skip(signs.contains(c.pos()) ? signs.indexOf(c.pos()) : texts.size()).findFirst())).toList(), guests, name);
     }
 
     /** The room it takes: its own blocks, and for everybody who stands in it the two blocks they need. */
@@ -88,7 +104,7 @@ record FindDesign(Vec3i size, List<Cell> cells, List<PlacedFind.Guest> guests, O
     FindDesign turned(Rotation turn) {
         final boolean across = turn == Rotation.CLOCKWISE_90 || turn == Rotation.COUNTERCLOCKWISE_90;
         final List<Cell> out = new ArrayList<>();
-        cells.forEach(c -> out.add(new Cell(turned(c.pos(), turn), c.state().rotate(turn), c.contents())));
+        cells.forEach(c -> out.add(new Cell(turned(c.pos(), turn), c.state().rotate(turn), c.contents(), c.text())));
         return new FindDesign(across ? new Vec3i(size.getZ(), size.getY(), size.getX()) : size, out, guests.stream()
                 .map(guest -> new PlacedFind.Guest(turned(guest.cell(), turn), guest.yaw() + QUARTER * turn.ordinal(), guest.nbt())).toList(), name);
     }

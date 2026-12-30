@@ -40,10 +40,10 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -98,8 +98,11 @@ final class FindRules {
      * things of other mods that a player has to work for.
      */
     private static final Pattern STEP_UP = Pattern.compile("diamond|emerald|netherite|ancient_debris|nether|blaze|ghast|quartz|glowstone"
-            + "|shroomlight|soul_|crimson|warped|piglin|ender|end_|shulker|elytra|chorus|purpur|obsidian|beacon|conduit|totem|trident"
+            + "|shroomlight|soul_|crimson|warped|piglin|ender|(?<![a-z])end_|shulker|elytra|chorus|purpur|obsidian|beacon|conduit|totem|trident"
             + "|spawner|vault|enchant|experience_bottle|sky_stone|_press$|essence|upgrade_orb|steel|waystone|certus|fluix");
+    /** White stone to build with. It comes from the Nether, but nothing at all can be made from it but more white stone. Quark cuts it upright too. */
+    private static final Set<String> ONLY_TO_LOOK_AT = Set.of("minecraft:quartz_pillar", "minecraft:chiseled_quartz_block",
+            "minecraft:quartz_stairs", "minecraft:quartz_slab", "quark:quartz_vertical_slab");
     private static final Pattern ITEM = Pattern.compile("\"name\":\\s*\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
 
     /** What the first islands give anybody: wood, stone, the ordinary ores, animals and plants. */
@@ -127,6 +130,8 @@ final class FindRules {
         out.put("a_building_and_a_find_keep_apart", FindRules::aBuildingAndAFindKeepApart);
         out.putAll(LivingFindRules.tests());
         out.putAll(PastimeFindRules.tests());
+        out.putAll(HomelyFindRules.tests());
+        out.putAll(QuietFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 14 + n++;
@@ -409,6 +414,10 @@ final class FindRules {
                         while (tables.find()) {
                             names.addAll(items(level, Id.of(tables.group(1)), wrong));
                         }
+                        final Matcher sherds = Pattern.compile("\"(minecraft:[a-z_]+_pottery_sherd)\"").matcher(nbt); // a pot falls apart into these
+                        while (sherds.find()) {
+                            names.addAll(List.of(sherds.group(1), "minecraft:brick"));
+                        }
                         final Matcher worn = Pattern.compile("\\bid:\\s*\"([^\"]+)\"").matcher(nbt); // and what an armour stand has
                         while (worn.find()) {
                             if (Lookup.hasItem(Id.of(worn.group(1)))) {
@@ -418,6 +427,10 @@ final class FindRules {
                     }
                 }
                 find.vary().forEach(part -> part.forEach(version -> version.swap().forEach((from, to) -> {
+                    if (from.path().startsWith("chests/")) {
+                        names.addAll(itemsOf(level, to, wrong));
+                        return;
+                    }
                     names.add(to.value());
                     if (!to.namespace().equals("minecraft") && !find.requires().contains(to.namespace()) && !Lookup.modLoaded(to.namespace())
                             && Lookup.hasBlock(to)) {
@@ -427,14 +440,14 @@ final class FindRules {
                         wrong.add(entry.getKey() + " swaps in " + to + ", which doesn't exist");
                     }
                 })));
-                names.stream().filter(name -> STEP_UP.matcher(Id.of(name).path()).find()).forEach(name -> wrong.add(entry.getKey() + " has " + name));
+                names.stream().filter(FindRules::isStepUp).forEach(name -> wrong.add(entry.getKey() + " has " + name));
                 if (names.contains("minecraft:lightning_rod")) { // it looks like the end of a telescope, but wooden islands burn
                     wrong.add(entry.getKey() + " attracts lightning");
                 }
                 final Set<String> with = new TreeSet<>(names);
                 with.addAll(FIRST_ISLANDS);
                 final List<String> more = makeable(recipes, with).stream().filter(item -> !without.contains(item)).toList();
-                more.stream().filter(item -> STEP_UP.matcher(Id.of(item).path()).find())
+                more.stream().filter(FindRules::isStepUp)
                         .forEach(item -> wrong.add("with " + entry.getKey() + " you can make " + item));
                 // Lucky is fine, but whoever adds a find should know which seeds it brings within reach.
                 Skyseed.LOGGER.info("[skyseed] with {} you can also make the seeds {}", entry.getKey(),
@@ -522,6 +535,18 @@ final class FindRules {
             }
         }
         return out;
+    }
+
+    private static boolean isStepUp(String item) {
+        return STEP_UP.matcher(Id.of(item).path()).find() && !ONLY_TO_LOOK_AT.contains(item);
+    }
+
+    private static Set<String> itemsOf(ServerLevel level, Id table, Set<String> wrong) {
+        try {
+            return items(level, table, wrong);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Everything that can be in a chest with this loot table. */
@@ -791,8 +816,8 @@ final class FindRules {
             BlockPos.betweenClosedStream(placed.box().inflatedBy(1)).map(level::getBlockState).filter(FindRules::hurts)
                     .forEach(state -> out.add(Lookup.blockId(state.getBlock()) + " is in the way"));
         }
-        placed.contents().keySet().forEach(p -> {
-            if (!(level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest) || chest.getLootTable() == null) {
+        placed.contents().forEach((p, nbt) -> { // a decorated pot can also be just that
+            if (nbt.contains("LootTable") && (!(level.getBlockEntity(p) instanceof RandomizableContainer chest) || chest.getLootTable() == null)) {
                 out.add("nothing in the " + Lookup.blockId(level.getBlockState(p).getBlock()));
             }
         });

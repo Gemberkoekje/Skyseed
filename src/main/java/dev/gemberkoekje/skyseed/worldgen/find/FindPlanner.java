@@ -9,7 +9,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.biome.Biome;
@@ -34,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -44,12 +48,19 @@ import java.util.stream.Stream;
  * <p>A find on the ground gets level ground of its own: a block that sticks out is taken away and a hole of one block is
  * filled up. It stays away from water, buildings and trees that are part of the terrain. Ordinary trees are planted later
  * and keep out of its way.
+ *
+ * <p>A find at the edge needs three blocks of the rim in a row, and nothing but air outside them.
  */
 final class FindPlanner {
     /** How many places are looked at. Enough for every column of an ordinary island. */
     private static final int MOST_PLACES = 300;
     /** How far a tree must stay from a find; one that is closer has to move. */
     private static final int TREE_ROOM = 3;
+    /** The ground that is too dry or too cold for moss. */
+    private static final List<TagKey<Block>> NO_MOSS = List.of(BlockTags.SAND, BlockTags.TERRACOTTA, BlockTags.ICE, BlockTags.SNOW);
+    private static final String LOOT_TABLE = "LootTable";
+    /** How far out over the edge it matters whether there is island on either side. */
+    private static final int VIEW = 3;
     /** From this much snow on, nobody left bare earth. */
     private static final float SNOWY = 0.5f;
 
@@ -147,9 +158,10 @@ final class FindPlanner {
     /** One of the designs of {@code find} in one of its versions, made of what there is around. Not turned yet. */
     private Optional<FindDesign> design(Find find, long seed) {
         final RandomSource dice = RandomSource.create(seed);
-        int roll = dice.nextInt(Math.max(1, find.designs().stream().mapToInt(Find.Design::weight).sum()));
+        final List<Find.Design> designs = find.designs().stream().filter(one -> Find.isOn(one.terrains(), terrain)).toList();
+        int roll = dice.nextInt(Math.max(1, designs.stream().mapToInt(Find.Design::weight).sum()));
         Optional<FindDesign> design = Optional.empty();
-        for (final Find.Design one : find.designs()) {
+        for (final Find.Design one : designs) {
             if (roll >= 0 && roll < one.weight()) {
                 design = FindDesign.read(level, one.structure());
             }
@@ -157,19 +169,36 @@ final class FindPlanner {
         }
         final Map<Id, Id> swap = new HashMap<>();
         final CompoundTag guest = new CompoundTag();
+        final List<String> names = new ArrayList<>(find.names());
+        final List<String> signs = new ArrayList<>();
         for (final List<Find.Version> part : find.vary()) {
             final List<Find.Version> here = part.stream().filter(v -> Find.isOn(v.terrains(), terrain)).toList();
             if (!here.isEmpty()) {
                 final Find.Version version = here.get(dice.nextInt(here.size()));
                 swap.putAll(version.swap());
                 guest.merge(version.guest());
+                if (!version.names().isEmpty()) {
+                    names.clear();
+                    names.addAll(version.names());
+                }
+                signs.addAll(version.signs());
             }
         }
-        final Optional<String> name = find.names().isEmpty() ? Optional.empty() : Optional.of(find.names().get(dice.nextInt(find.names().size())));
+        final Optional<String> name = names.isEmpty() ? Optional.empty() : Optional.of(names.get(dice.nextInt(names.size())));
         return design.map(d -> d.with(state -> {
             final Id id = Id.of(Lookup.blockId(state.getBlock()));
             return surroundings.adapt(swap.containsKey(id) ? Surroundings.swapped(state, swap.get(id)) : state, find.staysOak());
-        }).with(nbt -> FindGuests.suited(level, nbt, biome).merge(guest), name));
+        }).holding(nbt -> withLoot(nbt, swap)).with(nbt -> FindGuests.suited(level, nbt, biome).merge(guest), name).saying(signs));
+    }
+
+    /** {@code nbt} with the loot table that {@code swap} has for its own, if there is one. */
+    private static CompoundTag withLoot(CompoundTag nbt, Map<Id, Id> swap) {
+        swap.forEach((from, to) -> {
+            if (nbt.contains(LOOT_TABLE) && nbt.get(LOOT_TABLE).equals(StringTag.valueOf(from.value()))) {
+                nbt.putString(LOOT_TABLE, to.value());
+            }
+        });
+        return nbt;
     }
 
     // --- The place --------------------------------------------------------------------------------------------------
@@ -186,7 +215,11 @@ final class FindPlanner {
         return design(find, seed).flatMap(design -> {
             final List<Spot> spots = new ArrayList<>();
             for (final Rotation turn : Rotation.values()) {
-                spots.addAll(find.place() == Find.Place.UNDER ? under(design.turned(turn), turn) : onGround(design.turned(turn), turn));
+                spots.addAll(switch (find.place()) {
+                    case GROUND -> onGround(design.turned(turn), turn);
+                    case UNDER -> under(design.turned(turn), turn);
+                    case EDGE -> atTheEdge(design, turn);
+                });
             }
             // The most suitable places in any order, and then the rest. The first where the world leaves room gets it.
             final int best = spots.stream().mapToInt(Spot::cost).min().orElse(0);
@@ -257,14 +290,14 @@ final class FindPlanner {
                 .allMatch(cell -> holdsWater(cell.pos().offset(corner)))) {
             return -1;
         }
-        for (final IslandPlan.TreeSite tree : plan.trees()) {
-            final BlockPos root = tree.pos().subtract(corner);
-            if (root.getX() > -TREE_ROOM && root.getX() < design.size().getX() - 1 + TREE_ROOM
-                    && root.getZ() > -TREE_ROOM && root.getZ() < design.size().getZ() - 1 + TREE_ROOM) {
-                cost += MOVE_TREE;
-            }
-        }
-        return cost;
+        return cost + trees(design, corner);
+    }
+
+    /** What the trees cost that stand too close and have to move. */
+    private int trees(FindDesign design, BlockPos corner) {
+        return MOVE_TREE * (int) plan.trees().stream().map(tree -> tree.pos().subtract(corner))
+                .filter(root -> root.getX() > -TREE_ROOM && root.getX() < design.size().getX() - 1 + TREE_ROOM
+                        && root.getZ() > -TREE_ROOM && root.getZ() < design.size().getZ() - 1 + TREE_ROOM).count();
     }
 
     /**
@@ -283,6 +316,65 @@ final class FindPlanner {
         final BlockPos below = p.below();
         return blocks.containsKey(below) && blocks.get(below).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, below)
                 && Direction.Plane.HORIZONTAL.stream().allMatch(side -> tops.containsKey(column(p.relative(side))));
+    }
+
+    /** The ground a find at the edge stands on, from one side to the other: below its row at the north side. Not turned yet. */
+    private static List<BlockPos> rim(FindDesign design) {
+        final int ground = design.cells().stream().map(FindDesign.Cell::pos).filter(p -> p.getZ() == 0).mapToInt(BlockPos::getY).min().orElse(0) - 1;
+        return IntStream.range(0, design.size().getX()).mapToObj(x -> new BlockPos(x, ground, 0)).toList();
+    }
+
+    private List<Spot> atTheEdge(FindDesign plain, Rotation turn) {
+        final FindDesign design = plain.turned(turn);
+        final List<BlockPos> rim = rim(plain).stream().map(p -> plain.turned(p, turn)).toList();
+        final BlockPos middle = rim.get(rim.size() / 2);
+        final Direction out = turn.rotate(Direction.SOUTH);
+        final List<Spot> spots = new ArrayList<>();
+        for (final BlockPos top : some(tops.values().stream().filter(p -> !tops.containsKey(column(p.relative(out)))).toList())) {
+            final BlockPos corner = top.subtract(middle);
+            final int cost = costAtTheEdge(design, corner, rim.stream().map(p -> p.offset(corner)).toList(), out);
+            if (cost >= 0) {
+                spots.add(new Spot(corner, turn, design, cost));
+            }
+        }
+        return spots;
+    }
+
+    /** What it takes to put the design on this part of the rim, or -1 if it can't be done. */
+    private int costAtTheEdge(FindDesign design, BlockPos corner, List<BlockPos> rim, Direction out) {
+        int cost = 0;
+        for (final BlockPos p : rim) {
+            final BlockPos top = tops.get(column(p));
+            if (top == null || Math.abs(top.getY() - p.getY()) > 1) {
+                return -1;
+            }
+            cost += Math.abs(top.getY() - p.getY()) * MOVE_EARTH;
+        }
+        // Whoever wants to go down comes from the island.
+        final BlockPos middle = rim.get(rim.size() / 2);
+        final BlockPos before = middle.relative(out.getOpposite());
+        final BlockPos ground = tops.get(column(before));
+        if (ground == null || Math.abs(ground.getY() - before.getY()) > 1
+                || !Stream.of(ground, tops.get(column(middle))).flatMap(p -> Stream.of(p.above(), p.above(2))).allMatch(this::isOpen)
+                || isTaken(design, corner, corner.getY(), corner.getY() + design.size().getY(), 1)) {
+            return -1;
+        }
+        final Set<Long> own = rim.stream().map(FindPlanner::column).collect(Collectors.toSet());
+        final boolean open = design.room().map(cell -> cell.offset(corner)).allMatch(p -> !wet.contains(column(p)) && !climbed.contains(column(p))
+                && (own.contains(column(p)) ? isFree(p) || p.equals(tops.get(column(p))) : !tops.containsKey(column(p)) && !blocks.containsKey(p)));
+        return open ? cost + earthBeside(rim, out) + trees(design, corner) : -1;
+    }
+
+    /** Whether one can walk through here: air, or a plant that gives way. A big dripleaf doesn't. */
+    private boolean isOpen(BlockPos p) {
+        return !blocks.containsKey(p) || blocks.get(p).getCollisionShape(EmptyBlockGetter.INSTANCE, p).isEmpty();
+    }
+
+    /** How much of the island is right beside what hangs outside it, as in a notch of the rim. The less, the freer the view. */
+    private int earthBeside(List<BlockPos> rim, Direction out) {
+        final BlockPos middle = rim.get(rim.size() / 2);
+        return (int) Stream.of(rim.get(0), rim.get(rim.size() - 1)).map(end -> end.offset(end.subtract(middle)))
+                .flatMap(beside -> IntStream.rangeClosed(1, VIEW).mapToObj(i -> beside.relative(out, i))).filter(p -> tops.containsKey(column(p))).count();
     }
 
     private static BlockPos hook(FindDesign design) {
@@ -338,29 +430,28 @@ final class FindPlanner {
         final BlockPos corner = site.corner();
         final Map<BlockPos, BlockState> earth = new LinkedHashMap<>(); // blocks of the island that become something else
         final Set<BlockPos> gone = new HashSet<>();
-        if (find.place() == Find.Place.GROUND) {
-            for (final long foot : feet(design)) {
-                final BlockPos top = tops.get(column(corner.getX() + BlockPos.getX(foot), corner.getZ() + BlockPos.getZ(foot)));
-                if (top != null) {
-                    level(top, corner.getY(), earth, gone);
-                }
+        switch (find.place()) {
+            case GROUND -> feet(design).forEach(foot -> level(BlockPos.of(foot).offset(corner), earth, gone));
+            case EDGE -> rim(plain.get()).forEach(p -> level(plain.get().turned(p, site.rotation()).offset(corner), earth, gone));
+            case UNDER -> {
+                final Set<Long> columns = design.cells().stream().map(c -> column(c.pos().offset(corner))).collect(Collectors.toSet());
+                blocks.keySet().stream().filter(p -> columns.contains(column(p)) && isUnder(p)).forEach(gone::add);
             }
-        } else {
-            final Set<Long> columns = design.cells().stream().map(c -> column(c.pos().offset(corner))).collect(Collectors.toSet());
-            blocks.keySet().stream().filter(p -> columns.contains(column(p)) && isUnder(p)).forEach(gone::add);
         }
 
         final Map<BlockPos, BlockState> own = new LinkedHashMap<>();
         final Map<BlockPos, CompoundTag> contents = new HashMap<>();
+        final Map<BlockPos, String> signs = new HashMap<>();
         design.cells().stream().sorted(Comparator.comparing(FindDesign.Cell::pos)).forEach(cell -> {
             final BlockPos p = cell.pos().offset(corner);
-            if (cell.pos().getY() > 0 || find.place() == Find.Place.UNDER || !isTrodden(cell.state()) || showsTracks(earth.getOrDefault(p, blocks.get(p)))) {
-                own.put(p, cell.state());
+            (find.place() == Find.Place.GROUND ? here(cell, p, earth) : Optional.of(cell.state())).ifPresent(state -> {
+                own.put(p, state);
                 cell.contents().ifPresent(nbt -> contents.put(p, nbt));
-            }
+                cell.text().ifPresent(text -> signs.put(p, text));
+            });
         });
         gone.addAll(own.keySet());
-        if (find.place() == Find.Place.GROUND) {
+        if (find.place() != Find.Place.UNDER) {
             plan.scatterPositions().stream().filter(p -> hurts(blocks.get(p))
                     && p.getX() >= corner.getX() - 1 && p.getX() <= corner.getX() + design.size().getX()
                     && p.getZ() >= corner.getZ() - 1 && p.getZ() <= corner.getZ() + design.size().getZ()).forEach(gone::add);
@@ -389,11 +480,16 @@ final class FindPlanner {
                 plain.get().turned(roll.pillow(), site.rotation()).offset(corner), plain.get().turned(roll.feet(), site.rotation()).offset(corner),
                 plain.get().turned(roll.backpack(), site.rotation()).offset(corner)));
         return plan.with(out, cover, new PlacedFind(site, box, own, contents, bed, design.guests().stream()
-                .map(guest -> new PlacedFind.Guest(guest.cell().offset(corner), guest.yaw(), guest.nbt())).toList(), design.name()));
+                .map(guest -> new PlacedFind.Guest(guest.cell().offset(corner), guest.yaw(), guest.nbt())).toList(), design.name(), signs));
     }
 
-    /** Bring one column to the height {@code y}, with the same surface as before and nothing on it. */
-    private void level(BlockPos top, int y, Map<BlockPos, BlockState> earth, Set<BlockPos> gone) {
+    /** Bring the ground to {@code p}, if there is any in that column, with the same surface as before and nothing on it. */
+    private void level(BlockPos p, Map<BlockPos, BlockState> earth, Set<BlockPos> gone) {
+        final int y = p.getY();
+        final BlockPos top = tops.get(column(p));
+        if (top == null) {
+            return;
+        }
         final BlockState surface = blocks.get(top);
         gone.add(top.above());
         if (top.getY() > y) {
@@ -404,6 +500,26 @@ final class FindPlanner {
                     ? Blocks.DIRT.defaultBlockState() : surface);
             earth.put(top.above(), surface);
         }
+    }
+
+    /**
+     * What a block of a find becomes at {@code p}, or nothing if it doesn't belong there. Bare earth and what grows wild are only
+     * for ground that has them. A path goes on over sand and snow, but then of gravel, and only where that can't fall.
+     */
+    private Optional<BlockState> here(FindDesign.Cell cell, BlockPos p, Map<BlockPos, BlockState> earth) {
+        final BlockPos ground = p.below(cell.pos().getY());
+        if (cell.state().is(Blocks.MOSS_CARPET)) { // it also grows on what lies there, and on bare rock
+            final BlockState below = earth.getOrDefault(ground, blocks.getOrDefault(ground, Blocks.AIR.defaultBlockState()));
+            return plan.snow() < SNOWY && NO_MOSS.stream().noneMatch(below::is) ? Optional.of(cell.state()) : Optional.empty();
+        }
+        final boolean ofTheGround = cell.pos().getY() <= 0 ? isTrodden(cell.state())
+                : cell.pos().getY() == 1 && (cell.state().is(BlockTags.SMALL_FLOWERS) || cell.state().is(Blocks.FERN));
+        if (!ofTheGround || showsTracks(earth.getOrDefault(ground, blocks.get(ground)))) {
+            return Optional.of(cell.state());
+        }
+        final BlockState below = earth.getOrDefault(p.below(), blocks.getOrDefault(p.below(), Blocks.AIR.defaultBlockState()));
+        return cell.state().is(Blocks.DIRT_PATH) && below.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, p.below())
+                ? Optional.of(Blocks.GRAVEL.defaultBlockState()) : Optional.empty();
     }
 
     /** Ground that somebody walked on. */

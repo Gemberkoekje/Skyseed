@@ -35,7 +35,7 @@ public record Find(Size size, Place place, String dimension, List<String> terrai
                    List<Design> designs, List<List<Version>> vary, Map<String, List<Id>> staysOak, Optional<Bedroll> bedroll,
                    List<String> names) {
 
-    /** How much level ground a find needs, and at most how wide it is. */
+    /** How much level ground a find needs, and at most how wide it is there. What hangs over the edge can reach further out. */
     public enum Size implements StringRepresentable {
         TINY("tiny", 3), SMALL("small", 5), MEDIUM("medium", 7);
 
@@ -61,7 +61,7 @@ public record Find(Size size, Place place, String dimension, List<String> terrai
 
     /** Where a find belongs. */
     public enum Place implements StringRepresentable {
-        GROUND("ground"), UNDER("under");
+        GROUND("ground"), UNDER("under"), EDGE("edge");
 
         static final Codec<Place> CODEC = StringRepresentable.fromEnum(Place::values);
         private final String name;
@@ -78,26 +78,34 @@ public record Find(Size size, Place place, String dimension, List<String> terrai
 
     /**
      * A structure file to build a find from. The lowest layer of the file takes the place of the ground itself; what stands
-     * on the ground starts one higher. A find that hangs is fixed to the island by the highest block in its file.
+     * on the ground starts one higher. A find that hangs is fixed to the island by the highest block in its file. A find at the
+     * edge stands on the island with the row at the north side of its file, and everything south of that is outside.
+     * {@code terrains} as in {@link Find}.
      */
-    public record Design(Id structure, int weight) {
+    public record Design(Id structure, int weight, List<String> terrains) {
         static final Codec<Design> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Id.CODEC.fieldOf("structure").forGetter(Design::structure),
-                Codec.INT.optionalFieldOf("weight", 1).forGetter(Design::weight)
+                Codec.INT.optionalFieldOf("weight", 1).forGetter(Design::weight),
+                Codec.STRING.listOf().optionalFieldOf("terrains", List.of()).forGetter(Design::terrains)
         ).apply(i, Design::new));
     }
 
     /**
      * One version of a part that varies. {@code terrains} as in {@link Find}.
      *
-     * @param swap which blocks become which others
+     * @param swap which blocks become which others, and which loot tables
      * @param guest what is different about who belongs to the find, such as the coat of a dog
+     * @param names what an animal can be called in this version, instead of the names of the find
+     * @param signs the keys of what its signs say, from right to left as one stands in front. Sixty pixels fit on a line of a
+     *              hanging sign and ninety on one of any other; the game cuts off the rest
      */
-    public record Version(Map<Id, Id> swap, List<String> terrains, CompoundTag guest) {
+    public record Version(Map<Id, Id> swap, List<String> terrains, CompoundTag guest, List<String> names, List<String> signs) {
         static final Codec<Version> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Id.CODEC, Id.CODEC).optionalFieldOf("swap", Map.of()).forGetter(Version::swap),
                 Codec.STRING.listOf().optionalFieldOf("terrains", List.of()).forGetter(Version::terrains),
-                CompoundTag.CODEC.optionalFieldOf("guest", new CompoundTag()).forGetter(Version::guest)
+                CompoundTag.CODEC.optionalFieldOf("guest", new CompoundTag()).forGetter(Version::guest),
+                Codec.STRING.listOf().optionalFieldOf("names", List.of()).forGetter(Version::names),
+                Codec.STRING.listOf().optionalFieldOf("signs", List.of()).forGetter(Version::signs)
         ).apply(i, Version::new));
     }
 

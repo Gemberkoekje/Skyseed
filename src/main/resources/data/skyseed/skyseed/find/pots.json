@@ -1,0 +1,16 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/pots/shelf" },
+    { "structure": "skyseed:find/pots/shelf_by_the_water" },
+    { "structure": "skyseed:find/pots/steps" },
+    { "structure": "skyseed:find/pots/wall" }
+  ],
+  "vary": [
+    [
+      { "terrains": ["desert", "badlands"], "swap": { "minecraft:potted_poppy": "minecraft:potted_cactus" } },
+      { "terrains": ["frozen"], "swap": { "minecraft:potted_poppy": "minecraft:potted_spruce_sapling" } },
+      { "terrains": ["lush"], "swap": { "minecraft:potted_poppy": "minecraft:potted_fern" } }
+    ]
+  ]
+}

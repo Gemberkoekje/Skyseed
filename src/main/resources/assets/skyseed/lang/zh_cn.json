@@ -138,5 +138,16 @@
   "skyseed.old_world.nether": "你的下界仍是原版维度。执行 %s 可将其变为 Skyseed 的空下界。",
   "skyseed.old_world.end": "你的末地仍是原版维度。执行 %s 可将其变为 Skyseed 的空末地。",
   "skyseed.old_world.note": "每条命令只会在下次加载时重新生成对应的维度，主世界不受影响。注意：这些命令将在 Skyseed 1.0 中移除。请在更新前执行，否则旧世界之后无法再以这种方式转换。",
-  "skyseed.old_world.one_dragon": "[Skyseed] 注意：此世界的末地生成时还没有中央岛屿，因此末影龙只能挑战一次：复活末影龙需要中央的喷泉，而这里没有。如果想再次挑战末影龙，请创建新的世界。"
+  "skyseed.old_world.one_dragon": "[Skyseed] 注意：此世界的末地生成时还没有中央岛屿，因此末影龙只能挑战一次：复活末影龙需要中央的喷泉，而这里没有。如果想再次挑战末影龙，请创建新的世界。",
+  "skyseed.sign.nowhere": "无处",
+  "skyseed.sign.anywhere": "随处",
+  "skyseed.sign.up": "上面",
+  "skyseed.sign.down": "下面",
+  "skyseed.sign.right": "对",
+  "skyseed.sign.wrong": "错",
+  "skyseed.sign.sand": "沙子",
+  "skyseed.sign.more_sand": "更多沙子",
+  "skyseed.sign.best_dog": "最棒的狗狗",
+  "skyseed.sign.best_cat": "最棒的猫咪",
+  "skyseed.sign.fastest": "跑得最快"
 }

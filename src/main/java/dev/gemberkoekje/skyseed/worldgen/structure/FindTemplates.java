@@ -61,7 +61,7 @@ public final class FindTemplates {
         write(file, find, 1);
     }
 
-    private static void hanging(Path file, Built find) throws IOException {
+    static void hanging(Path file, Built find) throws IOException {
         write(file, find, -lowest(find, Direction.Axis.Y));
     }
 

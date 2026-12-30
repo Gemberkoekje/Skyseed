@@ -15,7 +15,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.shapes.VoxelShape;
 //? if >=26.1.2 {
 /*import net.minecraft.world.entity.animal.equine.TraderLlama;
@@ -55,15 +54,6 @@ public final class FindGuests {
             guest.putString("variant", Entities.wolfCoat(level, biome));
         }
         return guest;
-    }
-
-    /** Write the name of the find on every sign of it. */
-    public static void writeName(ServerLevel level, PlacedFind find) {
-        find.name().ifPresent(name -> find.blocks().keySet().forEach(pos -> {
-            if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
-                sign.updateText(text -> text.setMessage(1, Component.literal(name)), true);
-            }
-        }));
     }
 
     /** Bring everybody who belongs to {@code find}. A trader has his llama on a lead, so that they leave together. */
