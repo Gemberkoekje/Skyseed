@@ -7,18 +7,19 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **0.233.0:** the version number and both changelogs are ready, and Arie did the test run ([TESTRUN.md](TESTRUN.md)). After the
-   merge, push the tag `v0.233.0`, and see whether the new last step of the build puts both files on CurseForge. It has never run before.
-   TESTRUN.md goes when the version is out. Not looked at in the game: the way of the steam in the Large Distillery, the worn signs, two
-   large buildings on their second island, most of the finds, a server with two players, and a new world without rock in the void.
-2. **Both modpacks** with 0.233.0, following [modpack-tools/README.md](modpack-tools/README.md), and the texts of the three CurseForge
-   pages.
+1. **Both modpacks with 0.233.0** are ready in the repository. After the merge, push the tags `growyourownworld-v0.233.0` and
+   `skyseed-vanilla-v0.233.0`, and put the texts of the three CurseForge pages there by hand: [the mod](description.md),
+   [Grow Your Own World](Modpack-growyourownworld/description.md) and [SkySeed Vanilla](modpack-vanilla/description.md).
+2. **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
+   - A new world of Grow Your Own World: nothing at the bottom of the void.
+   - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
+   - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
+   - Most of the finds, and a server with two players.
 
 ## Being worked on
 
 Numbers 3 and 5 below, each in a session of its own and in batches. How far they are is under "Progress" in
 [SURPRISEPLAN.md](SURPRISEPLAN.md) and [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
-What is merged before the release comes along with it, and then somebody has to look at it in the game too.
 
 ## Later
 
@@ -88,8 +89,10 @@ What is merged before the release comes along with it, and then somebody has to 
 
 ## Done
 
-Since 0.231.0, on 28 and 29 December 2026:
+Since 0.231.0, from 28 to 30 December 2026:
 
+- **0.233.0 is out** ([#138](https://github.com/Gemberkoekje/Skyseed/pull/138)), after a test run by Arie that found and repaired sixteen
+  things. The new last step of the build put both files on CurseForge at the first try.
 - The last two of the six large buildings on huge islands: the Substation and the Distillery, with a windmill and a water wheel that
   feed lamps and crystals ([#124](https://github.com/Gemberkoekje/Skyseed/pull/124)). See "Progress" in
   [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
