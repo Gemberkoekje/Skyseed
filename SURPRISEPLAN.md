@@ -19,7 +19,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | [#120](https://github.com/Gemberkoekje/Skyseed/pull/120) |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | [#123](https://github.com/Gemberkoekje/Skyseed/pull/123) |
-| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | |
+| 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | [#132](https://github.com/Gemberkoekje/Skyseed/pull/132) |
 | 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
 | 8-16 | Five finds for each of the other nine terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
