@@ -1,6 +1,5 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
-import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
@@ -911,7 +910,7 @@ public final class IslandGenerator {
             if (Lookup.hasBlock(g.block())) {
                 out.add(new Scatter(Lookup.blockState(g.block()), g.chance()));
             } else {
-                Skyseed.LOGGER.warn("[skyseed] theme surface_scatter references unknown block '{}' — skipping", g.block());
+                MissingContent.say("surface_scatter block", g.block(), "skipping");
             }
         }
         return out;
@@ -926,7 +925,7 @@ public final class IslandGenerator {
             if (Lookup.hasBlock(id)) {
                 out.add(Lookup.blockState(id));
             } else {
-                Skyseed.LOGGER.warn("[skyseed] theme fill_bands references unknown block '{}' — skipping", id);
+                MissingContent.say("fill_bands block", id, "skipping");
             }
         }
         return out;
@@ -958,8 +957,7 @@ public final class IslandGenerator {
         if (id != null && Lookup.hasBlock(id)) {
             return Lookup.block(id);
         }
-        Skyseed.LOGGER.warn("[skyseed] theme references unknown block '{}' — using {}",
-                id, Lookup.blockId(fallback));
+        MissingContent.say("block", id, "using " + Lookup.blockId(fallback));
         return fallback;
     }
 }

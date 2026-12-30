@@ -1,0 +1,148 @@
+name: Random islands
+
+# The tests always grow the same islands, so a red check comes from the change itself. This run takes other ones, once a week, to
+# find what only goes wrong there. A failure ends up in an issue with the start number, which repeats exactly the same islands:
+#   ./gradlew :<version>:runGameTestServer -PtestStart=<number>
+# See TestPlaces.java.
+
+on:
+  schedule:
+    - cron: '43 5 * * 1'   # not on the hour, when GitHub is busiest
+  workflow_dispatch:
+    inputs:
+      start:
+        description: 'Start number of an earlier run. Leave it empty for new islands.'
+        default: ''
+  pull_request:            # a trial without an issue, when this file itself changes
+    branches: [main]
+    paths:
+      - '.github/workflows/random-islands.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: random-islands-${{ github.ref }}
+
+jobs:
+  choose:
+    name: Choose the islands
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    outputs:
+      start: ${{ steps.choose.outputs.start }}
+      rounds: ${{ steps.choose.outputs.rounds }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Choose
+        id: choose
+        env:
+          WISH: ${{ inputs.start }}
+        run: |
+          start=${WISH:-$((RANDOM * 32768 + RANDOM + 1))}
+          case "$start" in *[!0-9]*) echo "::error::The start number has to be a whole number."; exit 1 ;; esac
+          # Every version, and 1.21.1 once more with all mods of the modpack.
+          rounds=$(sed -nE 's/^[[:space:]]*versions\((.*)\).*$/[\1]/p' settings.gradle \
+            | jq -ce 'select(length > 0) | map({version: ., flags: "", name: .}) + [{version: "1.21.1", flags: "-PwithContentMods", name: "1.21.1 with all mods"}]')
+          echo "start=$start" >> "$GITHUB_OUTPUT"
+          echo "rounds=$rounds" >> "$GITHUB_OUTPUT"
+          echo "Start number $start" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  gametests:
+    name: Gametests ${{ matrix.round.name }}
+    needs: choose
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # show everything that is wrong at once
+      matrix:
+        round: ${{ fromJSON(needs.choose.outputs.rounds) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up bootstrap JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Point Gradle daemon at the runner JDK
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.java.home=$JAVA_HOME" >> "$HOME/.gradle/gradle.properties"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Run the gametests
+        env:
+          VERSION: ${{ matrix.round.version }}
+          FLAGS: ${{ matrix.round.flags }}
+          START: ${{ needs.choose.outputs.start }}
+        shell: bash   # with pipefail, so a failed test makes this red
+        run: |
+          chmod +x ./gradlew
+          ./gradlew ":$VERSION:runGameTestServer" $FLAGS "-PtestStart=$START" --stacktrace --no-daemon | tee "$RUNNER_TEMP/tests.log"
+
+      - name: Write down what failed
+        if: failure()
+        env:
+          NAME: ${{ matrix.round.name }}
+          VERSION: ${{ matrix.round.version }}
+          FLAGS: ${{ matrix.round.flags }}
+          START: ${{ needs.choose.outputs.start }}
+        run: |
+          mkdir -p failed
+          {
+            echo "### $NAME"
+            echo '```'
+            grep -oE '[a-z0-9_:.]+ failed at -?[0-9].*' "$RUNNER_TEMP/tests.log" | cut -c1-300 | tr -d '`' | sort -u | head -20 || true
+            echo '```'
+            echo "Repeat it: \`./gradlew :$VERSION:runGameTestServer${FLAGS:+ $FLAGS} -PtestStart=$START\`"
+          } | tee "failed/$VERSION${FLAGS// /}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand it over
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-${{ matrix.round.version }}${{ matrix.round.flags }}
+          path: failed/*.md
+
+  tell:
+    name: Tell what failed
+    needs: [choose, gametests]
+    if: ${{ always() && needs.gametests.result == 'failure' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Get what failed
+        uses: actions/download-artifact@v8
+        with:
+          path: failed
+
+      - name: Put it in the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          START: ${{ needs.choose.outputs.start }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "Some tests fail on the islands of start number **$START** ([the run]($RUN))."
+            echo
+            find failed -name '*.md' -exec cat {} +
+          } > body.md
+          gh label create random-islands --color 8a63d2 --description 'Tests that fail on other islands than the usual ones' 2>/dev/null || true
+          number=$(gh issue list --label random-islands --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file body.md
+          else
+            gh issue create --title 'Tests fail on random islands' --label random-islands --assignee "$OWNER" --body-file body.md
+          fi

@@ -92,6 +92,8 @@ script can't see that. A pull request with a map that doesn't match the code can
 - Keep such differences in `compat/` where possible: `Id`, `Ids`, `Lookup`, `Entities`, `Jigsaw` and `Players` hide them from the rest.
 - Tests: `gametest/` runs only on 1.21.1, `gametest_26_1_2/` only on 26.1.2, `gametest_common/` on both. A test of a rule belongs in
   the last one. None of them is in the released jar, and neither is `islandcheck/`.
+- What grows follows from the place, and `TestPlaces` keeps every test in its place. Once a week GitHub runs them on random islands
+  (`.github/workflows/random-islands.yml`), and so do you before a pull request: see `CLAUDE.md`.
 - `build.gradle` also makes files for one version only, such as the item definitions of 26.1.2.
 - Each version has its own changelog: `CHANGELOG_1.21.1.md` and `CHANGELOG_26.1.md`.
 
@@ -171,19 +173,20 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
 - **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
 - **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, a height, or a shape. Also holds how often rare buildings come, so an island comes out the same after a crash. → IslandShape
-- **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, TreeEntry
+- **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, MissingContent, TreeEntry
 - **FallenTrunk** — The bridge of an island that broke in two: the trunk of a tree that grows there, or a bar of its rock. → ShapedGround, TerrainBuffers, Variant
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
-- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
+- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, MissingContent, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
 - **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
-- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, IntRange, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, IntRange, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
 - **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → IslandShape, Jigsaw, PlacedFind
 - **MeteorPlacer** — A crater with a meteor of Applied Energistics 2 in it. → MeteoriteCoreBlock, ModBlocks
-- **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MobEntry, Pond
-- **OrePlanner** — Ore veins through the inside of an island. → OreDepth, OreEntry
+- **MissingContent** — Says once which blocks, mobs and trees in the island files this game doesn't have: a warning if the mod is there, otherwise only in the debug log.
+- **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MissingContent, MobEntry, Pond
+- **OrePlanner** — Ore veins through the inside of an island. → MissingContent, OreDepth, OreEntry
 - **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandPlan, PlacedFind
 - **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
 - **RimNoise** — The irregular edge of an island or pond.
@@ -449,6 +452,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **ShapeRules** — The shapes of islands: one whole piece, no trees at the edge, no water that runs off, as much ground, rock and ore as an ordinary one, how often they come, and what comes back after a crash.
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.
+- **TestPlaces** — Gives every test its own fixed place in the world, so each run grows the same islands; `-PtestStart=random` grows others.
 - **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
 - **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back.
 - **WhereRules** — What JEI says about where things grow is what really grows, and it fits on the page.

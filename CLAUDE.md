@@ -8,6 +8,20 @@ rooms, unreachable places, blocks that popped off, villagers without a bed) and 
 Look at the pictures too. `python island-check/render.py out.png <structure>.nbt` draws one structure file in a second.
 See `island-check/README.md` for biomes, seeds, rare structures, mods and 26.1.2.
 
+## Testing before a pull request
+
+The tests always grow the same islands, so a failure comes from your change and not from chance. That also hides what only goes
+wrong on other islands. **So before you open a pull request, run all tests on both versions twice:**
+
+1. on the usual islands: `./gradlew :1.21.1:runGameTestServer` and `./gradlew :26.1.2:runGameTestServer`;
+2. on random ones: the same with `-PtestStart=random`.
+
+Put the start number of the random run in the pull request; it is in the log. Does it fail there? `-PtestStart=<number>` grows the same
+islands again. Find out why. Never just run it again until it passes. If it isn't from your change, say so in the pull request.
+
+Write a new test so that chance can't break it: go on until everything has come instead of growing a fixed number of islands, and
+with animals wait until something happens instead of looking at a fixed moment.
+
 ## The map of the code: MAP.md
 
 `MAP.md` says what is where and what is connected to what: how a throw becomes an island, where to change what, every class with

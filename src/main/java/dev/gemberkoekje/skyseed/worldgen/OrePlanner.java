@@ -1,6 +1,5 @@
 package dev.gemberkoekje.skyseed.worldgen;
 
-import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.theme.OreDepth;
 import dev.gemberkoekje.skyseed.worldgen.theme.OreEntry;
@@ -77,7 +76,7 @@ final class OrePlanner {
 
         for (OreEntry ore : ores) {
             if (!Lookup.hasBlock(ore.block())) {
-                Skyseed.LOGGER.warn("[skyseed] theme ore references unknown block '{}' — skipping", ore.block());
+                MissingContent.say("ore block", ore.block(), "skipping");
                 continue;
             }
             if (random.nextFloat() >= ore.chance()) {

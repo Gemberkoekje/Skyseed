@@ -712,7 +712,7 @@ public final class GenerationJob {
         // from an uninstalled structure mod — or a typo'd id — skips this structure instead of crashing the whole
         // grow job mid-island. Matches the hasTemplatePool gating every other resolve path already uses.
         if (!Lookup.hasTemplatePool(level.registryAccess(), js.pool())) {
-            Skyseed.LOGGER.warn("[skyseed] jigsaw pool '{}' is not registered — skipping this structure", js.pool().value());
+            MissingContent.say("jigsaw pool", js.pool(), "skipping this structure");
             return Jigsaw.Assembly.NOTHING;
         }
         final Holder<StructureTemplatePool> pool = Lookup.templatePool(level.registryAccess(), js.pool());
