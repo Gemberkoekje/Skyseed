@@ -22,7 +22,6 @@ hundreds of islands. This list is about what they can't judge: does it look good
 
 ### Machines, in creative
 
-- [ ] **Rocky, Huge, Large Sky-Freight Depot.** Ride the lift: there is a lever in the cellar, in the hall and in the loft.
 - [x] **Meadow, Huge, Large Essence Farm.** Pull the lever in the engine room under the round field. Does the harvester go round?
 - [x] **Rocky, Huge, Large Magitech Workshop.** Do the two water wheels, the press and the top of the tower move?
 - [x] **Rocky, Huge, Large Substation.** Does the windmill turn? Throw the switch in the control room: does the lamp there burn?
@@ -37,6 +36,19 @@ hundreds of islands. This list is about what they can't judge: does it look good
   islands are covered in snow; the others are of ice with only a little of it.
 - [x] **Forest, Huge, Large Essence Farm.**
 - [ ] Less urgent: **Ancient, Huge, Large Magitech Workshop**; **Badlands, Huge, Large Sky-Freight Depot**.
+
+### Once more, with test version 3
+
+- [ ] **Rocky, Huge, Large Sky-Freight Depot.** Ride the lift and pull the lever beside the gate on the way: in the cellar, the hall and
+  the loft. Then a look at the train, with nothing but floor under it, and through the doorway from the loft to the terrace.
+- [ ] **Rocky, Freight Depot**, the small one: no air left under the wagon and the engine.
+- [ ] **Forest, Huge, Large Essence Farm.** Do the sails turn free of the trees? Do the trees beside them still look good?
+- [ ] **Rocky, Huge, Large Magitech Workshop.** Is the way up the stairs to the library free?
+- [ ] **Desert, Huge, Large Distillery.** Only sand round its foot now?
+- [ ] **The worn signs**, on the way: beside the lift; in the Farm by the ladder of the mill and in the engine room; in the
+  Workshop inside the door and by the forge; in the Substation (Rocky, Huge) in the control room and by the crystals in the
+  cellar; in the Distillery by the way to the fire. Are they easy to read, and do they help?
+- [ ] **A few huge seeds without choosing a building.** Does a huge island feel worth it now?
 
 ### The small versions, rebuilt since 0.232.0
 
@@ -142,23 +154,25 @@ All tests pass there too, so this is about what is on the screen.
 
 ## What came out of it
 
-- [ ] **Large Sky-Freight Depot:** the lift works, but its levers are out of reach for somebody who is on it.
-- [ ] **Large Sky-Freight Depot:** in the loft a lamp hangs in the doorway to the terrace, so nobody can get through.
-- [ ] **Large Sky-Freight Depot:** half a block of air between the floor of the train and what stands on it.
-- [ ] **Freight Depot, the small one:** the same half block of air, in its engine and its flat wagon. No other
+Ticked means repaired, all in `0.233.0-test3`.
+
+- [x] **Large Sky-Freight Depot:** the lift works, but its levers are out of reach for somebody who is on it.
+- [x] **Large Sky-Freight Depot:** in the loft a lamp hangs in the doorway to the terrace, so nobody can get through.
+- [x] **Large Sky-Freight Depot:** half a block of air between the floor of the train and what stands on it.
+- [x] **Freight Depot, the small one:** the same half block of air, in its engine and its flat wagon. No other
   building has a floor like that.
-- [ ] **Large Sky-Freight Depot:** a loose piece of chain beside the canopy of the platform.
-- [ ] **Large Magitech Workshop:** a loose half block on the top step of the stairs to the library is in the way.
+- [x] **Large Sky-Freight Depot:** a loose piece of chain beside the canopy of the platform.
+- [x] **Large Magitech Workshop:** a loose half block on the top step of the stairs to the library is in the way.
   It moves one block, to where the first fence of the railing is, and that fence goes.
-- [ ] **Large Distillery on Desert:** pieces of coarse dirt round the walls look out of place on the sand.
-- [ ] **Large Essence Farm on Forest:** the sails turn through the branches of a big tree beside the mill.
+- [x] **Large Distillery on Desert:** pieces of coarse dirt round the walls look out of place on the sand.
+- [x] **Large Essence Farm on Forest:** the sails turn through the branches of a big tree beside the mill.
 - [x] **The game crashed** when the throw mode was changed twice shortly after each other. Repaired in `0.233.0-test2`.
-- [ ] **All large buildings, an idea:** a few worn signs that say what the machines are for. First a picture with the texts.
+- [x] **All large buildings, an idea:** a few worn signs that say what the machines are for. There are eight now.
 - [x] **Huge islands give a small building too often.** On a huge Meadow with the mods only 29% of the buildings were big ones, and
   the Farmstead and the Tool Shed came most of all. Repaired: at least four out of five are big ones now, on every huge island
-  and with any of the mods. In the next test version.
+  and with any of the mods. In `0.233.0-test3`.
 - [x] **"Where do I find it?", the End City:** it said "In every biome (End)", but the seed fizzles outside the highlands and the
-  midlands. The same for the Bastion Remnant, which fizzles in the basalt deltas. Repaired, with a test. In the next test version.
+  midlands. The same for the Bastion Remnant, which fizzles in the basalt deltas. Repaired, with a test. In `0.233.0-test3`.
 - [ ] **End City, the balloon:** its four chains end one block below the balloon (found while looking for loose chains).
 - [ ] **Nether Fortress, one of its blaze towers:** a loose brick floats half a block above the broken wall (found while
   looking for gaps).
