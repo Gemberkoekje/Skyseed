@@ -599,7 +599,8 @@ different buildings there are, the higher it may become. So the chance follows f
   ruins in a taiga, adds one.
 - **Adding a building hardly makes the others rarer any more**, except on the seeds that sit at 5% or 20%.
 - The Explore seed keeps its certain building.
-- Big ones such as the citadel stay rare through their weight, as now.
+- Big ones such as the citadel stay rare through their weight, except on huge islands: a huge Skyseed costs a lot, so there they
+  weigh several times more, and at least four out of five buildings are big ones (test `huge_islands_get_big_buildings`).
 
 ### The memory for buildings
 

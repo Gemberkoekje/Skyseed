@@ -157,7 +157,7 @@
     }
   },
   "_comment": "Huge Desert (SKYHUGEPLAN Phase 4): a huge desert island scaled from the base theme — biome adaptation (1 forms) + internal caves. radius 26-32, dome 2-5. Overworld.",
-  "_comment_rare": "VARIETYSTRUCTUREPLAN D5 — flat 5% gate (was ~10%); per-entry chances → weights (round chance×100).",
+  "_comment_rare": "The big buildings weigh 24 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). VARIETYSTRUCTUREPLAN D5 — flat 5% gate (was ~10%); per-entry chances → weights (round chance×100).",
   "rare_structure_chance": 0.05,
   "rare_structures": [
     { "weight": 6, "_comment": "VARIETYSTRUCTUREPLAN Phase-4 tuning — mirror the base-tier small commons onto the huge tier (it was rare-heavy at ~38% common; this rebalances toward the 50/35/15 target).",
@@ -172,7 +172,7 @@
       "jigsaw": { "pool": "skyseed:drill_rig/rig", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:husk", "adults": 1 } ] } ] },
     { "_comment": "Iron's Spells (experimental, HUGE-gated) — 1:1 reuse of the mod's Pyromancer Tower (tower + walled courtyard + cellar). Owner playtest: auto-centred (blank-target re-centre in Jigsaw), and seated 1 block into the ground — `excavate` drops the pad to the sunk level so the courtyard isn't buried under sand (a plain `sink` would fill it, since the mod structure carries no explicit courtyard air). The Fire Boss (the tower's boss — boss-bar + music) presides, with a pyromancer + cultists. INERT without Iron's Spells (rollRare hasTemplatePool guard).",
-      "weight": 4,
+      "weight": 96,
       "jigsaw": { "pool": "irons_spellbooks:pyromancer_tower/start_pool", "target": "", "depth": 5, "pad": 9, "sink": 1, "excavate": true },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:fire_boss", "adults": 1 }, { "entity": "irons_spellbooks:pyromancer", "adults": 1 }, { "entity": "irons_spellbooks:cultist", "adults": 2 } ] } ] },
     {
@@ -198,7 +198,7 @@
         }
       ]
     },
-    { "weight": 3, "suppress_pond": true, "requires": ["immersiveengineering", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Distillery, as on huge_badlands. Its pool turns the orange ground round it into sand.",
+    { "weight": 72, "suppress_pond": true, "requires": ["immersiveengineering", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Distillery, as on huge_badlands. Its pool turns the orange ground round it into sand.",
       "jigsaw": { "pool": "skyseed:distillery/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:necromancer", "adults": 2 } ] } ] }
   ]

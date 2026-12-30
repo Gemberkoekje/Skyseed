@@ -40,7 +40,8 @@ public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<
             // Legacy-model spawn chance (per-entry). Optional now: the weighted-gate model ignores it, and a migrated
             // entry omits it. Default keeps an old { "jigsaw": … } with no chance parseable.
             Codec.FLOAT.optionalFieldOf("chance", 0.05f).forGetter(RareStructure::chance),
-            // Weighted-model relative weight (common ≈ 6, rare ≈ 3, epic ≈ 1). Ignored by the legacy model.
+            // Weighted-model relative weight (common ≈ 6, rare ≈ 3, epic ≈ 1). Ignored by the legacy model. On a huge island
+            // the big buildings weigh several times that, so that they are at least four out of five there.
             Codec.INT.optionalFieldOf("weight", 1).forGetter(RareStructure::weight),
             JigsawConfig.CODEC.fieldOf("jigsaw").forGetter(RareStructure::jigsaw),
             AnimalPack.CODEC.listOf().optionalFieldOf("mobs", List.of()).forGetter(RareStructure::mobs),

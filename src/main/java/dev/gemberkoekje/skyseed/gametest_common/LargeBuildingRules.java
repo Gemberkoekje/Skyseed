@@ -304,6 +304,12 @@ final class LargeBuildingRules {
         return entries;
     }
 
+    /** The same on both islands, except for its weight: that depends on what else can come there. */
+    private static boolean sameBuilding(RareStructure one, RareStructure other) {
+        return new RareStructure(one.chance(), other.weight(), one.jigsaw(), one.mobs(), one.suppressPond(), one.biomes(), one.twin(),
+                one.dimension(), one.requires(), one.explorable()).equals(other);
+    }
+
     private static Map<String, IslandTheme> islands(ServerLevel level) {
         final Map<String, IslandTheme> islands = new TreeMap<>();
         for (final var key : Lookup.registry(level.registryAccess(), SkyseedRegistries.THEME).keySet()) {
@@ -333,7 +339,7 @@ final class LargeBuildingRules {
         final var entries = entries(level);
         helper.assertTrue(entries.keySet().equals(LARGE.keySet()), "large buildings without an island: " + entries.keySet());
         islands(level).forEach((island, theme) -> theme.rareStructures().stream()
-                .filter(rare -> LARGE.containsKey(rare.jigsaw().pool().path()) && !rare.equals(entries.get(rare.jigsaw().pool().path())))
+                .filter(rare -> LARGE.containsKey(rare.jigsaw().pool().path()) && !sameBuilding(rare, entries.get(rare.jigsaw().pool().path())))
                 .forEach(rare -> wrong.add(rare.jigsaw().pool() + " is another one on " + island)));
         entries.forEach((name, entry) -> {
             final Large large = LARGE.get(name);

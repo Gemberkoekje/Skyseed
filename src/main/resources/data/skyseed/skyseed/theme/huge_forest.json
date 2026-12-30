@@ -1142,7 +1142,7 @@
       "max": 5
     }
   },
-  "_comment_rare": "VARIETYSTRUCTUREPLAN D5 — flat 5% gate (was ~9%); per-entry chances → weights (round chance×100).",
+  "_comment_rare": "The big buildings weigh 8 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). VARIETYSTRUCTUREPLAN D5 — flat 5% gate (was ~9%); per-entry chances → weights (round chance×100).",
   "rare_structure_chance": 0.05,
   "rare_structures": [
     { "weight": 6, "_comment": "VARIETYSTRUCTUREPLAN Phase-4 tuning — mirror the base-tier small commons onto the huge tier (it was rare-heavy at ~33% common; this rebalances toward 50/35/15 and dilutes the woodland-mansion flagship further).",
@@ -1156,12 +1156,12 @@
       "jigsaw": { "pool": "skyseed:wizard_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:cultist", "adults": 1 } ] } ] },
     { "_comment": "Iron's Spells (experimental, HUGE-gated) — 1:1 reuse of the mod's Evoker Fort (surface fort + towers). Owner playtest: fits, just wanted it centred a touch better — now auto-centred on the island (blank-target re-centre in Jigsaw). An archevoker + mage-hunter guards hold it (mod structure carries no spawns on our jigsaw copies). INERT without Iron's Spells (rollRare hasTemplatePool guard).",
-      "weight": 4,
+      "weight": 32,
       "jigsaw": { "pool": "irons_spellbooks:evoker_fort/start_pool", "target": "", "depth": 5, "pad": 9 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:archevoker", "adults": 1 }, { "entity": "irons_spellbooks:magehunter_vindicator", "adults": 2 } ] } ] },
     {
       "_comment": "A Woodland Mansion stands on the huge forest; its illagers replace the wildlife.",
-      "weight": 5,
+      "weight": 40,
       "jigsaw": {
         "pool": "skyseed:woodland_mansion/start",
         "target": "minecraft:bottom",
@@ -1188,7 +1188,7 @@
         }
       ]
     },
-    { "weight": 3, "suppress_pond": true, "requires": ["create", "mysticalagriculture"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Essence Farm, as on huge_meadow.",
+    { "weight": 24, "suppress_pond": true, "requires": ["create", "mysticalagriculture"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Essence Farm, as on huge_meadow.",
       "jigsaw": { "pool": "skyseed:essence_farm/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 4 } ] } ] }
   ]
