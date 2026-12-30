@@ -78,13 +78,15 @@
 		"With a few §eemeralds§r and some §eanimals§r, the §eSettlement§r seeds open up — villages, farms, trading posts and pastures that grow with villagers and livestock already in place."
 		""
 		"A working village means trades, crops and a renewable economy on your doorstep."
+		""
+		"The seeds build on each other: two §eHamlet§r seeds make a §eTrade Post§r seed, and two of those with an §eanvil§r make the §eVillage Center§r seed."
 	]
 	quest.5C0000000000B107.quest_subtitle: "Villages \\& Farms"
 	quest.5C0000000000B107.title: "Good Neighbours"
 	quest.5C0000000000B108.quest_desc: [
 		"Skyseed grows §estructures§r too — dungeons, temples, outposts and more, each with vanilla loot and the §eStructure Relics§r and §ePortal Frame Shards§r you'll need for the End later."
 		""
-		"Start with a §eDungeon§r island. Re-grow any structure to re-roll its loot."
+		"Start with a §eDungeon§r island. Its seed is eight cobblestone around a piece of §erotten flesh§r, which zombies drop. Re-grow any structure to re-roll its loot."
 	]
 	quest.5C0000000000B108.quest_subtitle: "Loot \\& relics"
 	quest.5C0000000000B108.title: "Ruins \\& Landmarks"
@@ -128,6 +130,8 @@
 		"Up here a §eForest§r or §eLush§r seed grows §echorus§r instead of trees — the start of the chorus → purpur path."
 		""
 		"Follow it to grow an §eEnd City§r island: shulkers, an elytra, and the purpur and end-stone to build among the stars."
+		""
+		"Its seed also takes two §eshulker shells§r. One in five §eChorus Forest§r islands comes with a shulker, so grow a few of those first: chorus fruit and end stone make the seed."
 	]
 	quest.5C0000000000B113.quest_subtitle: "Chorus → End City"
 	quest.5C0000000000B113.title: "The Chorus Path"
@@ -229,7 +233,7 @@
 		"They come in steps: an Electric Motor becomes a §eStarter Motor§r, and that becomes a §eBasic Motor§r."
 		""
 		"Both need §ereggarfonite§r. Crush §etuff§r from an Ancient island to get it. One in ten gives a nugget and each motor takes 27, so count on some 270 tuff per motor."
-		"They also need a §eLava Tube§r: fill rose quartz with lava in a §eSpout§r, polish it, and craft it with a reggarfonite sheet."
+		"They also need a §eLava Tube§r: fill rose quartz with lava in a §eSpout§r, polish it, and craft it with a reggarfonite sheet. The Spout takes a copper casing and dried §ekelp§r, from an Aquatic island."
 	]
 	quest.5C0000000000B211.quest_subtitle: "Create: Better Motors"
 	quest.5C0000000000B211.title: "Bigger Motors"
@@ -281,7 +285,11 @@
 	]
 	quest.5C0000000000B216.quest_subtitle: "Create: Jetpack"
 	quest.5C0000000000B216.title: "Take Flight"
-	quest.5C0000000000B217.quest_desc: ["A couple of add-ons widen Create for fun: §eAquatic Ambitions§r (sea machines) and §eDragons Plus§r (new blocks and gadgets). Pure bonus — poke around when you're curious."]
+	quest.5C0000000000B217.quest_desc: [
+		"A couple of add-ons widen Create for fun: §eAquatic Ambitions§r (sea machines) and §eDragons Plus§r (new blocks and gadgets). Pure bonus — poke around when you're curious."
+		""
+		"The sea machines start with §ePrismarine Alloy§r: prismarine and copper nuggets. Prismarine comes from an §eOcean Monument§r island."
+	]
 	quest.5C0000000000B217.quest_subtitle: "Content add-ons"
 	quest.5C0000000000B217.title: "New Horizons"
 	quest.5C0000000000B218.quest_desc: ["Createdeco, Rechiseled, Bells \\& Whistles, Interiors and Design'n'Decor add hundreds of §edecoration§r blocks — palettes, trims, lamps and furniture to turn a factory into a home."]
@@ -458,12 +466,16 @@
 	quest.5C0000000000B416.quest_desc: [
 		"The §eUniversal Wireless Terminal§r puts crafting, patterns and storage in your hand — anywhere within range of a Wireless Access Point."
 		""
+		"Every wireless terminal holds a Wireless Receiver, and that takes a §eFluix Pearl§r: fluix around an §eender pearl§r, which Endermen drop."
+		""
 		"Add a Quantum Bridge Card and it reaches across dimensions."
 	]
 	quest.5C0000000000B416.quest_subtitle: "The whole network, in your pocket"
 	quest.5C0000000000B416.title: "Wireless Access"
 	quest.5C0000000000B417.quest_desc: [
 		"§eMEGA Cells§r scale storage into the absurd — §e1M§r, 16M, even 256M items in a single cell, plus a MEGA crafting CPU for enormous autocrafts."
+		""
+		"You build up to it. Three §e64k§r storage components make a 256k one, and three of those the 1M one. It also takes §eSky Steel§r: throw iron, charged certus and sky stone into lava together."
 		""
 		"The true endgame: one wall of drives holds everything you'll ever mine."
 	]
@@ -721,6 +733,10 @@
 		"The Excavator digs out a whole chunk's mineral vein."
 		""
 		"Unlike physical ores, IE's mineral veins are per-chunk data — so the Excavator works even over the void. Build it on any island for bulk ore."
+		""
+		"Besides steel it takes two alloys, from IE's Alloy Kiln or a Create mixer:"
+		"§e- Constantan§r: copper and nickel. Nickel grows on Rocky islands."
+		"§e- Electrum§r: gold and silver. In a mixer this has to be hot. Silver grows on Ancient islands."
 	]
 	quest.5C0000000000B910.quest_subtitle: "Bulk ore, even over the void"
 	quest.5C0000000000B910.title: "The Excavator"
@@ -741,14 +757,16 @@
 	quest.5C0000000000B913.quest_desc: [
 		"Crude oil is worthless until it's refined."
 		""
-		"The Distillation Tower (an Immersive Petroleum multiblock) cracks crude into Diesel, Lubricant, Naphtha and more. Diesel is the prize — the fuel that powers the generator and your aircraft."
+		"The Distillation Tower (an Immersive Petroleum multiblock) cracks crude into Sulfurized Diesel, Kerosene, Lubricant and Naphtha. Diesel is the prize — the fuel that powers the generator and your aircraft — but it has to be cleaned first."
+		""
+		"The tower takes a lot of steel, and some §eelectrum§r: gold and silver, from IE's Alloy Kiln or a hot Create mixer. Silver grows on Ancient islands."
 	]
 	quest.5C0000000000B913.quest_subtitle: "Crack crude into fuel"
 	quest.5C0000000000B913.title: "Refine It"
 	quest.5C0000000000B914.quest_desc: [
 		"Diesel is refined petroleum — the high-density fuel IE's engines crave."
 		""
-		"Distil it from crude oil, then bottle a bucketful. It runs the Diesel Generator for serious FE, and tops up an aircraft for the long hauls."
+		"The tower only gives §eSulfurized Diesel§r. A second multiblock, the §eHigh-Pressure Refinery Unit§r, cleans it with water and power, and you get sulfur on the side. Bottle a bucketful of the clean diesel. It runs the Diesel Generator for serious FE, and tops up an aircraft for the long hauls."
 	]
 	quest.5C0000000000B914.quest_subtitle: "The engine's lifeblood"
 	quest.5C0000000000B914.title: "Diesel"
@@ -756,6 +774,8 @@
 		"The Diesel Generator is where the whole oil chain pays off."
 		""
 		"Feed it diesel and it burns fuel into a strong, steady stream of FE — far more than a windmill. Wire it into your grid (see the Power chapter) to run the Excavator, the Crusher, and everything AE2 downstream."
+		""
+		"Its radiators take §econstantan§r plates: copper and nickel, from a Create mixer or IE's Alloy Kiln."
 	]
 	quest.5C0000000000B915.quest_subtitle: "Fuel to Flux"
 	quest.5C0000000000B915.title: "Burn for Power"
@@ -856,6 +876,8 @@
 		"A water wheel only makes so much. For real output, scale up your §egeneration§r."
 		""
 		"The §eIE Diesel Generator§r (burn refined oil) pours FE straight onto the same Flux grid — see the §eImmersive Engineering§r chapter for the oil chain. Windmills and steam work too. It all feeds one network."
+		""
+		"Its radiators take §econstantan§r plates: copper and nickel, from a Create mixer or IE's Alloy Kiln."
 	]
 	quest.5C0000000000BA06.quest_subtitle: "When a water wheel isn't enough"
 	quest.5C0000000000BA06.title: "Heavy Generation"
@@ -911,7 +933,11 @@
 	quest.5C0000000000BB07.quest_desc: ["Craft a Scroll Forge. With arcane essence and the right inks you can forge the scrolls you want, instead of hoping the dungeons drop them."]
 	quest.5C0000000000BB07.quest_subtitle: "Write your own scrolls"
 	quest.5C0000000000BB07.title: "The Scroll Forge"
-	quest.5C0000000000BB08.quest_desc: ["Craft an Arcane Anvil — the mage's workbench. Imbue spells into spellbooks, apply arcane upgrades to your gear, and repair magic equipment here."]
+	quest.5C0000000000BB08.quest_desc: [
+		"Craft an Arcane Anvil — the mage's workbench. Imbue spells into spellbooks, apply arcane upgrades to your gear, and repair magic equipment here."
+		""
+		"It takes three blocks of §eamethyst§r, from the core of an Ancient island, an ordinary anvil, a diamond and polished deepslate."
+	]
 	quest.5C0000000000BB08.quest_subtitle: "Imbue and upgrade"
 	quest.5C0000000000BB08.title: "The Arcane Anvil"
 	quest.5C0000000000BB09.quest_desc: [

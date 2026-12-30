@@ -14,9 +14,12 @@ changed mods below it from the second version on.
   - First Watts asks for a windmill with a dynamo. You can build that without the Nether.
   - Buffer It asks for the Accumulator. The Capacitor it used to ask for is only a part, and stores nothing.
   - All Aboard is done when you have a train that runs, not when you have a whistle.
-  - Many texts now say where to find things: slime, amethyst, magma blocks, nether wart blocks, the elytra and the inscriber presses.
+  - Many texts now say where to find things: slime, amethyst, magma blocks, nether wart blocks, nickel, silver, prismarine, shulker
+    shells, the elytra and the inscriber presses.
+  - Take Flight comes after "Hands-Free", because the jetpack needs parts that you make with Deployers.
   - Some advice was simply wrong. A Millstone doesn't double your ore, you don't need a hammer to connect wires, the jetpack
-    flies on compressed air, and fluix needs only charged certus, redstone and nether quartz.
+    flies on compressed air, and fluix needs only charged certus, redstone and nether quartz. The Distillation Tower doesn't make
+    clean diesel: you need the High-Pressure Refinery Unit after it.
   - The four aircraft quests have a text.
 - **The ore heights in JEI are gone.** They were those of an ordinary Minecraft world, and wrong on your islands.
 

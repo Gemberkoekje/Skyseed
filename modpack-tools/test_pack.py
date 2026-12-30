@@ -265,7 +265,7 @@ class PackTest(unittest.TestCase):
             'options.txt': 'fov:0.5\nresourcePacks:["vanilla","file/Look.zip"]\n', 'config/gears.toml': 'speed = 1\n',
             'kubejs/config/web_server.json': '{"auth": "abcdefghijklmnopqrstuvwxyz123456"}',
             'kubejs/startup_scripts/main.js': "console.info('Hello, World! (Loaded startup example script)')\n",
-            QUESTS + 'lang/en_us.snbt': '{ quest.00000000000000B1.title: "Make a Gear" }',
+            QUESTS + 'lang/en_us.snbt': self.texts('Make a Gear', 'Of stone.'),
             QUESTS + 'chapters/start.snbt': self.chapter('gears:gear')}
         for path, text in self.settings.items():
             self.write(self.profile / path, text)
@@ -285,6 +285,11 @@ class PackTest(unittest.TestCase):
                 '\t\t{ id: "00000000000000B2", dependencies: ["00000000000000B1"]\n'
                 '\t\t\ttasks: [{ id: "00000000000000C2", type: "advancement", advancement: "minecraft:story/root" }] }\n'
                 '\t]\n}\n') % item
+
+    @staticmethod
+    def texts(title, text):
+        return ('{ quest.00000000000000B1.title: "%s"\n quest.00000000000000B1.quest_desc: ["%s"]\n'
+                ' quest.00000000000000B2.quest_desc: ["Go."] }') % (title, text)
 
     def git(self, *args):
         subprocess.run(['git', '-C', str(self.root), *args], check=True, capture_output=True)
@@ -431,10 +436,21 @@ class PackTest(unittest.TestCase):
         self.fails('gears:cog can\'t be obtained', 'check')
 
     def test_check_wants_a_new_quest_check_after_an_edit(self):
-        self.write(self.repo(QUESTS + 'lang/en_us.snbt'), '{ quest.00000000000000B1.title: "Gear!" }')
+        self.write(self.repo(QUESTS + 'lang/en_us.snbt'), self.texts('Gear!', 'A stone.'))
         self.fails('changed after the last quest check', 'check')
         self.assertEqual(self.run_pack('quests'), 0, self.output)
         self.assertEqual(self.run_pack('check'), 0, self.output)
+
+    def test_a_mod_that_changes_a_recipe_makes_a_quest_wrong(self):
+        self.assertIn('Make a Gear (start)\n  find:     stone\n', (self.folder / 'quest-needs.txt').read_text())
+        self.install('gears', jar('gears', '2.0', files={'data/gears/recipe/gear.json': {
+            'type': 'minecraft:crafting_shapeless', 'ingredients': [{'item': 'minecraft:blaze_rod'}],
+            'result': {'id': 'gears:gear', 'count': 1}}}))
+        self.fails('quest "Make a Gear" needs blaze rod, the Nether, but neither it nor a quest before it says so', 'sync')
+        self.assertIn('Make a Gear (start): now needs blaze_rod, the Nether; no longer needs stone', self.output)
+        self.fails('needs blaze rod', 'check')
+        self.write(self.profile / QUESTS / 'lang/en_us.snbt', self.texts('Make a Gear', 'Of a blaze rod, from the Nether.'))
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
 
     def test_check_finds_a_look_that_would_be_dropped(self):
         self.install('Look', b'zip2', 12, 'Look2.zip')
