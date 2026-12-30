@@ -813,6 +813,7 @@ public final class GenerationJob {
      */
     private void finishFinds() {
         plan.finds().forEach(find -> {
+            sites().cutBranches(find);
             find.blocks().forEach((pos, state) -> {
                 final BlockState there = level.getBlockState(pos);
                 if (!there.is(state.getBlock()) && !spared.contains(pos.asLong()) && (there.isAir() || BuildingSites.isGrowth(there))) {

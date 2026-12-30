@@ -1,0 +1,9 @@
+{
+  "size": "small",
+  "terrains": ["forest"],
+  "designs": [
+    { "structure": "skyseed:find/tree_stump/felled", "weight": 2 },
+    { "structure": "skyseed:find/tree_stump/hollow", "weight": 2 },
+    { "structure": "skyseed:find/tree_stump/halfway", "weight": 2 }
+  ]
+}

@@ -29,6 +29,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   something under the moss. Half a wall with the scaffolding still there, and the missing stones in the barrel: finish it if you
   like. A seesaw with a friend of straw, of snow or a mushroom on the other end. And at the edge of an island a rope ladder down to
   a quiet seat, to somebody's place to fish in the clouds, or to a hanging garden.
+- **Five finds that only a forest has.** A swing under a branch of its own tree, a hanging bench, or a swing with a broken chain. A
+  tree stump with the axe still in it: cut away the wood and the axe falls out. A hut in a tree that you can climb into, with a
+  barrel upstairs. A den of branches, and one of them says "Keep out". And a fox on its hollow log, a white one in the snow. It
+  stays there until you come close without sneaking, and from then on it is a wild fox like any other.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the

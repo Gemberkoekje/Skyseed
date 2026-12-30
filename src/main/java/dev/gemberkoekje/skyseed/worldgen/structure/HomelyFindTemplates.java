@@ -68,7 +68,7 @@ final class HomelyFindTemplates {
     }
 
     /** A chip of wood on the ground. */
-    private static BlockState chip(Direction facing) {
+    static BlockState chip(Direction facing) {
         return of(Blocks.OAK_BUTTON).setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
     }

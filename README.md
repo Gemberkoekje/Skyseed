@@ -205,7 +205,7 @@ The setting `finds` turns them all off.
 | `size` | string | `tiny` (up to 3 blocks wide), `small` (5) or `medium` (7). Islands with a building of their own only get tiny ones |
 | `place` | string | `ground` (default), `under` for something that hangs below the island, or `edge` for something that goes over its edge |
 | `designs` | Design[] | Structure files to pick from by `weight`, each with optional `terrains`. The lowest layer of a file takes the place of the ground itself. At the edge the row at the north side of the file stands on the island, and everything south of it hangs outside |
-| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks (and loot tables), optional `terrains`, a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`), `names` that count instead of those of the find, and `signs`: the translation keys of what its signs say, from right to left as you stand in front |
+| `vary` | Version[][] | For each part that varies the versions to pick from, each with a `swap` list of blocks (and loot tables), optional `terrains`, a `guest` with what is different about its animals (NBT, such as `{"variant": "minecraft:snowy"}`), `names` that count instead of those of the find, and `signs`: the translation keys of what its signs say, from right to left as you stand in front. A sign with two lines has both keys, with a space between them |
 | `terrains` | string[] | The basic islands it belongs on, such as `desert`; empty = all of them |
 | `biomes` | string[] | Biome ids or `#tags`; empty = any biome |
 | `dimension` | id | `minecraft:overworld` by default |
@@ -216,10 +216,12 @@ The setting `finds` turns them all off.
 
 Build a find in oak and cobblestone: they become the wood and stone of the surroundings. Hold only ordinary blocks in the file and
 name the mod's blocks in a `swap`, so that nothing is missing without the mod. A dirt path in the lowest layer becomes gravel in
-sand and snow; coarse dirt, gravel, small flowers, ferns and carpets of moss are left out there.
+sand and snow; coarse dirt, gravel, podzol, small flowers, ferns, mushrooms and carpets of moss are left out there.
 
 Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of a
-cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. Hives are filled with bees.
+cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. A fox with that tag stays until somebody comes close without
+sneaking. An item display with the tag `skyseed.stuck` falls out as that item once the block below it is gone. Hives are filled
+with bees.
 
 ---
 
