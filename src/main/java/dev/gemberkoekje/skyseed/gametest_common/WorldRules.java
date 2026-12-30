@@ -69,6 +69,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.blending.Blender;
@@ -144,6 +145,7 @@ public final class WorldRules {
         TESTS.put("the_way_to_the_outpost_ladder_is_free", WorldRules::theWayToTheOutpostLadderIsFree);
         TESTS.put("the_essence_farm_keeps_its_water", WorldRules::theEssenceFarmKeepsItsWater);
         TESTS.put("the_empty_world_stays_empty", WorldRules::theEmptyWorldStaysEmpty);
+        TESTS.put("no_mod_builds_in_the_empty_world", WorldRules::noModBuildsInTheEmptyWorld);
         TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
         TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
         TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
@@ -902,13 +904,7 @@ public final class WorldRules {
             final SkyseedVoidChunkGenerator generator = new SkyseedVoidChunkGenerator(new FixedBiomeSource(biome), settings, true);
             int filled = 0;
             for (int n = 0; n < 256; n++) {
-                //? if >=26.1.2 {
-                /*final ProtoChunk chunk = new ProtoChunk(new ChunkPos(n % 16, n / 16), UpgradeData.EMPTY, level,
-                        net.minecraft.world.level.chunk.PalettedContainerFactory.create(level.registryAccess()), null);*/
-                //?} else {
-                final ProtoChunk chunk = new ProtoChunk(new ChunkPos(n % 16, n / 16), UpgradeData.EMPTY, level,
-                        Lookup.registry(level.registryAccess(), Registries.BIOME), null);
-                //?}
+                final ProtoChunk chunk = emptyChunk(level, new ChunkPos(n % 16, n / 16));
                 generator.buildSurface(chunk, new WorldGenerationContext(generator, level), random, level.structureManager(),
                         new BiomeManager((x, y, z) -> biome, 42L), Lookup.registry(level.registryAccess(), Registries.BIOME), Blender.empty());
                 filled += Arrays.stream(chunk.getSections()).allMatch(LevelChunkSection::hasOnlyAir) ? 0 : 1;
@@ -916,6 +912,55 @@ public final class WorldRules {
             helper.assertTrue(filled == 0, "blocks in " + filled + " of 256 chunks of the empty world, in " + name);
         }
         helper.succeed();
+    }
+
+    /** Biomes We've Gone builds rock in every world, whatever its generator. In a chunk of ours it has to be gone before the chunk is done. */
+    public static void noModBuildsInTheEmptyWorld(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final var settings = Lookup.registry(level.registryAccess(), Registries.NOISE_SETTINGS)
+                .wrapAsHolder(Lookup.registry(level.registryAccess(), Registries.NOISE_SETTINGS).getOptional(Ids.mod("void")).orElseThrow());
+        final Holder<Biome> biome = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains"));
+        final SkyseedVoidChunkGenerator generator = new SkyseedVoidChunkGenerator(new FixedBiomeSource(biome), settings, true);
+        final ChunkPos place = new ChunkPos(-3, 5); // left of zero too: a place in a chunk isn't the rest of a division there
+        final ProtoChunk chunk = emptyChunk(level, place);
+        final BlockPos corner = place.getWorldPosition();
+        final int bottom = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, corner.getX(), corner.getZ());
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) { // hills like those of the mod, from the lowest layer up, and one block high in the air
+                for (int y = bottom + 1; y < bottom + 4 + 2 * x + z; y++) {
+                    put(chunk, new BlockPos(corner.getX() + x, y, corner.getZ() + z), Blocks.ANDESITE.defaultBlockState());
+                }
+            }
+        }
+        put(chunk, new BlockPos(corner.getX() + 7, 200, corner.getZ() + 9), Blocks.GLOWSTONE.defaultBlockState());
+        helper.assertTrue(!Arrays.stream(chunk.getSections()).allMatch(LevelChunkSection::hasOnlyAir), "this test has put nothing in its chunk");
+        generator.applyBiomeDecoration(level, chunk, level.structureManager());
+        helper.assertTrue(Arrays.stream(chunk.getSections()).allMatch(LevelChunkSection::hasOnlyAir), "blocks of another mod stay in the empty world");
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                final int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, corner.getX() + x, corner.getZ() + z);
+                helper.assertTrue(top == bottom, "the game still thinks there is ground at height " + top);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void put(ProtoChunk chunk, BlockPos at, BlockState state) {
+        //? if >=26.1.2 {
+        /*chunk.setBlockState(at, state, 0);*/
+        //?} else {
+        chunk.setBlockState(at, state, false);
+        //?}
+    }
+
+    /** A chunk with nothing in it, that isn't in any world. */
+    private static ProtoChunk emptyChunk(ServerLevel level, ChunkPos place) {
+        //? if >=26.1.2 {
+        /*return new ProtoChunk(place, UpgradeData.EMPTY, level,
+                net.minecraft.world.level.chunk.PalettedContainerFactory.create(level.registryAccess()), null);*/
+        //?} else {
+        return new ProtoChunk(place, UpgradeData.EMPTY, level, Lookup.registry(level.registryAccess(), Registries.BIOME), null);
+        //?}
     }
 
     /** Whether the open trapdoor at {@code p} touches nothing: its panel stands at the side of its cell, away from a fence in the middle. */

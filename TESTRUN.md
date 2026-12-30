@@ -16,7 +16,7 @@ hundreds of islands. This list is about what they can't judge: does it look good
 - [x] The profile "Skyseed Grow your own world" has the new Skyseed and the repaired quests. The old files are in its folder
   `pack-backups`.
 - [x] The new Skyseed in the other profiles: the vanilla pack, and the one for 26.1.2. All three have test version 3 now.
-- [ ] For the last part: JEI in your 26.1.2 profile ("test"). It only has Modonomicon now.
+- [x] For the last part: JEI in the 26.1.2 profile ("test"), next to Modonomicon.
 
 ## 1. Grow Your Own World (1.21.1): what needs the mods
 
@@ -138,8 +138,13 @@ Choose Meadow, and click on "Shape: by chance" until it says the shape you want.
 
 ### An older world
 
-- [ ] **Open a copy of a world from 0.232.0** ("Copy of world 14") and an older one with old debug seeds ("Copy of world 9"). They have turned into the new one. Your islands
-  are as they were, and a new island gets a find.
+- [x] **A copy of a world with old debug seeds** ("Copy of world 9", from July). They have turned into the new one.
+- [x] **A copy of a world from 0.232.0** ("Copy of world 14"). Your islands are as they were, and a new island gets a find.
+  Compared block by block with the original: only the five blocks of grass that Arie dug are gone. The new island had an odd armour stand.
+
+### The void, with test version 4
+
+- [ ] **A new world.** Fly or look down: nothing at the bottom any more. In an old world it stays where you have already been.
 
 ### On a server, if you have one at hand
 
@@ -149,11 +154,12 @@ Choose Meadow, and click on "Shape: by chance" until it says the shape you want.
 
 All tests pass there too, so this is about what is on the screen.
 
-- [ ] **The debug seed's menu.** It has only been tried on 1.21.1. Search for "taiga graveyard", choose a shape, throw it.
-- [ ] **JEI:** R on redstone, U on a Rocky Skyseed, and once after `/reload`.
-- [ ] **The guide** has "Where Do I Find It?", and its pages are in a sensible order.
-- [ ] **Mods, Skyseed, Config**, once with another language.
-- [ ] One island with a find, one shape and one **Nether Fortress**, just to see that they look right.
+- [x] **The debug seed's menu.** It has only been tried on 1.21.1. Search for "taiga graveyard", choose a shape, throw it.
+- [x] **JEI:** R on redstone, U on a Rocky Skyseed, and once after `/reload`. All right; the tab is the last of four there.
+- [x] **The guide** has "Where Do I Find It?", and its pages are in a sensible order.
+- [x] **Mods, Skyseed, Config**, once with another language. Right in English and in German.
+- [x] One island with a find and one with a shape: the dog came, and an island broken in two had a balloon.
+- [x] One **Nether Fortress**: it looks fine, inside and from the air, and the blazes come.
 
 ## What came out of it
 
@@ -179,6 +185,8 @@ Ticked means repaired, all in `0.233.0-test3`.
   At one place over and over it is about half: a Meadow has three big ones, and those that just came have to rest.
 - [x] **"Where do I find it?", the End City:** it said "In every biome (End)", but the seed fizzles outside the highlands and the
   midlands. The same for the Bastion Remnant, which fizzles in the basalt deltas. Repaired, with a test. In `0.233.0-test3`.
+- [x] **Rock at the bottom of the void,** in every world of Grow Your Own World: Biomes We've Gone builds it under three of its biomes,
+  from height -64 up to about -30. Found while comparing Arie's old world with its copy. Repaired after `0.233.0-test3`.
 - [ ] **End City, the balloon:** its four chains end one block below the balloon (found while looking for loose chains).
 - [ ] **Nether Fortress, one of its blaze towers:** a loose brick floats half a block above the broken wall (found while
   looking for gaps).

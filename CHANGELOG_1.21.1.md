@@ -163,18 +163,24 @@ same.
 - **The log is no longer full of blocks you don't have.** Our islands know the ores, mobs and trees of many mods, and for each one
   that wasn't there every new island wrote a warning. Now it is said once, and only in `debug.log`. It is still a warning if the
   mod is there and the name is wrong.
+- **The void is empty, also with Biomes We've Gone.** Under its Crag Gardens, Palisade Groves and Basalt Barreras there was rock at the
+  bottom of the world, up to 35 blocks high. The mod builds that itself, in every world, and now the void clears it away. Parts of
+  a world that you have already seen keep it.
 - **The game remembers your throw mode.** If you changed it with the key, it was back to the old one after a restart.
 - **Hoglins and magma cubes don't start stuck in a wall any more.** On an island with a large building one could appear in a strip
   that was too narrow for it, and suffocate.
 - **The small written guide names the right key** for the throw mode. It always said V, also if you had chosen another key.
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the
-  Explore and Meteorite seeds come after the huge seeds instead of in between.
+  Explore and Meteorite seeds come after the huge seeds instead of in between. Forest, one of the two seeds to start with, comes
+  right after Wild instead of last.
 - **Nothing lies about in the caves under a building any more.** Glow berries, roots and dripstone hung from rock that a cellar then
   took away, and fell down as items. They go with the rock now.
 - **Leaves beside a building don't wither away any more.** Where a building cut a branch, the leaves on it vanished one by one while
   you watched. They go with the branch now.
 
 ### Internal
+- New gametest `no_mod_builds_in_the_empty_world`: puts hills in a chunk of `skyseed:void`, as such a mod does, and looks whether the
+  generator takes them away.
 - A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
   island is too thin for that, it grows (`RockCasing`). Off by default.
 - Five new gametests about the Trial Chamber: `trial_chambers_are_whole_and_varied`, `trial_chambers_lie_in_the_rock`,
