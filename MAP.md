@@ -264,7 +264,9 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
 - **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
 - **GrandDepotTemplates** — The large Sky-Freight Depot of the huge islands, with a train, a crane and a lift that works, with Create and Immersive Engineering. → LookWriter, MixedBuild
+- **GrandDistilleryTemplates** — The large Distillery of the huge islands, a still one can walk through, with a water wheel that lights lamps, with Immersive Engineering and Iron's Spells. → LookWriter, MixedBuild, Round
 - **GrandFarmTemplates** — The large Essence Farm of the huge islands, with a windmill and a harvester that work, with Create and Mystical Agriculture. → LookWriter, MixedBuild
+- **GrandSubstationTemplates** — The large Substation of the huge islands, a round power hall with a windmill that feeds lamps and crystals, with Immersive Engineering and Applied Energistics 2. → LookWriter, MixedBuild, Round
 - **GrandWorkshopTemplates** — The large Magitech Workshop of the huge islands, with water wheels and a tower top that turns, with Create and Iron's Spells. → LookWriter, MixedBuild
 - **HamletTemplates** — The cottages of a Hamlet.
 - **HomelyFindTemplates** — The finds that look as if somebody lives nearby: firewood, a signpost, decorated pots, the grave of a pet and a kite in a pole. → FindTemplates
@@ -274,7 +276,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LivingFindTemplates** — The finds with somebody at home: a cat, a dog, a trader, bees and an armour stand. → FindTemplates, WaitingAnimals
 - **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
-- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, and the glue of Create.
+- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, the glue of Create and the wires of Immersive Engineering.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
 - **NetherFortressBlazeRooms** — What is left of a fortress on the Large Nether islands: a throne, half a tower and a kiln. → NetherFortressKeeps, NetherFortressStyle
@@ -293,6 +295,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **QuietFindTemplates** — The finds where nobody is any more: a fallen column, half a wall, a seesaw and a rope ladder over the edge. → FindTemplates
 - **RareStructureTemplates** — Igloo, abandoned cottage, ocean ruin and impaled boat.
 - **ReturnPortalTemplates** — The shrine with the way home from the End.
+- **Round** — The middle of something round: how far and in which direction the cells round it lie.
 - **RuinedPortalTemplates** — The ruined Nether portal.
 - **StructureParts** — Shared parts for all buildings: the anchor, connections, chests, spawners and roofs. → StructureWriter
 - **StructureWriter** — Writes a building as a file that the game can read.
@@ -447,7 +450,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | cursed_obelisk | IronsRuinsTemplates | – | ancient (all sizes), badlands (all sizes) | irons_spellbooks |
 | debug_streets | DebugStreetTemplates | debug_streets | – | – |
 | desert_temple | DesertTempleTemplates | desert_temple | badlands, badlands_large, desert (all sizes) | – |
-| distillery | MultiModRuinsTemplates | – | badlands (all sizes) | immersiveengineering and irons_spellbooks |
+| distillery | GrandDistilleryTemplates, MultiModRuinsTemplates | – | badlands (all sizes) | immersiveengineering and irons_spellbooks |
 | dragon_trophy | DragonTrophyTemplates | dragon_trophy | – | – |
 | drill_rig | CreateRuinsTemplates | – | badlands (all sizes), desert (all sizes) | create |
 | dungeon | DungeonTemplates | dungeon | ancient_large, frozen_large, lush_large, mushroom_large, rocky_large | – |
@@ -484,7 +487,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | return_portal | ReturnPortalTemplates | return_portal | – | – |
 | ruined_chapel | GrandChapelTemplates, RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
 | ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
-| substation | MultiModRuinsTemplates | – | rocky (all sizes) | immersiveengineering and ae2 |
+| substation | GrandSubstationTemplates, MultiModRuinsTemplates | – | rocky (all sizes) | immersiveengineering and ae2 |
 | tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |
 | trade_post | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_desert | TradePostTemplates | hamlet, trade_post, village_center | – | – |

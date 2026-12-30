@@ -313,7 +313,7 @@ public final class StructureParts {
     /** As {@link #shifted(Built, int, int)}, for a piece that also reaches below its own zero, such as a dig. */
     static Built shifted(Built b, int dx, int dy, int dz) {
         return new Built(shift(b.blocks(), dx, dy, dz), shift(b.blockEntities(), dx, dy, dz), shift(b.entities(), dx, dy, dz),
-                shift(b.modNames(), dx, dy, dz));
+                shift(b.modNames(), dx, dy, dz), b.wires().stream().map(wire -> wire.shifted(dx, dy, dz)).toList());
     }
 
     private static <T> Map<BlockPos, T> shift(Map<BlockPos, T> cells, int dx, int dy, int dz) {
@@ -403,7 +403,7 @@ public final class StructureParts {
     /** Write {@code b} to {@code file} as a structure {@code .nbt}, unless the file already exists (dev-time gen). */
     public static void writeIfAbsent(Path file, Built b) throws IOException {
         if (!Files.exists(file)) {
-            StructureWriter.write(b.blocks(), b.modNames(), b.blockEntities(), b.entities(), file);
+            StructureWriter.write(b, file);
             Skyseed.LOGGER.info("[skyseed] generated structure template {}", file.getFileName());
         }
     }

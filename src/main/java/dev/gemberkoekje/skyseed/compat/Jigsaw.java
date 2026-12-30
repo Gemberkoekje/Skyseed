@@ -52,19 +52,26 @@ public final class Jigsaw {
      * leads to another piece, no piece is further than {@code within} blocks from the middle ({@code 0} is as far as it
      * likes), and no piece with one of {@code once} in its name is there twice. A theme gives one such name or a list of them.
      * If none of the structures is right the first one stays.
+     *
+     * <p>With {@code unturned} the first piece stands as it was built. The game turns one of four ways, so a try is right one
+     * time in four, and all of them go wrong once in a hundred million. It is for machines of another mod that can't be turned.
      */
-    public record Layout(int within, List<String> once) {
+    public record Layout(int within, List<String> once, boolean unturned) {
         /** Take the structure as it comes. */
-        public static final Layout ANY = new Layout(0, List.of());
+        public static final Layout ANY = new Layout(0, List.of(), false);
         private static final int TRIES = 64;
 
         public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("within", 0).forGetter(Layout::within),
                 Codec.withAlternative(Codec.STRING.listOf(), Codec.STRING, List::of)
-                        .optionalFieldOf("once", List.of()).forGetter(Layout::once)
+                        .optionalFieldOf("once", List.of()).forGetter(Layout::once),
+                Codec.BOOL.optionalFieldOf("unturned", false).forGetter(Layout::unturned)
         ).apply(i, Layout::new));
 
         private boolean fits(List<StructurePiece> pieces, StructureTemplateManager templates, BlockPos origin) {
+            if (unturned && !pieces.isEmpty() && pieces.get(0).getRotation() != Rotation.NONE) {
+                return false;
+            }
             final Set<String> used = new HashSet<>();
             final Set<BlockPos> connectors = new HashSet<>();
             final Set<BlockPos> wanted = new HashSet<>();
