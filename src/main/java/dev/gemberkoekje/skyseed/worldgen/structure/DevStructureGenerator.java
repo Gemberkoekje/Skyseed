@@ -111,6 +111,7 @@ public final class DevStructureGenerator {
         LivingFindTemplates.generateInto(base.resolve("find"));
         PastimeFindTemplates.generateInto(base.resolve("find")); // a picnic, a telescope, a game, music, a workbench
         HomelyFindTemplates.generateInto(base.resolve("find")); // firewood, a signpost, pots, a grave, a kite
+        QuietFindTemplates.generateInto(base.resolve("find")); // a fallen column, half a wall, a seesaw, a rope ladder
         writeGameTestRegion(base.resolve("gametest").resolve("region.nbt"));
         writeBigGameTestRegion(base.resolve("gametest").resolve("big_region.nbt"));
     }

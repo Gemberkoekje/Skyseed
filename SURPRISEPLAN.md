@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1 to 4 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 to 5 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -18,7 +18,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 2 | Cat on a barrel, dog with a kennel, travelling trader's rest, bee stand, armour stand with one odd piece | built | [#117](https://github.com/Gemberkoekje/Skyseed/pull/117) |
 | 3 | Picnic, stargazer's spot, board game, music corner, workbench with a job half done | built | [#120](https://github.com/Gemberkoekje/Skyseed/pull/120) |
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
-| 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | | |
+| 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
 | 7-16 | Five finds for each of the ten terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
@@ -36,6 +36,9 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
      look south, like the front of the find, and turn along with it. What differs per island goes in `guest`, names in `names`.
    - **Something to read?** Put a sign in the structure file, and the key of its text in `signs`. The text itself goes in all
      seven language files. It has to be short: 60 pixels on a hanging sign, 90 on any other. A test measures it.
+   - **Over the edge?** Say `"place": "edge"`. The row at the north side of the file (z = 0) stands on the island, and everything
+     south of it hangs outside. [QuietFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/QuietFindTemplates.java)
+     has three of them.
 3. That is all. The debug menu, the island check (`theme@biome@seed@@find`) and the tests pick it up by themselves.
 
 ### Batch 1: decisions
@@ -227,6 +230,43 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json`, `assets/skyseed/lang/` | the finds, what is in their barrels, and the texts |
 | `gametest_common/HomelyFindRules` | the signs in every language, the path, the grave, the pots and the ladder |
 | `islandcheck/IslandExport`, `island-check/` | the report says what is on every sign; an island without room no longer stops the check |
+
+### Batch 5: decisions
+
+- **Built as in the pictures Arie approved** (30 December 2026). Nobody is there any more, and you can guess what they were doing.
+- **The white column is of quartz.** That comes from the Nether, but nothing can be made from a pillar, a stair or a slab of it but
+  more white stone, with Arie's modpack too. A test looks after that. Some other packs do turn it back into quartz: a handful, once,
+  which is a lucky side step. Half of the columns are grey, and in a desert or badlands they are of the sandstone there.
+- **The barrel by a wall holds its missing stones,** of the same kind as the wall. So a version of a find can swap its loot table
+  too, in the same `swap` list as its blocks.
+- **The seesaw doesn't move.** On snow the friend is of one block of snow with a pumpkin on it: with two he would walk away.
+- **A rope ladder is a new place for a find: the edge.** It needs three blocks of the rim in a row at about the same height, one
+  can walk there from the island, and there is nothing but air outside. It keeps off ladders, water, buildings and other islands,
+  and rather hangs from a corner that sticks out than in a notch. Nearly every ordinary island has such a place.
+- **The seat hangs six blocks down,** and the lantern somebody fishes with two more. The garden only comes where plants grow, for
+  which a design can now have `terrains` of its own.
+- **Moss, ferns and wild flowers stay away** from sand, ice and snow. The barrel under the moss is then plain to see.
+
+### Batch 5: pitfalls
+
+- **A ladder needs a whole side to hang on.** The top slab of the drawing doesn't have one, so the step over the edge is of
+  planks. Below it open trapdoors carry the ladder: opened to the north, their whole side is to the south.
+- **The first column on blue ice had moss on it.** The island counted as one without snow. What moss can't stand is now a list.
+- **A big dripleaf stood right in front of a ladder.** It is a plant one can't walk through. The two blocks before the step have to
+  be free now.
+- **Scaffolding falls down if it doesn't know how far it is from the ground.** The block's own default is "too far", so the files
+  say 0.
+- **Cave vines grow.** The ones below the garden are as old as they get, so they stay as long as they are.
+
+### Batch 5: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/QuietFindTemplates` | the twelve designs of the four finds |
+| `worldgen/find/Find` | the place `edge`, and `terrains` for one design |
+| `worldgen/find/FindPlanner` | the search along the edge (`atTheEdge`), loot tables in a `swap`, and where moss and ferns don't grow |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the finds, and what is in their barrels; five tables for the wall |
+| `gametest_common/QuietFindRules` | what lies under the moss, the stones in the barrel, who sits on the seesaw, and the way down the ladder |
 
 ## Why throws look alike today
 

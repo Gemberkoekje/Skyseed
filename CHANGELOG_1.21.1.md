@@ -25,6 +25,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   which you read in your own language and which is no help at all. A row of decorated pots, one of them with something to eat in
   it. The grave of a dog, a cat or a horse, with its name and what it loved best. And a kite in a pole, with a ladder that
   misses its lowest rungs.
+- **Four more finds, where nobody is any more.** A fallen column, of white or grey stone or of the sandstone around it, with
+  something under the moss. Half a wall with the scaffolding still there, and the missing stones in the barrel: finish it if you
+  like. A seesaw with a friend of straw, of snow or a mushroom on the other end. And at the edge of an island a rope ladder down to
+  a quiet seat, to somebody's place to fish in the clouds, or to a hanging garden.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the

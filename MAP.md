@@ -63,7 +63,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | How islands are shaped or filled | The classes of step 4 above |
 | A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
 | Which island an Explore or Wild seed picks | `ExploreThemes` |
-| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates` or `HomelyFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
+| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates` or `QuietFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
 | How often a building comes | `IslandGenerator`, and `rare_structure_chance` in the island's file |
 | Loot in our own chests | `data/skyseed/loot_table/chests/` |
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
@@ -197,7 +197,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FindDesign** — The blocks of one design and who is in it, read from its building file. → PlacedFind
 - **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find. → Entities, PlacedFind
 - **FindMemory** — What a world remembers of its finds, and the chance of each that follows from it.
-- **FindPlanner** — Looks for room for a find on a planned island and works it into the plan, away from buildings, ladders and other finds. → Find, FindDesign, FindGuests, FindSite, Footprint, IslandPlan, PlacedFind, Surroundings
+- **FindPlanner** — Looks for room for a find on, under or at the edge of a planned island and works it into the plan, away from buildings, ladders and other finds. → Find, FindDesign, FindGuests, FindSite, Footprint, IslandPlan, PlacedFind, Surroundings
 - **Finds** — Start here: picks a find for a throw, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
 - **FindSigns** — Writes on the signs of a find: the name of its animal, and a text that everybody reads in their own language. → PlacedFind
 - **FindSite** — Which find stands where, in what version: enough to make it again after a crash.
@@ -277,6 +277,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **PathSurfacer** — Turns the marked streets of a building into roads on land and bridges over the void, and puts supports under floors. → Footprint
 - **PiglinTradingPostTemplates** — The market hall of the piglins. → BastionTemplates
 - **PortalChamberTemplates** — The End portal temple.
+- **QuietFindTemplates** — The finds where nobody is any more: a fallen column, half a wall, a seesaw and a rope ladder over the edge. → FindTemplates
 - **RareStructureTemplates** — Igloo, abandoned cottage, ocean ruin and impaled boat.
 - **ReturnPortalTemplates** — The shrine with the way home from the End.
 - **RuinedPortalTemplates** — The ruined Nether portal.
@@ -385,6 +386,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
+- **QuietFindRules** — Those finds on grown islands: what lies under the moss, the missing stones of a wall, who sits on the seesaw, and a ladder one can climb down and up again.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.

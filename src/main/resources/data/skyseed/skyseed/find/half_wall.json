@@ -1,0 +1,42 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/half_wall/window" },
+    { "structure": "skyseed:find/half_wall/timber" },
+    { "structure": "skyseed:find/half_wall/arch" }
+  ],
+  "vary": [
+    [
+      { "terrains": ["forest", "meadow", "rocky", "frozen", "aquatic", "lush", "mushroom", "ancient", "meteorite"] },
+      {
+        "terrains": ["forest", "meadow", "rocky", "frozen", "aquatic", "lush", "mushroom", "ancient", "meteorite"],
+        "swap": {
+          "minecraft:bricks": "minecraft:stone_bricks",
+          "minecraft:brick_stairs": "minecraft:stone_brick_stairs",
+          "minecraft:brick_slab": "minecraft:stone_brick_slab",
+          "skyseed:chests/find_half_wall": "skyseed:chests/find_half_wall_stone_bricks"
+        }
+      },
+      {
+        "terrains": ["desert"],
+        "swap": {
+          "minecraft:bricks": "minecraft:cut_sandstone",
+          "minecraft:brick_stairs": "minecraft:smooth_sandstone_stairs",
+          "minecraft:brick_slab": "minecraft:smooth_sandstone_slab",
+          "skyseed:chests/find_half_wall": "skyseed:chests/find_half_wall_cut_sandstone",
+          "minecraft:light_gray_concrete_powder": "minecraft:white_concrete_powder"
+        }
+      },
+      {
+        "terrains": ["badlands"],
+        "swap": {
+          "minecraft:bricks": "minecraft:cut_red_sandstone",
+          "minecraft:brick_stairs": "minecraft:smooth_red_sandstone_stairs",
+          "minecraft:brick_slab": "minecraft:smooth_red_sandstone_slab",
+          "skyseed:chests/find_half_wall": "skyseed:chests/find_half_wall_cut_red_sandstone",
+          "minecraft:light_gray_concrete_powder": "minecraft:orange_concrete_powder"
+        }
+      }
+    ]
+  ]
+}

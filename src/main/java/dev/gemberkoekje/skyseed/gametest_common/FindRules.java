@@ -100,6 +100,9 @@ final class FindRules {
     private static final Pattern STEP_UP = Pattern.compile("diamond|emerald|netherite|ancient_debris|nether|blaze|ghast|quartz|glowstone"
             + "|shroomlight|soul_|crimson|warped|piglin|ender|(?<![a-z])end_|shulker|elytra|chorus|purpur|obsidian|beacon|conduit|totem|trident"
             + "|spawner|vault|enchant|experience_bottle|sky_stone|_press$|essence|upgrade_orb|steel|waystone|certus|fluix");
+    /** White stone to build with. It comes from the Nether, but nothing at all can be made from it but more white stone. Quark cuts it upright too. */
+    private static final Set<String> ONLY_TO_LOOK_AT = Set.of("minecraft:quartz_pillar", "minecraft:chiseled_quartz_block",
+            "minecraft:quartz_stairs", "minecraft:quartz_slab", "quark:quartz_vertical_slab");
     private static final Pattern ITEM = Pattern.compile("\"name\":\\s*\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
 
     /** What the first islands give anybody: wood, stone, the ordinary ores, animals and plants. */
@@ -128,6 +131,7 @@ final class FindRules {
         out.putAll(LivingFindRules.tests());
         out.putAll(PastimeFindRules.tests());
         out.putAll(HomelyFindRules.tests());
+        out.putAll(QuietFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 14 + n++;
@@ -423,6 +427,10 @@ final class FindRules {
                     }
                 }
                 find.vary().forEach(part -> part.forEach(version -> version.swap().forEach((from, to) -> {
+                    if (from.path().startsWith("chests/")) {
+                        names.addAll(itemsOf(level, to, wrong));
+                        return;
+                    }
                     names.add(to.value());
                     if (!to.namespace().equals("minecraft") && !find.requires().contains(to.namespace()) && !Lookup.modLoaded(to.namespace())
                             && Lookup.hasBlock(to)) {
@@ -432,14 +440,14 @@ final class FindRules {
                         wrong.add(entry.getKey() + " swaps in " + to + ", which doesn't exist");
                     }
                 })));
-                names.stream().filter(name -> STEP_UP.matcher(Id.of(name).path()).find()).forEach(name -> wrong.add(entry.getKey() + " has " + name));
+                names.stream().filter(FindRules::isStepUp).forEach(name -> wrong.add(entry.getKey() + " has " + name));
                 if (names.contains("minecraft:lightning_rod")) { // it looks like the end of a telescope, but wooden islands burn
                     wrong.add(entry.getKey() + " attracts lightning");
                 }
                 final Set<String> with = new TreeSet<>(names);
                 with.addAll(FIRST_ISLANDS);
                 final List<String> more = makeable(recipes, with).stream().filter(item -> !without.contains(item)).toList();
-                more.stream().filter(item -> STEP_UP.matcher(Id.of(item).path()).find())
+                more.stream().filter(FindRules::isStepUp)
                         .forEach(item -> wrong.add("with " + entry.getKey() + " you can make " + item));
                 // Lucky is fine, but whoever adds a find should know which seeds it brings within reach.
                 Skyseed.LOGGER.info("[skyseed] with {} you can also make the seeds {}", entry.getKey(),
@@ -527,6 +535,18 @@ final class FindRules {
             }
         }
         return out;
+    }
+
+    private static boolean isStepUp(String item) {
+        return STEP_UP.matcher(Id.of(item).path()).find() && !ONLY_TO_LOOK_AT.contains(item);
+    }
+
+    private static Set<String> itemsOf(ServerLevel level, Id table, Set<String> wrong) {
+        try {
+            return items(level, table, wrong);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Everything that can be in a chest with this loot table. */
