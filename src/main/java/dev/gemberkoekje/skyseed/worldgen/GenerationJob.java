@@ -862,7 +862,7 @@ public final class GenerationJob {
 
     private void dropIfLoose(BlockPos pos, BlockState planned) {
         final BlockState there = level.getBlockState(pos);
-        if (there.is(planned.getBlock()) && !there.canSurvive(level, pos)) {
+        if (DecorationPlanner.isStill(planned, there) && !there.canSurvive(level, pos)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }

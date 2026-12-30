@@ -215,6 +215,9 @@ What we learned:
 - **A cellar can take the rock that something hangs from.** On Ancient the glow berries in a cave lost their hold and lay about as
   items. The island tidied only its plants on the ground. Now it also takes away what hangs, and stalagmites, wherever a building
   took their hold. That was so for every building with a cellar on an island with caves, such as the chapel on Lush.
+- **What stands there need not be the block that was planned.** On 26.1.2 the tip of a vine turns into a middle piece as soon as
+  another vine hangs from it. The first version of the fix looked for the tip, and left 94 loose vines on 121 islands. The test
+  only met one by chance, so now it makes such vines itself.
 - **The machines ran on all fifteen islands we grew**, three of each kind, with the real ground, trees and mobs around them, by day
   and by night. On two of the three Frozen ones we put 350 to 500 extra layers of snow round the windmill.
 - **Such a trial needs a new place every time.** The test world stays between runs. A second run on the same place built over the

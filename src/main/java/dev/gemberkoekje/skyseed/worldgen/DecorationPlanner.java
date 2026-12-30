@@ -282,6 +282,11 @@ final class DecorationPlanner {
         return state.is(Blocks.POINTED_DRIPSTONE) && state.getValue(BlockStateProperties.VERTICAL_DIRECTION) == pointing;
     }
 
+    /** Whether what was planned is still there. The tip of a cave vine turns into a middle piece when something hangs from it. */
+    static boolean isStill(BlockState planned, BlockState there) {
+        return there.is(planned.getBlock()) || isCaveVine(planned) && isCaveVine(there);
+    }
+
     private static boolean isCaveVine(BlockState state) {
         return state.is(Blocks.CAVE_VINES) || state.is(Blocks.CAVE_VINES_PLANT);
     }
