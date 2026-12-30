@@ -9,7 +9,20 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
-## [Unreleased]
+## [0.233.0] - 2026-12-30
+
+### In short
+- **Something to find on every new island in the Overworld.** There are thirty-five small finds, such as a camp, a lost cart, a dog that
+  waits for you, or a hut in a tree.
+- **Islands come in seven shapes:** with terraces, a bay or a hole in the middle, broken in two, and more.
+- **A large Ruined Chapel on huge islands,** with a bell tower, a gallery and a crypt under the floor.
+- **No two are the same any more:** the Trial Chamber, the Nether Fortress, the End City and the Bastion are put together from many
+  new rooms, towers, bridges and ships.
+- **"Where do I find it?" in JEI.** Press R on any item to see which Skyseed grows it, how high to throw it and in which biomes.
+- **Settings in the game, and six more languages:** Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese.
+- **Rare buildings surprise you more often.** The same one never comes twice in a row, and huge islands get big ones much more often.
+
+Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Something small to find on every island in the Overworld.** The first six: a cart that lost its load, a camp somebody
@@ -46,23 +59,27 @@ the version-number sequence, so a version can appear in one changelog and not th
   small one. Meadow, Rocky, Lush and Mushroom.
 - **Three more large buildings on huge islands, with machines that run.** Four parts of each come in three versions, and three
   chests hold the same loot as in the small one. They come on two kinds of islands: where the small one is, and one more.
-  - **The Magitech Workshop** (Rocky and Ancient, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
-    makes paper of sugar cane, a millstone, and the top of the wizard's tower, which slowly turns. There is a library upstairs,
-    and a vault under the tower.
-  - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
-    engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
-  - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
-    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
+    - **The Magitech Workshop** (Rocky and Ancient, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
+      makes paper of sugar cane, a millstone, and the top of the wizard's tower, which slowly turns. There is a library upstairs,
+      and a vault under the tower.
+    - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
+      engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
+    - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
+      that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it, beside the
+      gate, so you can also pull it while you stand on the lift.
   These mods aren't there for 26.1.2 yet. Without them the three buildings don't come, and nothing else changes.
 - **Two more large buildings on huge islands, fed by wind and water.** That makes six. They too come on two kinds of islands,
   with four parts in three versions each, and three chests with the same loot as in the small one.
-  - **The Substation** (Rocky and Frozen, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
-    gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
-    the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
-  - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
-    from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
-    the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
+    - **The Substation** (Rocky and Frozen, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
+      gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
+      the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
+    - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
+      from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
+      the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
   These mods aren't there for 26.1.2 yet either.
+- **Worn signs in the five large buildings with machines.** Nine of them, each beside what it explains: what goes into the press and the
+  millstones, what a lever does, when a crystal is ready, and which way the steam goes. A few letters have worn off. You read them
+  in your own language.
 - **"Where do I find it?" in JEI.** Point at any item and press R: a tab beside the recipes says from which Skyseed it grows,
   how high to throw it, in which biomes, how many islands have it, and how much there is of it. The island that gives the most
   on average comes first. It counts what ores and plants give and what mobs drop, and a spawn egg shows on which islands that
@@ -126,6 +143,9 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
   different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
   Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.
+- **A building on a huge island is much more often a big one.** On a Huge Desert and a Huge Meadow it was one in four, and now it is
+  four in five. If you keep throwing at the same place it is about half, because the big ones you just had don't come back at once.
+  That also goes for the Huge Explore Skyseed, which always brings a building.
 - **Islands come in seven shapes.** Four in ten look as they always did. The others have terraces, a bay like a crescent moon, a hole
   in the middle, or a crack with a fallen trunk across it, hang full of long points of rock, or wind up like a snail's shell. Small,
   large and huge ones, in all three dimensions. A shape gives as much ground and ore as an ordinary island of that size. An island
@@ -134,7 +154,7 @@ the version-number sequence, so a version can appear in one changelog and not th
   gets its chance back while other buildings come. The large and the small version of a building count as the same one. The world
   keeps count for everybody in it, and Explore Skyseeds follow it too. How often a building comes stays the same.
 
-The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
+The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.233.0/BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
 same.
 
 - **The Ruined Chapel looks like a chapel.** A tall front with a round window, a portal and a bell in its cote, buttresses,
@@ -142,7 +162,7 @@ same.
   the grass. It used to be a low wall with three straight beams over it.
 - The Magitech Workshop, the FE→ME Substation, the Alchemist's Distillery, the Sky-Freight Depot and the Essence Farm are rebuilt
   too. They only grow when the two mods each of them belongs to are installed. See
-  [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md) for what they look like now.
+  [CHANGELOG_1.21.1.md](https://github.com/Gemberkoekje/Skyseed/blob/v0.233.0/CHANGELOG_1.21.1.md) for what they look like now.
 
 ### Removed
 - **The 562 old debug seeds,** one for every biome and building. The new one can do everything they could. Any you still have in a
@@ -153,16 +173,24 @@ same.
 - **The log is no longer full of blocks you don't have.** Our islands know the ores, mobs and trees of many mods, and for each one
   that wasn't there every new island wrote a warning. Now it is said once, and only in `debug.log`. It is still a warning if the
   mod is there and the name is wrong.
+- **The void is empty, also with Biomes We've Gone.** Under its Crag Gardens, Palisade Groves and Basalt Barreras there was rock at the
+  bottom of the world, up to 35 blocks high. The mod builds that itself, in every world, and now the void clears it away. Parts of
+  a world that you have already seen keep it.
 - **The game remembers your throw mode.** If you changed it with the key, it was back to the old one after a restart.
 - **Hoglins and magma cubes don't start stuck in a wall any more.** On an island with a large building one could appear in a strip
   that was too narrow for it, and suffocate.
 - **The small written guide names the right key** for the throw mode. It always said V, also if you had chosen another key.
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the
-  Explore and Meteorite seeds come after the huge seeds instead of in between.
+  Explore and Meteorite seeds come after the huge seeds instead of in between. Forest, one of the two seeds to start with, comes
+  right after Wild instead of last.
 - **Nothing lies about in the caves under a building any more.** Glow berries, roots and dripstone hung from rock that a cellar then
   took away, and fell down as items. They go with the rock now.
+- **Leaves beside a building don't wither away any more.** Where a building cut a branch, the leaves on it vanished one by one while
+  you watched. They go with the branch now.
 
 ### Internal
+- New gametest `no_mod_builds_in_the_empty_world`: puts hills in a chunk of `skyseed:void`, as such a mod does, and looks whether the
+  generator takes them away.
 - A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
   island is too thin for that, it grows (`RockCasing`). Off by default.
 - Five new gametests about the Trial Chamber: `trial_chambers_are_whole_and_varied`, `trial_chambers_lie_in_the_rock`,
@@ -174,6 +202,13 @@ same.
 - Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,
   `large_buildings_hold_together` (nothing loose, every floor can be reached and left, chests open, spawners in the dark) and
   `large_buildings_stand_on_their_island`.
+- `the_signs_in_the_large_buildings_can_be_read` looks at every worn sign in every look and direction: its own texts, which fit in every
+  language, waxed, and a place to stand and read it.
+- Two more about the large buildings: `the_lift_of_the_large_depot_has_its_levers_in_reach`, and
+  `no_tree_grows_where_a_large_building_turns`, which puts a wide tree beside every sail and wheel. `large_buildings_hold_together`
+  now also finds half a block of air, a chain that hangs from nothing, a lantern where somebody walks, and a step with something on it.
+- `the_pieces_of_a_trial_chamber_hold_together`, and the same for the Nether Fortress, the End City and the Bastion: reads the file of
+  every piece and finds chains that hang from nothing, and blocks that float half a block above a slab.
 - `the_large_distillery_stands_on_the_sand_of_its_island` is new too, and `a_building_leaves_no_loose_plants` now also looks in the
   caves of islands with a large chapel.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,

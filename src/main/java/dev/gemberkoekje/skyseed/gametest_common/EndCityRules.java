@@ -29,11 +29,15 @@ final class EndCityRules {
     /** How many cities are put together to look at their layout. */
     private static final int LAYOUTS = 300;
 
+    /** A chain under a high slab, with half a block of air between them. Found by the test, and not repaired yet. */
+    private static final Set<String> HALF_A_BLOCK = Set.of("bridge_broken 4 3 2");
+
     private EndCityRules() {}
 
     static Map<String, Consumer<GameTestHelper>> tests() {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("end_cities_are_whole_and_varied", EndCityRules::endCitiesAreWholeAndVaried);
+        tests.put("the_pieces_of_an_end_city_hold_together", helper -> CITY.holdsTogether(helper, HALF_A_BLOCK));
         tests.put("end_cities_ask_for_the_room_they_take", CITY::asksForItsRoom);
         tests.put("the_storeys_of_an_end_city_fit_on_each_other", EndCityRules::theStoreysOfAnEndCityFitOnEachOther);
         tests.put("every_end_ship_has_its_elytra", EndCityRules::everyEndShipHasItsElytra);

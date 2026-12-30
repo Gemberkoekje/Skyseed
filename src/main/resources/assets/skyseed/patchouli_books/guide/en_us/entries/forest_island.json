@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_forest",
   "icon": "minecraft:oak_sapling",
-  "sortnum": 22,
+  "sortnum": 2,
   "pages": [
     {
       "type": "patchouli:text",

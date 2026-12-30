@@ -50,7 +50,7 @@ public final class GrandDistilleryTemplates {
     private static final double NECK_OUT = 2.55, NECK_IN = 1.6;
     /**
      * The orange ground outside. The processor list {@code distillery_ground} makes terracotta of it, or sand where the island is
-     * of sand. It is a block of its own so that the terracotta in the walls and floors stays what it is.
+     * of sand, as it does with the coarse dirt between it. It is a block of its own so that the terracotta in the walls and floors stays what it is.
      */
     private static final Block GROUND = Blocks.RED_TERRACOTTA;
     /** The floor of the cellar and the floor at the top of the tower. */
@@ -123,7 +123,9 @@ public final class GrandDistilleryTemplates {
         ground(b);
         yard(b, look.yard());
         lamps(b);
+        signs(b);
         linkFences(b.blocks);
+        b.turns(Direction.Axis.Z, WHEEL_X, WHEEL_Y, CHANNEL, 3.2, 0, 1); // with anything in there the wheel stands still
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:bricks");
         return b.built();
     }
@@ -533,6 +535,11 @@ public final class GrandDistilleryTemplates {
         b.fill(drain - 1, drain - 1, -2, -1, CHANNEL, CHANNEL, Blocks.BRICKS);
         b.put(Blocks.BRICKS, drain + 1, -2, CHANNEL, drain, -3, CHANNEL);
         b.fill(drain, drain, -2, -1, CHANNEL, CHANNEL, falling());
+    }
+
+    /** A worn sign beside the passage to the fire tells the way of the steam, which is also the way through the building. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 0, 2, 0, "steam", 4);
     }
 
     /** The water wheel, five by five without its corners, with a dynamo behind it. */

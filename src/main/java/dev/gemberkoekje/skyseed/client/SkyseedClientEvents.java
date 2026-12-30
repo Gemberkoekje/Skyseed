@@ -1,5 +1,6 @@
 package dev.gemberkoekje.skyseed.client;
 
+import dev.gemberkoekje.skyseed.LateSave;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.SkyseedClientConfig;
 import dev.gemberkoekje.skyseed.compat.Ids;
@@ -43,6 +44,9 @@ import java.lang.ref.WeakReference;
 public final class SkyseedClientEvents {
     private static final ResourceKey<WorldPreset> SKYBLOCK_PRESET =
             ResourceKey.create(Registries.WORLD_PRESET, Ids.mod("skyblock"));
+
+    private static final LateSave<Boolean> PRECISE_THROW = new LateSave<>("the throw mode", SkyseedClientConfig.PRECISE_THROW,
+            SkyseedClientConfig.PRECISE_THROW::set, SkyseedClientConfig.SPEC::save);
 
     // Track the last screen we defaulted, so we set the type once per screen (not on every resize).
     private static WeakReference<Screen> defaulted = new WeakReference<>(null);
@@ -133,9 +137,8 @@ public final class SkyseedClientEvents {
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         while (SkyseedKeyMappings.TOGGLE_THROW_MODE.consumeClick()) {
-            final boolean precise = !SkyseedClientConfig.PRECISE_THROW.get();
-            SkyseedClientConfig.PRECISE_THROW.set(precise);
-            SkyseedClientConfig.SPEC.save(); // setting it only changes it for now; this writes it to the file
+            final boolean precise = !PRECISE_THROW.get();
+            PRECISE_THROW.set(precise);
             final Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 // displayClientMessage was removed from Player in 26.1.2; the Gui overlay (action bar) works on both.
@@ -143,12 +146,17 @@ public final class SkyseedClientEvents {
                         Component.translatable(precise ? "skyseed.throw_mode.precise" : "skyseed.throw_mode.classic"), false);
             }
         }
+        PRECISE_THROW.tick();
     }
 
-    /** What grows where belongs to the world the player leaves; the next one may have other islands. */
+    /**
+     * What grows where belongs to the world the player leaves; the next one may have other islands. And the game may be about
+     * to close, so the throw mode has to be saved now.
+     */
     @SubscribeEvent
     static void onLeaveWorld(ClientPlayerNetworkEvent.LoggingOut event) {
         WhereReceived.set(WhereItGrows.NOTHING);
+        PRECISE_THROW.saveNow();
     }
 
     /** Pre-select the Skyblock world type when the create-world screen first opens (still switchable), unless a setting says no. */

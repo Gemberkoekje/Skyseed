@@ -174,7 +174,7 @@ final class NetherFortressBlazeRooms {
             d.step(6, 5, z, Direction.EAST);
             d.step(7, 6, z, Direction.EAST);
         }
-        for (final int[] r : new int[][]{{1, 6}, {2, 8}, {3, 8}, {0, 5}, {3, 10}, {1, 9}}) { // what fell down
+        for (final int[] r : new int[][]{{1, 6}, {2, 8}, {3, 8}, {0, 5}, {1, 9}}) { // what fell down
             d.set(r[0], 1, r[1], StructureParts.scatter(r[0], 1, r[1], 2) == 0 ? CRACKED : SLAB);
         }
         for (final int[] gap : new int[][]{{0, 4}, {0, 5}, {0, 6}, {1, 8}}) {

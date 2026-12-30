@@ -7,13 +7,16 @@ import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -39,6 +42,10 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  *   <li><b>End</b> — {@code skip_decoration: false}: decoration kept so the {@code central_end_island} feature still
  *       lays the dragon's arena, while natural End cities are still suppressed.</li>
  * </ul>
+ *
+ * <p>Some mods put blocks in a chunk without asking its generator. Biomes We've Gone builds the rock of its Crag Gardens, Palisade
+ * Groves and Basalt Barreras right after the terrain, from the lowest layer of the world up. So where there is no decoration, a
+ * chunk is emptied first, see {@link #empty}.
  *
  * <p>The game builds the icebergs of a frozen ocean from the top down to about {@code preliminary_surface_level}. The
  * void settings put that above the world, so there are none. (1.21.1 doesn't read it and finds no surface by itself.)
@@ -76,6 +83,7 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         if (skipDecoration) {
+            empty(chunk);
             final BlockPos corner = chunk.getPos().getWorldPosition();
             final WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
             random.setDecorationSeed(level.getSeed(), corner.getX(), corner.getZ());
@@ -85,6 +93,34 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
             return;
         }
         super.applyBiomeDecoration(level, chunk, structureManager);
+    }
+
+    /**
+     * Takes away whatever another mod put in this chunk of the void. Nothing of ours can be in it yet: this is a step in the making of
+     * a chunk, and an island only grows in finished ones.
+     */
+    private static void empty(ChunkAccess chunk) {
+        final LevelChunkSection[] sections = chunk.getSections();
+        final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int section = sections.length - 1; section >= 0; section--) {
+            if (sections[section].hasOnlyAir()) {
+                continue; // nearly always
+            }
+            final BlockPos corner = chunk.getPos().getWorldPosition().atY(SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(section)));
+            for (int y = 15; y >= 0; y--) { // from the top, so that the height maps don't have to search
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        if (!sections[section].getBlockState(x, y, z).isAir()) {
+                            //? if >=26.1.2 {
+                            /*chunk.setBlockState(at.setWithOffset(corner, x, y, z), Blocks.AIR.defaultBlockState(), 0);*/
+                            //?} else {
+                            chunk.setBlockState(at.setWithOffset(corner, x, y, z), Blocks.AIR.defaultBlockState(), false);
+                            //?}
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // No structure starts ⇒ nothing places, any dimension, any mod — players grow structures from Skyseed seeds.

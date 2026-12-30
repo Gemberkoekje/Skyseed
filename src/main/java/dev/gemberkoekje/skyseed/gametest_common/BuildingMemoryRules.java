@@ -3,6 +3,7 @@ package dev.gemberkoekje.skyseed.gametest_common;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -44,6 +46,7 @@ public final class BuildingMemoryRules {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("the_same_building_never_comes_twice_in_a_row", BuildingMemoryRules::theSameBuildingNeverComesTwiceInARow);
         tests.put("a_building_gets_its_chance_back", BuildingMemoryRules::aBuildingGetsItsChanceBack);
+        tests.put("huge_islands_get_big_buildings", BuildingMemoryRules::hugeIslandsGetBigBuildings);
         tests.put("the_world_remembers_its_buildings", BuildingMemoryRules::theWorldRemembersItsBuildings);
         tests.put("a_building_chosen_from_memory_survives_a_crash", BuildingMemoryRules::aBuildingChosenFromMemorySurvivesACrash);
         return tests;
@@ -128,6 +131,43 @@ public final class BuildingMemoryRules {
         helper.assertTrue(BuildingMemory.pick(row, 0f) == 1 && BuildingMemory.pick(row, 0.24f) == 1 && BuildingMemory.pick(row, 0.26f) == 3
                 && BuildingMemory.pick(row, 1f) == 3, "something came that weighs nothing, or too often");
         helper.succeed();
+    }
+
+    /**
+     * A huge Skyseed costs a lot, so at least four out of five buildings on a huge island are big ones, whatever mods there are. A
+     * building is big if it needs a plot of eight blocks round its middle, or if it has more rooms than one plot can hold.
+     */
+    public static void hugeIslandsGetBigBuildings(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int islands = 0;
+        for (final var key : Lookup.registry(level.registryAccess(), SkyseedRegistries.THEME).keySet()) {
+            final Id island = Id.of(key.toString());
+            final List<RareStructure> anywhere = Themes.resolve(level.registryAccess(), island).rareStructures().stream()
+                    .filter(one -> one.biomes().isEmpty()).toList();
+            if (!island.path().startsWith("huge_") || anywhere.isEmpty()) {
+                continue;
+            }
+            islands++;
+            final List<String> mods = anywhere.stream().flatMap(one -> one.requires().stream()).distinct().sorted().toList();
+            for (int choice = 0; choice < 1 << mods.size(); choice++) {
+                final int chosen = choice;
+                final Set<String> have = mods.stream().filter(mod -> (chosen >> mods.indexOf(mod) & 1) == 1).collect(Collectors.toCollection(TreeSet::new));
+                final List<RareStructure> here = anywhere.stream().filter(one -> have.containsAll(one.requires())).toList();
+                final int all = here.stream().mapToInt(RareStructure::weight).sum();
+                final int big = here.stream().filter(BuildingMemoryRules::isBig).mapToInt(RareStructure::weight).sum();
+                if (big * 5 < all * 4) {
+                    wrong.add(island + " with " + have + ": " + big + " of " + all);
+                }
+            }
+        }
+        helper.assertTrue(islands >= 10, "the test found only " + islands + " huge islands with buildings");
+        helper.assertTrue(wrong.isEmpty(), "too many small buildings, raise the weight of the big ones: " + wrong);
+        helper.succeed();
+    }
+
+    private static boolean isBig(RareStructure one) {
+        return one.jigsaw().pad() >= 8 || one.jigsaw().pad() == 0 || one.jigsaw().reach() > 0;
     }
 
     public static void theWorldRemembersItsBuildings(GameTestHelper helper) {

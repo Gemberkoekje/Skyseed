@@ -73,6 +73,16 @@ class RepoTest(unittest.TestCase):
                 self.assertIn(f'{mod}_1.21.1={ours}\n', (repo / 'gradle.properties').read_text('utf-8'),
                               f'the pack has another {mod} than the build: change {mod}_1.21.1 in gradle.properties')
 
+    def test_our_jei_tabs_come_right_after_crafting(self):
+        # JEI puts a new mod's tabs last: on page 3 of 3 in this pack, where nobody looks. It adds what the list doesn't name itself.
+        repo = Path(__file__).resolve().parent.parent
+        order = 'config/jei/client/recipe-category-sort-order.ini'
+        tabs = [re.search(r'RecipeType\.create\(Skyseed\.MODID, "(\w+)"', path.read_text('utf-8'))[1] for path in
+                sorted((repo / 'src/main/java/dev/gemberkoekje/skyseed/jei').glob('*Category.java'))]
+        self.assertEqual((repo / 'Modpack-growyourownworld/overrides' / order).read_text('utf-8').splitlines(),
+                         ['[visible]', '\\=minecraft:crafting', *(f'\\=skyseed:{tab}' for tab in tabs), '[hidden]'])
+        self.assertIn(order, pack.tracked(pack.Pack(repo / 'Modpack-growyourownworld')), 'ignored by git, so not in the zip')
+
     def test_the_pack_has_every_mod_the_build_tests_with(self):
         repo = Path(__file__).resolve().parent.parent
         lock = json.loads((repo / 'Modpack-growyourownworld/pack.lock.json').read_text('utf-8'))

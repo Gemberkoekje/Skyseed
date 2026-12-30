@@ -150,6 +150,9 @@ Not checked: whether the game starts. Only step 1 shows that.
   developer matters are left out, and so is every sentence with a name in `code` that isn't a `/command`
   (`NOT_FOR_PLAYERS` in `pack.py`). A part "### In short" goes first and is taken over completely.
 - The zip holds what git tracks under `overrides/`. To keep a generated file out of the pack, add it to `.gitignore`.
+- Grow Your Own World brings a short list for the order of JEI's tabs (`config/jei/client/recipe-category-sort-order.ini`), with
+  Skyseed's two right after crafting. JEI adds the rest and writes the whole list back. That is why such files are ignored, and
+  why this one was added by hand (`git add -f`): it goes in the zip, and `sync` and `apply` leave it alone.
 - KubeJS keeps a private login token in `kubejs/config/web_server.json`. It is ignored and must stay that way. An export
   made with the CurseForge app does include it.
 - `sync` replaces the `gen-mods-txt.ps1` in the pack folders. That script reads `overrides/mods`, which is empty now.

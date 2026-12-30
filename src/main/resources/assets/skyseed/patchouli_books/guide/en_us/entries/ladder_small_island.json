@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_ladder_small",
   "icon": "minecraft:ladder",
-  "sortnum": 20,
+  "sortnum": 22,
   "pages": [
     {
       "type": "patchouli:text",

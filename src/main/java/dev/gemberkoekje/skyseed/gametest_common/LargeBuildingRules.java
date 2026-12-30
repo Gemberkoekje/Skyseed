@@ -25,22 +25,38 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -52,12 +68,17 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The large buildings of the huge islands (EPICSTRUCTUREPLAN): a core that is always the same, with parts that come in several
@@ -78,13 +99,20 @@ final class LargeBuildingRules {
     private static final BlockPos ISLANDS_AT = new BlockPos(20_000_000, 120, 0);
     private static final double JUMP = 1.25;
     private static final double TALL = 1.8;
+    /** So many steps make a staircase. */
+    private static final int STAIRCASE = 3;
     /** How deep the walls of a large building go without a cellar. The island has no caves up to here either. */
     private static final int SKIN = 4;
     /** What a machine of Create saves while it turns. When it stands still, the speed is 0.0 or isn't there. */
     private static final Pattern TURNS = Pattern.compile("\\bSpeed:(?!-?0\\.0f)");
     /** How the block of a machine of another mod shows that it is on. */
     private static final Pattern ON = Pattern.compile("\\b(?:active|powered)=true");
+    private static final BlockPos PULLEY = new BlockPos(7, 13, -1);
+    private static final Pattern SPEED = Pattern.compile("\\bSpeed:(-?[0-9.]+)f");
     private static final BlockPos NO_LEVER = BlockPos.ZERO;
+    /** How high the eyes of a player are, and how far they can reach from there. */
+    private static final double EYES = 1.62;
+    private static final double REACH = 4.5;
     private static final Pattern PIECE = Pattern.compile("skyseed:([a-z0-9_/]+)");
 
     /** A place somebody must be able to get to, seen from the anchor, and the piece it is in ("" for the core). */
@@ -123,8 +151,14 @@ final class LargeBuildingRules {
      * @param outside  where somebody comes in, seen from the anchor
      * @param water    where its water may be, seen from the anchor
      * @param machines what runs in it
+     * @param onPurpose slabs with half a block of air over them that belong there, seen from the anchor
      */
-    private record Large(Set<String> mods, int parts, int looks, BlockPos outside, List<Place> places, List<BoundingBox> water, List<Machine> machines) {}
+    private record Large(Set<String> mods, int parts, int looks, BlockPos outside, List<Place> places, List<BoundingBox> water, List<Machine> machines,
+                         Set<BlockPos> onPurpose) {
+        Large(Set<String> mods, int parts, int looks, BlockPos outside, List<Place> places, List<BoundingBox> water, List<Machine> machines) {
+            this(mods, parts, looks, outside, places, water, machines, Set.of());
+        }
+    }
 
     private static final Map<String, Large> LARGE = Map.of(
             "ruined_chapel/grand", new Large(Set.of(), 4, 12, new BlockPos(0, 1, -13), List.of(
@@ -231,7 +265,19 @@ final class LargeBuildingRules {
                     List.of(new BoundingBox(9, 7, -1, 9, 20, -1), new BoundingBox(9, 7, 0, 9, 7, 5), new BoundingBox(9, 0, 5, 9, 6, 5),
                             new BoundingBox(3, 0, 5, 9, 0, 5), new BoundingBox(3, -2, 5, 3, -1, 5)), List.of(
                     new Machine("the lamp by the path", Set.of("immersiveengineering"), new BlockPos(3, 5, 8)),
-                    new Machine("the last lamp", Set.of("immersiveengineering"), new BlockPos(-3, 5, 8)))));
+                    new Machine("the last lamp", Set.of("immersiveengineering"), new BlockPos(-3, 5, 8))),
+                    Set.of(new BlockPos(9, 19, -2), // a step of the winding stairs, under what is left of the roof
+                            new BlockPos(-3, -3, -3)))); // the cage in the cellar is open at the top
+
+    /** The lift of the Sky-Freight Depot with all that stands on it, hanging at the loft as in the file, seen from the anchor. */
+    private static final BoundingBox LIFT = new BoundingBox(6, 8, -2, 8, 12, 0);
+    /** The floors it comes past, from top to bottom, and how high somebody stands there. */
+    private static final Map<String, Integer> FLOORS = new LinkedHashMap<>();
+    static {
+        FLOORS.put("the loft", 9);
+        FLOORS.put("the hall", 2);
+        FLOORS.put("the cellar", -5);
+    }
 
     private LargeBuildingRules() {}
 
@@ -242,6 +288,9 @@ final class LargeBuildingRules {
         tests.put("large_buildings_keep_running", LargeBuildingRules::largeBuildingsKeepRunning);
         tests.put("large_buildings_stand_on_their_island", LargeBuildingRules::largeBuildingsStandOnTheirIsland);
         tests.put("the_large_distillery_stands_on_the_sand_of_its_island", LargeBuildingRules::theLargeDistilleryStandsOnTheSandOfItsIsland);
+        tests.put("the_lift_of_the_large_depot_has_its_levers_in_reach", LargeBuildingRules::theLiftOfTheLargeDepotHasItsLeversInReach);
+        tests.put("no_tree_grows_where_a_large_building_turns", LargeBuildingRules::noTreeGrowsWhereALargeBuildingTurns);
+        tests.put("the_signs_in_the_large_buildings_can_be_read", LargeBuildingRules::theSignsInTheLargeBuildingsCanBeRead);
         return tests;
     }
 
@@ -304,6 +353,12 @@ final class LargeBuildingRules {
         return entries;
     }
 
+    /** The same on both islands, except for its weight: that depends on what else can come there. */
+    private static boolean sameBuilding(RareStructure one, RareStructure other) {
+        return new RareStructure(one.chance(), other.weight(), one.jigsaw(), one.mobs(), one.suppressPond(), one.biomes(), one.twin(),
+                one.dimension(), one.requires(), one.explorable()).equals(other);
+    }
+
     private static Map<String, IslandTheme> islands(ServerLevel level) {
         final Map<String, IslandTheme> islands = new TreeMap<>();
         for (final var key : Lookup.registry(level.registryAccess(), SkyseedRegistries.THEME).keySet()) {
@@ -333,7 +388,7 @@ final class LargeBuildingRules {
         final var entries = entries(level);
         helper.assertTrue(entries.keySet().equals(LARGE.keySet()), "large buildings without an island: " + entries.keySet());
         islands(level).forEach((island, theme) -> theme.rareStructures().stream()
-                .filter(rare -> LARGE.containsKey(rare.jigsaw().pool().path()) && !rare.equals(entries.get(rare.jigsaw().pool().path())))
+                .filter(rare -> LARGE.containsKey(rare.jigsaw().pool().path()) && !sameBuilding(rare, entries.get(rare.jigsaw().pool().path())))
                 .forEach(rare -> wrong.add(rare.jigsaw().pool() + " is another one on " + island)));
         entries.forEach((name, entry) -> {
             final Large large = LARGE.get(name);
@@ -459,7 +514,7 @@ final class LargeBuildingRules {
         });
     }
 
-    /** The orange ground round the Distillery becomes sand on an island of sand, and stays as it is on Badlands. */
+    /** The orange and brown ground round the Distillery becomes sand on an island of sand, and stays as it is on Badlands. */
     public static void theLargeDistilleryStandsOnTheSandOfItsIsland(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final String name = "distillery/grand";
@@ -487,11 +542,385 @@ final class LargeBuildingRules {
         }
         final Map<Block, Integer> desert = ground.get(Blocks.SAND);
         final Map<Block, Integer> badlands = ground.get(Blocks.RED_SAND);
-        helper.assertTrue(!desert.containsKey(Blocks.ORANGE_TERRACOTTA) && !desert.containsKey(Blocks.RED_SAND) && !desert.containsKey(Blocks.RED_TERRACOTTA),
-                "orange ground on an island of sand: " + desert);
+        helper.assertTrue(Stream.of(Blocks.ORANGE_TERRACOTTA, Blocks.RED_SAND, Blocks.RED_TERRACOTTA, Blocks.COARSE_DIRT).noneMatch(desert::containsKey),
+                "orange or brown ground on an island of sand: " + desert);
         helper.assertTrue(badlands.getOrDefault(Blocks.ORANGE_TERRACOTTA, 0) > 10 && !badlands.containsKey(Blocks.RED_TERRACOTTA)
+                && badlands.getOrDefault(Blocks.COARSE_DIRT, 0) > 10
                 && badlands.get(Blocks.TERRACOTTA) > desert.get(Blocks.TERRACOTTA) + 10, "the ground on Badlands changed: " + badlands);
         helper.succeed();
+    }
+
+    /** A worn sign that explains a machine: where it is, what its texts are called, and how many lines it has. */
+    private record Sign(BlockPos at, String name, int lines) {}
+
+    private static final Map<String, List<Sign>> SIGNS = Map.of(
+            "ruined_chapel/grand", List.of(),
+            "magitech_workshop/grand", List.of(new Sign(new BlockPos(2, 1, 7), "press", 4), new Sign(new BlockPos(4, 2, -2), "millstone", 4)),
+            "essence_farm/grand", List.of(new Sign(new BlockPos(-10, 2, -10), "flour", 4), new Sign(new BlockPos(3, -5, 3), "harvester", 4)),
+            "freight_depot/grand", List.of(new Sign(new BlockPos(4, 3, 1), "lift", 4), new Sign(new BlockPos(5, 10, 0), "loft_lever", 4)),
+            "substation/grand", List.of(new Sign(new BlockPos(0, 7, -10), "light_switch", 3), new Sign(new BlockPos(-9, -4, 1), "crystals", 4)),
+            "distillery/grand", List.of(new Sign(new BlockPos(0, 2, 0), "steam", 4)));
+
+    /**
+     * Every sign hangs in its place in every look and whichever way the building is turned, with its own texts, which fit in every
+     * language. Nobody can write over it, and there is a place in front of it where somebody can stand and read it.
+     */
+    public static void theSignsInTheLargeBuildingsCanBeRead(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int place = 0;
+        for (final var entry : entries(level).entrySet()) {
+            final List<Sign> signs = SIGNS.get(entry.getKey());
+            final Set<Object> seen = new HashSet<>();
+            for (int n = 0; n < TRIES && !signs.isEmpty(); n++) {
+                final Built built = build(level, entry.getValue(), WorldRules.farAway(helper, 63).offset(0, 0, 64 * place), n);
+                if (!(seen.addAll(built.looks()) | seen.add(built.pieces().get(0).getRotation()))) {
+                    continue; // nothing new
+                }
+                place++;
+                fill(level, built.box().inflatedBy(1), built.anchor().getY(), Blocks.DIRT.defaultBlockState());
+                built.assembly().place(level, false);
+                final Set<Spot> reached = reached(level, built);
+                signs.forEach(sign -> unreadable(helper, built, sign, reached).ifPresent(fault -> wrong.add(entry.getKey() + ", the sign "
+                        + sign.name() + ", " + built.pieces().get(0).getRotation() + " " + built.looks() + ": " + fault)));
+                final long all = BlockPos.betweenClosedStream(built.box()).filter(p -> level.getBlockEntity(p) instanceof SignBlockEntity).count();
+                if (all != signs.size()) {
+                    wrong.add(entry.getKey() + " has " + all + " signs");
+                }
+                clear(level, built);
+            }
+            if (!signs.isEmpty() && seen.size() != LARGE.get(entry.getKey()).looks() + ways(entry.getValue()).size()) {
+                wrong.add(entry.getKey() + " was only looked at with " + seen);
+            }
+        }
+        wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] a sign in a large building: {}", fault));
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+        helper.succeed();
+    }
+
+    private static Optional<String> unreadable(GameTestHelper helper, Built built, Sign sign, Set<Spot> reached) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos p = built.at(sign.at());
+        final BlockState state = level.getBlockState(p);
+        if (!(level.getBlockEntity(p) instanceof SignBlockEntity written) || !(state.getBlock() instanceof SignBlock block)) {
+            return Optional.of("there is " + state);
+        }
+        if (!written.isWaxed()) {
+            return Optional.of("anybody can write on it");
+        }
+        final List<String> texts = Stream.of(written.getFrontText().getMessages(false)).flatMap(line -> HomelyFindRules.key(line).stream()).toList();
+        final List<String> wanted = IntStream.rangeClosed(1, sign.lines()).mapToObj(line -> "skyseed.sign." + sign.name() + "." + line).toList();
+        if (!texts.equals(wanted)) {
+            return Optional.of("it says " + Stream.of(written.getFrontText().getMessages(false)).toList());
+        }
+        wanted.forEach(key -> HomelyFindRules.fits(helper, written, key));
+        final Vec3 middle = state.getShape(level, p).bounds().getCenter().add(Vec3.atLowerCornerOf(p));
+        final Vec3 front = Vec3.directionFromRotation(0, block.getYRotationDegrees(state));
+        return reached.stream().map(spot -> new Vec3(spot.x() + 0.5, spot.y() + EYES, spot.z() + 0.5)).anyMatch(eyes ->
+                eyes.distanceTo(middle) <= REACH && eyes.subtract(middle).normalize().dot(front) > 0.6
+                        && level.clip(new ClipContext(eyes, middle, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty())).getBlockPos().equals(p))
+                ? Optional.empty() : Optional.of("nobody can stand where they can read it");
+    }
+
+    /**
+     * Something that turns in the open: the block in the middle of it, its axle, how far it reaches with one block of room, how
+     * thick it is with the layer in front of it, and where a tree could stand nearest to it.
+     */
+    private record Turning(String building, BlockPos middle, Direction.Axis axle, double radius, int from, int to, BlockPos root) {
+        List<BlockPos> circle() {
+            final int r = (int) radius;
+            final List<BlockPos> circle = new ArrayList<>();
+            for (final BlockPos p : BlockPos.betweenClosed(-r, -r, from, r, r, to)) {
+                if (Math.hypot(p.getX(), p.getY()) <= radius) {
+                    circle.add(middle.offset(switch (axle) {
+                        case X -> new BlockPos(p.getZ(), p.getY(), p.getX());
+                        case Y -> new BlockPos(p.getX(), p.getZ(), p.getY());
+                        case Z -> p.immutable();
+                    }));
+                }
+            }
+            return circle;
+        }
+    }
+
+    private static final List<Turning> TURNING = List.of(
+            new Turning("essence_farm/grand", new BlockPos(-9, 15, -4), Direction.Axis.Z, 7, 0, 1, new BlockPos(-18, 1, -4)),
+            new Turning("essence_farm/grand", new BlockPos(3, 2, 2), Direction.Axis.Y, 8, 0, 1, new BlockPos(15, 1, 2)),
+            new Turning("substation/grand", new BlockPos(9, 19, -11), Direction.Axis.Z, 5, -1, 0, new BlockPos(17, 1, -11)),
+            new Turning("magitech_workshop/grand", new BlockPos(9, 6, -4), Direction.Axis.X, 2.3, 0, 1, new BlockPos(13, 1, -4)),
+            new Turning("magitech_workshop/grand", new BlockPos(-8, 14, -6), Direction.Axis.Y, 4, 0, 8, new BlockPos(-14, 1, -6)),
+            new Turning("freight_depot/grand", new BlockPos(10, 3, 2), Direction.Axis.X, 2.3, 0, 1, new BlockPos(15, 1, 2)),
+            new Turning("distillery/grand", new BlockPos(6, 3, 5), Direction.Axis.Z, 3.2, 0, 1, new BlockPos(16, 1, 5)));
+
+    /**
+     * A tree with a wide crown stands as near as it can to every machine that turns in the open, whichever way the building is
+     * turned. None of it may be in the circle, the rest of the tree stays, and no leaf that is left withers away later.
+     */
+    public static void noTreeGrowsWhereALargeBuildingTurns(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int place = 0; // nothing stands where another building was: its chests spill when it is cleared away
+        for (final Turning turning : TURNING) {
+            final RareStructure entry = entries(level).get(turning.building());
+            final Set<Rotation> seen = new HashSet<>();
+            for (int n = 0; n < TRIES && !seen.equals(ways(entry)); n++) {
+                final BlockPos origin = WorldRules.farAway(helper, 62).offset(0, 0, 80 * place++);
+                final Built built = build(level, entry, origin, level.getSeed());
+                if (seen.add(built.pieces().get(0).getRotation())) {
+                    besideATree(level, entry, origin, built, turning).forEach(fault -> wrong.add(turning.building() + " round "
+                            + turning.middle().toShortString() + ", " + built.pieces().get(0).getRotation() + ": " + fault));
+                }
+            }
+            if (!seen.equals(ways(entry))) {
+                wrong.add("only saw " + turning.building() + " " + seen);
+            }
+        }
+        wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] a tree beside a large building: {}", fault));
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+        helper.succeed();
+    }
+
+    private static List<String> besideATree(ServerLevel level, RareStructure entry, BlockPos origin, Built built, Turning turning) {
+        final List<String> wrong = new ArrayList<>();
+        final List<BlockPos> trunk = new ArrayList<>();
+        final Map<BlockPos, BlockState> tree = cherryTree(turning, trunk);
+        final Map<BlockPos, BlockState> planted = new HashMap<>();
+        tree.forEach((p, state) -> planted.put(built.at(p), state));
+        final BoundingBox ground = built.box().inflatedBy(3);
+        final List<IslandPlan.BlockPlacement> blocks = new ArrayList<>();
+        for (final BlockPos p : BlockPos.betweenClosed(ground.minX(), built.anchor().getY() - 1, ground.minZ(), ground.maxX(), built.anchor().getY(), ground.maxZ())) {
+            blocks.add(new IslandPlan.BlockPlacement(p.immutable(), Blocks.DIRT.defaultBlockState()));
+        }
+        planted.forEach((p, state) -> blocks.add(new IslandPlan.BlockPlacement(p, state)));
+        final IslandPlan.JigsawSite site = new IslandPlan.JigsawSite(entry.jigsaw().pool(), Id.of("minecraft:bottom"), entry.jigsaw().depth(),
+                0, 0, origin, 0, "", 0, "", Optional.empty(), false, 0, false, Optional.empty(), false, entry.jigsaw().layout());
+        final GenerationJob job = new GenerationJob(level, new IslandPlan(blocks, List.of(), List.of(), List.of(), List.of(site), List.of(),
+                RandomSource.create(5L), Optional.empty(), List.of(), Set.of(), 0.0f, List.of()));
+        int guard = 0;
+        while (!job.tick() && guard++ < 2000) {
+            // grow it all at once
+        }
+
+        final List<BlockPos> circle = turning.circle().stream().map(built::at).toList();
+        if (circle.stream().noneMatch(planted::containsKey)) {
+            wrong.add("the tree doesn't reach it");
+        }
+        circle.stream().filter(p -> cherry(level.getBlockState(p)))
+                .forEach(p -> wrong.add("a branch at " + built.seenFromTheAnchor(p).toShortString()));
+        trunk.stream().filter(p -> !level.getBlockState(built.at(p)).is(Blocks.CHERRY_LOG)).forEach(p -> wrong.add("the trunk is cut at " + p.toShortString()));
+        final List<BlockPos> leaves = planted.keySet().stream().filter(p -> level.getBlockState(p).is(Blocks.CHERRY_LEAVES)).toList();
+        if (leaves.size() < planted.size() / 3) {
+            wrong.add("only " + leaves.size() + " of its " + planted.size() + " blocks are left");
+        }
+        for (int step = 0; step < LeavesBlock.DECAY_DISTANCE; step++) { // count again how far the wood is, as the leaves do
+            leaves.forEach(p -> level.getBlockState(p).tick(level, p, RandomSource.create(0L)));
+        }
+        leaves.stream().filter(p -> level.getBlockState(p).getValue(LeavesBlock.DISTANCE) == LeavesBlock.DECAY_DISTANCE)
+                .forEach(p -> wrong.add("a leaf without wood at " + built.seenFromTheAnchor(p).toShortString()));
+        level.getEntitiesOfClass(ItemEntity.class, AABB.of(ground.inflatedBy(8))).forEach(it -> wrong.add(it.getItem()
+                + " popped off at " + built.seenFromTheAnchor(it.blockPosition()).toShortString()));
+        clear(level, built);
+        planted.keySet().forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        fill(level, ground, built.anchor().getY(), Blocks.AIR.defaultBlockState());
+        level.getEntitiesOfClass(ItemEntity.class, AABB.of(ground.inflatedBy(8))).forEach(Entity::discard);
+        return wrong;
+    }
+
+    private static boolean cherry(BlockState state) {
+        return state.is(Blocks.CHERRY_LEAVES) || state.is(Blocks.CHERRY_LOG);
+    }
+
+    /** A tree at the root of {@code turning}, with a branch towards the machine and leaves round that. No building has cherry in it. */
+    private static Map<BlockPos, BlockState> cherryTree(Turning turning, List<BlockPos> trunk) {
+        final BlockPos root = turning.root();
+        final int top = turning.middle().getY() + (turning.axle() == Direction.Axis.Y ? 3 : 1);
+        for (int y = root.getY(); y <= top; y++) {
+            trunk.add(root.atY(y));
+        }
+        final Map<BlockPos, BlockState> tree = new HashMap<>();
+        final int towards = Integer.signum(turning.middle().getX() - root.getX());
+        for (int i = 0; i <= 4; i++) {
+            final BlockPos branch = root.atY(top).offset(towards * i, 0, 0);
+            final int reach = LeavesBlock.DECAY_DISTANCE - 2;
+            for (final BlockPos p : BlockPos.betweenClosed(branch.offset(-reach, -reach, -reach), branch.offset(reach, reach, reach))) {
+                final int far = p.distManhattan(branch);
+                if (far > 0 && far <= reach && p.getY() > root.getY()) {
+                    tree.merge(p.immutable(), Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, far),
+                            (a, b) -> a.getValue(LeavesBlock.DISTANCE) <= b.getValue(LeavesBlock.DISTANCE) ? a : b);
+                }
+            }
+        }
+        for (int i = 0; i <= 4; i++) {
+            tree.put(root.atY(top).offset(towards * i, 0, 0), Blocks.CHERRY_LOG.defaultBlockState());
+        }
+        trunk.forEach(p -> tree.put(p, Blocks.CHERRY_LOG.defaultBlockState()));
+        return tree;
+    }
+
+    /**
+     * On every floor there is a lever that somebody can pull from wherever they stand on the lift, and also from the floor in front
+     * of it. In every look, turned every way. With Create each of them turns the lift round. And nobody needs the lift: every place
+     * can be reached without it.
+     */
+    public static void theLiftOfTheLargeDepotHasItsLeversInReach(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final String name = "freight_depot/grand";
+        final RareStructure entry = entries(level).get(name);
+        final BlockPos place = WorldRules.farAway(helper, 61);
+        final Set<String> wrong = new TreeSet<>();
+        final Set<String> seen = new HashSet<>();
+        final Map<String, Set<BlockPos>> levers = new LinkedHashMap<>();
+        final Map<Rotation, Long> turned = new TreeMap<>();
+        for (long seed = 0; seed < TRIES; seed++) {
+            final Built built = build(level, entry, place, seed);
+            final Rotation way = built.pieces().get(0).getRotation();
+            if (turned.putIfAbsent(way, seed) != null && seen.containsAll(built.looks())) {
+                continue; // nothing new
+            }
+            seen.addAll(built.looks());
+            fill(level, built.box().inflatedBy(1), built.anchor().getY(), Blocks.DIRT.defaultBlockState());
+            built.assembly().place(level, false);
+            FLOORS.forEach((floor, feet) -> {
+                final Set<BlockPos> here = leversInReach(level, built, feet);
+                if (here.size() != 1) {
+                    wrong.add(floor + ", " + way + " " + built.looks() + ": levers in reach from everywhere on the lift and from the floor: " + here);
+                }
+                levers.computeIfAbsent(floor, it -> new HashSet<>()).addAll(here);
+            });
+            cells(LIFT).forEach(p -> set(level, built.at(p), Blocks.AIR.defaultBlockState())); // it is somewhere else now
+            outOfReach(built, reached(level, built)).forEach(to -> wrong.add("without the lift there is no way to " + to + ", " + way + " " + built.looks()));
+            clear(level, built);
+        }
+        helper.assertTrue(turned.size() == ways(entry).size() && seen.size() == LARGE.get(name).looks(), "only looked at " + turned.keySet() + " " + seen);
+        levers.forEach((floor, all) -> helper.assertTrue(all.size() <= 1, floor + " has its lever in different places: " + all));
+        wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] the lift of the large depot: {}", fault));
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+        if (!Lookup.modLoaded("create")) {
+            helper.succeed();
+            return;
+        }
+
+        final List<Built> all = new ArrayList<>();
+        turned.values().forEach(seed -> {
+            final Built built = build(level, entry, place.offset(0, 0, 64 * (all.size() + 1)), seed);
+            built.assembly().place(level, false);
+            LivingFindRules.awake(level, built.anchor(), true);
+            all.add(built);
+        });
+        // Every lever turns it round, and it doesn't fall apart into blocks when it was on its way.
+        final Set<Built> onTheirWay = new HashSet<>();
+        final Map<Built, Double> speeds = new HashMap<>();
+        int after = 81;
+        for (final Set<BlockPos> lever : levers.values()) {
+            final BlockPos at = lever.iterator().next();
+            helper.runAfterDelay(after, () -> all.forEach(built -> {
+                speeds.put(built, speed(level, built));
+                if (moves(level, built)) {
+                    onTheirWay.add(built);
+                }
+                if (!use(helper, built.at(at))) {
+                    wrong.add("nothing to pull at " + at.toShortString());
+                }
+            }));
+            for (int later = 1; later <= 8; later++) {
+                helper.runAfterDelay(after + later, () -> onTheirWay.stream().filter(built -> !moves(level, built))
+                        .forEach(built -> wrong.add("the lift stops when somebody pulls the lever at " + at.toShortString() + " on its way")));
+            }
+            helper.runAfterDelay(after + 9, () -> all.forEach(built -> {
+                if (speeds.get(built) * speed(level, built) >= 0) {
+                    wrong.add("the lever at " + at.toShortString() + " made " + speed(level, built) + " of " + speeds.get(built) + ", " + built.pieces().get(0).getRotation());
+                }
+                if (!moves(level, built)) {
+                    wrong.add("the lift doesn't go after the lever at " + at.toShortString() + ", " + built.pieces().get(0).getRotation());
+                }
+            }));
+            after += after == 81 ? 30 : 15; // so that it is still on its way at the next one
+        }
+        helper.runAfterDelay(after, () -> {
+            all.forEach(built -> {
+                clear(level, built);
+                LivingFindRules.awake(level, built.anchor(), false);
+            });
+            wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] the lift of the large depot: {}", fault));
+            helper.assertTrue(wrong.isEmpty(), wrong.size() + " things went wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+            helper.succeed();
+        });
+    }
+
+    /** How fast the pulley of the lift turns; below 0 the other way round. */
+    private static double speed(ServerLevel level, Built built) {
+        final Matcher speed = SPEED.matcher(pulley(level, built));
+        return speed.find() ? Double.parseDouble(speed.group(1)) : 0;
+    }
+
+    private static boolean moves(ServerLevel level, Built built) {
+        return pulley(level, built).contains("Running:1b");
+    }
+
+    private static String pulley(ServerLevel level, Built built) {
+        final BlockEntity pulley = level.getBlockEntity(built.at(PULLEY));
+        return pulley == null ? "" : pulley.saveWithoutMetadata(level.registryAccess()).toString();
+    }
+
+    /**
+     * The levers that can be pulled from every place on the lift when it is at a floor, and from that floor in front of it. The lift is
+     * put there for a moment, with its rope, for it can be in the way.
+     */
+    private static Set<BlockPos> leversInReach(ServerLevel level, Built built, int feet) {
+        final int down = LIFT.minY() + 1 - feet;
+        final Map<BlockPos, BlockState> lift = new HashMap<>();
+        cells(LIFT).forEach(p -> lift.put(p.immutable(), level.getBlockState(built.at(p))));
+        lift.keySet().forEach(p -> set(level, built.at(p), Blocks.AIR.defaultBlockState()));
+        lift.forEach((p, state) -> set(level, built.at(p.below(down)), state));
+        final BlockPos middle = new BlockPos(LIFT.getCenter().getX(), LIFT.maxY(), LIFT.getCenter().getZ());
+        for (int n = 0; n < down; n++) {
+            set(level, built.at(middle.below(n)), Blocks.SPRUCE_FENCE.defaultBlockState());
+        }
+
+        final Set<BlockPos> levers = new HashSet<>();
+        cells(LIFT).forEach(p -> levers.addAll(leversInReach(level, built, p.immutable().atY(feet))));
+        final List<BlockPos> stands = new ArrayList<>(List.of(new BlockPos(LIFT.minX() - 2, feet, middle.getZ()))); // in front of the gate
+        for (int x = LIFT.minX(); x <= LIFT.maxX(); x++) {
+            for (int z = LIFT.minZ(); z <= LIFT.maxZ(); z++) {
+                final BlockPos p = new BlockPos(x, feet, z);
+                if (shape(level, built.at(p)).isEmpty() && shape(level, built.at(p.above())).isEmpty()) {
+                    stands.add(p);
+                }
+            }
+        }
+        stands.forEach(p -> levers.retainAll(leversInReach(level, built, p)));
+
+        cells(LIFT).forEach(p -> set(level, built.at(p.below(down)), Blocks.AIR.defaultBlockState()));
+        for (int n = 0; n < down; n++) {
+            set(level, built.at(middle.below(n)), Blocks.AIR.defaultBlockState());
+        }
+        lift.forEach((p, state) -> set(level, built.at(p), state));
+        return stands.size() < 5 ? Set.of() : levers; // no lift to stand on
+    }
+
+    /** The levers that somebody who stands at {@code feet} can pull: near enough, and nothing in between. All seen from the anchor. */
+    private static Set<BlockPos> leversInReach(ServerLevel level, Built built, BlockPos feet) {
+        final Vec3 eyes = Vec3.atBottomCenterOf(built.at(feet)).add(0, EYES, 0);
+        final Set<BlockPos> levers = new HashSet<>();
+        for (final BlockPos p : BlockPos.betweenClosed(BlockPos.containing(eyes).offset(-5, -5, -5), BlockPos.containing(eyes).offset(5, 5, 5))) {
+            if (level.getBlockState(p).getBlock() instanceof LeverBlock) {
+                final Vec3 lever = level.getBlockState(p).getShape(level, p).bounds().getCenter().add(Vec3.atLowerCornerOf(p));
+                final BlockHitResult hit = level.clip(new ClipContext(eyes, lever, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty()));
+                if (eyes.distanceTo(lever) <= REACH && hit.getBlockPos().equals(p)) {
+                    levers.add(built.seenFromTheAnchor(p).immutable());
+                }
+            }
+        }
+        return levers;
+    }
+
+    private static void set(ServerLevel level, BlockPos p, BlockState state) {
+        level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    private static void clear(ServerLevel level, Built built) {
+        level.getEntitiesOfClass(Entity.class, around(built), it -> !(it instanceof Player)).forEach(Entity::discard);
+        fill(level, built.box().inflatedBy(1), built.box().maxY() + 1, Blocks.AIR.defaultBlockState());
     }
 
     /** Click on a block with an empty hand, and say whether that did something. */
@@ -505,7 +934,7 @@ final class LargeBuildingRules {
 
     /** What went wrong with a building that stood for a while. */
     private static Set<String> stopped(ServerLevel level, Built built) {
-        final Large large = LARGE.get(built.name());
+        final Large large = large(built);
         final Set<String> out = new TreeSet<>();
         if (!level.isPositionEntityTicking(built.anchor())) {
             out.add("it was asleep");
@@ -547,6 +976,7 @@ final class LargeBuildingRules {
     private static Set<String> faults(ServerLevel level, Built built, RareStructure entry) {
         final Set<String> out = new TreeSet<>();
         final Set<BlockPos> spawners = new HashSet<>();
+        final Set<BlockPos> lanterns = new HashSet<>();
         for (final BlockPos p : cells(built.box())) {
             final BlockState state = level.getBlockState(p);
             final String where = Lookup.blockId(state.getBlock()) + " at " + built.seenFromTheAnchor(p).toShortString();
@@ -563,6 +993,13 @@ final class LargeBuildingRules {
                 out.add(where + " can't be opened");
             } else if (state.is(Blocks.SPAWNER)) {
                 spawners.add(p.immutable());
+            } else if (gap(level, p) && !large(built).onPurpose().contains(built.seenFromTheAnchor(p))) {
+                out.add("half a block of air over " + where);
+            } else if (state.getBlock() instanceof ChainBlock && state.getValue(BlockStateProperties.AXIS) == Direction.Axis.Y
+                    && !comesDown(level, p.above(), 0.5) && entry.requiresPresent()) { // without its mods, what it hangs from may not be there
+                out.add(where + " hangs from nothing");
+            } else if (state.getBlock() instanceof LanternBlock && state.getValue(LanternBlock.HANGING)) {
+                lanterns.add(p.immutable());
             }
         }
         level.getEntitiesOfClass(ItemEntity.class, around(built)).forEach(item -> out.add(item.getItem() + " came off"));
@@ -593,16 +1030,101 @@ final class LargeBuildingRules {
             }
         }
 
-        final Large large = LARGE.get(built.name());
-        final Set<Spot> reached = walk(level, built.box().inflatedBy(1), built.at(large.outside()));
-        for (final Place place : large.places()) {
+        final Set<Spot> reached = reached(level, built);
+        outOfReach(built, reached).forEach(place -> out.add("no way to " + place));
+        lanterns.stream().filter(p -> inTheWay(level, p, reached)).forEach(p -> out.add("a lantern hangs at head height at " + built.seenFromTheAnchor(p).toShortString()));
+        blockedSteps(level, built, reached).forEach(p -> out.add("one can't walk on the step at " + built.seenFromTheAnchor(p).toShortString()
+                + ", on it is " + Lookup.blockId(level.getBlockState(p.above()).getBlock())));
+        return out;
+    }
+
+    private static Large large(Built built) {
+        return LARGE.get(built.name());
+    }
+
+    /** Where somebody can go who comes from outside. */
+    private static Set<Spot> reached(ServerLevel level, Built built) {
+        return walk(level, built.box().inflatedBy(1), built.at(large(built).outside()));
+    }
+
+    /** The places that aren't {@code reached}. */
+    private static Set<String> outOfReach(Built built, Set<Spot> reached) {
+        final Set<String> out = new TreeSet<>();
+        for (final Place place : large(built).places()) {
             final BlockPos at = built.at(place.at());
             if ((place.piece().isEmpty() || built.looks().contains(place.piece())) && reached.stream().noneMatch(spot ->
                     Math.abs(spot.x() - at.getX()) <= 1 && Math.abs(spot.z() - at.getZ()) <= 1 && Math.abs(spot.y() - at.getY()) <= 1)) {
-                out.add("no way to " + place.name());
+                out.add(place.name());
             }
         }
         return out;
+    }
+
+    /**
+     * The steps nobody can walk on, of the staircases somebody can climb. A free side isn't enough for whoever walks on the other
+     * side: what lies on a step there makes them jump. A staircase is three steps or more, side by side as far as they go the same way.
+     */
+    private static Set<BlockPos> blockedSteps(ServerLevel level, Built built, Set<Spot> reached) {
+        final Set<BlockPos> out = new HashSet<>();
+        final Set<BlockPos> seen = new HashSet<>();
+        for (final BlockPos start : cells(built.box())) {
+            final Direction up = stairs(level, start);
+            if (up == Direction.DOWN || seen.contains(start)) {
+                continue;
+            }
+            final Set<BlockPos> steps = new HashSet<>();
+            final Deque<BlockPos> todo = new ArrayDeque<>(List.of(start.immutable()));
+            while (!todo.isEmpty()) {
+                final BlockPos p = todo.poll();
+                if (stairs(level, p) == up && steps.add(p)) {
+                    todo.addAll(List.of(p.relative(up).above(), p.relative(up.getOpposite()).below(), p.relative(up.getClockWise()), p.relative(up.getCounterClockWise())));
+                }
+            }
+            seen.addAll(steps);
+            final Map<Integer, List<BlockPos>> sides = steps.stream().collect(Collectors.groupingBy(p -> up.getAxis() == Direction.Axis.X ? p.getZ() : p.getX()));
+            final Predicate<BlockPos> walked = p -> reached.contains(new Spot(p.getX(), p.getY() + 1, p.getZ()));
+            if (sides.values().stream().anyMatch(side -> side.size() >= STAIRCASE && side.stream().allMatch(walked))) {
+                steps.stream().filter(walked.negate()).forEach(out::add);
+            }
+        }
+        return out;
+    }
+
+    /** Whether somebody who walks beside the lantern at {@code p} can't go on under it. */
+    private static boolean inTheWay(ServerLevel level, BlockPos p, Set<Spot> reached) {
+        final VoxelShape floor = shape(level, p.below(2));
+        if (floor.isEmpty() || !shape(level, p.below()).isEmpty()) {
+            return false;
+        }
+        final double feet = p.getY() - 2 + floor.max(Direction.Axis.Y);
+        return Direction.Plane.HORIZONTAL.stream().anyMatch(way -> reached.contains(new Spot(p.getX() + way.getStepX(), feet, p.getZ() + way.getStepZ())));
+    }
+
+    /** Which way the stairs at {@code p} go up; down if there are none. */
+    private static Direction stairs(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        return state.getBlock() instanceof StairBlock && state.getValue(StairBlock.HALF) == Half.BOTTOM ? state.getValue(StairBlock.FACING) : Direction.DOWN;
+    }
+
+    /**
+     * Whether there is half a block of air between {@code p} and what is on top of it: a low slab with something on it that starts
+     * at the next block, or a post that ends under a high slab.
+     */
+    private static boolean gap(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        final BlockState above = level.getBlockState(p.above());
+        if (state.getBlock() instanceof SlabBlock) {
+            return state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM && !(above.getBlock() instanceof LeavesBlock)
+                    && !above.getCollisionShape(level, p.above()).isEmpty() && comesDown(level, p.above(), 0.01);
+        }
+        final boolean post = state.getBlock() instanceof FenceBlock || state.getBlock() instanceof WallBlock || state.getBlock() instanceof IronBarsBlock;
+        return post && above.getBlock() instanceof SlabBlock && above.getValue(SlabBlock.TYPE) == SlabType.TOP;
+    }
+
+    /** Whether there is less than {@code room} between the block at {@code p} and the one under it. */
+    private static boolean comesDown(ServerLevel level, BlockPos p, double room) {
+        final VoxelShape shape = level.getBlockState(p).getShape(level, p);
+        return !shape.isEmpty() && shape.min(Direction.Axis.Y) < room;
     }
 
     private static boolean full(ServerLevel level, BlockPos p) {

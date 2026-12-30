@@ -1,7 +1,7 @@
 # JIGSAWVARIETYPLAN — more variety in what is put together from pieces
 
 > **Status: in batches. The Trial Chamber (batch 1), the Nether Fortress (batch 2), the End City (batch 3) and the Bastion
-> (batch 4) are built. The pictures for batches 5 to 7 are made and wait for a yes from Arie.** The wish is item 4 under "Later" in [TODO.md](TODO.md): more kinds
+> (batch 4) are built. The pictures for batches 5 to 7 are made and wait for a yes from Arie.** The wish is item 5 under "Later" in [TODO.md](TODO.md): more kinds
 > of pieces, in different sizes and with different looks. Buildings of one single piece are not part of this, they belong to
 > [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
 

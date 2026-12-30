@@ -75,7 +75,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | A new language | Its file in `assets/skyseed/lang/`, and its name in the list in `SettingRules` |
 | The menu of the debug seed | `debugmenu/`. It reads the islands' files, so a new island shows up in it by itself |
 | The two pages in JEI | `IslandContents` for what there can be on an island: a new step in the generator that places something belongs in there too, and a test says so. `WhereFinder` makes rows of it, `Drops` says what blocks and mobs give, `WhereText` and `WhereView` how it reads and looks, `jei/` shows it |
-| Settings for players | `SkyseedClientConfig` (for one player) and `SkyseedCommonConfig` (for the world). Each needs a name and an explanation: `skyseed.configuration.<name>` and `skyseed.configuration.<name>.tooltip` in the language files. The screen itself is NeoForge's, see `SkyseedClient` |
+| Settings for players | `SkyseedClientConfig` (for one player) and `SkyseedCommonConfig` (for the world). Each needs a name and an explanation: `skyseed.configuration.<name>` and `skyseed.configuration.<name>.tooltip` in the language files. The screen itself is NeoForge's, see `SkyseedClient`. If a key changes a setting, save it with `LateSave` |
 | Something that differs between Minecraft versions | `compat/`. See the next part |
 | The modpacks | `Modpack-growyourownworld/` and `modpack-vanilla/`, with `modpack-tools/pack.py`; see `modpack-tools/README.md` |
 | What GitHub builds, tests and publishes | `.github/workflows/build.yml` (the mod), `.github/workflows/modpack.yml` and `.github/workflows/modpack-updates.yml` |
@@ -141,6 +141,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `/` — The start of the mod
 
+- **LateSave** — Saves a setting that a key changes, a moment after the last press; it never stops the game if the file is busy.
 - **Skyseed** — The mod's entry point: registers everything, and holds the mod's id and the log. → DevStructureGenerator, ModBlocks, ModChunkGenerators, ModCreativeTabs, ModDataComponents, ModEntities, ModFeatures, ModItems, ModLoot, ModRecipes, SkyseedClientConfig, SkyseedCommonConfig, SkyseedNetwork, SkyseedRegistries
 - **SkyseedClientConfig** — A player's own settings: throw precisely or in an arc, and Skyblock as the first choice for a new world.
 - **SkyseedCommonConfig** — The settings for the world: how often rare buildings come, how fast islands grow, whether they have finds, the guide for new players and wild meteors. → Ae2Compat
@@ -167,7 +168,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `worldgen/` — Working out an island and growing it in the world
 
 - **BuildingMemory** — What a world remembers of its rare buildings, so that the same one doesn't come twice in a row. → RareStructure
-- **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. → IslandPlan, Jigsaw, PlacedFind
+- **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. Takes away leaves that lose their wood. → IslandPlan, Jigsaw, PlacedFind
 - **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
@@ -298,7 +299,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
 - **MeadowFindTemplates** — The finds of the meadow: hay bales, scarecrow in its field, row of beehives, shepherd with one coloured sheep, sunflower maze (drawn in letters). → FindTemplates, LivingFindTemplates, QuietFindTemplates
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
-- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, the glue of Create and the wires of Immersive Engineering.
+- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, the glue of Create, the wires of Immersive Engineering, worn signs, and the room that something needs to turn.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
 - **NetherFortressBlazeRooms** — What is left of a fortress on the Large Nether islands: a throne, half a tower and a kiln. → NetherFortressKeeps, NetherFortressStyle
@@ -380,7 +381,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugSeedScreen** — The screen of the debug seed's menu. → ChooseDebugSeedPayload, DebugChoice, DebugIslands, DebugMenu, DebugMenuView, DebugSeedItem, DebugTexts, ScreenCanvas
 - **ScreenCanvas** — Draws that menu on the screen. → Canvas, ModItems
 - **SkyseedClient** — The part of the entry point that only a player's game has: the settings screen. → SkyseedCommonConfig
-- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, ModEntities, SkyseedClientConfig, SkyseedKeyMappings, WhereItGrows, WhereReceived
+- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, LateSave, ModEntities, SkyseedClientConfig, SkyseedKeyMappings, WhereItGrows, WhereReceived
 - **SkyseedKeyMappings** — The key that switches between ways of throwing. → SkyseedGuide
 
 ### `debugmenu/` — The menu of the debug seed, without a screen, so that tests can use it too
@@ -443,8 +444,8 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **ForestFindRules** — Tests the forest finds: the way into the hut, the leaves, the mushrooms, the fox, the axe and the sign.
 - **GuideRules** — The guide as Modonomicon sees it.
 - **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
-- **JigsawBuilding** — What the tests ask of every building that is put together from pieces: a whole layout, the room it asks for, and a walk over islands that really grew.
-- **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, and they stand well on their island.
+- **JigsawBuilding** — What the tests ask of every building that is put together from pieces: no gaps between the blocks in its files, a whole layout, the room it asks for, and a walk over islands that really grew.
+- **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, signs can be read, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **MeadowFindRules** — Tests the meadow finds: the way into a maze and up its lookout, the chicken, the field, the bees, the sheep and the cart.
 - **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.

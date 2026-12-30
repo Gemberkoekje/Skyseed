@@ -19,6 +19,11 @@
           "output_state": { "Name": "minecraft:sand" }
         },
         {
+          "input_predicate": { "predicate_type": "minecraft:block_match", "block": "minecraft:coarse_dirt" },
+          "location_predicate": { "predicate_type": "minecraft:block_match", "block": "minecraft:sand" },
+          "output_state": { "Name": "minecraft:sand" }
+        },
+        {
           "input_predicate": { "predicate_type": "minecraft:block_match", "block": "minecraft:red_terracotta" },
           "location_predicate": { "predicate_type": "minecraft:always_true" },
           "output_state": { "Name": "minecraft:terracotta" }
