@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/wing_barracks", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/wing_armoury", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/wing_shrine", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/wing_stores", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/tower_watch", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/tower_cage", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/tower_round", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/tower_broken", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:bastion/ledge", "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}

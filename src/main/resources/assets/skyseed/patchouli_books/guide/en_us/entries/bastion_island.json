@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Bastion Remnant Skyseed$() — blackstone, gold and crying obsidian. A blackstone bastion ruin with a $(item)lodestone$() treasure plinth, bastion loot and a $(bold)magma cube spawner$(); piglins included.$(br2)$(bold)Where to look$()$(br)Blackstone off a Nether-thrown $(item)Rocky$() isle, gold from a $(item)Badlands$() (or nether gold ore), crying obsidian from a $(item)Ruined Portal$()."
+      "text": "The $(item)Bastion Remnant Skyseed$() — blackstone, gold and crying obsidian. A blackstone bastion with yards, halls and towers over the void, and bastion loot; piglins included.$(br2)$(bold)Where to look$()$(br)Blackstone off a Nether-thrown $(item)Rocky$() isle, gold from a $(item)Badlands$() (or nether gold ore), crying obsidian from a $(item)Ruined Portal$()."
     },
     {
       "type": "patchouli:crafting",
@@ -17,7 +17,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A piece of a $(bold)bastion remnant$() set adrift — one of three: a $(bold)bridge$() over a lava channel, a walled $(bold)housing$() block, or a $(bold)treasure$() room with a $(item)lodestone$() plinth and a caged $(item)magma cube$() spawner. Blackstone, gold and $(item)gilded blackstone$(), with bastion loot. Piglins, a brute and hoglins hold it; barter your way past in gold.",
+      "text": "A piece of a $(bold)bastion$() set adrift, and no two are the same. In the middle stands a $(bold)treasury$(), a $(bold)foundry$(), $(bold)dwellings$() on terraces, a $(bold)great gate$() or one of three smaller ruins. Yards, halls, walks and towers hang off it over the void. Piglins, a brute and hoglins hold it; barter your way past in gold.",
+      "advancement": "skyseed:craft_bastion"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "About one in four has the $(bold)treasure$(): a $(item)lodestone$(), the best chest, and a caged $(item)magma cube$() spawner beside it. Look for chests in the armoury and the round tower as well. It reaches far out, so throw the seed where there is room, and watch your step: there is lava about.",
       "advancement": "skyseed:craft_bastion"
     },
     {

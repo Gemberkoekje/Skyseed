@@ -20,6 +20,10 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
    - at a few End Cities, one with each main building: is it fun to climb to the roof and to cross to the ship?
+   - at a few Bastions, in the Nether. In the menu of the debug seed: "Bastion Remnant" as the island. Throw it three or four times:
+     which main building you get is chance. Is it hard enough, and can you find your way? Then the small ruin: Nether Rocky, large,
+     and "Bastion Remnant" as the building. Are there enough piglins? The large buildings take up much of the ground where they
+     would stand: fifteen test islands had none to five, two on average.
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the quest book in Grow Your Own World: does I open it, are the texts readable, and is the page with ore heights gone from JEI?
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
@@ -44,8 +48,8 @@ What is merged before the release comes along with it, and then somebody has to 
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber, the
-     Nether Fortress and the End City are done.
-   - Next, because they have few pieces: the Bastion, the Woodland Mansion, the Mineshaft and the hamlet. Their pictures are made
+     Nether Fortress, the End City and the Bastion are done.
+   - Next, because they have few pieces: the Woodland Mansion, the Mineshaft and the hamlet. Their pictures are made
      and wait for a yes from Arie.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
@@ -81,6 +85,8 @@ Since 0.231.0, on 28 and 29 December 2026:
 - Three more large buildings on huge islands, with machines that run: the Magitech Workshop, the Essence Farm and the Sky-Freight
   Depot ([#121](https://github.com/Gemberkoekje/Skyseed/pull/121)). With Create and one more mod each. See "Progress" in
   [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+- The Bastion has seven main buildings, with yards, halls, walks and towers hanging off them over the void, and the small ruin on
+  the Large Nether islands comes in four kinds. It is the fourth batch of [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 - The End City has four main buildings, five kinds of floor, five roofs, four ships and five things at the end of its bridges, and
   you can walk up to the top ([#125](https://github.com/Gemberkoekje/Skyseed/pull/125)). It is the third batch of
   [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).

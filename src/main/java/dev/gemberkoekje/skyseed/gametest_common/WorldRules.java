@@ -38,6 +38,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 //? if >=26.1.2 {
@@ -132,6 +133,7 @@ public final class WorldRules {
         TESTS.put("loot_tables_in_structures_exist", WorldRules::lootTablesInStructuresExist);
         TESTS.put("snow_stays_on_stair_roofs", WorldRules::snowStaysOnStairRoofs);
         TESTS.put("a_big_mob_gets_room_to_stand", WorldRules::aBigMobGetsRoomToStand);
+        TESTS.put("no_mob_starts_in_the_wall_beside_it", WorldRules::noMobStartsInTheWallBesideIt);
         TESTS.put("a_villager_comes_back_from_behind_the_green", WorldRules::aVillagerComesBackFromBehindTheGreen);
         TESTS.put("plants_can_stay_where_they_grow", WorldRules::plantsCanStayWhereTheyGrow);
         TESTS.put("a_building_leaves_no_loose_plants", WorldRules::aBuildingLeavesNoLoosePlants);
@@ -164,6 +166,7 @@ public final class WorldRules {
         TESTS.putAll(LargeBuildingRules.tests());
         TESTS.putAll(NetherFortressRules.tests());
         TESTS.putAll(EndCityRules.tests());
+        TESTS.putAll(BastionRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -536,6 +539,32 @@ public final class WorldRules {
                 "a villager fits in the crawl space and should stay there");
         helper.assertTrue(GenerationJob.freeStandSpot(level, EntityType.WITHER_SKELETON, low).equals(base.above()),
                 "a wither skeleton should go to the stairwell, where it has the height");
+        helper.succeed();
+    }
+
+    public static void noMobStartsInTheWallBesideIt(GameTestHelper helper) {
+        // Behind a building there can be a strip of the island one block wide. A piglin fits in there, a hoglin doesn't.
+        final ServerLevel level = helper.getLevel();
+        final BlockPos open = helper.absolutePos(new BlockPos(4, 4, 8));
+        final BlockPos strip = open.offset(6, 0, 0);
+        final List<IslandPlan.BlockPlacement> blocks = new ArrayList<>();
+        for (final BlockPos p : BlockPos.betweenClosed(open.offset(-2, 0, -2), strip.offset(2, 3, 2))) {
+            final int beside = Math.abs(p.getX() - strip.getX());
+            if (p.getY() == open.getY() || beside == 1) {
+                blocks.add(new IslandPlan.BlockPlacement(p.immutable(), Blocks.BLACKSTONE.defaultBlockState()));
+            }
+        }
+        final List<IslandPlan.MobSpawn> mobs = List.of(new IslandPlan.MobSpawn(EntityType.HOGLIN, open, false),
+                new IslandPlan.MobSpawn(EntityType.HOGLIN, strip, false), new IslandPlan.MobSpawn(EntityType.PIGLIN, strip, false));
+        grow(helper, level, new IslandPlan(blocks, List.of(), mobs, List.of(), List.of(), List.of(), RandomSource.create(1L),
+                Optional.empty(), List.of(), Set.of(), 0.0f, List.of()));
+        final List<Mob> grown = level.getEntitiesOfClass(Mob.class, AABB.encapsulatingFullBlocks(open.offset(-2, 0, -2), strip.offset(2, 4, 2)));
+        final long hoglins = grown.stream().filter(mob -> mob.getType() == EntityType.HOGLIN).count();
+        final long piglins = grown.stream().filter(mob -> mob.getType() == EntityType.PIGLIN).count();
+        final boolean stuck = grown.stream().anyMatch(Mob::isInWall);
+        grown.forEach(Mob::discard);
+        helper.assertTrue(hoglins == 1 && piglins == 1, "expected a hoglin in the open and a piglin in the strip, got " + hoglins + " and " + piglins);
+        helper.assertTrue(!stuck, "a mob starts with its head in a wall");
         helper.succeed();
     }
 

@@ -1102,8 +1102,10 @@ public final class GenerationJob {
             final BlockPos surface = ms.pos();
             final BlockPos spawnPos = surface.above();
             // Need solid ground and two blocks of standing room — but plants (flowers, grass, mushrooms)
-            // don't block a mob, so allow those; only skip on no ground or a real obstruction (trunk, leaves).
-            if (level.getBlockState(surface).isAir() || blocked(spawnPos) || blocked(spawnPos.above())) {
+            // don't block a mob, so allow those; only skip on no ground or a real obstruction (trunk, leaves). A hoglin or a
+            // magma cube is wider than its cell and would suffocate in a strip between two walls.
+            if (level.getBlockState(surface).isAir() || blocked(spawnPos) || blocked(spawnPos.above())
+                    || !headClear(level, ms.type(), spawnPos)) {
                 continue;
             }
             ms.type().spawn(level, spawnPos, SPAWNER);
