@@ -65,6 +65,8 @@ versions/
 
 ### Auto-generated config regenerated on first launch (derived from the installed mod set, not curated pack config) ###
 # JEI mod/type/category ordering — auto-appended as mods are added; regenerates identically.
+# One was added by hand (git add -f): Grow Your Own World's client/recipe-category-sort-order.ini puts Skyseed's two tabs right
+# after crafting. JEI adds all other tabs behind them, so it stays this short. It goes in the zip; "sync" leaves it alone.
 **/overrides/config/jei/**/*-sort-order.ini
 # JEI per-world state (bookmarks / local overlay) — runtime, created per test world, not curated pack config.
 **/overrides/config/jei/world/

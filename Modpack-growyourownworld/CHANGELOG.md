@@ -26,7 +26,8 @@ changed mods below it from the second version on.
 ### Changed
 - **Press I to open the quest book.** It had no key. Do you already have the pack, and does I do nothing? Set "Open Quests" under
   Controls.
-- **"Tools of the Trade" tells how to look up on which island something grows.** JEI can do that now.
+- **"Tools of the Trade" tells how to look up on which island something grows.** JEI can do that now. Its tab comes right after
+  crafting, not at the end of the row. Had you sorted JEI's tabs yourself? Then you have to do that once more.
 
 ## [0.232.0]
 
