@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -227,23 +228,34 @@ final class DecorationPlanner {
      * randomness, so an island where everything holds is unchanged.
      */
     static void dropLoose(Map<BlockPos, BlockState> blockMap) {
-        final List<BlockPos> hanging = new ArrayList<>();
-        final List<BlockPos> standing = new ArrayList<>();
-        blockMap.forEach((pos, state) -> {
-            if (isDripstone(state, Direction.UP)) {
-                standing.add(pos);
-            } else if (hangs(state)) {
-                hanging.add(pos);
+        final List<BlockPos> held = fromTheHoldOutwards(blockMap);
+        held.removeIf(pos -> removeIfLoose(blockMap, pos, pointing(blockMap.get(pos))));
+        // Dripstone that was cut short gets a new point.
+        held.forEach(pos -> sharpen(blockMap, pos, pointing(blockMap.get(pos))));
+    }
+
+    /**
+     * Where something hangs or a stalagmite stands, from the hold outwards: whoever goes through them in this order and takes
+     * away what is loose also gets whatever hung from it.
+     */
+    static List<BlockPos> fromTheHoldOutwards(Map<BlockPos, BlockState> blocks) {
+        final List<BlockPos> held = new ArrayList<>();
+        blocks.forEach((pos, state) -> {
+            if (needsHold(state)) {
+                held.add(pos);
             }
         });
-        // From the hold outwards, so whatever hung from a loose one goes with it.
-        hanging.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
-        standing.sort((a, b) -> Integer.compare(a.getY(), b.getY()));
-        hanging.removeIf(pos -> removeIfLoose(blockMap, pos, Direction.DOWN));
-        standing.removeIf(pos -> removeIfLoose(blockMap, pos, Direction.UP));
-        // Dripstone that was cut short gets a new point.
-        hanging.forEach(pos -> sharpen(blockMap, pos, Direction.DOWN));
-        standing.forEach(pos -> sharpen(blockMap, pos, Direction.UP));
+        held.sort(Comparator.comparingInt(pos -> pos.getY() * pointing(blocks.get(pos)).getStepY()));
+        return held;
+    }
+
+    /** Whether this hangs from the block above it, or is a stalagmite. */
+    static boolean needsHold(BlockState state) {
+        return isDripstone(state, Direction.UP) || hangs(state);
+    }
+
+    private static Direction pointing(BlockState state) {
+        return isDripstone(state, Direction.UP) ? Direction.UP : Direction.DOWN;
     }
 
     private static boolean removeIfLoose(Map<BlockPos, BlockState> blockMap, BlockPos pos, Direction pointing) {
@@ -269,6 +281,11 @@ final class DecorationPlanner {
 
     private static boolean isDripstone(BlockState state, Direction pointing) {
         return state.is(Blocks.POINTED_DRIPSTONE) && state.getValue(BlockStateProperties.VERTICAL_DIRECTION) == pointing;
+    }
+
+    /** Whether what was planned is still there. The tip of a cave vine turns into a middle piece when something hangs from it. */
+    static boolean isStill(BlockState planned, BlockState there) {
+        return there.is(planned.getBlock()) || isCaveVine(planned) && isCaveVine(there);
     }
 
     private static boolean isCaveVine(BlockState state) {

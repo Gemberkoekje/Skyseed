@@ -48,6 +48,11 @@ public final class GrandDistilleryTemplates {
     /** The neck: its floor over the pot, and how wide it is outside and inside. */
     private static final int NECK = 15;
     private static final double NECK_OUT = 2.55, NECK_IN = 1.6;
+    /**
+     * The orange ground outside. The processor list {@code distillery_ground} makes terracotta of it, or sand where the island is
+     * of sand. It is a block of its own so that the terracotta in the walls and floors stays what it is.
+     */
+    private static final Block GROUND = Blocks.RED_TERRACOTTA;
     /** The floor of the cellar and the floor at the top of the tower. */
     private static final int CELLAR = -6, SKY = 19;
     /** The tower: how far it reaches inside and outside its wall. */
@@ -885,7 +890,7 @@ public final class GrandDistilleryTemplates {
             if (x >= 0 && x <= 2 && z > SOUTH || z >= 7 && z <= 9 && x < 1 && x > -12 && scatter(x, 0, z, 4) > 0) {
                 b.set(x, 0, z, any(x, 0, z, Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.PACKED_MUD, Blocks.BRICKS));
             } else if (POT.off(p) < 7.6 || TOWER.off(p) < 6) {
-                b.set(x, 0, z, any(x, 0, z, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.COARSE_DIRT));
+                b.set(x, 0, z, any(x, 0, z, GROUND, Blocks.ORANGE_TERRACOTTA, Blocks.COARSE_DIRT));
             }
         }
         b.put(Blocks.PACKED_MUD, -1, 0, 10, -2, 0, 10);
@@ -938,7 +943,7 @@ public final class GrandDistilleryTemplates {
         final BlockPos east = new BlockPos(3, 5, 8);
         final BlockPos west = new BlockPos(-3, 5, 8);
         for (final BlockPos lamp : new BlockPos[]{east, west}) {
-            b.put(Blocks.TERRACOTTA, lamp.getX(), 0, lamp.getZ());
+            b.put(GROUND, lamp.getX(), 0, lamp.getZ());
             b.fill(lamp.getX(), lamp.getX(), 1, 4, lamp.getZ(), lamp.getZ(), Blocks.DARK_OAK_FENCE);
             b.mod(IE + "electric_lantern[active=false,facing=down,waterlogged=false]", lamp.getX(), lamp.getY(), lamp.getZ());
         }
