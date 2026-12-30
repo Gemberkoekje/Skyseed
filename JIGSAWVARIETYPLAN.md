@@ -24,7 +24,7 @@ building is in [JigsawBuilding.java](src/main/java/dev/gemberkoekje/skyseed/game
 | 1 | Trial Chamber, on its own seed and on Huge Badlands | built, [pull request 115](https://github.com/Gemberkoekje/Skyseed/pull/115) |
 | 2 | Nether Fortress, and the blaze room on the Large Nether islands | built, [pull request 119](https://github.com/Gemberkoekje/Skyseed/pull/119) |
 | 3 | End City | built, [pull request 125](https://github.com/Gemberkoekje/Skyseed/pull/125) |
-| 4 | Bastion, and the small ruin on the Large Nether islands | built |
+| 4 | Bastion, and the small ruin on the Large Nether islands | built, [pull request 133](https://github.com/Gemberkoekje/Skyseed/pull/133) |
 | 5 | Woodland Mansion | pictures made, waits for a yes |
 | 6 | Mineshaft | pictures made, waits for a yes |
 | 7 | Hamlet | pictures made, waits for a yes |
