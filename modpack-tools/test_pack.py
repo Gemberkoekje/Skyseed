@@ -363,6 +363,16 @@ class PackTest(unittest.TestCase):
         self.assertEqual(self.run_pack('sync'), 0, self.output)
         self.assertNotIn('gui.properties', self.output)
 
+    def test_sync_leaves_your_volume_out(self):
+        file = self.profile / 'options.txt'
+        packs = 'resourcePacks:["file/Look.zip"]\n'
+        self.write(file, packs + 'soundCategory_master:0.25\nsoundCategory_music:0.5\n')
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
+        self.assertEqual(self.repo('options.txt').read_text('utf-8'), packs + 'soundCategory_master:1.0\nsoundCategory_music:0.5\n')
+        self.write(file, packs + 'soundCategory_master:0.8\nsoundCategory_music:0.5\n')
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
+        self.assertNotIn('options.txt', self.output)
+
     def test_sync_takes_changes_from_the_profile(self):
         self.write(self.profile / 'config/gears.toml', 'speed = 2\r\n')
         self.write(self.profile / 'config/new.toml', 'a = 1\n')
@@ -571,6 +581,9 @@ class PackTest(unittest.TestCase):
 - **`/cogs` works.** Yes.
 - **`teeth` field.** For datapacks.
 - **Gametests for the above.** On both.
+- **No cog turns twice in a row,** whatever you do.
+### Internal
+- **Cogs are counted from one.** In the code.
 ### Added
 - No bold start here. More text.
 ### In short
@@ -600,7 +613,7 @@ All details are below.
         self.run_pack('notes', '--version', '1.1.0')        # skipped 0.9.0, so tells about that too
         self.assertEqual(self.output, '## Cogs 0.10.0\n\n### In short\n\n- **Better cogs,** in every\n  size.\n\nAll details are below.\n\n'
                                       '### Added\n\n- No bold start here.\n\n### Fixed\n\n'
-                                      '- Cogs no longer jam.\n- `/cogs` works.\n- Cogs turn.\n\n'
+                                      '- Cogs no longer jam.\n- `/cogs` works.\n- No cog turns twice in a row.\n- Cogs turn.\n\n'
                                       '[Everything about these changes](https://example.invalid/v0.10.0)\n\n'
                                       '## The modpack\n\n### Mods\n\n- Added axles\n')
         self.write(self.root / 'COGS.md', '# Cogs')         # nothing to say about it: then it is a mod like the others

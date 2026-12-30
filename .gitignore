@@ -59,6 +59,8 @@ versions/
 **/overrides/config/xaeropatreon.txt
 **/overrides/config/euphoria_patcher/.data.json
 **/overrides/config/etf_warnings.json
+# Your own favourites in the list of mods
+**/overrides/config/catalogue_favourites.txt
 # KubeJS's own settings: web_server.json holds a private login token, so it must never be committed or shipped.
 **/overrides/kubejs/config/
 **/overrides/kubejs/README.txt
