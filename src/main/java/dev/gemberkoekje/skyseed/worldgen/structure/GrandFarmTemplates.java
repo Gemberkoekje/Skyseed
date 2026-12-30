@@ -86,8 +86,12 @@ public final class GrandFarmTemplates {
         barn(b, look.barn());
         outside(b);
         rooms(b);
+        signs(b);
         linkFences(b.blocks);
         b.settlePaths();
+        b.turns(Direction.Axis.Z, MX, AXLE, MZ + 4, SAIL + 1, 0, 1);
+        b.turns(Direction.Axis.Y, FX, 2, FZ, ARM + 1.2, 0, 1);
+        b.turns(Direction.Axis.Y, FX, 2, FZ, 4, 2, 8); // the mast
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:dirt");
         return b.built();
     }
@@ -444,6 +448,12 @@ public final class GrandFarmTemplates {
         }
     }
 
+    /** Worn signs in the mill, left of its ladder, and in the engine room, under the lever. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), -10, 2, -10, "flour", 4);
+        b.sign(Blocks.OAK_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 1), 3, -5, 3, "harvester", 4);
+    }
+
     /** The machine that goes round: a barrel as its hub, which keeps the harvest, two arms with blades, and a mast with lamps. */
     private static void harvester(MixedBuild b) {
         b.put(standingBarrel(), FX, 2, FZ);
@@ -606,6 +616,7 @@ public final class GrandFarmTemplates {
         for (final Direction to : Direction.Plane.HORIZONTAL) { // struts under the balcony
             final Direction back = to.getOpposite();
             b.put(stair(Blocks.OAK_STAIRS, back, Half.TOP), MX + 4 * to.getStepX(), STAGE - 1, MZ + 4 * to.getStepZ());
+            b.put(Blocks.OAK_PLANKS, MX + 4 * to.getStepX(), STAGE, MZ + 4 * to.getStepZ()); // down to the bracket
             b.put(Blocks.OAK_LOG, MX + 4 * to.getStepX() - to.getStepX(), STAGE - 2, MZ + 4 * to.getStepZ() - to.getStepZ());
         }
         // The cap, a small gable with its ridge along the axle.

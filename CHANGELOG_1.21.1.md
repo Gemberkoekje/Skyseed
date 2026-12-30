@@ -49,7 +49,8 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
     engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
   - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
-    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
+    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it, beside the
+    gate, so you can also pull it while you stand on the lift.
 - **Two more large buildings on huge islands, fed by wind and water.** That makes six. They too come on two kinds of islands,
   with four parts in three versions each, and three chests with the same loot as in the small one.
   - **The Substation** (Rocky and Frozen, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
@@ -58,6 +59,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
     from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
     the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
+- **Worn signs in the five large buildings with machines.** Eight of them, each beside what it explains: what goes into the press and the
+  millstones, what a lever does, when a crystal is ready, and which way the steam goes. A few letters have worn off. You read them
+  in your own language.
 - **"Where do I find it?" in JEI.** Point at any item and press R: a tab beside the recipes says from which Skyseed it grows,
   how high to throw it, in which biomes, how many islands have it, and how much there is of it. The island that gives the most
   on average comes first. It counts what ores and plants give and what mobs drop, and a spawn egg shows on which islands that
@@ -166,6 +170,8 @@ same.
   Explore and Meteorite seeds come after the huge seeds instead of in between.
 - **Nothing lies about in the caves under a building any more.** Glow berries, roots and dripstone hung from rock that a cellar then
   took away, and fell down as items. They go with the rock now.
+- **Leaves beside a building don't wither away any more.** Where a building cut a branch, the leaves on it vanished one by one while
+  you watched. They go with the branch now.
 
 ### Internal
 - A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
@@ -179,6 +185,11 @@ same.
 - Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,
   `large_buildings_hold_together` (nothing loose, every floor can be reached and left, chests open, spawners in the dark) and
   `large_buildings_stand_on_their_island`.
+- `the_signs_in_the_large_buildings_can_be_read` looks at every worn sign in every look and direction: its own texts, which fit in every
+  language, waxed, and a place to stand and read it.
+- Two more about the large buildings: `the_lift_of_the_large_depot_has_its_levers_in_reach`, and
+  `no_tree_grows_where_a_large_building_turns`, which puts a wide tree beside every sail and wheel. `large_buildings_hold_together`
+  now also finds half a block of air, a chain that hangs from nothing, a lantern where somebody walks, and a step with something on it.
 - `the_large_distillery_stands_on_the_sand_of_its_island` is new too, and `a_building_leaves_no_loose_plants` now also looks in the
   caves of islands with a large chapel.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,

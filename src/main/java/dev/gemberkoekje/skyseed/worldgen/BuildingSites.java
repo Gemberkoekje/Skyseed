@@ -9,6 +9,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -16,9 +17,11 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Keeps an island's own plants out of its buildings, and its trees away from its find. A building's file stores no air for
@@ -29,7 +32,7 @@ import java.util.Optional;
  * will stand: a tree planned there moves to the nearest free ground ({@link #clearOfBuildings}). The ground cover inside
  * a building's box is taken up before the building is placed and put back where the ground is still the same
  * ({@link #takeUpCover}, {@link #putBackCover}). Branches that reach in from a tree next door are cut away under the roof
- * ({@link #growthInside}, {@link #clearIndoors}).
+ * ({@link #growthInside}, {@link #clearIndoors}). Leaves that hang from nothing after that go as well ({@link #dropLooseLeaves}).
  */
 final class BuildingSites {
     /** How much farther a tree keeps from the front of a find, so that one sees it: the crown of a cherry is very wide. */
@@ -190,6 +193,7 @@ final class BuildingSites {
         if (growth.isEmpty()) {
             return;
         }
+        final Set<BlockPos> cut = new HashSet<>(growth.keySet());
         growth.entrySet().removeIf(e -> !level.getBlockState(e.getKey()).is(e.getValue().getBlock()));
         for (final BoundingBox box : boxes(building)) {
             for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -206,5 +210,71 @@ final class BuildingSites {
                 }
             }
         }
+        cut.removeIf(p -> isGrowth(level.getBlockState(p)));
+        dropLooseLeaves(cut);
+    }
+
+    /**
+     * Leaves live on as long as wood is near, counted from leaf to leaf. Where a piece of a tree was cut away, some have no wood
+     * any more: they would vanish one by one while somebody looks. Take those away now, with the vines on them.
+     */
+    private void dropLooseLeaves(Set<BlockPos> cut) {
+        final Map<BlockPos, Integer> before = new HashMap<>();
+        List<BlockPos> edge = List.copyOf(cut);
+        for (int step = 1; step < LeavesBlock.DECAY_DISTANCE && !edge.isEmpty(); step++) {
+            final List<BlockPos> next = new ArrayList<>();
+            for (final BlockPos p : edge) {
+                for (final Direction to : Direction.values()) {
+                    final BlockPos at = p.relative(to);
+                    final BlockState state = level.getBlockState(at);
+                    if (state.getBlock() instanceof LeavesBlock && !before.containsKey(at)) {
+                        before.put(at, state.getValue(LeavesBlock.DISTANCE));
+                        next.add(at);
+                    }
+                }
+            }
+            edge = next;
+        }
+        final Map<BlockPos, Integer> now = new HashMap<>();
+        before.keySet().forEach(p -> now.put(p, LeavesBlock.DECAY_DISTANCE));
+        boolean nearer = true;
+        while (nearer) {
+            nearer = false;
+            for (final Map.Entry<BlockPos, Integer> leaf : now.entrySet()) {
+                for (final Direction to : Direction.values()) {
+                    final int through = 1 + toWood(leaf.getKey().relative(to), now);
+                    if (through < leaf.getValue()) {
+                        leaf.setValue(through);
+                        nearer = true;
+                    }
+                }
+            }
+        }
+        final List<BlockPos> bare = new ArrayList<>(cut);
+        now.forEach((p, distance) -> {
+            final BlockState leaf = level.getBlockState(p);
+            if (distance == LeavesBlock.DECAY_DISTANCE && before.get(p) < distance && !leaf.getValue(LeavesBlock.PERSISTENT)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                bare.add(p);
+            } else {
+                level.setBlock(p, leaf.setValue(LeavesBlock.DISTANCE, distance), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        });
+        for (int i = 0; i < bare.size(); i++) { // a vine hangs from the one above it, so this goes on
+            for (final Direction to : Direction.values()) {
+                final BlockPos p = bare.get(i).relative(to);
+                final BlockState state = level.getBlockState(p);
+                if (state.is(BlockTags.CLIMBABLE) && isGrowth(state) && !state.canSurvive(level, p)) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    bare.add(p);
+                }
+            }
+        }
+    }
+
+    /** How far the wood is from {@code p}: nothing for wood itself, and what it counts for a leaf. */
+    private int toWood(BlockPos p, Map<BlockPos, Integer> counted) {
+        final Integer leaf = counted.get(p);
+        return leaf != null ? leaf : LeavesBlock.getOptionalDistanceAt(level.getBlockState(p)).orElse(LeavesBlock.DECAY_DISTANCE);
     }
 }

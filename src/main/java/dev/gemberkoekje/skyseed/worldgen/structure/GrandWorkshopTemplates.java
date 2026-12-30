@@ -89,8 +89,12 @@ public final class GrandWorkshopTemplates {
         ruin(b);
         outside(b);
         rooms(b);
+        signs(b);
         linkFences(b.blocks);
         b.settlePaths();
+        b.turns(Direction.Axis.X, 9, 6, -4, 2.3, 0, 1); // a wheel breaks when it has no room to put itself together
+        b.turns(Direction.Axis.X, 9, 2, 3, 2.3, 0, 1);
+        b.turns(Direction.Axis.Y, TX, SKY, TZ, 4, 1, 9); // what goes round on the tower
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:polished_andesite");
         return b.built();
     }
@@ -332,6 +336,12 @@ public final class GrandWorkshopTemplates {
         b.put(stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.BOTTOM), 8, 11, -12);
         b.put(stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 10, 10, -12);
         b.put(stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM), 8, 9, -11);
+    }
+
+    /** Worn signs at the machines somebody can use: the press by the door, and the millstone by the forge. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.SPRUCE_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 5), 2, 1, 7, "press", 4);
+        b.sign(Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 4, 2, -2, "millstone", 4);
     }
 
     /** What the wheels turn: the belt and its press in the hall, and overhead the long axle to the millstone and the tower. */
@@ -754,7 +764,7 @@ public final class GrandWorkshopTemplates {
         b.mod(IRONS + "firefly_jar", 4, f + 3, -5);
         b.put(Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), 4, f, -4);
         b.data(4, f, -4, lootChest("skyseed:chests/magitech_scrap"));
-        b.put(Blocks.SPRUCE_FENCE, -2, f, 0, -1, f, 0, 1, f, 0, 2, f, 0, 3, f, 0);
+        b.put(Blocks.SPRUCE_FENCE, -1, f, 0, 1, f, 0, 2, f, 0, 3, f, 0); // a piece of the roof broke the first one
         b.put(Blocks.PURPLE_CARPET, -3, f, -2, -3, f, -3, -2, f, -2, -2, f, -3);
         b.put(chain(), 0, PLATE, -2);
         b.put(hangingLantern(), 0, PLATE - 1, -2);
@@ -978,10 +988,10 @@ public final class GrandWorkshopTemplates {
         // The floor went with it, over the paper cellar; and the way down in the tower.
         b.put(Blocks.AIR, -2, 0, 3, -1, 0, 3, 0, 0, 3, -2, 0, 4, -1, 0, 4, 0, 0, 4, -1, 0, 2, -2, 0, 2);
         ladder(b, -1, 0);
-        // What came down lies on the stairs, the floor and the wing.
+        // What came down lies beside the stairs, on the floor and on the wing.
         b.put(stair(ROOF, Direction.NORTH, Half.BOTTOM), -2, 1, 6);
         b.put(Blocks.DARK_OAK_SLAB, -2, 1, 5, 1, 1, 5, 1, 1, 2);
-        b.put(Blocks.SPRUCE_SLAB, -3, 8, 0);
+        b.put(Blocks.SPRUCE_SLAB, -2, 8, 0);
         b.put(log(Direction.Axis.X), -7, 7, 3, -6, 7, 3);
         b.put(Blocks.DARK_OAK_SLAB, -7, 7, 2, -6, 7, 4);
     }

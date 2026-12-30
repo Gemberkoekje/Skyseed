@@ -1232,6 +1232,7 @@ public final class GrandChapelTemplates {
         fill(m, 9, 9, 1, 3, 6, 6, Blocks.SPRUCE_FENCE.defaultBlockState());
         fill(m, 9, 10, 4, 4, 2, 6, topSlab(Blocks.SPRUCE_SLAB));
         fill(m, 9, 10, 8, 8, 2, 6, topSlab(Blocks.SPRUCE_SLAB));
+        put(m, wood.defaultBlockState(), 10, 4, 2, 10, 4, 6, 9, 4, 6, 10, 8, 2, 10, 8, 6); // down to the posts
         clear(m, 9, 8, 6);
         fill(m, 9, 9, 1, 9, 2, 2, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
         fill(m, 9, 9, 1, 8, 3, 3, Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
