@@ -7,13 +7,15 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first twenty-five finds, the debug seed menu, the last six rebuilt buildings, the first four large
+1. **Release the next version.** The first twenty-five finds, the debug seed menu, the last six rebuilt buildings, the six large
    buildings, the settings, the six languages and the page order of the guide are waiting for it. Before that, somebody has to
    look in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
    - at the large Ruined Chapel. In the menu of the debug seed: Meadow, huge, and "Large Ruined Chapel" as the building.
    - at the three large buildings with machines, on 1.21.1 with the mods: Rocky, huge, "Large Magitech Workshop" or "Large
      Sky-Freight Depot", and Meadow, huge, "Large Essence Farm". Ride the lift, and pull the lever in the farm's engine room.
+   - at the two large buildings with wind and water, on 1.21.1 with the mods: Rocky, huge, "Large Substation", and Badlands, huge,
+     "Large Distillery". Do the lamps burn, and does the switch in the control room work?
    - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
@@ -24,8 +26,8 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Being worked on
 
-Numbers 2, 4 and 5 below, each in a session of its own and in batches. How far they are is under "Progress" in
-[SURPRISEPLAN.md](SURPRISEPLAN.md), [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) and [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
+Numbers 2 and 4 below, each in a session of its own and in batches. How far they are is under "Progress" in
+[SURPRISEPLAN.md](SURPRISEPLAN.md) and [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md).
 What is merged before the release comes along with it, and then somebody has to look at it in the game too.
 
 ## Later
@@ -46,9 +48,8 @@ What is merged before the release comes along with it, and then somebody has to 
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
    - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
-5. **New content:** the large versions of the six epic structures ([EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md)), End lighting,
-   and the Quark and bee quests. Four of the six are there. The Substation and the Distillery are left, after a mock that Arie
-   approves.
+5. **New content:** End lighting, and the Quark and bee quests. The large versions of the six epic structures are there. What is left
+   of [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should they also come on other kinds of huge islands?
 6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.
@@ -66,6 +67,9 @@ What is merged before the release comes along with it, and then somebody has to 
 
 Since 0.231.0, on 28 and 29 December 2026:
 
+- The last two of the six large buildings on huge islands: the Substation and the Distillery, with a windmill and a water wheel that
+  feed lamps and crystals ([#124](https://github.com/Gemberkoekje/Skyseed/pull/124)). See "Progress" in
+  [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
 - Three more large buildings on huge islands, with machines that run: the Magitech Workshop, the Essence Farm and the Sky-Freight
   Depot ([#121](https://github.com/Gemberkoekje/Skyseed/pull/121)). With Create and one more mod each. See "Progress" in
   [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md).
