@@ -19,12 +19,12 @@ NOT_INGREDIENTS = {'type', 'category', 'group', 'conditions', 'neoforge:conditio
 MADE_BY_CODE = [
     ({'skyseed:meteorite_skyseed'}, {'ae2:sky_stone_block', 'ae2:mysterious_cube', '#ae2:inscriber_presses'},
      'the meteorite island'),
-    ({'create:empty_blaze_burner'}, {'create:blaze_burner'}, 'catching a blaze'),
+    ({'create:empty_blaze_burner', 'minecraft:blaze_rod'}, {'create:blaze_burner'}, 'catching a blaze'),
     ({'irons_spellbooks:scroll_forge'}, {'irons_spellbooks:scroll'}, 'the scroll forge'),
     ({'ae2:wireless_crafting_terminal', 'ae2wtlib:wireless_pattern_encoding_terminal'},
      {'ae2wtlib:wireless_universal_terminal'}, 'combining wireless terminals'),
     ({'ae2:condenser'}, {'ae2:singularity'}, 'the matter condenser'),
-    ({'create:brass_ingot'}, {'create_dragons_plus:blaze_upgrade_smithing_template'}, 'Nether chest loot'),
+    ({'minecraft:blaze_rod'}, {'create_dragons_plus:blaze_upgrade_smithing_template'}, 'chests in a Nether Fortress'),
     ({'fluxnetworks:flux_block', 'minecraft:redstone', 'minecraft:obsidian'}, {'fluxnetworks:flux_dust'},
      'crushing redstone with a flux block'),
 ]
@@ -39,7 +39,7 @@ class PackData:
     def __init__(self, overrides, jars, vanilla):
         self.problems = []
         self.recipes, self.advancements, self.block_loot, self.other_loot = {}, {}, {}, {}
-        self.tags, self.placed = defaultdict(set), set()
+        self.tags, self.placed, self.grows, self.multiblocks = defaultdict(set), set(), defaultdict(set), {}
         self.mods = {'minecraft', 'neoforge', 'c'}.union(*(j.mods for j in jars))
         # create_better_motors loads after createaddition; both replace the same Create recipe.
         ordered = [vanilla, *sorted(jars, key=lambda j: 'create_better_motors' in j.mods)]
@@ -68,6 +68,12 @@ class PackData:
                 self.other_loot[f'{namespace}:mod/{path}'] = content
         elif kind in ('skyseed', 'nbt'):
             self.placed.update(s for s in strings(content) if ID.match(s) and s[0] != '#')
+            if kind == 'skyseed':       # an island, not a building on it
+                for s in strings(content):
+                    if ID.match(s):
+                        self.grows[s].add(path)
+        elif kind == 'multiblock':
+            self.multiblocks[key] = content
 
     def add_kubejs(self, folder):
         for file in sorted(folder.glob('data/**/*.json')):
@@ -299,12 +305,9 @@ def task_problem(task, data, obtainable):
     return f'the checker does not know the task type {task["type"]}'
 
 
-def check(overrides, jars, vanilla):
-    """Returns (problems, summary line)."""
-    chapters, lang, problems = load_quests(overrides / 'config/ftbquests/quests')
-    problems += structure_problems(chapters, lang)
-    data = PackData(overrides, jars, vanilla)
-    problems += data.problems
+def check(chapters, lang, data):
+    """Returns (problems, the quests that can't be finished, summary line)."""
+    problems = structure_problems(chapters, lang) + data.problems
     obtainable = Obtainable(data)
     quests = {q['id']: q for c in chapters.values() for q in c.get('quests', [])}
     title = lambda q: f'quest "{lang.get(f"quest.{q}.title", q)}"'
@@ -326,5 +329,5 @@ def check(overrides, jars, vanilla):
     problems += [f'{title(i)} can\'t be finished: {why}' for i, why in blocked.items()]
     if not quests:
         problems.append('no quests found')
-    return problems, (f'{len(quests)} quests in {len(chapters)} chapters, {len(blocked)} blocked '
-                      f'({obtainable.recipe_count} recipes, {len(obtainable.items)} obtainable modded items)')
+    return problems, blocked, (f'{len(quests)} quests in {len(chapters)} chapters, {len(blocked)} blocked '
+                               f'({obtainable.recipe_count} recipes, {len(obtainable.items)} obtainable modded items)')

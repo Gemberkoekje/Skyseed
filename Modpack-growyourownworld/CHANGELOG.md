@@ -4,6 +4,29 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [0.233.0]
+
+### Fixed
+- **The quest book tells you what you need, before you need it.** All quests were compared with the real recipes, and
+  about forty are corrected. What you have finished stays finished, but it can look grey until you do the new quest before it.
+  - Brass needs a caught blaze, and no quest said so. "Catch a Blaze" now comes before it, and says where to find one.
+  - Crushing Wheels, the Alternator and the Electric Motor come after "Mechanical Crafters", because that is how you make them.
+  - First Watts asks for a windmill with a dynamo. You can build that without the Nether.
+  - Buffer It asks for the Accumulator. The Capacitor it used to ask for is only a part, and stores nothing.
+  - All Aboard is done when you have a train that runs, not when you have a whistle.
+  - Many texts now say where to find things: slime, amethyst, magma blocks, nether wart blocks, nickel, silver, prismarine, shulker
+    shells, the elytra and the inscriber presses.
+  - Take Flight comes after "Hands-Free", because the jetpack needs parts that you make with Deployers.
+  - Some advice was simply wrong. A Millstone doesn't double your ore, you don't need a hammer to connect wires, the jetpack
+    flies on compressed air, and fluix needs only charged certus, redstone and nether quartz. The Distillation Tower doesn't make
+    clean diesel: you need the High-Pressure Refinery Unit after it.
+  - The four aircraft quests have a text.
+- **The ore heights in JEI are gone.** They were those of an ordinary Minecraft world, and wrong on your islands.
+
+### Changed
+- **Press I to open the quest book.** It had no key. Do you already have the pack, and does I do nothing? Set "Open Quests" under
+  Controls.
+
 ## [0.232.0]
 
 ### Fixed

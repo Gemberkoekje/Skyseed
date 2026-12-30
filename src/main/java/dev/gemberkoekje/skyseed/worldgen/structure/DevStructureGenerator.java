@@ -105,6 +105,8 @@ public final class DevStructureGenerator {
         GrandWorkshopTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch B — the large Magitech Workshop
         GrandFarmTemplates.generateInto(base);     // EPICSTRUCTUREPLAN batch B — the large Essence Farm
         GrandDepotTemplates.generateInto(base);    // EPICSTRUCTUREPLAN batch B — the large Sky-Freight Depot
+        GrandSubstationTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch C — the large Substation
+        GrandDistilleryTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch C — the large Distillery
 
         FrozenWarrenTemplates.generateInto(base.resolve("frozen_warren")); // IRONSTRUCTUREREBUILDPLAN §Den — Ice Spider Den rebuild
         WarBarrowTemplates.generateInto(base.resolve("war_barrow"));       // IRONSTRUCTUREREBUILDPLAN §Battleground — Ancient Battleground rebuild

@@ -2,6 +2,9 @@ package dev.gemberkoekje.skyseed.worldgen.structure;
 
 import static dev.gemberkoekje.skyseed.worldgen.structure.NetherFortressBridges.D;
 import static dev.gemberkoekje.skyseed.worldgen.structure.NetherFortressStyle.*;
+import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.octagon;
+import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.outward;
+import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.rim;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;

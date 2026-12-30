@@ -72,6 +72,17 @@ After changing quests or KubeJS scripts in the repo, run `python modpack-tools/p
 mod jars, so it runs on the PC. Its result goes into `pack.lock.json` with a fingerprint of what was checked, and GitHub
 refuses a pack whose quests, scripts or mods changed after that.
 
+The check also writes `quest-needs.txt`: per quest, everything you can't do without, whichever way you make things. When a mod
+update changes a recipe, `sync` says which quests now need something else. Read the texts of those quests again. What the check
+can't see is whether a text is right about amounts, or about how you use a machine.
+
+- **A quest is wrong but its repair has to wait?** Put it under `questsLater` in `pack.json`: `same` for two quests that ask for the
+  same thing, `help` for a missing "Not working?". Start the line with the number of the quest. The check says when a line can go.
+  The other rules have no exceptions.
+- **A new kind of machine?** The check says that it doesn't know the kind of recipe. Add it to `STATIONS` in `questneeds.py`. A
+  machine that makes nothing, such as a battery, goes in `ALSO_MACHINES`.
+- **Something everybody knows?** Add it to `OBVIOUS`.
+
 ## Updates
 
 Every Monday GitHub looks up whether a mod, a pack or NeoForge has a newer version for the pack's Minecraft version, and keeps
@@ -105,6 +116,11 @@ because the mod is compiled with it: a tool test says so when `patchouli_1.21.1`
 
 - Every mod has the mods and versions it needs, and no two mods rule each other out (Sodium and Embeddium, for example).
 - Every quest can be finished with these mods.
+- The quests tell the truth, so that nobody needs a wiki:
+  - A machine, the Nether or the End gets its own quest before the quests that need it.
+  - Everything else a quest can't do without, and that isn't obvious, is named in its text or in a quest before it.
+  - Every quest has a text, and no two quests ask for the same thing.
+  - Every quest about a machine has a "Not working?".
 - The resource packs and the shader that the settings turn on are really in the pack; the game drops wrong names silently.
 - No jars, zips, passwords, tokens or personal folder names are in the pack's settings.
 - Settings that must stay as they are, listed under `mustStay` in `pack.json`. Skyseed's throw mode is one: it's a personal choice
@@ -118,12 +134,14 @@ Not checked: whether the game starts. Only step 1 shows that.
 | --- | --- |
 | `pack.py` | the commands |
 | `jars.py` | reads mod jars, compares versions, checks dependencies |
-| `questcheck.py`, `snbt.py` | the quest check, and the parser for the quest files |
+| `questcheck.py`, `snbt.py` | can every quest be finished? And the parser for the quest files |
+| `questneeds.py` | what does every quest need, and does the quest book say so in time? |
 | `updates.py` | looks up newer versions and keeps the issue |
-| `test_pack.py` | tests: `python -m unittest discover -s modpack-tools` |
-| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, settings that must stay, and updates to skip |
+| `test_pack.py`, `test_questneeds.py` | tests: `python -m unittest discover -s modpack-tools` |
+| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, settings that must stay, quests to repair later, and updates to skip |
 | `<pack>/pack.lock.json` | written by `sync`: the exact mods, how each settings file looked, the quest check's result |
 | `<pack>/mods.txt` | written by `sync`: the list of files, for people |
+| `<pack>/quest-needs.txt` | written by `sync` and `quests`: what every quest needs, for people |
 
 ## Good to know
 

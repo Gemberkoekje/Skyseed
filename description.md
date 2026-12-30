@@ -138,7 +138,7 @@ Build a portal, step through, and the Nether works the same way: an empty sky ov
 Farm up enough blaze rods and ender pearls for Eyes of Ender and you can grow into the End as well. Same deal as the Nether: an empty void you build out a seed at a time.
 
 - **Getting there.** There's no stronghold to find. You craft your way to a working End portal instead: gather portal-frame shards and a set of structure relics from across your islands, assemble the frame, fill it with Eyes of Ender, and step through. A Return Portal seed gets you home.
-- **End-native seeds.** A Chorus Forest grows a chorus-and-purpur island with endermen wandering it, good for renewable chorus fruit, purpur and pearls. The End City is the showpiece: a stepped, overhanging purpur tower that branches into spires and throws end-stone-brick bridges out to floating wings, with a flying End ship moored at its tower and a guaranteed **elytra** in its hold.
+- **End-native seeds.** A Chorus Forest grows a chorus-and-purpur island with endermen wandering it, good for renewable chorus fruit, purpur and pearls. The End City is the showpiece: a stepped, overhanging purpur tower you can climb to the top, no two of them the same. Bridges run out over the void to a lighthouse, a floating garden or a moored balloon, and in its harbour lies a flying End ship with a guaranteed **elytra** on board.
 - **The dragon, and after.** A new world's Ender Dragon fight is restored at the centre, and once it's dead you can grow a Dragon Trophy seed to mark it. Your overworld seeds work out here too; thrown into the End they come up as bare end-stone platforms to build from.
 
 ---

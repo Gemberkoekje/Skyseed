@@ -1,8 +1,8 @@
 # EPICSTRUCTUREPLAN — Band 4: grand epic structures on huge islands (#74)
 
-> **Status: being built since 2026-12-29, one batch at a time, each after an approved mock. Batches A (the chapel) and B (Workshop, Essence Farm, Freight
-> Depot) are built. Decisions D1–D2 are from
-> 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
+> **Status: all six are built, in three batches, each after an approved mock: A (the chapel) and B (Workshop, Essence Farm, Freight
+> Depot) on 2026-12-29, C (Substation, Distillery) on 2026-12-30. What is left is Arie's to decide: the open decisions at the end.
+> Decisions D1–D2 are from 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
 > (same code-authored `.nbt`, `modNames` inert-safety, D4 loot gating, regen/gametest hygiene). Child of
 > [`Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md`](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (#68) and a
 > sibling of the retired STRUCTURELONGTAILPLAN (shipped; history in the changelogs + git), whose `theme_override`
@@ -71,6 +71,8 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
   islands too. A large one gets weight 3, three times its small one. Every different building on an island raises the chance of
   one by 1.5% (`IslandGenerator.buildingChance`), so the others hardly get rarer: a huge island that can have a large chapel gets
   one in 70 to 100 throws.
+- **D7 — A large building isn't unique** (Arie, 2026-12-30). Farming its machines doesn't pay, see "Chosen on 30 December 2026" in
+  [SURPRISEPLAN.md](SURPRISEPLAN.md). It never comes twice in a row, and its small version counts as the same one.
 
 ---
 
@@ -150,6 +152,44 @@ What we learned:
 - **Steps between two floors go over the building, not over a machine.** Every room can be reached with all machines standing still. Only
   the terrace of the depot is reached over the lift, which has a lever in the loft.
 - **Cheap but not free.** `railway_casing` and `brass_casing` take brass, a step up. So at most one of each.
+
+**Batch C, the two with Immersive Engineering: built.** Arie approved the mock on 2026-12-30. Each stands beside its small version, on
+the same islands, and has four parts in three looks, so 81 of each. Three chests with the loot of the small one.
+
+| | Substation | Distillery |
+|---|---|---|
+| Comes on, with | Rocky, Immersive Engineering and Applied Energistics 2 | Badlands, Immersive Engineering and Iron's Spells |
+| Story | a round power hall under a glass dome; its middle is gone, and a mast fell through the wall | the building is the still: fire, pot, neck, cooling tower, casks |
+| Runs by itself | a windmill, a lamp in the yard, a growth accelerator with its crystals | a water wheel and two lamps by the path |
+| With a switch | the lamp in the control room | |
+| Differs | top of the dome, the empty place in the middle, the yard, the west room | top of the tower, the fire, the cellar room, the yard |
+| To take apart | windmill, dynamo, switch, 2 lamps, 10 capacitors (looks: batteries), 32 steel scaffolding, 2 radiators, 1 growth accelerator, 1 charger, 7 energy cells and a dense one, 8 fluix blocks, 3 budding quartz (8 damaged ones more in one look) | water wheel, dynamo, 2 lamps, 5 barrels, an inscription table, a pedestal, 18 amethyst, 8 crying obsidian |
+| Left out | the ME controller: its place is empty, as in the small one | the alchemist's cauldron, a real step up |
+| Mobs | two creepers, a skeleton | two necromancers |
+
+To understand this batch, start by reading `GrandSubstationTemplates.java` and `GrandDistilleryTemplates.java` (`lines` has the
+wires), then `StructureWriter.java` (how a wire gets into the file) and `Jigsaw.Layout` (`unturned`).
+
+What we learned:
+
+- **A windmill and a water wheel of Immersive Engineering stop when a building is turned.** So these two always stand the same way:
+  `"unturned": true` in the `layout` of their entry. Create has no such trouble.
+- **Wires go into the building's file**, under `immersiveengineering:connections`, with `MixedBuild.wire(...)`. Both ends have to
+  be in the same piece, which `LookWriter` checks.
+- **A switch that comes with its wires on doesn't join its two sides**, even when it says it is on. So it is off, and whoever finds
+  it turns on the light.
+- **A dynamo serves its sides in turn**: below, above, north, south, west, east. AE2's cells take everything and never fill up, so with
+  the lamps after them nothing burnt. The line of the lamps is on top of the dynamo, the one to AE2 beside it.
+- **Wind is little.** The windmill gives 35 a tick, a growth accelerator takes 16. The mock had four of them, now there is one between two
+  crystals, with a cable you can follow from the cells to the wall and down.
+- **A windmill looks only every 128 ticks whether it can turn**, and AE2 waits a moment before it says it has power. That is why
+  `large_buildings_keep_running` looks so late.
+- **The jigsaw in the middle must be in the core**, not in the box of a part, or the building never comes. `LookWriter` checks this now too.
+- **Nothing that falls over a fire**, and no fence beside a cactus: both came to light when the islands had grown.
+- **Stone behind every block of another mod in a cellar.** Those of the Substation lay right against the island. With only Create in the
+  game they were air, and next to one was water, so the test said it could run in. A player who takes a crystal along would have found
+  the same. `backing` in `GrandSubstationTemplates` puts nine blocks there. GitHub tests with one mod at a time, so try that here too:
+  `-PwithCreate` found it on the six islands of the test, all mods together and none at all did not.
 
 ---
 
@@ -296,7 +336,8 @@ The golden master only locks five test themes (`gametest/*`), so there is nothin
 ## Cross-wiring: reuse each build across more seeds & biomes
 
 > **Not decided. This is Arie's call (open decision 1), so no batch does any of it.** What it says below about capturing the golden
-> master again is out of date: that only locks five test themes.
+> master again is out of date: that only locks five test themes. The same building no longer comes twice in a row, on whatever
+> islands (30 December 2026, see "The memory for buildings" in [SURPRISEPLAN.md](SURPRISEPLAN.md)).
 
 A structure is one `.nbt` + a one-line pool; **wiring it onto another theme costs only a theme entry + a golden-master
 re-capture — no new build.** That's the whole economy of the surprise engine (VARIETYSTRUCTUREPLAN §4). The catalog is
@@ -404,7 +445,7 @@ never touched.
 ## Open decisions
 
 Decided on 2026-12-29 with the mock of batch A: the large chapel comes on all four huge islands that have the small one, and gets
-one mob more than the small one, with a spawner in one of the three side rooms of its crypt. The other five: per mock.
+one mob more than the small one, with a spawner in one of the three side rooms of its crypt. The other five were decided per mock, see "Progress".
 
 1. **Cross-wiring target list (§ Cross-wiring).** Confirm the indicative spread table before wiring it — especially
    whether the mod epics should reach **Ancient** (Magitech/Substation) and the arid/rocky terrains (Freight/Distillery),

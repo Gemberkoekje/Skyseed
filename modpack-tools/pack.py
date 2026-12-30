@@ -34,6 +34,7 @@ from pathlib import Path
 
 import jars
 import questcheck
+import questneeds
 import updates
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -300,17 +301,34 @@ def check_quests(pack, profile, read=None):
         raise PackError('your profile has other mods than the repo; run sync first')
     read = read or jars.read_jars([p for _, p in installed], profile.minecraft)
     neoforge, vanilla = jars.read_jars(profile.game_jars(), profile.minecraft)
-    problems, summary = questcheck.check(pack.overrides, [*read, neoforge], vanilla)
+    chapters, lang, problems = questcheck.load_quests(pack.overrides / 'config/ftbquests/quests')
+    data = questcheck.PackData(pack.overrides, [*read, neoforge], vanilla)
+    more, blocked, summary = questcheck.check(chapters, lang, data)
+    problems += more
     print(f'\nquest check: {summary}')
+    if chapters:
+        more, needs = questneeds.check(chapters, lang, data, blocked, pack.settings.get('questsLater'))
+        problems += more
+        report_needs(pack.dir / 'quest-needs.txt', needs)
     lock['questCheck'] = {'inputs': quest_inputs(pack, lock), 'problems': problems, 'summary': summary}
     pack.save_lock(lock)
+
+
+def report_needs(path, needs):
+    """Writes what every quest needs, and says what a mod update or an edit changed about that."""
+    old = (content(path) or b'').decode('utf-8')
+    changed = questneeds.changes(old, needs) if old else []
+    if changed:
+        print('what quests need has changed, so read their texts again:', *(f'  {line}' for line in changed), sep='\n')
+    write(path, needs.encode('utf-8'))
 
 
 def quest_inputs(pack, lock):
     """A fingerprint of everything the quest check looks at."""
     sha = hashlib.sha256()
-    for name in ('questcheck.py', 'jars.py', 'snbt.py'):
+    for name in ('questcheck.py', 'questneeds.py', 'jars.py', 'snbt.py'):
         sha.update(content(Path(__file__).with_name(name)))
+    sha.update(json.dumps(pack.settings.get('questsLater', {})).encode())
     sha.update(repr((lock['minecraft'], lock['loader'], sorted(f['id'] for f in lock['files']))).encode())
     for path in tracked(pack):
         if path.startswith(('config/ftbquests/quests/', 'kubejs/')):

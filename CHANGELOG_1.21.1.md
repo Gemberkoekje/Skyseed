@@ -46,6 +46,14 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
     engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
   - **The Sky-Freight Depot** (Rocky, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
     that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
+- **Two more large buildings on huge islands, fed by wind and water.** That makes six. They stand beside their small versions too, with
+  four parts in three versions each, and three chests with the same loot as in the small one.
+  - **The Substation** (Rocky, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
+    gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
+    the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
+  - **The Distillery** (Badlands, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
+    from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
+    the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga
@@ -78,12 +86,24 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Bridges of the Nether Fortress no longer stand on dirt.** Their pillars are broken off over the void, and where there is ground
   below they stand on it. One fortress in five was only a main building with a stub, and nearly half had a bridge that
   ended in the open or the wrong way round. That is over too.
+- **No two End Cities look the same.** There used to be one main building with the same ship on the same side, two kinds of floor and
+  one roof, and you couldn't get into any floor above the ground. Now one of four main buildings stands on the island: the one
+  there was, a hall with a coloured window, a gate with a room over its arch, or a round one between four needles. On it come one to
+  three floors out of five (a library, a hothouse, an open loggia, a sail loft, a kitchen), never the same one twice, and one of five
+  roofs. You can walk up to the top. Bridges lead over the void to a house, a lighthouse, a garden, a balloon or a globe of the stars.
+  Every city has a harbour with one of four ships: the one there was, a galleon, one with the wings of a dragon, or
+  one that is still being built. The chest with the elytra, the dragon head and the brewing stand are always on it, as
+  before. There is a little more treasure: 2.6 chests on average, it was 2.2. A city reaches further out than it did and its island
+  is a bit larger, so throw its seed where there is room.
 - **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
   over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
   buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
   different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
   Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.
+- **The same rare building never comes twice in a row,** whatever islands you throw, as long as something else can come. It slowly
+  gets its chance back while other buildings come. The large and the small version of a building count as the same one. The world
+  keeps count for everybody in it, and Explore Skyseeds follow it too. How often a building comes stays the same.
 
 The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
 same.
