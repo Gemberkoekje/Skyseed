@@ -158,7 +158,7 @@ public final class IslandContents {
             final double core = paper.coreList().size();
             final double fill = Math.max(0, paper.blockMap().size() - columns - core);
             caves.ifPresent(c -> CaveCarver.carve(paper.blockMap(), paper.surfaceList(), paper.bottomList(), BlockPos.ZERO, radius, c,
-                    List.of(), random));
+                    List.of(), false, random));
             final double left = core == 0 ? 1 : paper.coreList().stream().filter(p -> paper.blockMap().get(p) == rock).count() / core;
             final double veins = OrePlanner.volumeScale(core * islands);
             return new Size(columns * islands, fill * islands, core * islands, left, veins, veins, veins);

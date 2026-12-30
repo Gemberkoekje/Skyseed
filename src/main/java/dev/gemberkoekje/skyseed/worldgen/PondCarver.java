@@ -5,6 +5,7 @@ import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.theme.GroundEntry;
 import dev.gemberkoekje.skyseed.worldgen.theme.Pond;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -21,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Carves a contained water feature (pond blob or meandering river) into the island top, walls any open edge into a
@@ -187,6 +189,38 @@ final class PondCarver {
     }
 
     /**
+     * Fill the columns of a pool that are open at a side, where it reaches the very edge of the island: no water runs off an
+     * island with a shape of its own.
+     *
+     * @return the columns that are still water
+     */
+    static Set<Long> closeRim(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList, BlockPos center, int waterY,
+                              BlockState surface, BlockState fill, Set<Long> carved) {
+        final Set<Long> open = carved.stream().filter(k -> {
+            BlockPos p = new BlockPos(center.getX() + (int) (k >> 32), waterY, center.getZ() + (int) (long) k);
+            for (; isFluid(blockMap, p); p = p.below()) {
+                if (isOpen(blockMap, p)) {
+                    return true;
+                }
+            }
+            return false;
+        }).collect(Collectors.toSet());
+        for (final long k : open) {
+            final BlockPos top = new BlockPos(center.getX() + (int) (k >> 32), waterY, center.getZ() + (int) k);
+            for (BlockPos p = top; isFluid(blockMap, p); p = p.below()) {
+                blockMap.put(p, p.equals(top) ? surface : fill);
+            }
+            surfaceList.add(top);
+        }
+        return carved.stream().filter(k -> !open.contains(k)).collect(Collectors.toSet());
+    }
+
+    /** Whether water or lava at {@code p} would run out of the island, to a side or down. */
+    static boolean isOpen(Map<BlockPos, BlockState> blockMap, BlockPos p) {
+        return !blockMap.containsKey(p.below()) || Direction.Plane.HORIZONTAL.stream().anyMatch(side -> !blockMap.containsKey(p.relative(side)));
+    }
+
+    /**
      * Soften the banks of a carved pool: step the land down toward the waterline in concentric rings, turning a
      * sheer channel into a gentle slope. For natural variation, each island leaves its banks <em>steep</em>, fully
      * <em>sloped</em>, or a coherent <em>mix</em> of the two. Only ever lowers land that sits above the water surface,
@@ -294,13 +328,22 @@ final class PondCarver {
         return fallback;
     }
 
+    /** How far a pond reaches from the middle at most, with the ring of ground around it. */
+    static double reach(Pond pond, int baseRadius) {
+        return pondRadius(pond, baseRadius) * (1 + POND_RIM_WOBBLE) + 2;
+    }
+
+    private static int pondRadius(Pond pond, int baseRadius) {
+        return Math.max(1, Math.min(pond.radius(), (int) Math.round(baseRadius * pond.extent())));
+    }
+
     /** Candidate columns for an irregular radial pond — a few angular harmonics give it a blobby, non-round edge. */
     private static List<int[]> pondColumns(Pond pond, int baseRadius, RandomSource random) {
         final List<int[]> out = new ArrayList<>();
         // Keep the pool inside the island (extent·baseRadius, default 0.5) so its rim always has solid ground for the
         // containment ring to wall against — overshooting the rim is what made it overflow. A theme can raise extent
         // for a near island-filling lake (huge water islands), trading rim width for a bigger pool.
-        final int r = Math.max(1, Math.min(pond.radius(), (int) Math.round(baseRadius * pond.extent())));
+        final int r = pondRadius(pond, baseRadius);
         final RimNoise edge = RimNoise.sample(random, POND_RIM_WOBBLE);
         final int maxR = (int) Math.ceil(r * 1.25) + 1;
         for (int dx = -maxR; dx <= maxR; dx++) {

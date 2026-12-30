@@ -8,10 +8,13 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.registry.ThemeScanner;
+import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.find.Find;
 import dev.gemberkoekje.skyseed.worldgen.find.Finds;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
+import dev.gemberkoekje.skyseed.worldgen.theme.Pond;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.ThemeOverride;
 import net.minecraft.core.Holder;
@@ -22,6 +25,8 @@ import net.minecraft.world.level.biome.Biome;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -76,9 +81,12 @@ public final class DebugIslands {
      * @param heights the codes of its {@link HeightBand}s
      * @param alwaysBuilding whether the normal game never leaves its building out
      * @param finds every small thing to find that there is, also those that never come here by themselves
+     * @param shapes which shapes can come in each of its {@link BiomeOption}s, and under an empty string which ones can come at all.
+     *               Empty for an island that always looks the same
      */
     public record Form(Id theme, int size, String sizeName, String fullName, List<BiomeOption> biomes,
-                       List<BuildingOption> buildings, List<String> heights, boolean alwaysBuilding, List<FindOption> finds) {
+                       List<BuildingOption> buildings, List<String> heights, boolean alwaysBuilding, List<FindOption> finds,
+                       Map<String, Set<IslandShape>> shapes) {
 
         public Optional<BiomeOption> biome(String id) {
             return biomes.stream().filter(b -> b.id().equals(id)).findFirst();
@@ -278,7 +286,45 @@ public final class DebugIslands {
                 && theme.rareStructureChance().orElse(rare.chance()) >= 1f);
         return new Form(Id.of(Skyseed.MODID + ":" + name), size, DebugTexts.size(place(name).island(), size),
                 fullName(Id.of(Skyseed.MODID + ":" + name)), sorted(biomes), sorted(buildings),
-                HeightBand.of(bands).stream().map(HeightBand::code).toList(), always, finds(name, theme, biomes, around));
+                HeightBand.of(bands).stream().map(HeightBand::code).toList(), always, finds(name, theme, biomes, around),
+                always || !IslandGenerator.mayHaveShape(theme) ? Map.of() : shapes(theme, bands, biomes, around));
+    }
+
+    /** Which shapes can come where. Only what can never come is left out: the height and the dice say which bands really count. */
+    private static Map<String, Set<IslandShape>> shapes(IslandTheme theme, List<BiomeOverride> bands, List<BiomeOption> biomes,
+                                                        Surroundings around) {
+        final Map<String, Set<IslandShape>> out = new HashMap<>();
+        out.put("", bands.stream().filter(band -> band.dimension().filter(d -> !theme.baseValidIn(d)).isEmpty())
+                .flatMap(band -> shapes(theme, Optional.of(band))).collect(Collectors.toSet()));
+        shapes(theme, Optional.empty()).forEach(out.get("")::add);
+        for (final BiomeOption biome : biomes) {
+            final Set<IslandShape> here = new HashSet<>();
+            boolean certain = false; // whether one of the bands so far is certain to count
+            for (final BiomeOverride band : bands) {
+                if (!certain && elsewhere(theme, band.dimension()).equals(biome.dimension())
+                        && (band.biomes().isEmpty() || band.biomes().stream().anyMatch(entry -> around.biomeFits(biome.id(), entry)))) {
+                    shapes(theme, Optional.of(band)).forEach(here::add);
+                    certain = band.minY().isEmpty() && band.maxY().isEmpty();
+                }
+            }
+            if (!certain) {
+                shapes(theme, Optional.empty()).forEach(here::add);
+            }
+            out.put(biome.id(), here);
+        }
+        return out;
+    }
+
+    /** What can come where {@code band} counts, or the island's own values if there is none. The same rules as the generator's. */
+    private static Stream<IslandShape> shapes(IslandTheme theme, Optional<BiomeOverride> band) {
+        final boolean home = band.flatMap(BiomeOverride::dimension).filter(d -> !theme.baseValidIn(d)).isEmpty();
+        final int radius = band.flatMap(BiomeOverride::shape).or(() -> home ? Optional.of(theme.shape()) : Optional.empty())
+                .map(shape -> shape.radius().max()).orElse(0);
+        final Optional<Pond> pond = band.flatMap(BiomeOverride::pond).or(() -> home ? theme.pond() : Optional.empty());
+        final boolean always = pond.filter(p -> p.chance() >= 1).isPresent();
+        final boolean runs = band.flatMap(BiomeOverride::waterfalls).filter(falls -> falls > 0).isPresent()
+                || always && pond.get().isRiver() && pond.get().river().isEmpty();
+        return radius < IslandShape.LEAST_RADIUS || runs ? Stream.of(IslandShape.ORDINARY) : IslandShape.options(always).stream();
     }
 
     /**
