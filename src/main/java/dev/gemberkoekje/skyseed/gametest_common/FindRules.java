@@ -43,6 +43,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -137,6 +138,7 @@ final class FindRules {
         out.putAll(HomelyFindRules.tests());
         out.putAll(QuietFindRules.tests());
         out.putAll(ForestFindRules.tests());
+        out.putAll(MeadowFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45
@@ -814,7 +816,7 @@ final class FindRules {
                 out.add(Lookup.blockId(there.getBlock()) + " hangs loose");
             }
             final BlockState below = level.getBlockState(p.below());
-            if (find.place() == Find.Place.GROUND && p.getY() == placed.box().minY() + 1 && below.getFluidState().isEmpty()
+            if (find.place() == Find.Place.GROUND && p.getY() == placed.box().minY() + 1 && below.getFluidState().isEmpty() && !(there.getBlock() instanceof CropBlock)
                     && !below.isFaceSturdy(level, p.below(), Direction.UP)) {
                 out.add(Lookup.blockId(there.getBlock()) + " stands on " + Lookup.blockId(below.getBlock()));
             }
@@ -847,11 +849,10 @@ final class FindRules {
                 where.biome(), RandomSource.create(n), new DebugForce(DebugForce.NO_BUILDING, false)), where, Id.of("skyseed:camp"), n, p -> true))
                 .filter(it -> !it.finds().isEmpty()).findFirst().orElseThrow();
         final PlacedFind.Bed bed = plan.finds().get(0).bed().orElseThrow();
-        for (final BlockPos p : List.of(bed.pillow(), bed.feet(), bed.backpack())) {
-            level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
-        }
         WorldRules.grow(helper, level, plan);
+        LivingFindRules.awake(level, bed.pillow(), true); // on ground that sleeps nothing would happen to the bed
         helper.runAfterDelay(60, () -> {
+            helper.assertTrue(level.isPositionEntityTicking(bed.pillow()), "the ground is asleep");
             final boolean real = SleepingBags.exist();
             for (final BlockPos p : List.of(bed.pillow(), bed.feet())) {
                 final BlockState there = level.getBlockState(p);
@@ -862,9 +863,7 @@ final class FindRules {
             helper.assertTrue(real ? Lookup.blockId(last.getBlock()).equals("sophisticatedbackpacks:backpack") : last.is(BlockTags.WOOL_CARPETS),
                     "beside the bed is " + last);
             helper.assertTrue(!level.getBlockState(bed.pillow().below()).is(Blocks.AIR), "the bed is in the air");
-            for (final BlockPos p : List.of(bed.pillow(), bed.feet(), bed.backpack())) {
-                level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, false);
-            }
+            LivingFindRules.awake(level, bed.pillow(), false);
             helper.succeed();
         });
     }

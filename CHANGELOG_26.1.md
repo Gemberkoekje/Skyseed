@@ -36,26 +36,30 @@ the version-number sequence, so a version can appear in one changelog and not th
   tree stump with the axe still in it: cut away the wood and the axe falls out. A hut in a tree that you can climb into, with a
   barrel upstairs. A den of branches, and one of them says "Keep out". And a fox on its hollow log, a white one in the snow. It
   stays there until you come close without sneaking, and from then on it is a wild fox like any other.
+- **Five finds that only a meadow has.** Hay under a little roof with room for a nap, or in a stack, or round a pole. A scarecrow in a
+  small field of wheat, carrots, potatoes or beetroots; one of them scares nobody, and has a chicken on its head. A row of beehives,
+  each with a cloth of its own colour and flowers to match, a cart that brings the hives to the flowers, or nests in hollow logs. A
+  shepherd's bench or cart with one sheep that isn't white. And a maze of sunflowers with a barrel in the middle.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the
   small one. Meadow, Rocky, Lush and Mushroom.
-- **Three more large buildings on huge islands, with machines that run.** Each stands beside its small version, four of its parts
-  come in three versions, and three chests hold the same loot as in the small one.
-  - **The Magitech Workshop** (Rocky, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
+- **Three more large buildings on huge islands, with machines that run.** Four parts of each come in three versions, and three
+  chests hold the same loot as in the small one. They come on two kinds of islands: where the small one is, and one more.
+  - **The Magitech Workshop** (Rocky and Ancient, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
     makes paper of sugar cane, a millstone, and the top of the wizard's tower, which slowly turns. There is a library upstairs,
     and a vault under the tower.
-  - **The Essence Farm** (Meadow, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
+  - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
     engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
-  - **The Sky-Freight Depot** (Rocky, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
+  - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
     that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
   These mods aren't there for 26.1.2 yet. Without them the three buildings don't come, and nothing else changes.
-- **Two more large buildings on huge islands, fed by wind and water.** That makes six. They stand beside their small versions too, with
-  four parts in three versions each, and three chests with the same loot as in the small one.
-  - **The Substation** (Rocky, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
+- **Two more large buildings on huge islands, fed by wind and water.** That makes six. They too come on two kinds of islands,
+  with four parts in three versions each, and three chests with the same loot as in the small one.
+  - **The Substation** (Rocky and Frozen, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
     gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
     the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
-  - **The Distillery** (Badlands, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
+  - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
     from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
     the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
   These mods aren't there for 26.1.2 yet either.
@@ -155,6 +159,8 @@ same.
 - **The small written guide names the right key** for the throw mode. It always said V, also if you had chosen another key.
 - **The guide lists its pages in a fixed order.** Nether Wild now comes before Nether Rocky, as in the Overworld, and the
   Explore and Meteorite seeds come after the huge seeds instead of in between.
+- **Nothing lies about in the caves under a building any more.** Glow berries, roots and dripstone hung from rock that a cellar then
+  took away, and fell down as items. They go with the rock now.
 
 ### Internal
 - A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
@@ -168,6 +174,8 @@ same.
 - Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,
   `large_buildings_hold_together` (nothing loose, every floor can be reached and left, chests open, spawners in the dark) and
   `large_buildings_stand_on_their_island`.
+- `the_large_distillery_stands_on_the_sand_of_its_island` is new too, and `a_building_leaves_no_loose_plants` now also looks in the
+  caves of islands with a large chapel.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,
   `the_small_guide_speaks_every_language`, `rare_buildings_follow_the_setting`, `islands_grow_at_the_speed_of_the_setting` and
   `new_players_only_get_the_guide_if_the_setting_says_so`.

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.event.WaitingAnimals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -35,8 +36,8 @@ import java.util.Optional;
  * to the game, as with any animal that spawns there.
  */
 public final class FindGuests {
-    /** How far a trader goes from what he sells. */
-    private static final int STALL = 5;
+    /** How far somebody who doesn't sit still goes from the find: a trader from what he sells, a sheep from its shepherd's bench. */
+    private static final int NEAR = 5;
     private static final String SNOW_FOXES = "#minecraft:spawns_snow_foxes";
     private static final Codec<String> TYPE = Codec.STRING.fieldOf("id").codec();
 
@@ -83,8 +84,8 @@ public final class FindGuests {
         }
         Entities.change(entity, guest.nbt());
         place(level, entity, guest); // the file doesn't know how the find is turned
-        if (entity instanceof WanderingTrader trader) {
-            Entities.keepNear(trader, guest.cell(), STALL);
+        if (entity instanceof Mob mob && !(mob instanceof TraderLlama) && !Entities.tags(mob).contains(WaitingAnimals.WAITS)) {
+            Entities.keepNear(mob, guest.cell(), NEAR); // whoever is on a lead goes where that goes
         }
         if (entity instanceof Mob) {
             name.ifPresent(given -> entity.setCustomName(Component.literal(given)));

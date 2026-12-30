@@ -78,7 +78,10 @@
         "sink": 16
       },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:necromancer", "adults": 1 }, { "entity": "irons_spellbooks:cultist", "adults": 2 } ] } ]
-    }
+    },
+    { "weight": 3, "suppress_pond": true, "requires": ["create", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Magitech Workshop, as on huge_rocky.",
+      "jigsaw": { "pool": "skyseed:magitech_workshop/grand", "target": "minecraft:bottom", "depth": 1, "pad": 16 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:archevoker", "adults": 1 }, { "entity": "irons_spellbooks:magehunter_vindicator", "adults": 2 } ] } ] }
   ],
   "variants": [
     {

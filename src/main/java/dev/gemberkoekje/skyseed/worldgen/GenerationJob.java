@@ -841,19 +841,29 @@ public final class GenerationJob {
         }
     }
 
-    /** A building can take away what a plant beside it needs. Take such a plant away now, before it pops off as an item. */
+    /**
+     * A building can take away what a plant beside it needs, or the rock that something in a cave hangs from. Take such a plant
+     * away now, before it pops off as an item.
+     */
     private void dropLoosePlants() {
         if (plan.jigsaws().isEmpty()) {
             return;
         }
+        final Map<BlockPos, BlockState> held = new HashMap<>();
         for (final IslandPlan.BlockPlacement bp : plan.blocks()) {
-            if (!plan.scatterPositions().contains(bp.pos())) {
-                continue;
+            if (DecorationPlanner.needsHold(bp.state())) {
+                held.put(bp.pos(), bp.state());
+            } else if (plan.scatterPositions().contains(bp.pos())) {
+                dropIfLoose(bp.pos(), bp.state());
             }
-            final BlockState there = level.getBlockState(bp.pos());
-            if (there.is(bp.state().getBlock()) && !there.canSurvive(level, bp.pos())) {
-                level.setBlock(bp.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            }
+        }
+        DecorationPlanner.fromTheHoldOutwards(held).forEach(pos -> dropIfLoose(pos, held.get(pos)));
+    }
+
+    private void dropIfLoose(BlockPos pos, BlockState planned) {
+        final BlockState there = level.getBlockState(pos);
+        if (DecorationPlanner.isStill(planned, there) && !there.canSurvive(level, pos)) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

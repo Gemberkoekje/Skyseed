@@ -664,33 +664,58 @@ public final class WorldRules {
         return loose;
     }
 
-    /** A cactus can't stand against a block, so one next to a building's raised ground or wall came off as an item. */
+    /**
+     * A cactus can't stand against a block, so one next to a building's raised ground or wall came off as an item. And the glow
+     * berries in a cave did when a cellar took the rock they hung from.
+     */
     public static void aBuildingLeavesNoLoosePlants(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos center = farAway(helper, 6);
         final Set<String> loose = new TreeSet<>();
         int cacti = 0;
-        for (int n = 0; n < 24; n++) {
-            final String name = n % 2 == 0 ? "badlands" : "desert";
+        int vines = 0;
+        for (int n = 0; n < 32; n++) {
+            final String name = n >= 24 ? "huge_lush" : n % 2 == 0 ? "badlands" : "desert";
             final IslandTheme theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:" + name));
             final var buildings = theme.rareStructures().stream().filter(b -> b.requires().isEmpty()).toList();
-            final var building = buildings.get(n / 2 % buildings.size());
-            final IslandPlan plan = IslandGenerator.planIsland(level, center.offset(0, 0, 100 * n), theme, Lookup.biomeHolder(level.registryAccess(),
-                    Id.of("minecraft:" + name)), RandomSource.create(n), DebugForce.rare(theme.rareStructures().indexOf(building)));
+            final var building = n < 24 ? buildings.get(n / 2 % buildings.size())
+                    : buildings.stream().filter(b -> b.jigsaw().pool().path().equals("ruined_chapel/grand")).findFirst().orElseThrow();
+            final IslandPlan planned = IslandGenerator.planIsland(level, center.offset(0, 0, 100 * n), theme, Lookup.biomeHolder(level.registryAccess(),
+                    Id.of("minecraft:" + (n < 24 ? name : "plains"))), RandomSource.create(n), DebugForce.rare(theme.rareStructures().indexOf(building)));
+            final IslandPlan plan = n < 24 ? planned : withLongerVines(planned);
             grow(helper, level, plan);
             for (final IslandPlan.BlockPlacement bp : plan.blocks()) {
                 final BlockState there = level.getBlockState(bp.pos());
                 if (there.is(Blocks.CACTUS)) {
                     cacti++;
                 }
+                if (there.is(Blocks.CAVE_VINES)) {
+                    vines++;
+                }
                 if (!there.canSurvive(level, bp.pos())) {
                     loose.add(Lookup.blockId(there.getBlock()) + " beside " + building.jigsaw().pool().value() + " (" + name + " " + n + ")");
                 }
             }
         }
-        helper.assertTrue(cacti > 0, "no cactus grew, so this test checks nothing");
+        helper.assertTrue(cacti > 0 && vines > 0, "no cactus or no glow berries grew, so this test checks nothing");
         helper.assertTrue(loose.isEmpty(), "these can't stay where they are: " + loose);
         helper.succeed();
+    }
+
+    /**
+     * This island with one more vine under the tip of every other one. That happens by itself too, but not on every island. On
+     * 26.1.2 the upper tip then turns into a middle piece while the island grows, so it is no longer the block that was planned.
+     */
+    private static IslandPlan withLongerVines(IslandPlan plan) {
+        final Set<BlockPos> taken = new HashSet<>();
+        plan.blocks().forEach(bp -> taken.add(bp.pos()));
+        final List<IslandPlan.BlockPlacement> blocks = new ArrayList<>(); // the lowest first, as in the plan itself
+        plan.blocks().stream().filter(bp -> bp.state().is(Blocks.CAVE_VINES) && !taken.contains(bp.pos().below()))
+                .forEach(bp -> blocks.add(new IslandPlan.BlockPlacement(bp.pos().below(), bp.state())));
+        blocks.addAll(plan.blocks());
+        return new IslandPlan(List.copyOf(blocks), plan.trees(), plan.mobs(), plan.hives(), plan.jigsaws(), plan.animals(), plan.random(),
+                plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(),
+                plan.finds(), plan.shape());
     }
 
     /**

@@ -19,6 +19,10 @@ wrong on other islands. **So before you open a pull request, run all tests on bo
 Put the start number of the random run in the pull request; it is in the log. Does it fail there? `-PtestStart=<number>` grows the same
 islands again. Find out why. Never just run it again until it passes. If it isn't from your change, say so in the pull request.
 
+Two tests about animals only run on a PC at home: `a_waiting_cat_and_dog_stay_between_sheep` and
+`a_fox_stays_until_somebody_disturbs_it`. GitHub skips them (`LivingFindRules.skippedOnGitHub`) and still counts them as passed, so
+your own runs are the only check on them.
+
 Write a new test so that chance can't break it: go on until everything has come instead of growing a fixed number of islands, and
 with animals wait until something happens instead of looking at a fixed moment.
 
