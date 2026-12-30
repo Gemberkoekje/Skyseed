@@ -152,6 +152,8 @@
   "skyseed.sign.fastest": "Le plus rapide",
   "skyseed.sign.secret": "Secret !",
   "skyseed.sign.keep_out": "Interdit",
+  "skyseed.sign.maze": "Labyrinthe",
+  "skyseed.sign.good_luck": "Courage !",
   "skyseed.where.title": "Pousse sur une île",
   "skyseed.where.seed_title": "Ce qui en pousse",
   "skyseed.where.dimension.overworld": "Surface",

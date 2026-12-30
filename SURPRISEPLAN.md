@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1 to 7 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 to 8 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -21,7 +21,8 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | [#123](https://github.com/Gemberkoekje/Skyseed/pull/123) |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | [#132](https://github.com/Gemberkoekje/Skyseed/pull/132) |
 | 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
-| 8-16 | Five finds for each of the other nine terrains, one terrain at a time | | |
+| 8 | The meadow: hay bales, scarecrow in a small field, beehives in a row, shepherd's bench, sunflower maze | built | [#134](https://github.com/Gemberkoekje/Skyseed/pull/134) |
+| 9-16 | Five finds for each of the other eight terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
 | after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
 
@@ -310,6 +311,8 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 - **A cave can cut a column of ground free,** which then floats. On a shape these crumbs are cleared. Ordinary huge islands have them
   too, and those are unchanged.
 - **Not every crack can be bridged.** About one in fourteen has no two sides at the right distance. Then it is torn again.
+- **Luck in a test needs a way out.** Among sixty islands by chance one of the shapes was missing in about one of 22 runs, and GitHub
+  runs that test about ten times for every pull request. So a test that needs every shape goes on until all have come.
 
 ### Batch 6: where everything is
 
@@ -372,6 +375,45 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `worldgen/find/FindPlanner`, `FindSigns`, `FindGuests` | forest floor and mushrooms, two lines on a sign, a white fox in the snow |
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json`, `assets/skyseed/lang/` | the finds, six loot tables, and the sign of the den |
 | `gametest_common/ForestFindRules` | the way into a hut, the leaves, trees before a find, the mushrooms, the fox, the axe and the sign |
+
+### Batch 8: decisions
+
+- **Built as in the pictures Arie approved** (30 December 2026). These five only come on meadow islands, small, large and huge.
+- **The maze is of seven by seven blocks,** not five: in five there is room for one bend only. Nobody can stop you from walking
+  through sunflowers, so it is a maze for whoever wants to play. It has one way in, and a test walks it.
+- **The lookout of a maze is open on one side.** In the drawing there were fences all around the ladder, and nobody could have got off
+  it.
+- **The chicken sits on the head of the scarecrow,** not on its arm: a fence is higher than a block, and it would have stood in it.
+  It stays there until it is hurt or somebody comes with seeds, and then it flutters down: animals don't walk down more than three
+  blocks. The others walk around, but not far.
+- **A sheep or chicken of a find isn't told to wait, only to stay within five blocks,** like the trader. The game itself remembers
+  that until it is taken along on a lead; on 1.21.1 only until the island is loaded again.
+- **The sheep has the colour of the flowers around it.** There are six colours. Shear it and it grows new wool of that colour.
+- **There is a real bed in the shepherd's cart** with Sophisticated Backpacks, as in a camp. Without the mod it is of carpets.
+- **The lantern of a scarecrow also keeps its water from freezing,** and every field has one.
+- **A field stays a field in sand and snow,** as in the villages of the game. The sunflowers stand on grass of their own there.
+
+### Batch 8: pitfalls
+
+- **An animal on a high perch can't come down by itself.** Animals don't walk down more than three blocks, so the chicken would have
+  sat on the scarecrow for good. It gets a small hop when it is disturbed.
+- **A ladder doesn't stand on a dirt path:** a path is a bit lower than a whole block. Under the lookout there is ordinary ground.
+- **A chicken doesn't sit on an arm of the scarecrow:** that is a fence, and a fence is higher than a block. It sits on the head.
+- **A shorn sheep doesn't stay shorn:** it eats grass and has its wool back, after a minute and three quarters on average. That is
+  how the game does it, so it stays. A test has to look at the sheep when it comes, not five seconds later.
+- **Animals that live for a while can't be relied on in a test on GitHub.** Now and then the dogs between the sheep weren't awake after
+  80 ticks, and one of twenty foxes didn't run away within 400. Neither was ever seen on a PC at home, so both tests are skipped on
+  GitHub (`LivingFindRules.skippedOnGitHub`). `awake` now waits until the ground is loaded, which is probably what the dogs lacked.
+
+### Batch 8: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/MeadowFindTemplates` | the fifteen designs of the five finds; the mazes are drawn in letters |
+| `entity/StayUndisturbedGoal`, `event/WaitingAnimals` | now for any animal that can't be tamed, not only a fox |
+| `worldgen/find/FindGuests` | who doesn't wait stays near |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json`, `assets/skyseed/lang/` | the finds, five loot tables, and the sign of the maze |
+| `gametest_common/MeadowFindRules` | the way into a maze and up its lookout, the chicken, the field, the bees, the sheep and the cart |
 
 ## Why throws look alike today
 
@@ -463,7 +505,7 @@ The pictures of the cart show how much that does for one design.
 |---|---|
 | Anywhere (25) | camp for the night, lost cart, firewood, small well, picnic, stargazer's spot, fallen column, lantern on a post, signpost with a bit of path, workbench with a job half done, row of decorated pots, bee stand, cat on a barrel, dog with a bowl and a bed, travelling trader's rest, armour stand with one odd piece, table with a board game, music corner, half a wall with scaffolding, pet's grave with flowers, kite in a pole, balloon that came down, seesaw, chest on a chain underneath, rope ladder over the edge |
 | Forest (5) | swing, tree stump with an axe mark and mushrooms, hut in a tree, den of branches, fox on its hollow log |
-| Meadow (5) | hay bales, scarecrow in a small field, beehives in a row, shepherd's bench with one dyed sheep, sunflower maze of 5x5 |
+| Meadow (5) | hay bales, scarecrow in a small field, beehives in a row, shepherd's bench with one dyed sheep, sunflower maze of 7x7 |
 | Rocky (5) | mine cart on ten blocks of rail, boulder with a drawing, stone balanced on a stone, goat on a ledge, pickaxe rack |
 | Desert (5) | dried-up well, half-buried skeleton, sunshade with a carpet, broken jars, camel's resting place |
 | Badlands (5) | gold washer's trough, cow skull on a post, wanted board, hitching rail, stack of terracotta tiles |

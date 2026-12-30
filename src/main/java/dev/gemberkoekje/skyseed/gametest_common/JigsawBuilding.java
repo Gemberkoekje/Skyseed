@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,6 +45,8 @@ import java.util.stream.IntStream;
 final class JigsawBuilding {
     /** How many islands are planned to choose the ones to grow from. */
     private static final int ISLANDS = 100;
+    /** How many are planned at most, if a rare piece is on none of those. Which pieces come is chance, in every run again. */
+    private static final int AT_MOST = 1000;
 
     private final String folder;
     private final String biome;
@@ -179,18 +182,20 @@ final class JigsawBuilding {
     List<IslandPlan> islandsWith(GameTestHelper helper, String island, int row, Set<String> pieces, int times) {
         final ServerLevel level = helper.getLevel();
         final Map<IslandPlan, Set<String>> on = new LinkedHashMap<>();
-        for (int n = 0; n < ISLANDS; n++) {
-            // The tests of the finds and of the Trial Chamber have their own rows of places; this is beyond them.
-            final IslandPlan plan = plan(level, island, WorldRules.farAway(helper, row).offset(0, 0, 8000 + 120 * n), n);
-            on.put(plan, on(level, plan));
-        }
+        int planned = 0;
         final List<IslandPlan> chosen = new ArrayList<>();
         for (int time = 0; time < times; time++) {
             final Set<String> missing = new TreeSet<>(pieces);
             while (!missing.isEmpty()) {
+                while (planned < ISLANDS || planned < AT_MOST && on.values().stream().allMatch(has -> Collections.disjoint(has, missing))) {
+                    // The tests of the finds and of the Trial Chamber have their own rows of places; this is beyond them.
+                    final IslandPlan plan = plan(level, island, WorldRules.farAway(helper, row).offset(0, 0, 8000 + 120 * planned), planned);
+                    on.put(plan, on(level, plan));
+                    planned++;
+                }
                 final IslandPlan next = on.keySet().stream().max(Comparator.comparingLong((IslandPlan p) ->
                         on.get(p).stream().filter(missing::contains).count())).orElseThrow();
-                helper.assertTrue(missing.removeAll(on.remove(next)), "not enough of " + ISLANDS + " islands have " + missing);
+                helper.assertTrue(missing.removeAll(on.remove(next)), "not enough of " + planned + " islands have " + missing);
                 chosen.add(next);
             }
         }

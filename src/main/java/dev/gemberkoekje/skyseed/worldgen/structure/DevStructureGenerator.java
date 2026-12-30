@@ -118,6 +118,7 @@ public final class DevStructureGenerator {
         HomelyFindTemplates.generateInto(base.resolve("find")); // firewood, a signpost, pots, a grave, a kite
         QuietFindTemplates.generateInto(base.resolve("find")); // a fallen column, half a wall, a seesaw, a rope ladder
         ForestFindTemplates.generateInto(base.resolve("find")); // a swing, a stump, a hut in a tree, a den, a fox on its log
+        MeadowFindTemplates.generateInto(base.resolve("find")); // hay, a scarecrow, a row of hives, a shepherd, a maze
         writeGameTestRegion(base.resolve("gametest").resolve("region.nbt"));
         writeBigGameTestRegion(base.resolve("gametest").resolve("big_region.nbt"));
     }

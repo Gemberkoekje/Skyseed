@@ -218,10 +218,11 @@ Build a find in oak and cobblestone: they become the wood and stone of the surro
 name the mod's blocks in a `swap`, so that nothing is missing without the mod. A dirt path in the lowest layer becomes gravel in
 sand and snow; coarse dirt, gravel, podzol, small flowers, ferns, mushrooms and carpets of moss are left out there.
 
-Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of a
-cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. A fox with that tag stays until somebody comes close without
-sneaking. An item display with the tag `skyseed.stuck` falls out as that item once the block below it is gone. Hives are filled
-with bees.
+Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of
+a cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. A fox with that tag stays
+until somebody comes close without sneaking, and any other animal until it is hurt or somebody comes with something it likes to
+eat. An animal without the tag stays within five blocks of the find. An item display with the tag `skyseed.stuck` falls out as
+that item once the block below it is gone. Hives are filled with bees.
 
 ---
 
@@ -296,6 +297,9 @@ One codebase, two version nodes via **Stonecutter** (`1.21.1` and `26.1.2`). Eac
 ./gradlew chiseledRunGameTestServer -PnoOptionalDeps   # ...but stand-alone: optional guide mods stripped
 ./gradlew runClient                     # dev client for the active node
 ```
+
+Two tests in which animals live for a while (`a_waiting_cat_and_dog_stay_between_sheep` and `a_fox_stays_until_somebody_disturbs_it`)
+are skipped on GitHub, because they failed there now and then. So run all tests on your own PC as well before you open a pull request.
 
 **Optional dependencies for testing.** The optional guide-backend mods (Patchouli + Modonomicon) are on the dev
 runtime classpath by default, so `runClient` shows the rich illustrated Almanac and the gametests exercise the

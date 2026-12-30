@@ -43,6 +43,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -137,6 +138,7 @@ final class FindRules {
         out.putAll(HomelyFindRules.tests());
         out.putAll(QuietFindRules.tests());
         out.putAll(ForestFindRules.tests());
+        out.putAll(MeadowFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45
@@ -814,7 +816,7 @@ final class FindRules {
                 out.add(Lookup.blockId(there.getBlock()) + " hangs loose");
             }
             final BlockState below = level.getBlockState(p.below());
-            if (find.place() == Find.Place.GROUND && p.getY() == placed.box().minY() + 1 && below.getFluidState().isEmpty()
+            if (find.place() == Find.Place.GROUND && p.getY() == placed.box().minY() + 1 && below.getFluidState().isEmpty() && !(there.getBlock() instanceof CropBlock)
                     && !below.isFaceSturdy(level, p.below(), Direction.UP)) {
                 out.add(Lookup.blockId(there.getBlock()) + " stands on " + Lookup.blockId(below.getBlock()));
             }
