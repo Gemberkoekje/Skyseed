@@ -82,6 +82,15 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Bridges of the Nether Fortress no longer stand on dirt.** Their pillars are broken off over the void, and where there is ground
   below they stand on it. One fortress in five was only a main building with a stub, and nearly half had a bridge that
   ended in the open or the wrong way round. That is over too.
+- **No two End Cities look the same.** There used to be one main building with the same ship on the same side, two kinds of floor and
+  one roof, and you couldn't get into any floor above the ground. Now one of four main buildings stands on the island: the one
+  there was, a hall with a coloured window, a gate with a room over its arch, or a round one between four needles. On it come one to
+  three floors out of five (a library, a hothouse, an open loggia, a sail loft, a kitchen), never the same one twice, and one of five
+  roofs. You can walk up to the top. Bridges lead over the void to a house, a lighthouse, a garden, a balloon or a globe of the stars.
+  Every city has a harbour with one of four ships: the one there was, a galleon, one with the wings of a dragon, or
+  one that is still being built. The chest with the elytra, the dragon head and the brewing stand are always on it, as
+  before. There is a little more treasure: 2.6 chests on average, it was 2.2. A city reaches further out than it did and its island
+  is a bit larger, so throw its seed where there is room.
 - **Buildings no longer always stand in the middle of their island.** They can be anywhere with enough dry and level ground: all
   over a large or huge island, and a few steps from the middle on a small one if there is room. Villages, portals and the big
   buildings that need the whole island stay where they were, and on a steep hill a building stays near the top.

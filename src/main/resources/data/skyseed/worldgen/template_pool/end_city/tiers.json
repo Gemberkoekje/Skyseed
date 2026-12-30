@@ -1,0 +1,15 @@
+{
+  "fallback": "skyseed:end_city/crowns",
+  "elements": [
+    { "weight": 6, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/tier_library", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 6, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/tier_hothouse", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 6, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/tier_loggia", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 6, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/tier_sail_loft", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 6, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/tier_kitchen", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/crown_ziggurat", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/crown_observatory", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/crown_garden", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/crown_claws", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/crown_needle", "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}

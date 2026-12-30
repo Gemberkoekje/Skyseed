@@ -1,0 +1,11 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/end_house", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/end_lighthouse", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/end_bowl", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/end_balloon", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 20, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/end_globe", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:end_city/balcony", "processors": "minecraft:empty", "projection": "rigid" } }
+  ]
+}

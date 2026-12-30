@@ -34,9 +34,10 @@ import java.util.Optional;
  * lantern sits), with any centre guard golem posted a couple of blocks aside: the Village Center's anvil capstone.
  * And {@code encase} is for a building that lies in the ground: how many blocks of rock there are at least round every
  * piece of it. Where the island is too thin or too low for that it grows, see {@code RockCasing}; {@code 0} is off.
- * {@code pillars} is for a building with a {@code reach} whose pieces hang over the edge on broken pillars of their own:
- * those get no dirt below them, and a pillar that has ground under it goes on down to that ground. {@code layout} is what
- * the way the pieces are put together has to be like, see {@link Jigsaw.Layout}.
+ * {@code pillars} is for a building with a {@code reach} whose pieces hang over the edge by themselves, like those of the
+ * fortress on their broken pillars: they get no dirt below them, a pillar that has ground under it goes on down to that
+ * ground, and there are no path markers in it to surface. {@code layout} is what the way the pieces are put together has to
+ * be like, see {@link Jigsaw.Layout}.
  * See {@code PLANOFPLANS.md}.
  */
 public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolems,
