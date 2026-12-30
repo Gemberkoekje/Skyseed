@@ -3,7 +3,7 @@
 What is left for Skyseed and its modpacks, most urgent first. This is the list to follow. [PLANOFPLANS.md](PLANOFPLANS.md)
 says which plan holds the details.
 
-_Last checked against `main` on 29 December 2026. Finished something? Move it to "Done" below._
+_Last checked against `main` on 30 December 2026. Finished something? Move it to "Done" below._
 
 ## Next
 
@@ -20,6 +20,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
+   - at the quest book in Grow Your Own World: does I open it, are the texts readable, and is the page with ore heights gone from JEI?
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
    After Skyseed itself come both modpacks with the new version, and the texts of the three CurseForge pages.
@@ -62,6 +63,12 @@ What is merged before the release comes along with it, and then somebody has to 
      single blocks, or make two versions of a building), and "Finds from mods" which blocks are worth using.
    - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
    - Best after 4 and 5. Otherwise buildings that are about to change get done twice.
+8. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
+   wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)). What is left is one road of seven
+   chapters, quests with steps that tick themselves, a page in JEI that says on which islands something grows, and a chapter "Stuck?".
+   - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
+   - Next is the check that keeps the quests true when a mod changes its recipes, and then the page in JEI. That page helps in both
+     modpacks.
 
 ## Done
 
