@@ -5,7 +5,11 @@ name: Build
 # Zero per-version maintenance: the version list lives only in settings.gradle. The `chiseledBuild`
 # task (stonecutter.gradle.kts) fans `build` out across EVERY version node, and each node compiles
 # with its own Java toolchain (1.21.1 -> 21, 26.1.2 -> 25, ...) which the foojay resolver configured
-# in settings.gradle auto-provisions. So adding a new MC version needs NO change to the build job.
+# in settings.gradle auto-provisions. The `changes` job reads the same list for the gametests. So adding a new MC
+# version needs NO change to these jobs.
+#
+# The gametests take minutes, so every version, with and without the guide mods, has a machine of its own. Two servers on
+# one machine took twice as long each.
 #
 # On a version tag (v*) the built + gametested jars are also published: a GitHub Release ("Publish
 # release" step) and — when CurseForge is configured — one CurseForge Release file per MC version
@@ -14,7 +18,8 @@ name: Build
 #
 # A pull request or push to main that can't change the mod (only the modpacks, docs, ... — the list is in the
 # `changes` job) skips the heavy jobs. `build` is a REQUIRED check on main, so never use `paths:` filters under `on:`
-# here: the check would then never report and block the pull request, while a skipped job counts as passed.
+# here: the check would then never report and block the pull request. For the same reason `build` always runs: it is the last
+# job and says whether the jars and all gametests are fine.
 
 on:
   push:
@@ -45,11 +50,19 @@ jobs:
       mod: ${{ steps.compare.outputs.mod }}
       map: ${{ steps.map.outputs.map }}
       content: ${{ steps.compare.outputs.content }}
+      versions: ${{ steps.versions.outputs.versions }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 2   # a pull request is checked out merged into main, so its first parent is main
+
+      # The version nodes of settings.gradle as a JSON list, for the `gametests` job. Without them that job, and so `build`, fails.
+      - name: List the Minecraft versions
+        id: versions
+        run: |
+          versions=$(sed -nE 's/^[[:space:]]*versions\((.*)\).*$/[\1]/p' settings.gradle | jq -ce 'select(length > 0)')
+          echo "versions=$versions" | tee -a "$GITHUB_OUTPUT"
 
       # MAP.md has to match the code in every pull request, also in one that can't change the mod. This job isn't a required
       # check, so it only passes the answer on; `build` fails on it.
@@ -94,23 +107,18 @@ jobs:
           echo "content=$content" >> "$GITHUB_OUTPUT"
           echo "Build the mod: $mod. Test it with other mods: $content." | tee -a "$GITHUB_STEP_SUMMARY"
 
-  build:
+  jars:
+    name: Jars
     needs: changes
-    # Runs unless `changes` clearly said "false", so also when that job failed. Also runs, and stops at once, when MAP.md is
-    # out of date.
-    if: ${{ !cancelled() && (needs.changes.outputs.mod != 'false' || needs.changes.outputs.map == 'stale') }}
+    # Runs unless `changes` clearly said "false", so also when that job failed. Doesn't run when MAP.md is out of date,
+    # because then `build` fails anyway.
+    if: ${{ !cancelled() && needs.changes.outputs.mod != 'false' && needs.changes.outputs.map != 'stale' }}
     runs-on: ubuntu-latest
-    # Expose the mod version so the curseforge job can download this job's jar artifact by its
-    # versioned name (skyseed-jars-<version>) without re-parsing gradle.properties.
+    permissions:
+      contents: read
     outputs:
       version: ${{ steps.modver.outputs.version }}
     steps:
-      - name: Stop if the map of the code is out of date
-        if: needs.changes.outputs.map == 'stale'
-        run: |
-          echo "::error file=MAP.md::MAP.md doesn't match the code. Run 'python tools/map.py' and commit MAP.md. The job 'What changed' shows what is off."
-          exit 1
-
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -144,13 +152,79 @@ jobs:
           chmod +x ./gradlew
           ./gradlew chiseledBuild --stacktrace --no-daemon
 
-      # Run the gametest suite (the project's only tests — NeoForge GameTests on a headless server) on EVERY node.
-      # chiseledRunGameTestServer (stonecutter.gradle.kts) fans runGameTestServer across nodes, so this stays
-      # version-agnostic. Placed before jar collection so a test failure blocks publishing untested jars.
-      # This default run has the optional guide backends (Patchouli/Modonomicon) on the classpath, so the suite
-      # asserts the RICH-book integration path (guideBookMatchesInstalledBackends + modonomiconGuideBookIsComplete…).
-      - name: Run gametests on every node
-        run: ./gradlew chiseledRunGameTestServer --stacktrace --no-daemon
+      # On main this job saves its downloads (1.7 GB) for every other job and pull request. It is the only one that does,
+      # because GitHub keeps 10 GB for the whole repository. So here it also fetches what only the gametests need.
+      - name: Fetch what the gametests need
+        if: github.ref == 'refs/heads/main'
+        run: ./gradlew prepareGameTestServerRun --stacktrace --no-daemon
+
+      # Flatten the per-node jars (versions/<v>/build/libs/*.jar) into one folder. The glob is
+      # version-agnostic, so new version nodes are picked up automatically.
+      - name: Collect jars
+        run: |
+          mkdir -p dist
+          find versions -path '*/build/libs/*.jar' -exec cp -v {} dist/ \;
+          echo "---- collected jars ----"
+          ls -l dist
+
+      # Not tested yet. `build` passes them on as skyseed-jars-<version> when all gametests have passed.
+      - name: Hand the jars over
+        uses: actions/upload-artifact@v7
+        with:
+          name: untested-jars
+          path: dist/*.jar
+          if-no-files-found: error
+          retention-days: 7 # so that a red gametest can still be run again a few days later
+          overwrite: true # by a second try of the same run
+
+  # The gametest suite (the project's only tests — NeoForge GameTests on a headless server) on EVERY node, twice, each on a
+  # machine of its own:
+  # - "with" has the optional guide backends (Patchouli/Modonomicon) on the classpath, so the suite asserts the RICH-book
+  #   integration path (guideBookMatchesInstalledBackends + modonomiconGuideBookIsComplete…).
+  # - "without" has them STRIPPED (-PnoOptionalDeps drops them from localRuntime; compileOnly stays so the jar is
+  #   unchanged). This proves Skyseed loads, generates, and hands out the vanilla written-book Almanac with no optional mod
+  #   installed — the "works stand-alone" contract. The suite branches on ModList.isLoaded, so
+  #   guideBookMatchesInstalledBackends asserts the degraded/no-op side here while the other one asserts the rich side.
+  # `build` waits for all of them, so they must pass before jars are published. See README "Building & running".
+  gametests:
+    name: Gametests ${{ matrix.version }} (${{ matrix.guide }} guide mods)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.mod != 'false' && needs.changes.outputs.map != 'stale' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false # show everything that is wrong at once
+      matrix:
+        version: ${{ fromJSON(needs.changes.outputs.versions) }}
+        guide: [with, without]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up bootstrap JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Point Gradle daemon at the runner JDK
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.java.home=$JAVA_HOME" >> "$HOME/.gradle/gradle.properties"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true # `jars` saves the downloads
+
+      - name: Run the gametests
+        env:
+          VERSION: ${{ matrix.version }}
+          FLAGS: ${{ matrix.guide == 'without' && '-PnoOptionalDeps' || '' }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew ":$VERSION:runGameTestServer" $FLAGS --stacktrace --no-daemon
 
       # The gametest structureFilesMatchTheirCode compares the committed buildings with the code that makes them. A file that
       # isn't committed at all can't fail there, because the run above first writes it; it shows up here.
@@ -163,29 +237,50 @@ jobs:
             exit 1
           fi
 
-      # Re-run the SAME suite with the optional guide backends STRIPPED (-PnoOptionalDeps drops them from localRuntime;
-      # compileOnly stays so the jar is unchanged). This proves Skyseed loads, generates, and hands out the vanilla
-      # written-book Almanac with no optional mod installed — the "works stand-alone" contract. The suite branches on
-      # ModList.isLoaded, so guideBookMatchesInstalledBackends asserts the degraded/no-op side here while the run above
-      # asserts the rich side; both must pass before jars are published. See README "Building & running".
-      - name: Run gametests stand-alone (no optional deps)
-        run: ./gradlew chiseledRunGameTestServer -PnoOptionalDeps --stacktrace --no-daemon
-
-      # Flatten the per-node jars (versions/<v>/build/libs/*.jar) into one folder. The glob is
-      # version-agnostic, so new version nodes are picked up automatically.
-      - name: Collect jars
+  # The check that main requires. `always()`, because a skipped check counts as passed: this job has to run, and fail, also
+  # after a red or a stopped one. It passes on skipped jobs only when `changes` said that the mod can't have changed.
+  build:
+    needs: [changes, jars, gametests]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    # Expose the mod version so the curseforge job can download the jar artifact by its
+    # versioned name (skyseed-jars-<version>) without re-parsing gradle.properties.
+    outputs:
+      version: ${{ needs.jars.outputs.version }}
+    steps:
+      - name: Did everything pass?
+        env:
+          MAP: ${{ needs.changes.outputs.map }}
+          MOD: ${{ needs.changes.outputs.mod }}
+          JARS: ${{ needs.jars.result }}
+          GAMETESTS: ${{ needs.gametests.result }}
         run: |
-          mkdir -p dist
-          find versions -path '*/build/libs/*.jar' -exec cp -v {} dist/ \;
-          echo "---- collected jars ----"
-          ls -l dist
+          if [ "$MAP" = stale ]; then
+            echo "::error file=MAP.md::MAP.md doesn't match the code. Run 'python tools/map.py' and commit MAP.md. The job 'What changed' shows what is off."
+            exit 1
+          fi
+          case "$JARS/$GAMETESTS/$MOD" in
+            success/success/*) echo "The jars are built and all gametests passed." ;;
+            skipped/skipped/false) echo "Nothing changed that can change the mod." ;;
+            *) echo "::error::The mod didn't build or its gametests didn't all pass (jars: $JARS, gametests: $GAMETESTS). See the red job above."
+               exit 1 ;;
+          esac
+
+      - name: Get the jars
+        if: needs.jars.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: untested-jars
+          path: dist
 
       - name: Upload jars as build artifacts
+        if: needs.jars.result == 'success'
         uses: actions/upload-artifact@v7
         with:
-          name: skyseed-jars-${{ steps.modver.outputs.version }}
+          name: skyseed-jars-${{ needs.jars.outputs.version }}
           path: dist/*.jar
           if-no-files-found: error
+          overwrite: true
 
       # On a version tag (e.g. v0.164.0) also publish a GitHub Release with the jars attached.
       # Uses the runner's preinstalled GitHub CLI — no third-party action, so nothing here to
@@ -194,6 +289,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} # there is no checkout here to read it from
         # Idempotent: `gh release create` errors with "release already exists" on a re-run / re-pushed tag (or a prior
         # run that created the release then failed before uploading). If a release for this tag is already there, just
         # (re-)upload the jars with --clobber; otherwise create it fresh.
@@ -252,7 +348,7 @@ jobs:
       # registered. The mod's ...ActuallyPlaces gametest asserts a real block lands; every other one self-skips.
       # build.gradle takes the mods, their libraries and NeoForge from Modpack-growyourownworld/pack.lock.json, because that
       # is what players have. Skyseed itself is still built and tested on the older NeoForge in gradle.properties, by the
-      # `build` job.
+      # `jars` and `gametests` jobs.
       - name: Run the 1.21.1 gametests with ${{ matrix.mod }} loaded
         run: |
           chmod +x ./gradlew
@@ -322,7 +418,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # Publish the exact bytes the build job built and gametested (artifact skyseed-jars-<version>) rather
+      # Publish the exact bytes that `jars` built and `gametests` tested (artifact skyseed-jars-<version>) rather
       # than rebuilding. The artifact holds every node's jar; the files glob below picks out just this leg's.
       - name: Download built jars
         uses: actions/download-artifact@v8
