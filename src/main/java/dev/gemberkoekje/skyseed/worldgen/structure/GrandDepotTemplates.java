@@ -573,7 +573,8 @@ public final class GrandDepotTemplates {
         b.mod(C + "shaft[axis=x]", 6, PULLEY, LZ);
         leverOnThePost(b, CELLAR + 2);
         leverOnThePost(b, HALL + 2);
-        // In the loft it hangs from the beam under the axle to the pulley, with the gearshift on top.
+        // In the loft it hangs from the beam under the axle to the pulley, with the gearshift on top: behind the post is the doorway
+        // to the terrace. A sign on the post points it out.
         b.mod(C + "gearshift[axis=z,powered=false]", 5, PULLEY, 0);
         b.put(lever(AttachFace.CEILING, Direction.WEST), 5, PULLEY - 2, 0);
     }
@@ -609,9 +610,13 @@ public final class GrandDepotTemplates {
         b.glue(LX - 1, LX + 1, LOFT, PULLEY - 1, LZ - 1, LZ + 1);
     }
 
-    /** A worn sign on the post beside the gate in the hall says how the lift works. */
+    /**
+     * Worn signs on the post beside the gate: in the hall how the lift works, and in the loft that its lever hangs right above. That
+     * one is of light wood, to stand out.
+     */
     private static void signs(MixedBuild b) {
         b.sign(Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 4, 3, 1, "lift", 4);
+        b.sign(Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 5, LOFT + 2, 0, "loft_lever", 4);
     }
 
     /** Down a chute from the barrel in the loft, along the hall, out through a hatch, and into the crate by the train. */

@@ -64,7 +64,7 @@ the version-number sequence, so a version can appear in one changelog and not th
     from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
     the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
   These mods aren't there for 26.1.2 yet either.
-- **Worn signs in the five large buildings with machines.** Eight of them, each beside what it explains: what goes into the press and the
+- **Worn signs in the five large buildings with machines.** Nine of them, each beside what it explains: what goes into the press and the
   millstones, what a lever does, when a crystal is ready, and which way the steam goes. A few letters have worn off. You read them
   in your own language.
 - **"Where do I find it?" in JEI.** Point at any item and press R: a tab beside the recipes says from which Skyseed it grows,
