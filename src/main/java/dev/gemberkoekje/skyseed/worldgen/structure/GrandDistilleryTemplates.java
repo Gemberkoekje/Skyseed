@@ -123,6 +123,7 @@ public final class GrandDistilleryTemplates {
         ground(b);
         yard(b, look.yard());
         lamps(b);
+        signs(b);
         linkFences(b.blocks);
         b.turns(Direction.Axis.Z, WHEEL_X, WHEEL_Y, CHANNEL, 3.2, 0, 1); // with anything in there the wheel stands still
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:bricks");
@@ -534,6 +535,11 @@ public final class GrandDistilleryTemplates {
         b.fill(drain - 1, drain - 1, -2, -1, CHANNEL, CHANNEL, Blocks.BRICKS);
         b.put(Blocks.BRICKS, drain + 1, -2, CHANNEL, drain, -3, CHANNEL);
         b.fill(drain, drain, -2, -1, CHANNEL, CHANNEL, falling());
+    }
+
+    /** A worn sign beside the passage to the fire tells the way of the steam, which is also the way through the building. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), 0, 2, 0, "steam", 4);
     }
 
     /** The water wheel, five by five without its corners, with a dynamo behind it. */

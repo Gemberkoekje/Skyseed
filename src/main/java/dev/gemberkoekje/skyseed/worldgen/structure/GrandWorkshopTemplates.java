@@ -89,6 +89,7 @@ public final class GrandWorkshopTemplates {
         ruin(b);
         outside(b);
         rooms(b);
+        signs(b);
         linkFences(b.blocks);
         b.settlePaths();
         b.turns(Direction.Axis.X, 9, 6, -4, 2.3, 0, 1); // a wheel breaks when it has no room to put itself together
@@ -335,6 +336,12 @@ public final class GrandWorkshopTemplates {
         b.put(stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, Half.BOTTOM), 8, 11, -12);
         b.put(stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, Half.BOTTOM), 10, 10, -12);
         b.put(stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, Half.BOTTOM), 8, 9, -11);
+    }
+
+    /** Worn signs at the machines somebody can use: the press by the door, and the millstone by the forge. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.SPRUCE_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 5), 2, 1, 7, "press", 4);
+        b.sign(Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 4, 2, -2, "millstone", 4);
     }
 
     /** What the wheels turn: the belt and its press in the hall, and overhead the long axle to the millstone and the tower. */

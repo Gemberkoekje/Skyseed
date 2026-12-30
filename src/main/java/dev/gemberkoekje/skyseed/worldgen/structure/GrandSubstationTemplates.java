@@ -106,6 +106,7 @@ public final class GrandSubstationTemplates {
         ground(b);
         yard(b, look.yard());
         things(b);
+        signs(b);
         linkFences(b.blocks);
         for (int y = 1; y <= 2; y++) { // the fence is tied to a leg of the mast
             b.put(b.blocks.get(new BlockPos(11, y, -12)).setValue(BlockStateProperties.SOUTH, true), 11, y, -12);
@@ -599,6 +600,12 @@ public final class GrandSubstationTemplates {
         b.mod(AE + "large_quartz_bud[facing=up,waterlogged=false]", -9, y + 1, 2, -9, y + 2, 3);
         b.mod(AE + "medium_quartz_bud[facing=east,waterlogged=false]", -8, y + 1, 3);
         b.mod(AE + "quartz_vibrant_glass", -7, CELLAR, 3, HX, CELLAR, HZ + 6, HX - 3, CELLAR, HZ - 6); // light in the floor
+    }
+
+    /** Worn signs under the switch in the control room, and on the wall behind the crystals in the cellar. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.BIRCH_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 2), 0, 7, -10, "light_switch", 3);
+        b.sign(Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), -9, -4, 1, "crystals", 4);
     }
 
     /** Stone behind what lies against the island in the cellar, so that nobody who takes a crystal or a cell along finds a cave or water there. */

@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +21,8 @@ import java.util.Map;
  * mod it turns into air, so nothing may lean on it.
  */
 final class MixedBuild {
+    private static final int SIGN_LINES = 4;
+
     final Map<BlockPos, BlockState> blocks = new HashMap<>();
     final Map<BlockPos, String> mods = new HashMap<>();
     final Map<BlockPos, CompoundTag> data = new HashMap<>();
@@ -117,6 +120,26 @@ final class MixedBuild {
                 blocks.putIfAbsent(at, Blocks.AIR.defaultBlockState());
             }
         }
+    }
+
+    /**
+     * Put a worn sign at x, y, z that explains what is beside it, with {@code lines} lines of text. It keeps the names of the texts
+     * ({@code skyseed.sign.<name>.1} and so on), so that everybody reads it in their own language. It is waxed: nobody can change it by
+     * accident.
+     */
+    void sign(BlockState sign, int x, int y, int z, String name, int lines) {
+        final ListTag messages = new ListTag();
+        for (int line = 1; line <= SIGN_LINES; line++) {
+            messages.add(StringTag.valueOf(line <= lines ? "{\"translate\":\"skyseed.sign." + name + "." + line + "\"}" : "\"\""));
+        }
+        final CompoundTag front = new CompoundTag();
+        front.put("messages", messages);
+        final CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:sign");
+        tag.put("front_text", front);
+        tag.putBoolean("is_waxed", true);
+        set(x, y, z, sign);
+        data(x, y, z, tag);
     }
 
     /** Give the block at x, y, z its block entity data. */

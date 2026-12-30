@@ -180,6 +180,14 @@ What we learned:
   of Create would break. Everything beside the circle stays: a tree close to a building looks good.
 - **Leaves without wood wither one by one**, and that looks broken. Where a building cuts a branch, `BuildingSites` now takes the
   leaves that lose their wood away at once.
+- **Worn signs explain what one can't see** (built 2026-12-30, Arie approved the picture). Eight in all: two in the workshop, the farm and the
+  substation, one in the depot and the distillery, none in the chapel (no machine) and none at what speaks for itself, such as the
+  crane. _To understand this, start by reading `sign` in `MixedBuild.java`, then `signs` in each `Grand*Templates.java`._
+  - The file keeps the name of a text, `skyseed.sign.<name>.<line>`, so everybody reads it in their own language. 26.1.2 reads that from
+    a file of 1.21.1 without help. Signs are waxed.
+  - The letter that wore off is a space in the translation itself (□ in Chinese), so every language loses one it can miss.
+  - A line has room for 90 pixels, about 15 capitals. Each language may divide its words over the lines in its own way.
+  - They hang on blocks of the game, so they stay up without the mods.
 - **Cheap but not free.** `railway_casing` and `brass_casing` take brass, a step up. So at most one of each.
 
 **Batch C, the two with Immersive Engineering: built.** Arie approved the mock on 2026-12-30. Each stands beside its small version, on

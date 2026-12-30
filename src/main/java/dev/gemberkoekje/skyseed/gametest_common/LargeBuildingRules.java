@@ -40,10 +40,12 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -75,6 +77,7 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -287,6 +290,7 @@ final class LargeBuildingRules {
         tests.put("the_large_distillery_stands_on_the_sand_of_its_island", LargeBuildingRules::theLargeDistilleryStandsOnTheSandOfItsIsland);
         tests.put("the_lift_of_the_large_depot_has_its_levers_in_reach", LargeBuildingRules::theLiftOfTheLargeDepotHasItsLeversInReach);
         tests.put("no_tree_grows_where_a_large_building_turns", LargeBuildingRules::noTreeGrowsWhereALargeBuildingTurns);
+        tests.put("the_signs_in_the_large_buildings_can_be_read", LargeBuildingRules::theSignsInTheLargeBuildingsCanBeRead);
         return tests;
     }
 
@@ -538,6 +542,78 @@ final class LargeBuildingRules {
                 && badlands.getOrDefault(Blocks.COARSE_DIRT, 0) > 10
                 && badlands.get(Blocks.TERRACOTTA) > desert.get(Blocks.TERRACOTTA) + 10, "the ground on Badlands changed: " + badlands);
         helper.succeed();
+    }
+
+    /** A worn sign that explains a machine: where it is, what its texts are called, and how many lines it has. */
+    private record Sign(BlockPos at, String name, int lines) {}
+
+    private static final Map<String, List<Sign>> SIGNS = Map.of(
+            "ruined_chapel/grand", List.of(),
+            "magitech_workshop/grand", List.of(new Sign(new BlockPos(2, 1, 7), "press", 4), new Sign(new BlockPos(4, 2, -2), "millstone", 4)),
+            "essence_farm/grand", List.of(new Sign(new BlockPos(-10, 2, -10), "flour", 4), new Sign(new BlockPos(3, -5, 3), "harvester", 4)),
+            "freight_depot/grand", List.of(new Sign(new BlockPos(4, 3, 1), "lift", 4)),
+            "substation/grand", List.of(new Sign(new BlockPos(0, 7, -10), "light_switch", 3), new Sign(new BlockPos(-9, -4, 1), "crystals", 4)),
+            "distillery/grand", List.of(new Sign(new BlockPos(0, 2, 0), "steam", 4)));
+
+    /**
+     * Every sign hangs in its place in every look and whichever way the building is turned, with its own texts, which fit in every
+     * language. Nobody can write over it, and there is a place in front of it where somebody can stand and read it.
+     */
+    public static void theSignsInTheLargeBuildingsCanBeRead(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int place = 0;
+        for (final var entry : entries(level).entrySet()) {
+            final List<Sign> signs = SIGNS.get(entry.getKey());
+            final Set<Object> seen = new HashSet<>();
+            for (int n = 0; n < TRIES && !signs.isEmpty(); n++) {
+                final Built built = build(level, entry.getValue(), WorldRules.farAway(helper, 63).offset(0, 0, 64 * place), n);
+                if (!(seen.addAll(built.looks()) | seen.add(built.pieces().get(0).getRotation()))) {
+                    continue; // nothing new
+                }
+                place++;
+                fill(level, built.box().inflatedBy(1), built.anchor().getY(), Blocks.DIRT.defaultBlockState());
+                built.assembly().place(level, false);
+                final Set<Spot> reached = reached(level, built);
+                signs.forEach(sign -> unreadable(helper, built, sign, reached).ifPresent(fault -> wrong.add(entry.getKey() + ", the sign "
+                        + sign.name() + ", " + built.pieces().get(0).getRotation() + " " + built.looks() + ": " + fault)));
+                final long all = BlockPos.betweenClosedStream(built.box()).filter(p -> level.getBlockEntity(p) instanceof SignBlockEntity).count();
+                if (all != signs.size()) {
+                    wrong.add(entry.getKey() + " has " + all + " signs");
+                }
+                clear(level, built);
+            }
+            if (!signs.isEmpty() && seen.size() != LARGE.get(entry.getKey()).looks() + ways(entry.getValue()).size()) {
+                wrong.add(entry.getKey() + " was only looked at with " + seen);
+            }
+        }
+        wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] a sign in a large building: {}", fault));
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+        helper.succeed();
+    }
+
+    private static Optional<String> unreadable(GameTestHelper helper, Built built, Sign sign, Set<Spot> reached) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos p = built.at(sign.at());
+        final BlockState state = level.getBlockState(p);
+        if (!(level.getBlockEntity(p) instanceof SignBlockEntity written) || !(state.getBlock() instanceof SignBlock block)) {
+            return Optional.of("there is " + state);
+        }
+        if (!written.isWaxed()) {
+            return Optional.of("anybody can write on it");
+        }
+        final List<String> texts = Stream.of(written.getFrontText().getMessages(false)).flatMap(line -> HomelyFindRules.key(line).stream()).toList();
+        final List<String> wanted = IntStream.rangeClosed(1, sign.lines()).mapToObj(line -> "skyseed.sign." + sign.name() + "." + line).toList();
+        if (!texts.equals(wanted)) {
+            return Optional.of("it says " + Stream.of(written.getFrontText().getMessages(false)).toList());
+        }
+        wanted.forEach(key -> HomelyFindRules.fits(helper, written, key));
+        final Vec3 middle = state.getShape(level, p).bounds().getCenter().add(Vec3.atLowerCornerOf(p));
+        final Vec3 front = Vec3.directionFromRotation(0, block.getYRotationDegrees(state));
+        return reached.stream().map(spot -> new Vec3(spot.x() + 0.5, spot.y() + EYES, spot.z() + 0.5)).anyMatch(eyes ->
+                eyes.distanceTo(middle) <= REACH && eyes.subtract(middle).normalize().dot(front) > 0.6
+                        && level.clip(new ClipContext(eyes, middle, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty())).getBlockPos().equals(p))
+                ? Optional.empty() : Optional.of("nobody can stand where they can read it");
     }
 
     /**

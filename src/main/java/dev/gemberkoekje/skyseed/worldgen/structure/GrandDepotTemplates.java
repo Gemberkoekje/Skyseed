@@ -92,6 +92,7 @@ public final class GrandDepotTemplates {
         boxcar(b);
         yard(b, look.yard());
         rooms(b);
+        signs(b);
         linkFences(b.blocks);
         b.settlePaths();
         b.turns(Direction.Axis.X, 10, 3, 2, 2.3, 0, 1); // the wheel breaks when it has no room to put itself together
@@ -606,6 +607,11 @@ public final class GrandDepotTemplates {
         b.put(Blocks.SPRUCE_FENCE, LX + 1, LOFT + 1, LZ - 1, LX + 1, LOFT + 1, LZ + 1);
         b.put(standingBarrel(), LX + 1, LOFT + 1, LZ);
         b.glue(LX - 1, LX + 1, LOFT, PULLEY - 1, LZ - 1, LZ + 1);
+    }
+
+    /** A worn sign on the post beside the gate in the hall says how the lift works. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST), 4, 3, 1, "lift", 4);
     }
 
     /** Down a chute from the barrel in the loft, along the hall, out through a hatch, and into the crate by the train. */

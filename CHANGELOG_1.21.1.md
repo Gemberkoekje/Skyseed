@@ -59,6 +59,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
     from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
     the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
+- **Worn signs in the five large buildings with machines.** Eight of them, each beside what it explains: what goes into the press and the
+  millstones, what a lever does, when a crystal is ready, and which way the steam goes. A few letters have worn off. You read them
+  in your own language.
 - **"Where do I find it?" in JEI.** Point at any item and press R: a tab beside the recipes says from which Skyseed it grows,
   how high to throw it, in which biomes, how many islands have it, and how much there is of it. The island that gives the most
   on average comes first. It counts what ores and plants give and what mobs drop, and a spawn egg shows on which islands that
@@ -180,6 +183,8 @@ same.
 - Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,
   `large_buildings_hold_together` (nothing loose, every floor can be reached and left, chests open, spawners in the dark) and
   `large_buildings_stand_on_their_island`.
+- `the_signs_in_the_large_buildings_can_be_read` looks at every worn sign in every look and direction: its own texts, which fit in every
+  language, waxed, and a place to stand and read it.
 - Two more about the large buildings: `the_lift_of_the_large_depot_has_its_levers_in_reach`, and
   `no_tree_grows_where_a_large_building_turns`, which puts a wide tree beside every sail and wheel. `large_buildings_hold_together`
   now also finds half a block of air, a chain that hangs from nothing, a lantern where somebody walks, and a step with something on it.

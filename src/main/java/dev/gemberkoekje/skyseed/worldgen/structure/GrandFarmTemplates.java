@@ -86,6 +86,7 @@ public final class GrandFarmTemplates {
         barn(b, look.barn());
         outside(b);
         rooms(b);
+        signs(b);
         linkFences(b.blocks);
         b.settlePaths();
         b.turns(Direction.Axis.Z, MX, AXLE, MZ + 4, SAIL + 1, 0, 1);
@@ -445,6 +446,12 @@ public final class GrandFarmTemplates {
                 }
             }
         }
+    }
+
+    /** Worn signs in the mill, left of its ladder, and in the engine room, under the lever. */
+    private static void signs(MixedBuild b) {
+        b.sign(Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), -10, 2, -10, "flour", 4);
+        b.sign(Blocks.OAK_SIGN.defaultBlockState().setValue(BlockStateProperties.ROTATION_16, 1), 3, -5, 3, "harvester", 4);
     }
 
     /** The machine that goes round: a barrel as its hub, which keeps the harvest, two arms with blades, and a mast with lamps. */
