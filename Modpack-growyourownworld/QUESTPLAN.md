@@ -1,7 +1,8 @@
 # The quest book
 
-**Status:** designed on 30 December 2026, and approved by Arie. Batch 0 is built: the wrong quests in the book we have are repaired. The
-page on CurseForge says "You won't need the wiki open". This is the plan to make that true. The ten chapters we have now, and the items that were open before this design, are at the bottom.
+**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 and 1 are built: the wrong quests in
+the book we have are repaired, and a check keeps them right. The page on CurseForge says "You won't need the wiki open". This is the
+plan to make that true. The ten chapters we have now, and the items that were open before this design, are at the bottom.
 
 To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
 [one quest, now and new](../images/quests/quest.png) and [where do I find it](../images/quests/where.png).
@@ -109,23 +110,23 @@ page directly.
 
 ### A check that keeps it true
 
-`modpack-tools/questcheck.py` already proves that every quest can be finished. It doesn't look at the order: it is content with brass
-before the blaze, and it takes every vanilla item for granted. It gets four more rules:
+`modpack-tools/questcheck.py` already proves that every quest can be finished. It didn't look at the order: it was content with brass
+before the blaze, and took every vanilla item for granted. Since batch 1 there are four more rules, in `questneeds.py`:
 
 1. If something needs the Nether, a blaze, the End or a certain machine, the quest for that comes earlier.
 2. Everything a quest item needs that isn't obvious is named in the quest, or in one before it.
 3. No quest without text, and no two quests that ask for the same thing.
 4. Every machine has a "Not working?".
 
-It runs with every update of the pack, and GitHub already refuses a pack whose quests weren't checked. A mod that changes a recipe
-then no longer makes a quest wrong without anybody noticing.
+It runs with every update of the pack, and GitHub refuses a pack whose quests weren't checked. A mod that changes a recipe no longer
+makes a quest wrong without anybody noticing.
 
 ## Batches
 
 | | What | Why in this order |
 | --- | --- | --- |
 | 0 ✔ | Repair the quests in the table above, in the book we have. Hide the wrong ore heights. Give the book a key. | Small, and players of today have the most trouble with it |
-| 1 | The check | So that the rest can't go wrong again |
+| 1 ✔ | The check | So that the rest can't go wrong again |
 | 2 | "Where do I find it?" in JEI | Answers the most questions, in both modpacks |
 | 3 | Chapters 1 to 3 | Every player sees these |
 | 4 | Chapters 4 and 5 | |
@@ -147,6 +148,23 @@ then no longer makes a quest wrong without anybody noticing.
 - Numbers B208 and B210 belonged to quests that were removed. Never use them again.
 
 To understand this, start by reading `chapters/create.snbt` and `lang/en_us.snbt` in `overrides/config/ftbquests/quests/`.
+
+### Batch 1: what changed ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127))
+
+- **For every quest the check works out what you can't do without**, whichever way you make things: from the jetpack down to the
+  blaze rod. Then it looks whether the book says so in time. It takes a few seconds.
+- **On the old book it finds what we found by hand:** 45 gaps, from the blaze for brass to the coke oven for the windmill. What it
+  can't find is a text that is wrong about amounts, or about how you use something.
+- **In the repaired book it still found fourteen**, now repaired. Some we had missed completely: the Distillation Tower doesn't make
+  clean diesel, the Excavator needs nickel and silver, and the jetpack needs Deployers.
+- **`quest-needs.txt`** lists per quest what you need. After a mod update `sync` says for which quests that has changed.
+- **What still has to be written is on a list**, `questsLater` in `pack.json`: 27 quests about a machine without a "Not working?", and
+  the two pairs that ask for the same thing. Each line names the batch that solves it. The check says when a line can go, so at the
+  end of batch 6 the list is empty.
+- A new kind of machine, or a machine that makes nothing, has to be added by hand. `modpack-tools/README.md` says where.
+
+To understand this, start by reading "What gets checked" in `modpack-tools/README.md`, then `questneeds.py` and its tests in
+`test_questneeds.py`.
 
 ### After batch 6
 
