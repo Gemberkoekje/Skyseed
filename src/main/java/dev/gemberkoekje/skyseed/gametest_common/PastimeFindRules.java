@@ -125,6 +125,9 @@ final class PastimeFindRules {
             // Somebody who walks along at the pace of a player, from a block before the first plate.
             final Entity walker = Entities.create(EntityType.ARMOR_STAND, level);
             final BlockPos start = row.get(0).relative(front).relative(way.getOpposite());
+            if (level.getBlockState(start.below()).isAir()) { // a corner can stand at the edge of its island
+                level.setBlockAndUpdate(start.below(), Blocks.OAK_PLANKS.defaultBlockState());
+            }
             Entities.place(walker, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0, 0);
             level.addFreshEntity(walker);
             walkers.add(walker);

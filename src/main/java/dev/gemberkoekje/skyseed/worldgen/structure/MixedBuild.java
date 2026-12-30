@@ -8,7 +8,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -21,6 +23,7 @@ final class MixedBuild {
     final Map<BlockPos, String> mods = new HashMap<>();
     final Map<BlockPos, CompoundTag> data = new HashMap<>();
     final Map<BlockPos, CompoundTag> entities = new HashMap<>();
+    final List<Built.Wire> wires = new ArrayList<>();
 
     /** Put {@code state} at every x, y, z triple in {@code cells}. */
     void put(BlockState state, int... cells) {
@@ -113,6 +116,16 @@ final class MixedBuild {
         entities.put(new BlockPos((x0 + x1) / 2, y0, (z0 + z1) / 2), tag);
     }
 
+    /** Hang a wire of Immersive Engineering between two blocks. */
+    void wire(String type, BlockPos from, BlockPos to) {
+        wire(type, from, 0, to, 0);
+    }
+
+    /** As above, from one point of a block to one of the other. */
+    void wire(String type, BlockPos from, int fromPoint, BlockPos to, int toPoint) {
+        wires.add(new Built.Wire(type, from, fromPoint, to, toPoint));
+    }
+
     /** Turn the paths with something solid on top into plain dirt, as the game does as soon as anything beside them changes. */
     void settlePaths() {
         blocks.replaceAll((p, state) -> state.is(Blocks.DIRT_PATH) && blocks.getOrDefault(p.above(), Blocks.AIR.defaultBlockState()).isSolid()
@@ -133,6 +146,6 @@ final class MixedBuild {
     }
 
     Built built() {
-        return new Built(blocks, data, entities, mods);
+        return new Built(blocks, data, entities, mods, wires);
     }
 }

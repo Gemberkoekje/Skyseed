@@ -19,10 +19,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -37,6 +40,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -78,6 +82,8 @@ final class LargeBuildingRules {
     private static final int SKIN = 4;
     /** What a machine of Create saves while it turns. When it stands still, the speed is 0.0 or isn't there. */
     private static final Pattern TURNS = Pattern.compile("\\bSpeed:(?!-?0\\.0f)");
+    /** How the block of a machine of another mod shows that it is on. */
+    private static final Pattern ON = Pattern.compile("\\b(?:active|powered)=true");
     private static final BlockPos NO_LEVER = BlockPos.ZERO;
     private static final Pattern PIECE = Pattern.compile("skyseed:([a-z0-9_/]+)");
 
@@ -85,13 +91,28 @@ final class LargeBuildingRules {
     private record Place(String name, String piece, BlockPos at) {}
 
     /**
-     * A machine of Create.
+     * A machine. One of Create turns; one of another mod says in its block whether it is on, and is off in the file.
      *
-     * @param at    what turns, seen from the anchor
-     * @param lever what somebody has to pull before it runs, or {@link #NO_LEVER} if it runs by itself
+     * @param mods  what has to be there for it to run
+     * @param at    what turns or goes on, seen from the anchor
+     * @param lever the lever or switch somebody has to use before it runs, or {@link #NO_LEVER} if it runs by itself
      * @param moves where something stood that goes round with it, so that these places are empty once it runs
      */
-    private record Machine(String name, BlockPos at, BlockPos lever, List<BlockPos> moves) {}
+    private record Machine(String name, Set<String> mods, BlockPos at, BlockPos lever, List<BlockPos> moves) {
+        /** One of Create. */
+        Machine(String name, BlockPos at, BlockPos lever, List<BlockPos> moves) {
+            this(name, Set.of("create"), at, lever, moves);
+        }
+
+        /** One that runs by itself and only goes on. */
+        Machine(String name, Set<String> mods, BlockPos at) {
+            this(name, mods, at, NO_LEVER, List.of());
+        }
+
+        boolean here() {
+            return mods.stream().allMatch(Lookup::modLoaded);
+        }
+    }
 
     /**
      * What to know about a large building.
@@ -101,7 +122,7 @@ final class LargeBuildingRules {
      * @param looks    how many pieces there are for those parts
      * @param outside  where somebody comes in, seen from the anchor
      * @param water    where its water may be, seen from the anchor
-     * @param machines what turns in it
+     * @param machines what runs in it
      */
     private record Large(Set<String> mods, int parts, int looks, BlockPos outside, List<Place> places, List<BoundingBox> water, List<Machine> machines) {}
 
@@ -176,7 +197,41 @@ final class LargeBuildingRules {
                     new Place("the covered wagon", "", new BlockPos(7, 4, -9))),
                     List.of(new BoundingBox(10, 1, -1, 10, 8, 8)), List.of(
                     new Machine("the water wheel", new BlockPos(10, 3, 2), NO_LEVER, List.of()),
-                    new Machine("the lift", new BlockPos(7, 13, -1), NO_LEVER, List.of()))));
+                    new Machine("the lift", new BlockPos(7, 13, -1), NO_LEVER, List.of()))),
+            "substation/grand", new Large(Set.of("immersiveengineering", "ae2"), 4, 12, new BlockPos(-2, 1, 14), List.of(
+                    new Place("the hall", "", new BlockPos(-6, 1, 5)),
+                    new Place("the empty place", "", new BlockPos(-2, 1, 4)),
+                    new Place("the gallery", "", new BlockPos(-8, 7, 3)),
+                    new Place("the chest where the mast came in", "", new BlockPos(1, 7, 8)),
+                    new Place("the control room", "", new BlockPos(-2, 7, -9)),
+                    new Place("the chest in the control room", "", new BlockPos(-4, 7, -9)),
+                    new Place("the cellar", "", new BlockPos(-6, -5, 2)),
+                    new Place("the chest in the cellar", "", new BlockPos(-6, -5, -3)),
+                    new Place("the west room", "", new BlockPos(-13, 1, 2)),
+                    new Place("the yard", "", new BlockPos(7, 1, -5)),
+                    new Place("the platform of the windmill", "", new BlockPos(9, 18, -7)),
+                    new Place("the mast that fell", "", new BlockPos(8, 8, 2))),
+                    List.of(), List.of(
+                    new Machine("the lamp in the yard", Set.of("immersiveengineering"), new BlockPos(4, 8, -12)),
+                    new Machine("the lamp behind the switch", Set.of("immersiveengineering"), new BlockPos(-3, 9, -8), new BlockPos(0, 8, -10), List.of()),
+                    new Machine("what makes the crystals grow", Set.of("immersiveengineering", "ae2"), new BlockPos(-8, -6, 2)))),
+            "distillery/grand", new Large(Set.of("immersiveengineering", "irons_spellbooks"), 4, 12, new BlockPos(1, 1, 13), List.of(
+                    new Place("the bottling room", "", new BlockPos(1, 1, -1)),
+                    new Place("the fire", "", new BlockPos(-5, 1, -1)),
+                    new Place("the pot", "", new BlockPos(-9, 5, 2)),
+                    new Place("the chest in the pot", "", new BlockPos(-7, 5, -4)),
+                    new Place("the neck", "", new BlockPos(-2, 16, -1)),
+                    new Place("the study", "", new BlockPos(1, 6, -3)),
+                    new Place("the chest in the study", "", new BlockPos(3, 6, -5)),
+                    new Place("the cellar", "", new BlockPos(-1, -5, -1)),
+                    new Place("the west end of the cellar", "", new BlockPos(-4, -5, -1)),
+                    new Place("the chest in the cellar", "", new BlockPos(2, -5, -5)),
+                    new Place("the foot of the tower", "", new BlockPos(7, 1, -1)),
+                    new Place("the top of the tower", "", new BlockPos(7, 20, -2))),
+                    List.of(new BoundingBox(9, 7, -1, 9, 20, -1), new BoundingBox(9, 7, 0, 9, 7, 5), new BoundingBox(9, 0, 5, 9, 6, 5),
+                            new BoundingBox(3, 0, 5, 9, 0, 5), new BoundingBox(3, -2, 5, 3, -1, 5)), List.of(
+                    new Machine("the lamp by the path", Set.of("immersiveengineering"), new BlockPos(3, 5, 8)),
+                    new Machine("the last lamp", Set.of("immersiveengineering"), new BlockPos(-3, 5, 8)))));
 
     private LargeBuildingRules() {}
 
@@ -227,13 +282,17 @@ final class LargeBuildingRules {
         return file.find() ? file.group(1) : piece.getElement().toString();
     }
 
-    private static Built build(ServerLevel level, String name, int depth, BlockPos origin, long seed) {
+    private static Built build(ServerLevel level, String name, int depth, Jigsaw.Layout layout, BlockPos origin, long seed) {
         final Jigsaw.Assembly assembly = Jigsaw.assembleCapped(level, Lookup.templatePool(level.registryAccess(), Ids.mod(name)),
-                Id.of("minecraft:bottom"), depth, origin, "", 0, null, seed);
+                Id.of("minecraft:bottom"), depth, origin, "", 0, null, seed, layout);
         final BlockPos anchor = level.getStructureManager().get(Ids.mod(name)).orElseThrow()
                 .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW).stream()
                 .filter(jigsaw -> jigsaw.nbt().toString().contains("minecraft:bottom")).findFirst().orElseThrow().pos();
         return new Built(name, assembly, origin.atY(assembly.pieces().get(0).getBoundingBox().minY() + anchor.getY()));
+    }
+
+    private static Built build(ServerLevel level, RareStructure entry, BlockPos origin, long seed) {
+        return build(level, entry.jigsaw().pool().path(), entry.jigsaw().depth(), entry.jigsaw().layout(), origin, seed);
     }
 
     /** Every large building, with one of the entries it has on an island. */
@@ -278,9 +337,11 @@ final class LargeBuildingRules {
                 wrong.add(name + " comes with " + entry.requires());
             }
             final Set<String> looks = new TreeSet<>();
+            final Set<Rotation> turned = new TreeSet<>();
             for (int n = 0; n < TRIES; n++) {
-                final Built built = build(level, name, entry.jigsaw().depth(), WorldRules.farAway(helper, 40).offset(64 * n, 0, 0), n);
+                final Built built = build(level, entry, WorldRules.farAway(helper, 40).offset(64 * n, 0, 0), n);
                 looks.addAll(built.looks());
+                turned.add(built.pieces().get(0).getRotation());
                 if (built.pieces().size() != 1 + large.parts()) {
                     wrong.add(name + " has " + built.looks());
                 }
@@ -290,9 +351,17 @@ final class LargeBuildingRules {
             if (looks.size() != large.looks()) {
                 wrong.add(name + " only comes with " + looks);
             }
+            if (!turned.equals(ways(entry))) {
+                wrong.add(name + " stands " + turned);
+            }
         });
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.succeed();
+    }
+
+    /** Which ways a building may be turned. A machine of Immersive Engineering stops when it is. */
+    private static Set<Rotation> ways(RareStructure entry) {
+        return entry.jigsaw().layout().unturned() ? Set.of(Rotation.NONE) : Set.of(Rotation.values());
     }
 
     private static boolean contains(BoundingBox outer, BoundingBox inner) {
@@ -311,8 +380,7 @@ final class LargeBuildingRules {
         for (final var entry : entries(level).entrySet()) {
             final Set<String> seen = new HashSet<>();
             for (int n = 0; n < TRIES; n++) {
-                final Built built = build(level, entry.getKey(), entry.getValue().jigsaw().depth(),
-                        WorldRules.farAway(helper, 41).offset(0, 0, 64 * place), n);
+                final Built built = build(level, entry.getValue(), WorldRules.farAway(helper, 41).offset(0, 0, 64 * place), n);
                 if (!seen.addAll(built.looks())) {
                     continue; // nothing new
                 }
@@ -334,8 +402,9 @@ final class LargeBuildingRules {
     }
 
     /**
-     * Every large building a while after it was built, turned every way: its water is where it belongs, nothing came off, and with
-     * Create its machines run. Without Create there are no wheels to stop the water, and it has to stay in its place too.
+     * Every large building a while after it was built, turned every way it may be: its water is where it belongs, nothing came
+     * off, and with their mods its machines run. Without them there are no wheels to stop the water, and it has to stay in its
+     * place too.
      */
     public static void largeBuildingsKeepRunning(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -343,7 +412,7 @@ final class LargeBuildingRules {
         entries(level).forEach((name, entry) -> {
             final Set<Rotation> turned = new HashSet<>();
             for (int n = 0; n < TRIES; n++) {
-                final Built built = build(level, name, entry.jigsaw().depth(), WorldRules.farAway(helper, 42).offset(0, 0, 64 * all.size()), n);
+                final Built built = build(level, entry, WorldRules.farAway(helper, 42).offset(0, 0, 64 * all.size()), n);
                 if (!turned.add(built.pieces().get(0).getRotation())) {
                     continue; // seen it from this side
                 }
@@ -354,22 +423,25 @@ final class LargeBuildingRules {
                 all.add(built);
             }
         });
-        helper.assertTrue(all.size() == LARGE.size() * Rotation.values().length, "only looked at " + all.size() + " buildings");
+        helper.assertTrue(all.size() == entries(level).values().stream().mapToInt(entry -> ways(entry).size()).sum(),
+                "only looked at " + all.size() + " buildings");
         final Set<String> wrong = new TreeSet<>();
         helper.runAfterDelay(80, () -> {
             for (final Built built : all) {
                 for (final Machine machine : LARGE.get(built.name()).machines()) {
                     final BlockPos lever = built.at(machine.lever());
-                    if (!machine.lever().equals(NO_LEVER) && Lookup.modLoaded("create")) {
-                        if (turns(level, built.at(machine.at()))) {
+                    if (!machine.lever().equals(NO_LEVER) && machine.here()) {
+                        if (runs(level, built.at(machine.at()))) {
                             wrong.add(built.name() + ": " + machine.name() + " didn't wait for its lever");
                         }
-                        ((LeverBlock) level.getBlockState(lever).getBlock()).pull(level.getBlockState(lever), level, lever, null);
+                        if (!use(helper, lever)) {
+                            wrong.add(built.name() + ": nothing to pull for " + machine.name());
+                        }
                     }
                 }
             }
         });
-        helper.runAfterDelay(160, () -> {
+        helper.runAfterDelay(194, () -> { // a windmill of Immersive Engineering only looks every 128 ticks whether it can turn, and then AE2 takes 50
             for (final Built built : all) {
                 stopped(level, built).forEach(fault -> wrong.add(built.name() + " " + built.pieces().get(0).getRotation() + " " + built.looks()
                         + ": " + fault));
@@ -381,6 +453,15 @@ final class LargeBuildingRules {
             helper.assertTrue(wrong.isEmpty(), wrong.size() + " things went wrong, see the log. The first: " + wrong.stream().limit(4).toList());
             helper.succeed();
         });
+    }
+
+    /** Click on a block with an empty hand, and say whether that did something. */
+    private static boolean use(GameTestHelper helper, BlockPos p) {
+        final ServerLevel level = helper.getLevel();
+        final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        final BlockHitResult hit = new BlockHitResult(p.getCenter(), Direction.UP, p, false);
+        return level.getBlockState(p).useItemOn(ItemStack.EMPTY, level, player, InteractionHand.MAIN_HAND, hit).consumesAction()
+                || level.getBlockState(p).useWithoutItem(level, player, hit).consumesAction();
     }
 
     /** What went wrong with a building that stood for a while. */
@@ -398,8 +479,8 @@ final class LargeBuildingRules {
         level.getEntitiesOfClass(ItemEntity.class, around(built)).forEach(item -> out.add(item.getItem() + " came off at "
                 + built.seenFromTheAnchor(item.blockPosition()).toShortString()));
         for (final Machine machine : large.machines()) {
-            if (Lookup.modLoaded("create")) {
-                if (!turns(level, built.at(machine.at()))) {
+            if (machine.here()) {
+                if (!runs(level, built.at(machine.at()))) {
                     out.add(machine.name() + " stands still");
                 }
                 machine.moves().stream().filter(p -> !level.getBlockState(built.at(p)).isAir())
@@ -409,8 +490,12 @@ final class LargeBuildingRules {
         return out;
     }
 
-    /** Whether a machine of Create turns. */
-    private static boolean turns(ServerLevel level, BlockPos p) {
+    /** Whether a machine runs. */
+    private static boolean runs(ServerLevel level, BlockPos p) {
+        final BlockState state = level.getBlockState(p);
+        if (!Lookup.blockId(state.getBlock()).startsWith("create:")) {
+            return ON.matcher(state.toString()).find();
+        }
         final BlockEntity machine = level.getBlockEntity(p);
         return machine != null && TURNS.matcher(machine.saveWithoutMetadata(level.registryAccess()).toString()).find();
     }
@@ -599,7 +684,7 @@ final class LargeBuildingRules {
                         continue; // its mod isn't there
                     }
                     final IslandPlan.JigsawSite site = plan.jigsaws().get(0);
-                    final Stand stand = stand(level, plan, build(level, name, site.depth(), site.origin(), level.getSeed()));
+                    final Stand stand = stand(level, plan, build(level, name, site.depth(), site.layout(), site.origin(), level.getSeed()));
                     final String what = name + " on " + island.getKey() + " " + n + ": " + stand;
                     found.add(what);
                     if (stand.wrong()) {

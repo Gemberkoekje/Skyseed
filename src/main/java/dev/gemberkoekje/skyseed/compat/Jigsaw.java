@@ -52,18 +52,25 @@ public final class Jigsaw {
      * leads to another piece, no piece is further than {@code within} blocks from the middle ({@code 0} is as far as it
      * likes), and no piece with {@code once} in its name is there twice (empty is any piece). If none of them is right the
      * first one stays.
+     *
+     * <p>With {@code unturned} the first piece stands as it was built. The game turns one of four ways, so a try is right one
+     * time in four, and all of them go wrong once in a hundred million. It is for machines of another mod that can't be turned.
      */
-    public record Layout(int within, String once) {
+    public record Layout(int within, String once, boolean unturned) {
         /** Take the structure as it comes. */
-        public static final Layout ANY = new Layout(0, "");
+        public static final Layout ANY = new Layout(0, "", false);
         private static final int TRIES = 64;
 
         public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("within", 0).forGetter(Layout::within),
-                Codec.STRING.optionalFieldOf("once", "").forGetter(Layout::once)
+                Codec.STRING.optionalFieldOf("once", "").forGetter(Layout::once),
+                Codec.BOOL.optionalFieldOf("unturned", false).forGetter(Layout::unturned)
         ).apply(i, Layout::new));
 
         private boolean fits(List<StructurePiece> pieces, StructureTemplateManager templates, BlockPos origin) {
+            if (unturned && !pieces.isEmpty() && pieces.get(0).getRotation() != Rotation.NONE) {
+                return false;
+            }
             final Set<String> used = new HashSet<>();
             final Set<BlockPos> connectors = new HashSet<>();
             final Set<BlockPos> wanted = new HashSet<>();

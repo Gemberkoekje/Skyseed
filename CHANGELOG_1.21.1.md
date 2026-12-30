@@ -42,6 +42,14 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
     engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
   - **The Sky-Freight Depot** (Rocky, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
     that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
+- **Two more large buildings on huge islands, fed by wind and water.** That makes six. They stand beside their small versions too, with
+  four parts in three versions each, and three chests with the same loot as in the small one.
+  - **The Substation** (Rocky, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
+    gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
+    the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
+  - **The Distillery** (Badlands, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
+    from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
+    the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga
