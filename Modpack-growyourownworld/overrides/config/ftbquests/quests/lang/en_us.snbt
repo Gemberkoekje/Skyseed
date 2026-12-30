@@ -32,6 +32,7 @@
 		"A few helpers run quietly in the background:"
 		""
 		"§e- JEI§r (right of any inventory): hover an item, press §aR§r for its recipe, §aU§r for what it makes."
+		"§e- Which island has it?§r Press §aR§r on the item and click the tab with the seed on it. §aU§r on a Skyseed shows what grows from it."
 		"§e- Jade§r: look at a block or mob to see what it is."
 		"§e- Minimap§r (top-right): press §aM§r for the full map — set waypoints once you have a few islands."
 		"§e- Vein Mining§r: hold a tool and mine; connected ores break together."

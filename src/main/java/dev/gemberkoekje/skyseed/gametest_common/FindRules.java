@@ -115,6 +115,10 @@ final class FindRules {
             "snowball", "ice", "terracotta", "sweet_berries", "cocoa_beans", "bamboo", "apple").map(item -> "minecraft:" + item)
             .collect(Collectors.toUnmodifiableSet());
 
+    /** Kinds of ground and wood that the biomes of {@link #TERRAINS} don't show on an island that suits another one. */
+    private static final List<String> OTHER_BIOMES = List.of("minecraft:taiga", "minecraft:birch_forest", "minecraft:dark_forest",
+            "minecraft:cherry_grove", "minecraft:jungle", "minecraft:savanna", "minecraft:desert", "minecraft:mushroom_fields");
+
     private FindRules() {}
 
     /** The tests by their names, with one for every find. */
@@ -132,9 +136,10 @@ final class FindRules {
         out.putAll(PastimeFindRules.tests());
         out.putAll(HomelyFindRules.tests());
         out.putAll(QuietFindRules.tests());
+        out.putAll(ForestFindRules.tests());
         int n = 0;
         for (final String find : names()) {
-            final int place = 14 + n++;
+            final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45
             out.put("find_" + find.replace('/', '_') + "_fits_everywhere", helper -> fitsEverywhere(helper, find));
             out.put("find_" + find.replace('/', '_') + "_stands_well", helper -> standsWell(helper, find, place));
         }
@@ -755,7 +760,9 @@ final class FindRules {
         final List<PlacedFind> grown = new ArrayList<>();
         int n = 0;
         for (final Map.Entry<String, String> terrain : TERRAINS.entrySet()) {
-            for (final String biome : List.of(terrain.getValue(), "minecraft:snowy_plains")) {
+            // What only comes on one kind of island has to do with all the ground and the kinds of wood there are.
+            final Stream<String> more = find.terrains().size() == 1 ? OTHER_BIOMES.stream() : Stream.empty();
+            for (final String biome : Stream.concat(Stream.of(terrain.getValue(), "minecraft:snowy_plains"), more).toList()) {
                 final BlockPos center = WorldRules.farAway(helper, place).offset(0, 0, 64 * n++);
                 final Finds.Where where = where(level, terrain.getKey(), biome, center);
                 if (!find.requiresPresent() || !Finds.candidates(level, where).containsKey(Id.of("skyseed:" + name))) {

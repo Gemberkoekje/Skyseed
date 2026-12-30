@@ -29,6 +29,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   something under the moss. Half a wall with the scaffolding still there, and the missing stones in the barrel: finish it if you
   like. A seesaw with a friend of straw, of snow or a mushroom on the other end. And at the edge of an island a rope ladder down to
   a quiet seat, to somebody's place to fish in the clouds, or to a hanging garden.
+- **Five finds that only a forest has.** A swing under a branch of its own tree, a hanging bench, or a swing with a broken chain. A
+  tree stump with the axe still in it: cut away the wood and the axe falls out. A hut in a tree that you can climb into, with a
+  barrel upstairs. A den of branches, and one of them says "Keep out". And a fox on its hollow log, a white one in the snow. It
+  stays there until you come close without sneaking, and from then on it is a wild fox like any other.
 - **A large Ruined Chapel on huge islands**, beside the small one: a nave with a loft and a gallery to walk, a bell tower, a choir
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the
@@ -50,6 +54,12 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
     from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
     the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
+- **"Where do I find it?" in JEI.** Point at any item and press R: a tab beside the recipes says from which Skyseed it grows,
+  how high to throw it, in which biomes, how many islands have it, and how much there is of it. The island that gives the most
+  on average comes first. It counts what ores and plants give and what mobs drop, and a spawn egg shows on which islands that
+  mob lives. Point at a Skyseed and press U to see what grows from it. All of it is read from the islands' own files, with
+  those of other mods and datapacks, so it is always right for your world. Only players who have JEI get it; it is not needed
+  on the server. The guide then has an entry about it, "Where Do I Find It?".
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga
@@ -152,6 +162,11 @@ same.
 - The gametest `the_essence_farm_keeps_its_water` lets the farm's one spring run and fails if any water moves or gets out.
   `workshopPressWorksWhenCranked` (with Create) turns the workshop's crank until the press has made an iron sheet.
   `rebuiltBuildingsHoldTogether`, `rebuiltBuildingsCanBeWalkedInto` and `mobsNeverStartInsideABlock` now cover these six buildings.
+- Six new gametests about the pages in JEI: `where_it_grows_is_what_really_grows` (compares the list with islands as they are
+  planned), `where_it_grows_has_the_numbers_of_the_files`, `where_it_grows_knows_what_things_drop`,
+  `where_it_grows_has_a_page_for_every_seed`, `where_it_grows_arrives_as_it_was_sent` and `where_it_grows_fits_in_jei`.
+- The game of the gametests gets at most 4 GB of memory. Without a limit it took up to 8 GB and was no faster.
+- A building piece that is deleted now also goes from the build of each version. The tests kept finding old ones.
 
 ## [0.232.0] - 2026-12-29
 

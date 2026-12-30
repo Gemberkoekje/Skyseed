@@ -63,13 +63,15 @@ class RepoTest(unittest.TestCase):
                 self.assertFalse([p for p in prefixes.values() if p != prefix and p.startswith(prefix)])
 
 
-    def test_the_build_uses_the_patchouli_of_the_pack(self):
-        # Every other mod in the build's tests comes straight from this list (build.gradle). Patchouli can't: the mod compiles with it.
+    def test_the_build_uses_the_patchouli_and_jei_of_the_pack(self):
+        # Every other mod in the build's tests comes straight from this list (build.gradle). These two can't: the mod compiles with them.
         repo = Path(__file__).resolve().parent.parent
         lock = json.loads((repo / 'Modpack-growyourownworld/pack.lock.json').read_text('utf-8'))
-        ours = next(f['mods']['patchouli'] for f in lock['files'] if 'patchouli' in f.get('mods', {}))
-        self.assertIn(f'patchouli_1.21.1={ours}\n', (repo / 'gradle.properties').read_text('utf-8'),
-                      'the pack has another Patchouli than the build: change patchouli_1.21.1 in gradle.properties')
+        for mod in ('patchouli', 'jei'):
+            with self.subTest(mod):
+                ours = next(f['mods'][mod] for f in lock['files'] if mod in f.get('mods', {}))
+                self.assertIn(f'{mod}_1.21.1={ours}\n', (repo / 'gradle.properties').read_text('utf-8'),
+                              f'the pack has another {mod} than the build: change {mod}_1.21.1 in gradle.properties')
 
     def test_the_pack_has_every_mod_the_build_tests_with(self):
         repo = Path(__file__).resolve().parent.parent

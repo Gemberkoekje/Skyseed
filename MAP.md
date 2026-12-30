@@ -63,7 +63,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | How islands are shaped or filled | The classes of step 4 above |
 | A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
 | Which island an Explore or Wild seed picks | `ExploreThemes` |
-| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates` or `QuietFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
+| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates`, `QuietFindTemplates` or `ForestFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
 | How often a building comes | `IslandGenerator`, and `rare_structure_chance` in the island's file |
 | Loot in our own chests | `data/skyseed/loot_table/chests/` |
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
@@ -73,6 +73,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | Texts in the game | `assets/skyseed/lang/en_us.json`, and then the same text in every other language there. A test names what is missing. Only the texts of the debug menu stay in English |
 | A new language | Its file in `assets/skyseed/lang/`, and its name in the list in `SettingRules` |
 | The menu of the debug seed | `debugmenu/`. It reads the islands' files, so a new island shows up in it by itself |
+| The two pages in JEI | `IslandContents` for what there can be on an island: a new step in the generator that places something belongs in there too, and a test says so. `WhereFinder` makes rows of it, `Drops` says what blocks and mobs give, `WhereText` and `WhereView` how it reads and looks, `jei/` shows it |
 | Settings for players | `SkyseedClientConfig` (for one player) and `SkyseedCommonConfig` (for the world). Each needs a name and an explanation: `skyseed.configuration.<name>` and `skyseed.configuration.<name>.tooltip` in the language files. The screen itself is NeoForge's, see `SkyseedClient` |
 | Something that differs between Minecraft versions | `compat/`. See the next part |
 | The modpacks | `Modpack-growyourownworld/` and `modpack-vanilla/`, with `modpack-tools/pack.py`; see `modpack-tools/README.md` |
@@ -150,13 +151,15 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `entity/` — The seed in the air
 
 - **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BuildingMemory, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
+- **StayUndisturbedGoal** — Keeps a fox on its log until somebody disturbs it; then it is a wild one. → Entities, WaitingAnimals
 - **WaitForFriendGoal** — Lets the cat or dog of a find sit and wait until somebody tames it.
 
-### `network/` — Messages from the player's game to the server
+### `network/` — Messages between the player's game and the server
 
 - **ChooseDebugSeedPayload** — What was chosen in the menu of the debug seed. → DebugChoice
-- **SkyseedNetwork** — Registers and handles both messages; the server decides. → ChooseDebugSeedPayload, DebugSeedItem, IslandSeedEntity, IslandSeedItem, ThrowSeedPayload
+- **SkyseedNetwork** — Registers the messages and handles what players send; the server decides. → ChooseDebugSeedPayload, DebugSeedItem, IslandSeedEntity, IslandSeedItem, ThrowSeedPayload, WhereItGrowsPayload, WhereReceived
 - **ThrowSeedPayload** — A throw: which way of throwing, how long it was wound up, the target and the hand.
+- **WhereItGrowsPayload** — The list of where everything grows, sent to a player who has JEI. → WhereItGrows
 
 ### `worldgen/` — Working out an island and growing it in the world
 
@@ -171,6 +174,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
 - **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, DecorationPlanner, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
+- **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
 - **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, Footprint, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
@@ -189,6 +193,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **SkyseedWorldData** — What is saved per world: the start island, which players had the guide, islands that are still growing, and which finds and rare buildings came when. → BuildingMemory, DebugForce, FindMemory, FindSite, PendingIsland
 - **StartIsland** — The first island of a world, built block by block so that nobody can get stuck.
 - **TerrainBuffers** — The blocks and columns that the steps of the plan pass on to each other.
+- **TreeBlocks** — Which blocks the game's own trees and plants are made of. → CustomTrees
 - **TwinPlacer** — Grows the other half of a ruined portal in the other dimension, so that the two link. → DebugForce, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland
 - **WorldSetupEvents** — Places the start island when a world is made. → SkyseedWorldData, StartIsland
 
@@ -262,6 +267,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **EndCityTiers** — The five floors of the tower of the End City. Any of them fits on any other. → EndCityStyle
 - **FarmersRuinsTemplates** — An overgrown cook's homestead, with Farmer's Delight.
 - **FindTemplates** — What there is to find on an island: a camp, a cart, a well and so on.
+- **ForestFindTemplates** — The finds of the forest: swing, tree stump, hut in a tree, den of branches, fox on its log. Trees of their own, with living leaves. → FindTemplates, HomelyFindTemplates, LivingFindTemplates, QuietFindTemplates, StuckTools
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
 - **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
 - **GrandDepotTemplates** — The large Sky-Freight Depot of the huge islands, with a train, a crane and a lift that works, with Create and Immersive Engineering. → LookWriter, MixedBuild
@@ -324,8 +330,9 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `event/` — Reacts to what happens in the game
 
 - **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
+- **StuckTools** — An axe that sticks in the wood falls out when the wood goes. → Entities
 - **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
-- **WaitingAnimals** — Tells the animals of a find to wait, again every time they are loaded. → Entities, WaitForFriendGoal
+- **WaitingAnimals** — Tells the animals of a find to wait, and a fox to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
 
 ### `registry/` — Makes our things known to the game
 
@@ -358,7 +365,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugSeedScreen** — The screen of the debug seed's menu. → ChooseDebugSeedPayload, DebugChoice, DebugIslands, DebugMenu, DebugMenuView, DebugSeedItem, DebugTexts, ScreenCanvas
 - **ScreenCanvas** — Draws that menu on the screen. → Canvas, ModItems
 - **SkyseedClient** — The part of the entry point that only a player's game has: the settings screen. → SkyseedCommonConfig
-- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, ModEntities, SkyseedClientConfig, SkyseedKeyMappings
+- **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, ModEntities, SkyseedClientConfig, SkyseedKeyMappings, WhereItGrows, WhereReceived
 - **SkyseedKeyMappings** — The key that switches between ways of throwing. → SkyseedGuide
 
 ### `debugmenu/` — The menu of the debug seed, without a screen, so that tests can use it too
@@ -384,10 +391,28 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Ids** — Turns names into the game's own kind of name, and back.
 - **Jigsaw** — Puts a building together from its pieces, again if the layout isn't what its island asks for (`Jigsaw.Layout`), and places it.
 - **Lookup** — Finds blocks, items, biomes and the like by name.
+- **Loot** — Reads a loot table as text, for a block, a mob or by name, and knows a mob's spawn egg.
 - **ModonomiconCompat** — Everything that touches the guide mod Modonomicon.
 - **PatchouliCompat** — Everything that touches the guide mod Patchouli.
 - **Players** — Messages to players.
 - **SleepingBags** — Lays out a real sleeping bag with its backpack, with Sophisticated Backpacks.
+
+### `where/` — Which island gives which item, for JEI
+
+- **Drops** — What a block or a mob gives, how likely and how many, read from the loot tables. → IslandContents, Loot
+- **Odds** — A chance the way people say it, such as 9 in 10.
+- **WhereFinder** — Goes past every seed, biome and height, and says in as few rows as it can where each item comes from. → DebugSeedItem, Drops, ExploreThemes, IslandContents, IslandSeedItem, IslandTheme, Themes, WhereItGrows
+- **WhereItGrows** — The list itself: rows for items and pages for seeds, and how it travels. → IslandContents, Odds
+- **WhereReceived** — The list as the player's game got it. → WhereItGrows
+- **WhereSync** — Works the list out once, keeps it until a reload, and sends it to players with JEI. → WhereFinder, WhereItGrows, WhereItGrowsPayload
+- **WhereText** — The words on the pages: height, biome, chance and amount. → IslandContents, Odds, WhereItGrows
+- **WhereView** — Where everything stands on the pages, without JEI, so that tests can measure it. → Canvas
+
+### `jei/` — The two pages in JEI; only loaded if JEI is there
+
+- **ItemCategory** — JEI's page "Grows on an Island": from which seed an item comes. → ModItems, ScreenCanvas, WhereItGrows, WhereText, WhereView
+- **SeedCategory** — JEI's page "What Grows from It": everything on the islands of a seed. → ModItems, ScreenCanvas, WhereItGrows, WhereText, WhereView
+- **SkyseedJeiPlugin** — Tells JEI about the two pages, and again when the list comes from the server. → ItemCategory, SeedCategory, WhereItGrows, WhereReceived
 
 ### `islandcheck/` — Development only: the island check
 
@@ -399,6 +424,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugMenuRules** — The debug seed and its menu.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
+- **ForestFindRules** — Tests the forest finds: the way into the hut, the leaves, the mushrooms, the fox, the axe and the sign.
 - **GuideRules** — The guide as Modonomicon sees it.
 - **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
 - **JigsawBuilding** — What the tests ask of every building that is put together from pieces: a whole layout, the room it asks for, and a walk over islands that really grew.
@@ -412,6 +438,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **SpotRules** — Where buildings stand on their island.
 - **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
 - **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back.
+- **WhereRules** — What JEI says about where things grow is what really grows, and it fits on the page.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 
 ### `gametest/` — Tests on 1.21.1

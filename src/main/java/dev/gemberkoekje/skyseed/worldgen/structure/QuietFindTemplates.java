@@ -150,11 +150,11 @@ final class QuietFindTemplates {
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST), x, y, z);
     }
 
-    private static BlockState windowPane() {
+    static BlockState windowPane() {
         return of(Blocks.GLASS_PANE).setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true);
     }
 
-    private static void trodden(Map<BlockPos, BlockState> m, int... xz) {
+    static void trodden(Map<BlockPos, BlockState> m, int... xz) {
         for (int i = 0; i < xz.length; i += 2) {
             put(m, of(Blocks.COARSE_DIRT), xz[i], -1, xz[i + 1]);
         }

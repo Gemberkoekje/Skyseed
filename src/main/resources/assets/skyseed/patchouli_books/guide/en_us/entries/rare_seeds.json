@@ -2,7 +2,7 @@
   "name": "The Rare Catch",
   "category": "skyseed:basics",
   "icon": "minecraft:totem_of_undying",
-  "sortnum": 2,
+  "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:text",

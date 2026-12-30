@@ -3,6 +3,7 @@ package dev.gemberkoekje.skyseed.worldgen.find;
 import com.mojang.serialization.Codec;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Entities;
+import dev.gemberkoekje.skyseed.compat.Lookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -36,6 +37,7 @@ import java.util.Optional;
 public final class FindGuests {
     /** How far a trader goes from what he sells. */
     private static final int STALL = 5;
+    private static final String SNOW_FOXES = "#minecraft:spawns_snow_foxes";
     private static final Codec<String> TYPE = Codec.STRING.fieldOf("id").codec();
 
     private FindGuests() {}
@@ -52,6 +54,9 @@ public final class FindGuests {
     static CompoundTag suited(ServerLevel level, CompoundTag guest, Holder<Biome> biome) {
         if (type(guest).filter(EntityType.WOLF::equals).isPresent()) {
             guest.putString("variant", Entities.wolfCoat(level, biome));
+        }
+        if (type(guest).filter(EntityType.FOX::equals).isPresent()) {
+            guest.putString("Type", Lookup.biomeMatches(biome, SNOW_FOXES) ? "snow" : "red");
         }
         return guest;
     }

@@ -28,7 +28,7 @@ import java.util.Set;
 final class MeteorPlacer {
     private MeteorPlacer() {}
 
-    private static final Id SKY_STONE = Id.of("ae2:sky_stone_block");
+    static final Id SKY_STONE = Id.of("ae2:sky_stone_block");
 
     private static long key(int dx, int dz) {
         return (((long) dx) << 32) | (dz & 0xffffffffL);
@@ -111,7 +111,7 @@ final class MeteorPlacer {
     }
 
     /** A weighted scorched-melt block for the crater skin: mostly obsidian, some glass / magma / basalt. */
-    private static BlockState scorched(RandomSource random) {
+    static BlockState scorched(RandomSource random) {
         final float r = random.nextFloat();
         if (r < 0.62f) return Blocks.OBSIDIAN.defaultBlockState();
         if (r < 0.77f) return Blocks.BLACK_STAINED_GLASS.defaultBlockState();

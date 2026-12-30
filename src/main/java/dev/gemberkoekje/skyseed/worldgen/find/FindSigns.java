@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.entity.SignText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Writes on the signs of a find: the name of its animal, and below that a text. The sign keeps the key of that text and not
@@ -17,6 +18,8 @@ import java.util.Optional;
 public final class FindSigns {
     /** The upper one of the two lines in the middle of a sign. */
     static final int FIRST_LINE = 1;
+    /** What is between the keys of the lines of one sign. */
+    private static final String NEXT_LINE = " ";
 
     private FindSigns() {}
 
@@ -28,7 +31,8 @@ public final class FindSigns {
             }
             final List<Component> lines = new ArrayList<>();
             find.name().map(Component::literal).ifPresent(lines::add);
-            Optional.ofNullable(find.signs().get(pos)).map(Component::translatable).ifPresent(lines::add);
+            Optional.ofNullable(find.signs().get(pos)).stream().flatMap(keys -> Stream.of(keys.split(NEXT_LINE)))
+                    .map(Component::translatable).forEach(lines::add);
             sign.updateText(text -> with(text, lines), true);
             if (sign instanceof HangingSignBlockEntity) {
                 sign.updateText(text -> with(text, lines), false);

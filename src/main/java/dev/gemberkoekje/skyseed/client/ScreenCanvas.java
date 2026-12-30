@@ -19,18 +19,18 @@ import java.util.List;
 import java.util.Optional;
 
 /** Draws on the player's screen. Every Minecraft version has its own names for the same few calls; they stay in here. */
-final class ScreenCanvas implements Canvas {
+public final class ScreenCanvas implements Canvas {
     //? if >=26.1.2 {
     /*private final GuiGraphicsExtractor graphics;
 
-    ScreenCanvas(GuiGraphicsExtractor graphics, Font font) {
+    public ScreenCanvas(GuiGraphicsExtractor graphics, Font font) {
         this.graphics = graphics;
         this.font = font;
     }*/
     //?} else {
     private final GuiGraphics graphics;
 
-    ScreenCanvas(GuiGraphics graphics, Font font) {
+    public ScreenCanvas(GuiGraphics graphics, Font font) {
         this.graphics = graphics;
         this.font = font;
     }

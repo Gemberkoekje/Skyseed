@@ -96,8 +96,9 @@ public record Find(Size size, Place place, String dimension, List<String> terrai
      * @param swap which blocks become which others, and which loot tables
      * @param guest what is different about who belongs to the find, such as the coat of a dog
      * @param names what an animal can be called in this version, instead of the names of the find
-     * @param signs the keys of what its signs say, from right to left as one stands in front. Sixty pixels fit on a line of a
-     *              hanging sign and ninety on one of any other; the game cuts off the rest
+     * @param signs the keys of what its signs say, from right to left as one stands in front. A sign with two lines has both keys, with
+     *              a space between them. Sixty pixels fit on a line of a hanging sign and ninety on one of any other; the game
+     *              cuts off the rest
      */
     public record Version(Map<Id, Id> swap, List<String> terrains, CompoundTag guest, List<String> names, List<String> signs) {
         static final Codec<Version> CODEC = RecordCodecBuilder.create(i -> i.group(

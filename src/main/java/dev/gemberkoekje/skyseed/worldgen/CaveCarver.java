@@ -36,7 +36,7 @@ final class CaveCarver {
     private static final int TUNNEL_R = 2;
 
     /** Default cave dressing for themes whose variant has no underside palette: a little dripstone + glow lichen. */
-    private static final List<GroundEntry> DEFAULT_DECO = List.of(
+    static final List<GroundEntry> DEFAULT_DECO = List.of(
             new GroundEntry(Id.of("minecraft:pointed_dripstone"), 0.12f, Optional.empty()),
             new GroundEntry(Id.of("minecraft:glow_lichen"), 0.07f, Optional.empty()));
 

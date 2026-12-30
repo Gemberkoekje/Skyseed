@@ -60,9 +60,7 @@ final class DecorationPlanner {
             final boolean custom = tree.feature().namespace().equals(Skyseed.MODID);
             ConfiguredFeature<?, ?> feature = null;
             if (custom) {
-                final String path = tree.feature().path();
-                if (!path.equals("mangrove") && !path.equals("azalea") && !path.equals("ice_spike")
-                        && !path.equals("crimson_tree") && !path.equals("warped_tree")) {
+                if (!CustomTrees.ALL.containsKey(tree.feature().path())) {
                     Skyseed.LOGGER.warn("[skyseed] unknown built-in tree '{}' — skipping", tree.feature());
                     continue;
                 }
@@ -91,18 +89,7 @@ final class DecorationPlanner {
                 treeBases.add(base);
                 if (custom) {
                     // hand-built into the streamed block list (vanilla features that won't place here)
-                    final String path = tree.feature().path();
-                    if (path.equals("azalea")) {
-                        CustomTrees.buildAzalea(blockMap, base, random);
-                    } else if (path.equals("ice_spike")) {
-                        CustomTrees.buildIceSpike(blockMap, base, random);
-                    } else if (path.equals("crimson_tree")) {
-                        CustomTrees.buildCrimsonTree(blockMap, base, random);
-                    } else if (path.equals("warped_tree")) {
-                        CustomTrees.buildWarpedTree(blockMap, base, random);
-                    } else {
-                        CustomTrees.buildMangrove(blockMap, base, random);
-                    }
+                    CustomTrees.ALL.get(tree.feature().path()).build(blockMap, base, random);
                 } else {
                     trees.add(new TreeSite(feature, base.above()));
                 }

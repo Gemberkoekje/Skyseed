@@ -32,6 +32,8 @@ import java.util.Optional;
  * ({@link #growthInside}, {@link #clearIndoors}).
  */
 final class BuildingSites {
+    /** How much farther a tree keeps from the front of a find, so that one sees it: the crown of a cherry is very wide. */
+    private static final int VIEW = 3;
     /** How far a tree keeps from another one when it has to move. */
     private static final int TREE_SPACING = 3;
     /** Ground cover up to this height is put back beside a building; anything higher could stand in front of a door. */
@@ -52,8 +54,13 @@ final class BuildingSites {
         buildings.forEach(building -> boxes.addAll(boxes(building)));
         // A find is smaller than a tree, so trees leave a little more room there, and most for one that would disappear between
         // the leaves: a wide one such as a balloon, or a high one such as a kite.
-        plan.finds().stream().map(PlacedFind::box).forEach(box -> boxes.add(
-                box.inflatedBy(box.getXSpan() > 5 || box.getZSpan() > 5 || box.getYSpan() > 5 ? 3 : 1)));
+        plan.finds().forEach(find -> {
+            final BoundingBox box = find.box();
+            final BoundingBox room = box.inflatedBy(box.getXSpan() > 5 || box.getZSpan() > 5 || box.getYSpan() > 5 ? 3 : 1);
+            final Direction front = find.site().rotation().rotate(Direction.SOUTH);
+            boxes.add(room);
+            boxes.add(room.moved(front.getStepX() * VIEW, 0, front.getStepZ() * VIEW));
+        });
     }
 
     private static List<BoundingBox> boxes(Jigsaw.Assembly building) {
@@ -143,6 +150,25 @@ final class BuildingSites {
         return state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(BlockTags.WART_BLOCKS)
                 || state.is(BlockTags.CLIMBABLE) || state.is(Blocks.SHROOMLIGHT) || state.is(Blocks.MANGROVE_ROOTS)
                 || state.getBlock() instanceof HugeMushroomBlock;
+    }
+
+    /** Cut away the branches of a tree next door that hang under something of {@code find}, such as before the seat of a swing. */
+    void cutBranches(PlacedFind find) {
+        final BoundingBox box = find.box();
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                boolean covered = false;
+                for (int y = box.maxY(); y > box.minY(); y--) {
+                    final BlockPos p = new BlockPos(x, y, z);
+                    final BlockState state = level.getBlockState(p);
+                    if (find.blocks().containsKey(p)) {
+                        covered = true;
+                    } else if (covered && isGrowth(state) && !state.is(BlockTags.CLIMBABLE)) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
     }
 
     /** Every piece of a tree that is in the way of {@code building}, before it is placed. */
