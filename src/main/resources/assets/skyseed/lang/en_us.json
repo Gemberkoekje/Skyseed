@@ -200,6 +200,8 @@
   "skyseed.debug_menu.find.pots": "Row of Pots",
   "skyseed.debug_menu.find.grave": "Pet's Grave",
   "skyseed.debug_menu.find.kite": "Kite in a Pole",
+  "skyseed.debug_menu.find.half_wall": "Half a Wall",
+  "skyseed.debug_menu.find.rope_ladder": "Rope Ladder over the Edge",
   "skyseed.debug_menu.no_find": "nothing to find",
   "skyseed.debug_menu.no_room_for_find": "This island has no room for what you chose to find. Throw it again, or try a larger island.",
   "skyseed.debug_menu.at_height": "height %s",

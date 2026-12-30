@@ -76,6 +76,12 @@ record FindDesign(Vec3i size, List<Cell> cells, List<PlacedFind.Guest> guests, O
         return new FindDesign(size, cells.stream().map(c -> new Cell(c.pos(), change.apply(c.state()), c.contents(), c.text())).toList(), guests, name);
     }
 
+    /** This design with {@code change} made to what its chests, barrels and pots hold. */
+    FindDesign holding(UnaryOperator<CompoundTag> change) {
+        return new FindDesign(size, cells.stream().map(c -> new Cell(c.pos(), c.state(), c.contents().map(CompoundTag::copy).map(change), c.text())).toList(),
+                guests, name);
+    }
+
     /** This design with {@code change} made to everybody in it, and with a name for them. */
     FindDesign with(UnaryOperator<CompoundTag> change, Optional<String> newName) {
         return new FindDesign(size, cells, guests.stream()

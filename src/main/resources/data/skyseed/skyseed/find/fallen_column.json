@@ -1,0 +1,52 @@
+{
+  "size": "small",
+  "designs": [
+    { "structure": "skyseed:find/fallen_column/two_columns" },
+    { "structure": "skyseed:find/fallen_column/in_pieces" },
+    { "structure": "skyseed:find/fallen_column/bench" }
+  ],
+  "vary": [
+    [
+      { "terrains": ["forest", "meadow", "rocky", "frozen", "aquatic", "lush", "mushroom", "ancient", "meteorite"] },
+      {
+        "terrains": ["forest", "meadow", "rocky", "frozen", "aquatic", "lush", "mushroom", "ancient", "meteorite"],
+        "swap": {
+          "minecraft:quartz_pillar": "minecraft:polished_andesite",
+          "minecraft:chiseled_quartz_block": "minecraft:chiseled_stone_bricks",
+          "minecraft:quartz_stairs": "minecraft:polished_andesite_stairs",
+          "minecraft:quartz_slab": "minecraft:polished_andesite_slab"
+        }
+      },
+      {
+        "terrains": ["desert"],
+        "swap": {
+          "minecraft:quartz_pillar": "minecraft:cut_sandstone",
+          "minecraft:chiseled_quartz_block": "minecraft:chiseled_sandstone",
+          "minecraft:quartz_stairs": "minecraft:smooth_sandstone_stairs",
+          "minecraft:quartz_slab": "minecraft:smooth_sandstone_slab"
+        }
+      },
+      {
+        "terrains": ["badlands"],
+        "swap": {
+          "minecraft:quartz_pillar": "minecraft:cut_red_sandstone",
+          "minecraft:chiseled_quartz_block": "minecraft:chiseled_red_sandstone",
+          "minecraft:quartz_stairs": "minecraft:smooth_red_sandstone_stairs",
+          "minecraft:quartz_slab": "minecraft:smooth_red_sandstone_slab"
+        }
+      }
+    ],
+    [
+      { },
+      { "swap": { "minecraft:poppy": "minecraft:pink_tulip" } },
+      { "swap": { "minecraft:poppy": "minecraft:oxeye_daisy" } },
+      { "swap": { "minecraft:poppy": "minecraft:azure_bluet" } }
+    ],
+    [
+      { },
+      { "swap": { "minecraft:red_carpet": "minecraft:light_blue_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:yellow_carpet" } },
+      { "swap": { "minecraft:red_carpet": "minecraft:purple_carpet" } }
+    ]
+  ]
+}
