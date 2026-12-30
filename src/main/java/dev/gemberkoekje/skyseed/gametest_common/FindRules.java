@@ -849,11 +849,10 @@ final class FindRules {
                 where.biome(), RandomSource.create(n), new DebugForce(DebugForce.NO_BUILDING, false)), where, Id.of("skyseed:camp"), n, p -> true))
                 .filter(it -> !it.finds().isEmpty()).findFirst().orElseThrow();
         final PlacedFind.Bed bed = plan.finds().get(0).bed().orElseThrow();
-        for (final BlockPos p : List.of(bed.pillow(), bed.feet(), bed.backpack())) {
-            level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, true);
-        }
         WorldRules.grow(helper, level, plan);
+        LivingFindRules.awake(level, bed.pillow(), true); // on ground that sleeps nothing would happen to the bed
         helper.runAfterDelay(60, () -> {
+            helper.assertTrue(level.isPositionEntityTicking(bed.pillow()), "the ground is asleep");
             final boolean real = SleepingBags.exist();
             for (final BlockPos p : List.of(bed.pillow(), bed.feet())) {
                 final BlockState there = level.getBlockState(p);
@@ -864,9 +863,7 @@ final class FindRules {
             helper.assertTrue(real ? Lookup.blockId(last.getBlock()).equals("sophisticatedbackpacks:backpack") : last.is(BlockTags.WOOL_CARPETS),
                     "beside the bed is " + last);
             helper.assertTrue(!level.getBlockState(bed.pillow().below()).is(Blocks.AIR), "the bed is in the air");
-            for (final BlockPos p : List.of(bed.pillow(), bed.feet(), bed.backpack())) {
-                level.setChunkForced(p.getX() >> 4, p.getZ() >> 4, false);
-            }
+            LivingFindRules.awake(level, bed.pillow(), false);
             helper.succeed();
         });
     }

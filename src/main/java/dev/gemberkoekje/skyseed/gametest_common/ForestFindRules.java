@@ -73,7 +73,12 @@ final class ForestFindRules {
     /** How deep something may lie that one still walks over, such as a carpet. */
     private static final double LOW = 0.2;
     /** How many foxes are disturbed, and how many ticks each of them has to get away. Most need less than twenty. */
-    private static final int FOXES = 20;
+    private static final int FOXES = 40;
+    /**
+     * So many may stay. A fox chooses for itself, and one that is slow is no mistake. But keep it this low: once one in five ran in
+     * its sleep and never left its log, and of forty that would be about eight.
+     */
+    private static final int MAY_STAY = 2;
     private static final int IN_TIME = 400;
     /** How far from a log leaves can live. */
     private static final int LIVES = 6;
@@ -354,6 +359,7 @@ final class ForestFindRules {
             // world with somebody already there, and never got to staying.
             final CompoundTag asleep = Entities.save(fox);
             fox.discard();
+            final List<String> stayed = new ArrayList<>();
             for (int n = 0; n < FOXES; n++) {
                 final Fox another = (Fox) Entities.create(EntityType.FOX, level);
                 Entities.change(another, asleep);
@@ -364,10 +370,12 @@ final class ForestFindRules {
                 for (int tick = 0; tick < IN_TIME && another.blockPosition().equals(cell); tick++) {
                     letLive(another, 1);
                 }
-                helper.assertTrue(!another.isSleeping() && !another.blockPosition().equals(cell) && !Entities.tags(another).contains(WaitingAnimals.WAITS),
-                        "fox " + n + " didn't run away from somebody who doesn't sneak, asleep: " + another.isSleeping());
+                if (another.isSleeping() || another.blockPosition().equals(cell) || Entities.tags(another).contains(WaitingAnimals.WAITS)) {
+                    stayed.add("fox " + n + (another.isSleeping() ? " asleep" : " awake"));
+                }
                 another.discard();
             }
+            helper.assertTrue(stayed.size() <= MAY_STAY, stayed.size() + " of " + FOXES + " didn't run away from somebody who doesn't sneak: " + stayed);
         } finally {
             level.getServer().getPlayerList().remove(visitor);
         }

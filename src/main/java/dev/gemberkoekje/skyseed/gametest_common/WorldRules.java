@@ -16,6 +16,7 @@ import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
+import dev.gemberkoekje.skyseed.worldgen.MissingContent;
 import dev.gemberkoekje.skyseed.worldgen.SkyseedVoidChunkGenerator;
 import dev.gemberkoekje.skyseed.worldgen.TwinPlacer;
 import dev.gemberkoekje.skyseed.worldgen.structure.PathSurfacer;
@@ -122,6 +123,7 @@ public final class WorldRules {
     /** Every test by its name. */
     public static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
     static {
+        TESTS.put("the_tests_have_fixed_places", TestPlaces::theTestsHaveFixedPlaces);
         TESTS.put("a_village_leaves_its_neighbours_alone", WorldRules::aVillageLeavesItsNeighboursAlone);
         TESTS.put("an_island_grows_around_what_it_touches", WorldRules::anIslandGrowsAroundWhatItTouches);
         TESTS.put("a_growing_island_keeps_its_place", WorldRules::aGrowingIslandKeepsItsPlace);
@@ -161,6 +163,7 @@ public final class WorldRules {
         TESTS.put("rare_buildings_follow_the_setting", SettingRules::rareBuildingsFollowTheSetting);
         TESTS.put("islands_grow_at_the_speed_of_the_setting", SettingRules::islandsGrowAtTheSpeedOfTheSetting);
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
+        TESTS.put("what_is_missing_is_said_once", WorldRules::whatIsMissingIsSaidOnce);
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(BuildingMemoryRules.tests());
         TESTS.putAll(ShapeRules.tests());
@@ -937,10 +940,9 @@ public final class WorldRules {
         return path != null && path.canReach();
     }
 
-    /** An empty place high in the sky and far from the other tests, another one for each {@code n}. */
+    /** An empty place high in the sky and far from the other tests, another one for each {@code n}. See {@link TestPlaces}. */
     static BlockPos farAway(GameTestHelper helper, int n) {
-        final BlockPos here = helper.absolutePos(new BlockPos(8, 8, 8));
-        return new BlockPos(here.getX() + 6000 + 400 * n, 120, here.getZ() + 6000);
+        return TestPlaces.of(helper).offset(400 * n, 0, 0).atY(120);
     }
 
     static IslandPlan plan(ServerLevel level, String theme, String biome, BlockPos center) {
@@ -957,5 +959,17 @@ public final class WorldRules {
             // keep going until it is done
         }
         helper.assertTrue(ticks < 5000, "the island never finished growing");
+    }
+
+    /** Hardly anybody has every mod our islands know, so what is missing may not fill the log. */
+    private static void whatIsMissingIsSaidOnce(GameTestHelper helper) {
+        final Id nobodys = Id.of("no_such_mod:ore");
+        final Id wrong = Id.of("skyseed:no_such_ore");
+        helper.assertTrue(MissingContent.say("ore block", nobodys, "skipping"), "the first time it should be said");
+        helper.assertTrue(!MissingContent.say("ore block", nobodys, "skipping"), "it was said twice");
+        helper.assertTrue(MissingContent.say("entity", nobodys, "skipping"), "a missing mob isn't a missing block");
+        helper.assertTrue(!MissingContent.isMistake(nobodys), "it is no mistake that a mod isn't installed");
+        helper.assertTrue(MissingContent.isMistake(wrong), "a name that is wrong should be a warning");
+        helper.succeed();
     }
 }

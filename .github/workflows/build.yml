@@ -92,7 +92,7 @@ jobs:
               ':(exclude)Modpack-growyourownworld' ':(exclude)modpack-vanilla' ':(exclude)modpack-tools' \
               ':(exclude)island-check' ':(exclude)tools' ':(exclude)images' ':(exclude,glob)*.md' \
               ':(exclude).github/workflows/modpack.yml' ':(exclude).github/workflows/modpack-updates.yml' \
-              ':(exclude).github/dependabot.yml'; then
+              ':(exclude).github/workflows/random-islands.yml' ':(exclude).github/dependabot.yml'; then
             mod=false
           fi
           # The content mods and their NeoForge come from the modpack's list, so an update there needs those tests as well.

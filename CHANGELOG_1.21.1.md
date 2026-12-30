@@ -154,6 +154,9 @@ same.
 - **Our own tests are no longer in the download.** That makes it about a tenth smaller. Nothing changes in the game.
 
 ### Fixed
+- **The log is no longer full of blocks you don't have.** Our islands know the ores, mobs and trees of many mods, and for each one
+  that wasn't there every new island wrote a warning. Now it is said once, and only in `debug.log`. It is still a warning if the
+  mod is there and the name is wrong.
 - **The game remembers your throw mode.** If you changed it with the key, it was back to the old one after a restart.
 - **Hoglins and magma cubes don't start stuck in a wall any more.** On an island with a large building one could appear in a strip
   that was too narrow for it, and suffocate.

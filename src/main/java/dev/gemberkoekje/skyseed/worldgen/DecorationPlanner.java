@@ -62,14 +62,14 @@ final class DecorationPlanner {
             ConfiguredFeature<?, ?> feature = null;
             if (custom) {
                 if (!CustomTrees.ALL.containsKey(tree.feature().path())) {
-                    Skyseed.LOGGER.warn("[skyseed] unknown built-in tree '{}' — skipping", tree.feature());
+                    MissingContent.say("built-in tree", tree.feature(), "skipping");
                     continue;
                 }
             } else {
                 Optional<ConfiguredFeature<?, ?>> resolved =
                         Lookup.configuredFeature(level.registryAccess(), tree.feature());
                 if (resolved.isEmpty()) {
-                    Skyseed.LOGGER.warn("[skyseed] theme references unknown feature '{}' — skipping", tree.feature());
+                    MissingContent.say("feature", tree.feature(), "skipping");
                     continue;
                 }
                 feature = resolved.get();
