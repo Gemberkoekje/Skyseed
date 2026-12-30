@@ -149,7 +149,7 @@ makes a quest wrong without anybody noticing.
 
 To understand this, start by reading `chapters/create.snbt` and `lang/en_us.snbt` in `overrides/config/ftbquests/quests/`.
 
-### Batch 1: what changed
+### Batch 1: what changed ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127))
 
 - **For every quest the check works out what you can't do without**, whichever way you make things: from the jetpack down to the
   blaze rod. Then it looks whether the book says so in time. It takes a few seconds.
