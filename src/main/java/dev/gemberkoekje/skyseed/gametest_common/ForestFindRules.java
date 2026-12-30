@@ -72,6 +72,9 @@ final class ForestFindRules {
     private static final String DESERT = "minecraft:desert";
     /** How deep something may lie that one still walks over, such as a carpet. */
     private static final double LOW = 0.2;
+    /** How many foxes are disturbed, and how many ticks each of them has to get away. Most need less than twenty. */
+    private static final int FOXES = 20;
+    private static final int IN_TIME = 400;
     /** How far from a log leaves can live. */
     private static final int LIVES = 6;
 
@@ -89,9 +92,13 @@ final class ForestFindRules {
         return out;
     }
 
-    /** Grow the first forest in {@code biome} on which the find comes in a version that {@code wanted} says yes to. */
     private static PlacedFind grown(GameTestHelper helper, String biome, String name, BlockPos center, Predicate<PlacedFind> wanted) {
-        final IslandPlan plan = planned(helper.getLevel(), "forest", biome, name, center, wanted);
+        return grown(helper, "forest", biome, name, center, wanted);
+    }
+
+    /** Grow the first {@code terrain} in {@code biome} on which the find comes in a version that {@code wanted} says yes to. */
+    static PlacedFind grown(GameTestHelper helper, String terrain, String biome, String name, BlockPos center, Predicate<PlacedFind> wanted) {
+        final IslandPlan plan = planned(helper.getLevel(), terrain, biome, name, center, wanted);
         // Without the trees and the animals of the island itself, so that it is only about the find.
         final IslandPlan quiet = new IslandPlan(plan.blocks(), List.of(), List.of(), List.of(), plan.jigsaws(), List.of(), plan.random(),
                 plan.twinTheme(), plan.fluidTicks(), plan.scatterPositions(), plan.snow(), plan.growSpots(), plan.ground(), plan.building(), plan.finds());
@@ -99,7 +106,7 @@ final class ForestFindRules {
         return plan.finds().get(0);
     }
 
-    private static boolean has(PlacedFind find, Block block) {
+    static boolean has(PlacedFind find, Block block) {
         return !places(find, block).isEmpty();
     }
 
@@ -151,11 +158,11 @@ final class ForestFindRules {
                 : Optional.of("one can't get from the ladder to the barrel, only to " + inside);
     }
 
-    private static boolean isFree(ServerLevel level, BlockPos p) {
+    static boolean isFree(ServerLevel level, BlockPos p) {
         return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
     }
 
-    private static boolean canStand(ServerLevel level, BlockPos p) {
+    static boolean canStand(ServerLevel level, BlockPos p) {
         final VoxelShape there = level.getBlockState(p).getCollisionShape(level, p);
         return (there.isEmpty() || there.max(Direction.Axis.Y) <= LOW) && isFree(level, p.above())
                 && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP);
@@ -340,19 +347,33 @@ final class ForestFindRules {
             Entities.place(visitor, cell.getX() + 3.5, cell.getY(), cell.getZ() + 0.5, 0, 0);
             letLive(fox, 40);
             restless(level, find).ifPresent(fault -> helper.fail("with somebody who sneaks: " + fault));
-            visitor.setShiftKeyDown(false);
-            letLive(fox, 100);
-            helper.assertTrue(!fox.isSleeping() && !fox.blockPosition().equals(cell) && !Entities.tags(fox).contains(WaitingAnimals.WAITS),
-                    "the fox didn't run away from somebody who doesn't sneak");
+            // More than one, for now and then a fox made up its mind to run before it was awake. Half of them come back into the
+            // world with somebody already there, and never got to staying.
+            final CompoundTag asleep = Entities.save(fox);
+            fox.discard();
+            for (int n = 0; n < FOXES; n++) {
+                final Fox another = (Fox) Entities.create(EntityType.FOX, level);
+                Entities.change(another, asleep);
+                level.addFreshEntity(another);
+                visitor.setShiftKeyDown(n % 2 == 0);
+                letLive(another, 4);
+                visitor.setShiftKeyDown(false);
+                for (int tick = 0; tick < IN_TIME && another.blockPosition().equals(cell); tick++) {
+                    letLive(another, 1);
+                }
+                helper.assertTrue(!another.isSleeping() && !another.blockPosition().equals(cell) && !Entities.tags(another).contains(WaitingAnimals.WAITS),
+                        "fox " + n + " didn't run away from somebody who doesn't sneak, asleep: " + another.isSleeping());
+                another.discard();
+            }
         } finally {
             level.getServer().getPlayerList().remove(visitor);
         }
     }
 
-    private static void letLive(Fox fox, int ticks) {
+    static void letLive(Entity animal, int ticks) {
         for (int i = 0; i < ticks; i++) {
-            fox.tickCount++;
-            fox.tick();
+            animal.tickCount++;
+            animal.tick();
         }
     }
 

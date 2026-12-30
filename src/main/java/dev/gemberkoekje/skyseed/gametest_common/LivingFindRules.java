@@ -44,6 +44,7 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 //?}
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +63,8 @@ import java.util.stream.Stream;
 final class LivingFindRules {
     /** Far from the places the finds are grown in by themselves. */
     private static final int PLACE = 12;
+    /** Others of these may walk by that came with the island. */
+    private static final Set<EntityType<?>> LIVE_ON_ISLANDS = Set.of(EntityType.SHEEP, EntityType.CHICKEN);
 
     private LivingFindRules() {}
 
@@ -104,25 +107,32 @@ final class LivingFindRules {
                 e -> !(e instanceof TamableAnimal || e instanceof Fox) || Entities.tags(e).contains(WaitingAnimals.WAITS));
     }
 
-    /** Who should be at {@code find} a second after it grew and isn't, or stands in something. Traders and llamas may walk. */
+    private static boolean sitsStill(PlacedFind.Guest guest) {
+        return FindGuests.type(guest.nbt()).orElseThrow() == EntityType.ARMOR_STAND || String.valueOf(guest.nbt().get("Tags")).contains(WaitingAnimals.WAITS);
+    }
+
+    /** Who should be at {@code find} a second after it grew and isn't, or stands in something. Whoever isn't told to wait may walk. */
     static Set<String> missing(ServerLevel level, PlacedFind find) {
         final Set<String> out = new TreeSet<>();
         for (final PlacedFind.Guest guest : find.guests()) {
             final EntityType<?> type = FindGuests.type(guest.nbt()).orElseThrow();
             final String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
-            final List<Entity> here = near(level, Entity.class, find).stream().filter(e -> e.getType() == type).toList();
-            if (here.size() != 1) {
-                out.add(here.size() + " of " + name + " where there should be one, in a chunk that is "
+            final List<Entity> here = near(level, Entity.class, find).stream().filter(e -> e.getType() == type)
+                    .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(guest.cell().getCenter()))).toList();
+            final long wanted = find.guests().stream().filter(it -> FindGuests.type(it.nbt()).orElseThrow() == type).count();
+            if (here.size() < wanted || here.size() > wanted && !LIVE_ON_ISLANDS.contains(type)) {
+                out.add(here.size() + " of " + name + " and not " + wanted + ", in a chunk that is "
                         + (level.isPositionEntityTicking(guest.cell()) ? "awake" : "asleep"));
             }
-            for (final Entity entity : here) {
+            here.stream().limit(1).forEach(entity -> {
                 if (!level.noCollision(entity)) {
                     out.add(name + " stands in something");
                 }
-                if ((entity instanceof TamableAnimal || entity instanceof Fox || entity instanceof ArmorStand) && !entity.blockPosition().equals(guest.cell())) {
+                if ((entity instanceof ArmorStand || Entities.tags(entity).contains(WaitingAnimals.WAITS)) != sitsStill(guest)
+                        || sitsStill(guest) && !entity.blockPosition().equals(guest.cell())) {
                     out.add(name + " left its place");
                 }
-            }
+            });
         }
         return out;
     }

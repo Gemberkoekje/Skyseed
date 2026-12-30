@@ -7,7 +7,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
 
 ## Next
 
-1. **Release the next version.** The first twenty-five finds, the debug seed menu, the last six rebuilt buildings, the first four large
+1. **Release the next version.** The first thirty-five finds, the debug seed menu, the last six rebuilt buildings, the first four large
    buildings, the settings, the six languages and the page order of the guide are waiting for it. Before that, somebody has to
    look in the game:
    - at a few large and huge islands with a building: it doesn't stand in the middle any more.
@@ -15,6 +15,11 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    - at the three large buildings with machines, on 1.21.1 with the mods: Rocky, huge, "Large Magitech Workshop" or "Large
      Sky-Freight Depot", and Meadow, huge, "Large Essence Farm". Ride the lift, and pull the lever in the farm's engine room.
    - at the finds. Choose one under "To find" in the menu of the debug seed.
+   - at the fox, in survival, for in creative it never minds you: Forest, and "Fox on a Hollow Log". Sneak up to it: it stays. Then stop
+     sneaking: it wakes up and runs away.
+   - at the chicken that isn't afraid of the scarecrow: Meadow, and "Scarecrow". One in three has it on its head, so throw a few. Come
+     close with wheat seeds in your hand: it flutters down.
+   - at the lookout in a maze: Meadow, and "Sunflower Maze", one in three again. Is it easy to climb up there and step off the ladder?
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
@@ -34,7 +39,7 @@ What is merged before the release comes along with it, and then somebody has to 
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
    ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). Batches 1
-   to 5 and 7 have the building chance and thirty finds. Batch 6, the island shapes, hasn't been started.
+   to 5, 7 and 8 have the building chance and thirty-five finds. Batch 6, the island shapes, hasn't been started.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with

@@ -1,0 +1,27 @@
+{
+  "size": "small",
+  "terrains": ["meadow"],
+  "designs": [
+    { "structure": "skyseed:find/scarecrow/with_a_lantern", "weight": 2 },
+    { "structure": "skyseed:find/scarecrow/scares_nobody", "weight": 2 },
+    { "structure": "skyseed:find/scarecrow/with_a_little_one", "weight": 2 }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:wheat": "minecraft:carrots" } },
+      { "swap": { "minecraft:wheat": "minecraft:potatoes" } }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:red_wool": "minecraft:blue_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:yellow_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:lime_wool" } },
+      { "swap": { "minecraft:red_wool": "minecraft:orange_wool" } }
+    ],
+    [
+      {},
+      { "swap": { "minecraft:flower_pot": "minecraft:spruce_slab" } }
+    ]
+  ]
+}

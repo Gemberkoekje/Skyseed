@@ -218,10 +218,11 @@ Build a find in oak and cobblestone: they become the wood and stone of the surro
 name the mod's blocks in a `swap`, so that nothing is missing without the mod. A dirt path in the lowest layer becomes gravel in
 sand and snow; coarse dirt, gravel, podzol, small flowers, ferns, mushrooms and carpets of moss are left out there.
 
-Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of a
-cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. A fox with that tag stays until somebody comes close without
-sneaking. An item display with the tag `skyseed.stuck` falls out as that item once the block below it is gone. Hives are filled
-with bees.
+Entities in the file come along: animals, a trader, an armour stand. The game picks what the file doesn't say, such as the coat of
+a cat. An animal that can be tamed and has the tag `skyseed.waits` sits and waits until somebody does. A fox with that tag stays
+until somebody comes close without sneaking, and any other animal until it is hurt or somebody comes with something it likes to
+eat. An animal without the tag stays within five blocks of the find. An item display with the tag `skyseed.stuck` falls out as
+that item once the block below it is gone. Hives are filled with bees.
 
 ---
 
