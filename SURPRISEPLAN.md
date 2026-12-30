@@ -20,7 +20,7 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | [#123](https://github.com/Gemberkoekje/Skyseed/pull/123) |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
-| 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | |
+| 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
 | 8-16 | Five finds for each of the other nine terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
 | after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
