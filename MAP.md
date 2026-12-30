@@ -253,6 +253,9 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FindTemplates** — What there is to find on an island: a camp, a cart, a well and so on.
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
 - **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
+- **GrandDepotTemplates** — The large Sky-Freight Depot of the huge islands, with a train, a crane and a lift that works, with Create and Immersive Engineering. → LookWriter, MixedBuild
+- **GrandFarmTemplates** — The large Essence Farm of the huge islands, with a windmill and a harvester that work, with Create and Mystical Agriculture. → LookWriter, MixedBuild
+- **GrandWorkshopTemplates** — The large Magitech Workshop of the huge islands, with water wheels and a tower top that turns, with Create and Iron's Spells. → LookWriter, MixedBuild
 - **HamletTemplates** — The cottages of a Hamlet.
 - **IeRuinsTemplates** — A factory and a fallen power line, with Immersive Engineering.
 - **IronsRuinsTemplates** — Wizard's hut, wizard's tower and cursed obelisk, with Iron's Spells.
@@ -260,6 +263,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LivingFindTemplates** — The finds with somebody at home: a cat, a dog, a trader, bees and an armour stand. → FindTemplates, WaitingAnimals
 - **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
+- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, and the glue of Create.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
 - **NetherFortressTemplates** — The Nether fortress, in pieces.
@@ -368,7 +372,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugMenuRules** — The debug seed and its menu.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **GuideRules** — The guide as Modonomicon sees it.
-- **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, and they stand well on their island.
+- **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **Sheet** — A sheet to draw the menu on without a game.
@@ -420,12 +424,12 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | dungeon_complex | DungeonComplexTemplates | dungeon_large | huge_mushroom, huge_rocky | – |
 | end_city | EndCityTemplates | end_city | – | – |
 | end_portal | PortalChamberTemplates | end_portal | – | – |
-| essence_farm | MultiModRuinsTemplates | – | meadow (all sizes) | create and mysticalagriculture |
+| essence_farm | GrandFarmTemplates, MultiModRuinsTemplates | – | meadow (all sizes) | create and mysticalagriculture |
 | evoker_cell | RareStructureTemplates | – | forest, meadow, meadow_large | – |
 | farmstead | CommonRuinsTemplates | – | meadow (all sizes) | – |
 | fishing_camp | CommonRuinsTemplates | – | aquatic, aquatic_large | – |
 | fossil_dig | CommonRuinsTemplates | – | badlands (all sizes), desert (all sizes) | – |
-| freight_depot | MultiModRuinsTemplates | – | rocky (all sizes) | create and immersiveengineering |
+| freight_depot | GrandDepotTemplates, MultiModRuinsTemplates | – | rocky (all sizes) | create and immersiveengineering |
 | frozen_warren | FrozenWarrenTemplates | – | huge_frozen | – |
 | graveyard | CommonRuinsTemplates | – | forest (all sizes) | – |
 | hamlet | HamletTemplates | hamlet | – | – |
@@ -435,7 +439,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | impaled_boat | RareStructureTemplates | – | aquatic_large, frozen_large | – |
 | inferium_plot | MysticalRuinsTemplates | – | hamlet, meadow (all sizes) | mysticalagriculture |
 | jungle_temple | JungleTempleTemplates | jungle_temple | forest_large, lush_large | – |
-| magitech_workshop | MultiModRuinsTemplates | – | rocky (all sizes) | create and irons_spellbooks |
+| magitech_workshop | GrandWorkshopTemplates, MultiModRuinsTemplates | – | rocky (all sizes) | create and irons_spellbooks |
 | mine_head | CommonRuinsTemplates | – | rocky (all sizes) | – |
 | mineshaft | MineshaftTemplates | – | huge_lush, huge_rocky | – |
 | mineshaft_mesa | MineshaftTemplates | – | huge_badlands | – |

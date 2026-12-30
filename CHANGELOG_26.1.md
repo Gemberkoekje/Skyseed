@@ -24,6 +24,16 @@ the version-number sequence, so a version can appear in one changelog and not th
   with a round window, and a crypt under the floor. No two need be the same. The tower, the east arm, one room of the crypt and
   the churchyard each come in three versions. Three chests, or four if you find the right crypt, and a few more undead than in the
   small one. Meadow, Rocky, Lush and Mushroom.
+- **Three more large buildings on huge islands, with machines that run.** Each stands beside its small version, four of its parts
+  come in three versions, and three chests hold the same loot as in the small one.
+  - **The Magitech Workshop** (Rocky, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
+    makes paper of sugar cane, a millstone, and the top of the wizard's tower, which slowly turns. There is a library upstairs,
+    and a vault under the tower.
+  - **The Essence Farm** (Meadow, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
+    engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
+  - **The Sky-Freight Depot** (Rocky, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
+    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it.
+  These mods aren't there for 26.1.2 yet. Without them the three buildings don't come, and nothing else changes.
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga

@@ -102,6 +102,9 @@ public final class DevStructureGenerator {
         MysticalRuinsTemplates.generateInto(base); // VARIETYSTRUCTUREPLAN Band 2 — Mystical Agriculture-gated essence plot
         FarmersRuinsTemplates.generateInto(base);  // VARIETYSTRUCTUREPLAN Band 2 — Farmer's Delight-gated cook's homestead
         MultiModRuinsTemplates.generateInto(base);  // VARIETYSTRUCTUREPLAN Band 3 — multi-mod epic set-pieces
+        GrandWorkshopTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch B — the large Magitech Workshop
+        GrandFarmTemplates.generateInto(base);     // EPICSTRUCTUREPLAN batch B — the large Essence Farm
+        GrandDepotTemplates.generateInto(base);    // EPICSTRUCTUREPLAN batch B — the large Sky-Freight Depot
 
         FrozenWarrenTemplates.generateInto(base.resolve("frozen_warren")); // IRONSTRUCTUREREBUILDPLAN §Den — Ice Spider Den rebuild
         WarBarrowTemplates.generateInto(base.resolve("war_barrow"));       // IRONSTRUCTUREREBUILDPLAN §Battleground — Ancient Battleground rebuild
