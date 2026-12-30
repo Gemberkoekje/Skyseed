@@ -288,8 +288,14 @@ def generateGuide = tasks.register('generateGuide') {
                         conditions << [type: 'modonomicon:research_node_unlocked', node_id: researchId(e.advancement)]
                     }
                     if (conditions) out.condition = conditions.size() == 1 ? conditions[0] : [type: 'modonomicon:and', children: conditions]
-                } else if (e.advancement) {
-                    out.condition = [type: 'modonomicon:advancement', advancement_id: e.advancement]
+                } else {
+                    def conditions = []
+                    if (e.flag?.startsWith('mod:')) {
+                        conditions << [type: 'modonomicon:mod_loaded', mod_id: e.flag.substring(4)]
+                        out.hide_while_locked = true // 1.x would show it with a lock on it
+                    }
+                    if (e.advancement) conditions << [type: 'modonomicon:advancement', advancement_id: e.advancement]
+                    if (conditions) out.condition = conditions.size() == 1 ? conditions[0] : [type: 'modonomicon:and', children: conditions]
                 }
                 write(new File(outBook, "entries/${f.name}"), out)
             }

@@ -181,6 +181,8 @@ To understand this, start by reading "What gets checked" in `modpack-tools/READM
 - **The island that gives the most comes first**, counted over all islands of that kind. A witch always drops 4 to 8 redstone, but
   four Rocky islands out of five have a few veins of it, and that is worth much more. The tooltip says about how many you get.
 - **Few rows.** Heights and biomes with about the same chance are one row, and so are the sizes of a seed. The tooltip has the rest.
+- **Players hear about it in two places:** an entry of its own in the guide, "Where Do I Find It?", only there with JEI, and a line in
+  the quest that explains JEI. Our page is one tab among those with recipes, so both say which tab to click.
 - The server works it out when the first player with JEI joins (less than a second) and keeps it until `/reload`.
 - Not on the pages: what is in chests, the small finds, the rare buildings and the meteors that come by themselves. An Explore or
   Wild Skyseed shows which seed's island it grows in which biome.

@@ -60,7 +60,7 @@ the version-number sequence, so a version can appear in one changelog and not th
   on average comes first. It counts what ores and plants give and what mobs drop, and a spawn egg shows on which islands that
   mob lives. Point at a Skyseed and press U to see what grows from it. All of it is read from the islands' own files, with
   those of other mods and datapacks, so it is always right for your world. Only players who have JEI get it; it is not needed
-  on the server.
+  on the server. The guide then has an entry about it, "Where Do I Find It?".
 - **One debug seed with a menu.** Left-click the Debug Skyseed (in the Debug tab) and choose an island, a size, a biome, a
   rare building or none, something to find, and for some islands a height. Then throw it like any other seed: it grows exactly
   that, again and again. You can search for an island, a biome, a building or a biome with a building, such as "taiga

@@ -25,7 +25,8 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the quest book in Grow Your Own World: does I open it, are the texts readable, and is the page with ore heights gone from JEI?
    - at the new pages in JEI, on both versions: R on redstone, a cherry log and a shulker shell, U on a Rocky and an Explore
-     Skyseed, and once more after `/reload`. Best once on a real server too.
+     Skyseed, and once more after `/reload`. Best once on a real server too. Does the tab with the Forest Skyseed stand
+     out enough beside the recipes, and is "Where Do I Find It?" in the guide?
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
    After Skyseed itself come both modpacks with the new version, and the texts of the three CurseForge pages.
