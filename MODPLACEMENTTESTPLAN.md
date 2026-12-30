@@ -18,7 +18,8 @@ data" and "an actual Create zinc-ore block landed in the world".
 ## Status (PR #51)
 
 Each mod has a `-Pwith<Mod>` profile (build.gradle) and a `<mod>…ActuallyPlaces` gametest (self-skips when the mod is
-absent). The `content-integration` CI matrix runs one isolated leg per mod on 1.21.1.
+absent). The `content-integration` CI matrix runs one isolated leg per mod on 1.21.1. `mods-pass` ("Tests with other mods") sums
+them up in one check; a new leg counts in it by itself.
 
 - **CI-validated (green):** Create, **Immersive Engineering**, **Mystical Agriculture**, **Applied Energistics 2**,
   **Farmer's Delight**, **Quark** — each boots the real mod and asserts a real block lands.
