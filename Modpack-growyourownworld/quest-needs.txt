@@ -197,8 +197,7 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   make:     polished_deepslate
 
 5C0000000000B601 Pot It Up (mysticalagriculture)
-  find:     clay_ball, terracotta
-  make:     brick, flower_pot
+  find:     flower_pot, terracotta
 
 5C0000000000B603 First Essence (mysticalagriculture)
   find:     mysticalagriculture:prosperity_shard, wheat_seeds
