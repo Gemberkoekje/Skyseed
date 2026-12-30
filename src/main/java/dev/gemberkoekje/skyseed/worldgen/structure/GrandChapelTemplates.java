@@ -20,9 +20,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * The large <b>Ruined Chapel</b>, for huge islands only: a small cathedral whose spire broke off, came down through the
@@ -64,23 +62,15 @@ public final class GrandChapelTemplates {
     public static void generateInto(Path base) throws IOException {
         final Map<LookWriter.Part, Map<String, Built>> looks = new HashMap<>();
         looks.put(new LookWriter.Part("tower", new BoundingBox(-12, -4, -14, -3, 23, -6), new BlockPos(-2, 0, -9), Direction.WEST),
-                looks(Tower.values(), it -> new Look(it, Arm.STUMP, Vault.BONES, Yard.GRAVES)));
+                LookWriter.looks(Tower.values(), it -> chapel(new Look(it, Arm.STUMP, Vault.BONES, Yard.GRAVES))));
         looks.put(new LookWriter.Part("arm", new BoundingBox(5, -4, 1, ARM, 16, 8), new BlockPos(4, 0, 4), Direction.EAST),
-                looks(Arm.values(), it -> new Look(Tower.SPIRE, it, Vault.BONES, Yard.GRAVES)));
+                LookWriter.looks(Arm.values(), it -> chapel(new Look(Tower.SPIRE, it, Vault.BONES, Yard.GRAVES))));
         looks.put(new LookWriter.Part("vault", new BoundingBox(-9, CRYPT, -5, -4, -2, 1), new BlockPos(-3, CRYPT, -2), Direction.WEST),
-                looks(Vault.values(), it -> new Look(Tower.SPIRE, Arm.STUMP, it, Yard.GRAVES)));
+                LookWriter.looks(Vault.values(), it -> chapel(new Look(Tower.SPIRE, Arm.STUMP, it, Yard.GRAVES))));
         looks.put(new LookWriter.Part("yard", new BoundingBox(-12, -4, 8, -5, 8, 14), new BlockPos(-ARM, 1, CROSS_S), Direction.SOUTH),
-                looks(Yard.values(), it -> new Look(Tower.SPIRE, Arm.STUMP, Vault.BONES, it)));
+                LookWriter.looks(Yard.values(), it -> chapel(new Look(Tower.SPIRE, Arm.STUMP, Vault.BONES, it))));
         LookWriter.write(base.resolve("ruined_chapel"), "grand",
                 chapel(new Look(Tower.SPIRE, Arm.STUMP, Vault.BONES, Yard.GRAVES)), looks);
-    }
-
-    private static <T extends Enum<T>> Map<String, Built> looks(T[] all, Function<T, Look> look) {
-        final Map<String, Built> built = new HashMap<>();
-        for (final T one : all) {
-            built.put(one.name().toLowerCase(Locale.ROOT), chapel(look.apply(one)));
-        }
-        return built;
     }
 
     /** The whole chapel, laid out round its anchor. */
