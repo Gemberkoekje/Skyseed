@@ -100,6 +100,7 @@ public final class GrandSubstationTemplates {
         crystals(b);
         points(b);
         lines(b);
+        backing(b);
         crown(b, look.crown());
         socket(b, look.socket());
         ground(b);
@@ -597,6 +598,18 @@ public final class GrandSubstationTemplates {
         b.mod(AE + "large_quartz_bud[facing=up,waterlogged=false]", -9, y + 1, 2, -9, y + 2, 3);
         b.mod(AE + "medium_quartz_bud[facing=east,waterlogged=false]", -8, y + 1, 3);
         b.mod(AE + "quartz_vibrant_glass", -7, CELLAR, 3, HX, CELLAR, HZ + 6, HX - 3, CELLAR, HZ - 6); // light in the floor
+    }
+
+    /** Stone behind what lies against the island in the cellar, so that nobody who takes a crystal or a cell along finds a cave or water there. */
+    private static void backing(MixedBuild b) {
+        for (final BlockPos p : List.copyOf(b.mods.keySet())) {
+            for (final Direction way : Direction.values()) {
+                final BlockPos behind = p.relative(way);
+                if (p.getY() < 0 && !b.blocks.containsKey(behind) && !b.mods.containsKey(behind)) {
+                    b.put(Blocks.DEEPSLATE_BRICKS, behind.getX(), behind.getY(), behind.getZ());
+                }
+            }
+        }
     }
 
     /** The two points with the empty place between them: one stands in the cellar, one hangs from the dome. */
