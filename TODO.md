@@ -17,6 +17,11 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
      Sky-Freight Depot", and Meadow, huge, "Large Essence Farm". Ride the lift, and pull the lever in the farm's engine room.
    - at the two large buildings with wind and water, on 1.21.1 with the mods: Rocky, huge, "Large Substation", and Badlands, huge,
      "Large Distillery". Do the lamps burn, and does the switch in the control room work?
+   - at two of these five on their second island, on 1.21.1 with the mods. In the menu of the debug seed, everything else as it is:
+     - Desert, huge, biome Desert, "Large Distillery": does it look at home on sand, with no orange ground round its foot?
+     - Frozen, huge, biome Snowy Plains, "Large Substation": does the windmill turn in the snow, and is the snow on the glass dome nice?
+     - Less urgent: Ancient, huge, "Large Magitech Workshop"; Badlands, huge, "Large Sky-Freight Depot"; Forest, huge, "Large
+       Essence Farm".
    - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the fox, in survival, for in creative it never minds you: Forest, and "Fox on a Hollow Log". Sneak up to it: it stays. Then stop
      sneaking: it wakes up and runs away.
@@ -67,8 +72,9 @@ What is merged before the release comes along with it, and then somebody has to 
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
    - Buildings that are one single piece belong to 3: they need a second design instead of more pieces.
-5. **New content:** End lighting, and the Quark and bee quests. The large versions of the six epic structures are there. What is left
-   of [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should they also come on other kinds of huge islands?
+5. **New content:** End lighting, and the Quark and bee quests. The large versions of the six epic structures are there, each on two or
+   more kinds of huge islands. What is left of [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should the small
+   ones come on more kinds of islands too?
 6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.

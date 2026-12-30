@@ -197,6 +197,9 @@
           ]
         }
       ]
-    }
+    },
+    { "weight": 3, "suppress_pond": true, "requires": ["immersiveengineering", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Distillery, as on huge_badlands. Its pool turns the orange ground round it into sand.",
+      "jigsaw": { "pool": "skyseed:distillery/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:necromancer", "adults": 2 } ] } ] }
   ]
 }
