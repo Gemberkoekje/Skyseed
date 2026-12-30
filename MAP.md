@@ -249,7 +249,15 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DragonTrophyTemplates** — The Dragon Monument, a place for the dragon egg. → ReturnPortalTemplates
 - **DungeonComplexTemplates** — The sprawling dungeon: many rooms and corridors.
 - **DungeonTemplates** — The single dungeon room, open or buried.
-- **EndCityTemplates** — The End City, in stacked pieces.
+- **EndCityBridges** — The six kinds of bridge of the End City, and the balconies that come where no bridge fits. → EndCityStyle
+- **EndCityCrowns** — The five roofs of the End City; the stair comes up in every one of them. → EndCityStyle
+- **EndCityEnds** — What the bridges of the End City lead to: a house, a lighthouse, a garden, a balloon and a star globe. → EndCityBridges, EndCityStyle
+- **EndCityHarbours** — The three ways from the main building of the End City to its ship. → EndCityBridges, EndCityStyle
+- **EndCityHearts** — The four main buildings of the End City, which stand on the island. → EndCityStyle
+- **EndCityShips** — The four ships of the End City, each with the chest that has the elytra. → EndCityStyle
+- **EndCityStyle** — What all pieces of the End City share: purpur, chorus, the stair from floor to floor, and connectors. → PieceDraft
+- **EndCityTemplates** — The End City: writes the files of its 35 pieces, and says how they fit together. → EndCityBridges, EndCityCrowns, EndCityEnds, EndCityHarbours, EndCityHearts, EndCityShips, EndCityTiers
+- **EndCityTiers** — The five floors of the tower of the End City. Any of them fits on any other. → EndCityStyle
 - **FarmersRuinsTemplates** — An overgrown cook's homestead, with Farmer's Delight.
 - **FindTemplates** — What there is to find on an island: a camp, a cart, a well and so on.
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
@@ -271,12 +279,13 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **NetherFortressBridges** — The ten kinds of bridge of the Nether fortress, with what is left of their pillars. → NetherFortressStyle
 - **NetherFortressEnds** — What is at the end of a fortress bridge: six things, from a chapel to a lava well. → NetherFortressBridges, NetherFortressStyle
 - **NetherFortressKeeps** — The great tower, the long hall and the high bridge: main buildings of the Nether fortress. → NetherFortressStyle
-- **NetherFortressStyle** — What all pieces of the Nether fortress share: old brick, broken pillars, lamps, thrones and connectors.
+- **NetherFortressStyle** — What all pieces of the Nether fortress share: old brick, broken pillars, lamps, thrones and connectors. → PieceDraft
 - **NetherFortressTemplates** — The Nether fortress: writes the files of all its pieces, and holds the oldest main building and blaze room. → NetherFortressBlazeRooms, NetherFortressBridges, NetherFortressEnds, NetherFortressKeeps, NetherFortressStyle
 - **OceanMonumentTemplates** — The ocean monument, in two sizes.
 - **OutpostTemplates** — The pillager outpost and its camp. → StructureWriter
 - **PastimeFindTemplates** — The finds of what somebody was doing for fun: a picnic, a telescope, a board game, a music corner and a job half done. → FindTemplates
 - **PathSurfacer** — Turns the marked streets of a building into roads on land and bridges over the void, and puts supports under floors. → Footprint
+- **PieceDraft** — A piece of a building while it is being made: sets blocks, and joins up its fences, walls and panes at the end.
 - **PiglinTradingPostTemplates** — The market hall of the piglins. → BastionTemplates
 - **PortalChamberTemplates** — The End portal temple.
 - **RareStructureTemplates** — Igloo, abandoned cottage, ocean ruin and impaled boat.
@@ -380,8 +389,10 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `gametest_common/` — Tests for both versions
 
 - **DebugMenuRules** — The debug seed and its menu.
+- **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **GuideRules** — The guide as Modonomicon sees it.
+- **JigsawBuilding** — What the tests ask of every building that is put together from pieces: a whole layout, the room it asks for, and a walk over islands that really grew.
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.

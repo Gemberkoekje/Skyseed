@@ -769,13 +769,14 @@ public final class GenerationJob {
                             swampWood("fence", Blocks.OAK_FENCE), post);
                 } else {
                     if (js.pillars()) {
-                        PathSurfacer.lengthenPillars(level, area); // fortress: its own broken pillars, no dirt
+                        PathSurfacer.lengthenPillars(level, area); // fortress, End City: they carry themselves, and have no lanes
                     } else if (js.trestles()) {
                         PathSurfacer.supportTrestles(level, js.origin(), area); // mineshaft: wooden legs over the void
+                        PathSurfacer.resolve(level, js.origin(), area);
                     } else {
                         PathSurfacer.supportFloatingFloors(level, js.origin(), area);
+                        PathSurfacer.resolve(level, js.origin(), area);
                     }
-                    PathSurfacer.resolve(level, js.origin(), area);
                 }
             }
             sites.clearIndoors(building, growth);

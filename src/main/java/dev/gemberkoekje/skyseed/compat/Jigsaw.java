@@ -50,17 +50,18 @@ public final class Jigsaw {
      * What a theme asks of the layout of its structure. The game drops a piece that doesn't fit and has no say over how
      * often it uses one, so with this the structure is put together again, up to {@link #TRIES} times, until every connector
      * leads to another piece, no piece is further than {@code within} blocks from the middle ({@code 0} is as far as it
-     * likes), and no piece with {@code once} in its name is there twice (empty is any piece). If none of them is right the
-     * first one stays.
+     * likes), and no piece with one of {@code once} in its name is there twice. A theme gives one such name or a list of them.
+     * If none of the structures is right the first one stays.
      */
-    public record Layout(int within, String once) {
+    public record Layout(int within, List<String> once) {
         /** Take the structure as it comes. */
-        public static final Layout ANY = new Layout(0, "");
+        public static final Layout ANY = new Layout(0, List.of());
         private static final int TRIES = 64;
 
         public static final Codec<Layout> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("within", 0).forGetter(Layout::within),
-                Codec.STRING.optionalFieldOf("once", "").forGetter(Layout::once)
+                Codec.withAlternative(Codec.STRING.listOf(), Codec.STRING, List::of)
+                        .optionalFieldOf("once", List.of()).forGetter(Layout::once)
         ).apply(i, Layout::new));
 
         private boolean fits(List<StructurePiece> pieces, StructureTemplateManager templates, BlockPos origin) {
@@ -78,7 +79,7 @@ public final class Jigsaw {
                     continue;
                 }
                 final String name = part.getElement().toString();
-                if (!once.isEmpty() && name.contains(once) && !used.add(name)) {
+                if (once.stream().anyMatch(name::contains) && !used.add(name)) {
                     return false;
                 }
                 for (final var connector : part.getElement().getShuffledJigsawBlocks(templates, part.getPosition(),
@@ -92,7 +93,7 @@ public final class Jigsaw {
                     //?}
                     connectors.add(at);
                     final Direction front = JigsawBlock.getFrontFacing(state);
-                    if (front.getAxis().isHorizontal()) { // the one that sets it on its island looks down
+                    if (front != Direction.DOWN) { // the one that sets it on its island, or on the piece below it, looks down
                         wanted.add(at.relative(front));
                     }
                 }

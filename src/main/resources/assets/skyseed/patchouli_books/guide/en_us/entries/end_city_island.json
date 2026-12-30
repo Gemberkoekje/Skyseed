@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)End City Skyseed$() — the End's grand prize, the way the Mansion and Bastion crown their chapters. A $(o)purpur tower$() with a cantilevered $(o)End ship$(), $(item)shulkers$() drifting around it.$(br2)$(bold)Where it grows$()$(br)Only in its native biomes — the End $(o)highlands$() or $(o)midlands$(), where real End Cities form. It fizzles in the central End, the barrens, and the small outer islands.$(br2)$(bold)Where to look$()$(br)Work up from chorus islands — a $(item)Forest$()/$(item)Lush$() seed's End form, or your $(item)Chorus Forest$(): smelt chorus to $(item)purpur$(), and the rare $(item)shulker$() drops the $(item)shells$()."
+      "text": "The $(item)End City Skyseed$() — the End's grand prize, the way the Mansion and Bastion crown their chapters. A $(o)purpur tower$() of up to three floors, bridges over the void, and an $(o)End ship$() in its harbour. No two are the same, and $(item)shulkers$() live around them.$(br2)$(bold)Where it grows$()$(br)Only in its native biomes — the End $(o)highlands$() or $(o)midlands$(), where real End Cities form. It fizzles in the central End, the barrens, and the small outer islands.$(br2)$(bold)Where to look$()$(br)Work up from chorus islands — a $(item)Forest$()/$(item)Lush$() seed's End form, or your $(item)Chorus Forest$(): smelt chorus to $(item)purpur$(), and the rare $(item)shulker$() drops the $(item)shells$()."
     },
     {
       "type": "patchouli:text",
@@ -21,7 +21,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)The spoils$()$(br)The tower's chest rolls $(item)End City treasure$() — diamonds, enchanted gear, emeralds. Climb the ladder to the deck: the ship's chest holds the chapter's reward, a guaranteed $(item)elytra$(). And the resident $(item)shulkers$() are a renewable source of $(item)shells$() → $(item)shulker boxes$().",
+      "text": "$(bold)The spoils$()$(br)The chest in the main building rolls $(item)End City treasure$() — diamonds, enchanted gear, emeralds. If a bridge leads to a house or a lighthouse, there is another one. Follow the jetty to the harbour: the ship's chest holds the chapter's reward, a guaranteed $(item)elytra$(). And the resident $(item)shulkers$() are a renewable source of $(item)shells$() → $(item)shulker boxes$().",
       "advancement": "skyseed:craft_end_city"
     },
     {

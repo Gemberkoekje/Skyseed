@@ -1,6 +1,7 @@
 # JIGSAWVARIETYPLAN — more variety in what is put together from pieces
 
-> **Status: in batches. The Trial Chamber (batch 1) and the Nether Fortress (batch 2) are built.** The wish is item 4 under "Later" in [TODO.md](TODO.md): more kinds
+> **Status: in batches. The Trial Chamber (batch 1), the Nether Fortress (batch 2) and the End City (batch 3) are built.
+> The pictures for batches 4 to 7 are made and wait for a yes from Arie.** The wish is item 4 under "Later" in [TODO.md](TODO.md): more kinds
 > of pieces, in different sizes and with different looks. Buildings of one single piece are not part of this, they belong to
 > [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
 
@@ -9,7 +10,10 @@ _To understand this, start by reading
 is made of), then [TrialChamberHalls.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/TrialChamberHalls.java) and
 [RockCasing.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/RockCasing.java). For the Nether Fortress:
 [NetherFortressTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/NetherFortressTemplates.java) and `Layout` in
-[Jigsaw.java](src/main/java/dev/gemberkoekje/skyseed/compat/Jigsaw.java)._
+[Jigsaw.java](src/main/java/dev/gemberkoekje/skyseed/compat/Jigsaw.java). For the End City:
+[EndCityTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/EndCityTemplates.java) and
+[EndCityStyle.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/EndCityStyle.java). What the tests ask of every such
+building is in [JigsawBuilding.java](src/main/java/dev/gemberkoekje/skyseed/gametest_common/JigsawBuilding.java)._
 
 ## Progress
 
@@ -17,11 +21,11 @@ is made of), then [TrialChamberHalls.java](src/main/java/dev/gemberkoekje/skysee
 |---|---|---|
 | 1 | Trial Chamber, on its own seed and on Huge Badlands | built, [pull request 115](https://github.com/Gemberkoekje/Skyseed/pull/115) |
 | 2 | Nether Fortress, and the blaze room on the Large Nether islands | built, [pull request 119](https://github.com/Gemberkoekje/Skyseed/pull/119) |
-| 3 | End City: one to three of each kind | to do |
-| 4 | Bastion | to do |
-| 5 | Woodland Mansion | to do |
-| 6 | Mineshaft | to do |
-| 7 | Hamlet | to do |
+| 3 | End City | built |
+| 4 | Bastion | pictures made, waits for a yes |
+| 5 | Woodland Mansion | pictures made, waits for a yes |
+| 6 | Mineshaft | pictures made, waits for a yes |
+| 7 | Hamlet | pictures made, waits for a yes |
 
 Less urgent: the dungeon complex, and the villages and trading posts, which have only 3 kinds of street.
 
@@ -141,3 +145,65 @@ only the main building with a stub, and 45 in 100 had a bridge that ended in the
   door of the great tower was as wide as the gap between the buttresses: once in 6,000 fortresses you fell in there and couldn't get
   out. Now only its middle sticks out. A ledge has to leave a way down beside it.
 - A trap this rare only shows when you walk through thousands of layouts. That takes a minute without the game, and hours with it.
+
+## Batch 3: the End City
+
+It had one main building, two kinds of floor, one roof and one ship that always lay on the same side. Half of the cities had no side
+tower, and nobody could get into a floor above the ground.
+
+### The layout
+
+| Piece | How many | Kinds |
+|---|---|---|
+| Main building (`heart_`), on the island | 1 | keep (the old one), hall, gate, drum |
+| Floors (`tier_`), on top of it | 1 to 3, all different | library, hothouse, loggia, sail loft, kitchen |
+| Roof (`crown_`) | 1 | stepped roof (the old one, with a room in it now), observatory, garden, claws with a crystal, needle |
+| Bridges (`bridge_`) and balconies (`balcony`) | one on every side of a floor that has a door | plain, steps, covered way, broken, hanging, round square; balcony, bay, ledge |
+| Ends (`end_`) | one per bridge, all different | house, lighthouse, garden, balloon, star globe |
+| Harbour (`harbour_`) | 1 | ladder tower (the old one), quay with a crane, great stair |
+| Ship (`ship_`) | 1 | sloop (the old one), galleon, winged ship, shipyard |
+
+- **All floors have the same plan:** walls from 1 to 9 on a lip from 0 to 10, and a stair along the north wall. `EndCityStyle.Draft`
+  makes the stair up from a floor (`flight`) and the hole it comes out of in the piece above (`opening`), so any floor goes on any
+  other, and any roof on any floor.
+- **The harbour and the ship go down first.** Their connectors have `selection_priority` and `placement_priority` 1, so the rest of the
+  city makes room for the ship and every city has one.
+- **A balcony is what comes where a bridge doesn't fit.** The pool `sides` has the pool `balconies` as its fallback, and in that one
+  is a ledge of one block deep that fits nearly everywhere. So no door leads into nothing.
+- `once` in a `layout` can be a list now (`end_city/tier_` and `end_city/end_`), and a connector that looks up needs its piece as well.
+- It takes 4 tries on average and 30 at most in 3000 cities.
+- Of 100 cities 46 have one floor, 13 have two and 40 have three; 88 have a bridge.
+- What is in it: 2.6 chests on average (it was 2.2). One in the main building, the one with the elytra on the ship, and one in a house
+  or a lighthouse. A floor has none.
+- It reaches 28 blocks from the middle on average and 34 at most. The island has a radius of 10 to 12 (it was 8 to 10), because the hall
+  is longer than the old base.
+- `pillars` in the theme keeps the dirt away below the bridges, as with the fortress. It also leaves the search for path markers out:
+  the marker is purple wool, and the sails are made of that.
+
+### Decisions
+
+- **One place for what all drafts of a piece do:** `PieceDraft`. The fortress uses it as well now; its pieces came out the same to the
+  last block.
+- **One place for what the tests ask of every such building:** `JigsawBuilding`. It counts layouts, compares the room it asks for
+  with the room it takes, and grows islands until every piece has been walked through. The next batches can use it as it is.
+
+### Pitfalls
+
+- At equal weights two of three cities had only one floor: a floor has two or three sides, and every one of them can be the reason
+  that a layout is thrown away. So a floor weighs 6 now against 1 for a roof.
+- Nothing of a main building may stick out past 11 x 11 at the height of the first floor, or there is no room for that floor and with
+  it for the whole tower.
+- A step from a balcony onto the roof of the house is possible in 2 of 5,000 cities, where the two stand side by side. It is no trap: an
+  ordinary jump over one block brings you back. The walking script doesn't jump over a gap, so it reports it.
+- Chorus has rules of its own. A stem with another stem beside it can't have something both above and below it, so it only branches
+  at its top, and a flower on the side of a stem needs air all round. Anything else stays until the first block next to it changes, and
+  then the whole plant pops off. The first drafts had this wrong in four pieces, and in a picture you can't see it. The test
+  `rebuiltBuildingsHoldTogether` does.
+- A room nobody can get into still needs a light of its own, or monsters appear in it. There was one behind the stair of the gate, one in
+  the tip of the needle and one in the loft of the lighthouse.
+- The game has a folder `end_city` as well. A test that looks for pieces by name has to look for `skyseed:end_city/`.
+- A row of steps along a wall also runs past a new door in it. In the old main building it lay across the way to the harbour, and in the
+  round one a step of the chest stood at the foot of the stair. With a jump you got past both, so the walk without the game, which is
+  less strict, said nothing. The test in the game walks without a jump and did.
+- One test can run by itself on 26.1.2: `--tests skyseed:<name>` as a program argument of `runGameTestServer`. That takes half a minute
+  instead of four minutes, so it can walk through many more grown cities than usual.
