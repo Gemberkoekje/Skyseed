@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen.structure;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
@@ -93,6 +94,27 @@ final class MixedBuild {
                 for (int z = z0; z <= z1; z++) {
                     clear(x, y, z);
                 }
+            }
+        }
+    }
+
+    /**
+     * Keep the circle free in which something turns round the axle at x, y, z, {@code radius} blocks wide and {@code from} to
+     * {@code to} blocks along the axle. The file says "air" there. Everywhere else it says nothing, and then a branch of the
+     * island's own trees stays, which looks good beside a building but not between its sails. Do this last: it only takes what
+     * is still empty.
+     */
+    void turns(Direction.Axis axle, int x, int y, int z, double radius, int from, int to) {
+        final int r = (int) radius;
+        for (final BlockPos p : BlockPos.betweenClosed(-r, -r, from, r, r, to)) {
+            if (Math.hypot(p.getX(), p.getY()) <= radius) {
+                final int along = p.getZ();
+                final BlockPos at = switch (axle) {
+                    case X -> new BlockPos(x + along, y + p.getY(), z + p.getX());
+                    case Y -> new BlockPos(x + p.getX(), y + along, z + p.getY());
+                    case Z -> new BlockPos(x + p.getX(), y + p.getY(), z + along);
+                };
+                blocks.putIfAbsent(at, Blocks.AIR.defaultBlockState());
             }
         }
     }

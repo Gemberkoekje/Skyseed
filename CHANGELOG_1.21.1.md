@@ -162,6 +162,8 @@ same.
   Explore and Meteorite seeds come after the huge seeds instead of in between.
 - **Nothing lies about in the caves under a building any more.** Glow berries, roots and dripstone hung from rock that a cellar then
   took away, and fell down as items. They go with the rock now.
+- **Leaves beside a building don't wither away any more.** Where a building cut a branch, the leaves on it vanished one by one while
+  you watched. They go with the branch now.
 
 ### Internal
 - A theme's `jigsaw` can have `encase`: at least so many blocks of rock round every piece of a building in the ground. Where the
@@ -175,6 +177,9 @@ same.
 - Three new gametests for the large buildings, written once for both versions: `large_buildings_come_in_every_look`,
   `large_buildings_hold_together` (nothing loose, every floor can be reached and left, chests open, spawners in the dark) and
   `large_buildings_stand_on_their_island`.
+- Two more about the large buildings: `the_lift_of_the_large_depot_has_its_levers_in_reach`, and
+  `no_tree_grows_where_a_large_building_turns`, which puts a wide tree beside every sail and wheel. `large_buildings_hold_together`
+  now also finds half a block of air, a chain that hangs from nothing, a lantern where somebody walks, and a step with something on it.
 - `the_large_distillery_stands_on_the_sand_of_its_island` is new too, and `a_building_leaves_no_loose_plants` now also looks in the
   caves of islands with a large chapel.
 - Six new gametests: `every_language_has_every_text`, `every_setting_has_a_name_and_an_explanation`,

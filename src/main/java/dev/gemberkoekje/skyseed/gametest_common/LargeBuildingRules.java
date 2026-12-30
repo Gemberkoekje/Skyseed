@@ -66,6 +66,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -285,6 +286,7 @@ final class LargeBuildingRules {
         tests.put("large_buildings_stand_on_their_island", LargeBuildingRules::largeBuildingsStandOnTheirIsland);
         tests.put("the_large_distillery_stands_on_the_sand_of_its_island", LargeBuildingRules::theLargeDistilleryStandsOnTheSandOfItsIsland);
         tests.put("the_lift_of_the_large_depot_has_its_levers_in_reach", LargeBuildingRules::theLiftOfTheLargeDepotHasItsLeversInReach);
+        tests.put("no_tree_grows_where_a_large_building_turns", LargeBuildingRules::noTreeGrowsWhereALargeBuildingTurns);
         return tests;
     }
 
@@ -536,6 +538,141 @@ final class LargeBuildingRules {
                 && badlands.getOrDefault(Blocks.COARSE_DIRT, 0) > 10
                 && badlands.get(Blocks.TERRACOTTA) > desert.get(Blocks.TERRACOTTA) + 10, "the ground on Badlands changed: " + badlands);
         helper.succeed();
+    }
+
+    /**
+     * Something that turns in the open: the block in the middle of it, its axle, how far it reaches with one block of room, how
+     * thick it is with the layer in front of it, and where a tree could stand nearest to it.
+     */
+    private record Turning(String building, BlockPos middle, Direction.Axis axle, double radius, int from, int to, BlockPos root) {
+        List<BlockPos> circle() {
+            final int r = (int) radius;
+            final List<BlockPos> circle = new ArrayList<>();
+            for (final BlockPos p : BlockPos.betweenClosed(-r, -r, from, r, r, to)) {
+                if (Math.hypot(p.getX(), p.getY()) <= radius) {
+                    circle.add(middle.offset(switch (axle) {
+                        case X -> new BlockPos(p.getZ(), p.getY(), p.getX());
+                        case Y -> new BlockPos(p.getX(), p.getZ(), p.getY());
+                        case Z -> p.immutable();
+                    }));
+                }
+            }
+            return circle;
+        }
+    }
+
+    private static final List<Turning> TURNING = List.of(
+            new Turning("essence_farm/grand", new BlockPos(-9, 15, -4), Direction.Axis.Z, 7, 0, 1, new BlockPos(-18, 1, -4)),
+            new Turning("essence_farm/grand", new BlockPos(3, 2, 2), Direction.Axis.Y, 8, 0, 1, new BlockPos(15, 1, 2)),
+            new Turning("substation/grand", new BlockPos(9, 19, -11), Direction.Axis.Z, 5, -1, 0, new BlockPos(17, 1, -11)),
+            new Turning("magitech_workshop/grand", new BlockPos(9, 6, -4), Direction.Axis.X, 2.3, 0, 1, new BlockPos(13, 1, -4)),
+            new Turning("magitech_workshop/grand", new BlockPos(-8, 14, -6), Direction.Axis.Y, 4, 0, 8, new BlockPos(-14, 1, -6)),
+            new Turning("freight_depot/grand", new BlockPos(10, 3, 2), Direction.Axis.X, 2.3, 0, 1, new BlockPos(15, 1, 2)),
+            new Turning("distillery/grand", new BlockPos(6, 3, 5), Direction.Axis.Z, 3.2, 0, 1, new BlockPos(16, 1, 5)));
+
+    /**
+     * A tree with a wide crown stands as near as it can to every machine that turns in the open, whichever way the building is
+     * turned. None of it may be in the circle, the rest of the tree stays, and no leaf that is left withers away later.
+     */
+    public static void noTreeGrowsWhereALargeBuildingTurns(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int place = 0; // nothing stands where another building was: its chests spill when it is cleared away
+        for (final Turning turning : TURNING) {
+            final RareStructure entry = entries(level).get(turning.building());
+            final Set<Rotation> seen = new HashSet<>();
+            for (int n = 0; n < TRIES && !seen.equals(ways(entry)); n++) {
+                final BlockPos origin = WorldRules.farAway(helper, 62).offset(0, 0, 80 * place++);
+                final Built built = build(level, entry, origin, level.getSeed());
+                if (seen.add(built.pieces().get(0).getRotation())) {
+                    besideATree(level, entry, origin, built, turning).forEach(fault -> wrong.add(turning.building() + " round "
+                            + turning.middle().toShortString() + ", " + built.pieces().get(0).getRotation() + ": " + fault));
+                }
+            }
+            if (!seen.equals(ways(entry))) {
+                wrong.add("only saw " + turning.building() + " " + seen);
+            }
+        }
+        wrong.forEach(fault -> Skyseed.LOGGER.error("[skyseed] a tree beside a large building: {}", fault));
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " things are wrong, see the log. The first: " + wrong.stream().limit(4).toList());
+        helper.succeed();
+    }
+
+    private static List<String> besideATree(ServerLevel level, RareStructure entry, BlockPos origin, Built built, Turning turning) {
+        final List<String> wrong = new ArrayList<>();
+        final List<BlockPos> trunk = new ArrayList<>();
+        final Map<BlockPos, BlockState> tree = cherryTree(turning, trunk);
+        final Map<BlockPos, BlockState> planted = new HashMap<>();
+        tree.forEach((p, state) -> planted.put(built.at(p), state));
+        final BoundingBox ground = built.box().inflatedBy(3);
+        final List<IslandPlan.BlockPlacement> blocks = new ArrayList<>();
+        for (final BlockPos p : BlockPos.betweenClosed(ground.minX(), built.anchor().getY() - 1, ground.minZ(), ground.maxX(), built.anchor().getY(), ground.maxZ())) {
+            blocks.add(new IslandPlan.BlockPlacement(p.immutable(), Blocks.DIRT.defaultBlockState()));
+        }
+        planted.forEach((p, state) -> blocks.add(new IslandPlan.BlockPlacement(p, state)));
+        final IslandPlan.JigsawSite site = new IslandPlan.JigsawSite(entry.jigsaw().pool(), Id.of("minecraft:bottom"), entry.jigsaw().depth(),
+                0, 0, origin, 0, "", 0, "", Optional.empty(), false, 0, false, Optional.empty(), false, entry.jigsaw().layout());
+        final GenerationJob job = new GenerationJob(level, new IslandPlan(blocks, List.of(), List.of(), List.of(), List.of(site), List.of(),
+                RandomSource.create(5L), Optional.empty(), List.of(), Set.of(), 0.0f, List.of()));
+        int guard = 0;
+        while (!job.tick() && guard++ < 2000) {
+            // grow it all at once
+        }
+
+        final List<BlockPos> circle = turning.circle().stream().map(built::at).toList();
+        if (circle.stream().noneMatch(planted::containsKey)) {
+            wrong.add("the tree doesn't reach it");
+        }
+        circle.stream().filter(p -> cherry(level.getBlockState(p)))
+                .forEach(p -> wrong.add("a branch at " + built.seenFromTheAnchor(p).toShortString()));
+        trunk.stream().filter(p -> !level.getBlockState(built.at(p)).is(Blocks.CHERRY_LOG)).forEach(p -> wrong.add("the trunk is cut at " + p.toShortString()));
+        final List<BlockPos> leaves = planted.keySet().stream().filter(p -> level.getBlockState(p).is(Blocks.CHERRY_LEAVES)).toList();
+        if (leaves.size() < planted.size() / 3) {
+            wrong.add("only " + leaves.size() + " of its " + planted.size() + " blocks are left");
+        }
+        for (int step = 0; step < LeavesBlock.DECAY_DISTANCE; step++) { // count again how far the wood is, as the leaves do
+            leaves.forEach(p -> level.getBlockState(p).tick(level, p, RandomSource.create(0L)));
+        }
+        leaves.stream().filter(p -> level.getBlockState(p).getValue(LeavesBlock.DISTANCE) == LeavesBlock.DECAY_DISTANCE)
+                .forEach(p -> wrong.add("a leaf without wood at " + built.seenFromTheAnchor(p).toShortString()));
+        level.getEntitiesOfClass(ItemEntity.class, AABB.of(ground.inflatedBy(8))).forEach(it -> wrong.add(it.getItem()
+                + " popped off at " + built.seenFromTheAnchor(it.blockPosition()).toShortString()));
+        clear(level, built);
+        planted.keySet().forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        fill(level, ground, built.anchor().getY(), Blocks.AIR.defaultBlockState());
+        level.getEntitiesOfClass(ItemEntity.class, AABB.of(ground.inflatedBy(8))).forEach(Entity::discard);
+        return wrong;
+    }
+
+    private static boolean cherry(BlockState state) {
+        return state.is(Blocks.CHERRY_LEAVES) || state.is(Blocks.CHERRY_LOG);
+    }
+
+    /** A tree at the root of {@code turning}, with a branch towards the machine and leaves round that. No building has cherry in it. */
+    private static Map<BlockPos, BlockState> cherryTree(Turning turning, List<BlockPos> trunk) {
+        final BlockPos root = turning.root();
+        final int top = turning.middle().getY() + (turning.axle() == Direction.Axis.Y ? 3 : 1);
+        for (int y = root.getY(); y <= top; y++) {
+            trunk.add(root.atY(y));
+        }
+        final Map<BlockPos, BlockState> tree = new HashMap<>();
+        final int towards = Integer.signum(turning.middle().getX() - root.getX());
+        for (int i = 0; i <= 4; i++) {
+            final BlockPos branch = root.atY(top).offset(towards * i, 0, 0);
+            final int reach = LeavesBlock.DECAY_DISTANCE - 2;
+            for (final BlockPos p : BlockPos.betweenClosed(branch.offset(-reach, -reach, -reach), branch.offset(reach, reach, reach))) {
+                final int far = p.distManhattan(branch);
+                if (far > 0 && far <= reach && p.getY() > root.getY()) {
+                    tree.merge(p.immutable(), Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, far),
+                            (a, b) -> a.getValue(LeavesBlock.DISTANCE) <= b.getValue(LeavesBlock.DISTANCE) ? a : b);
+                }
+            }
+        }
+        for (int i = 0; i <= 4; i++) {
+            tree.put(root.atY(top).offset(towards * i, 0, 0), Blocks.CHERRY_LOG.defaultBlockState());
+        }
+        trunk.forEach(p -> tree.put(p, Blocks.CHERRY_LOG.defaultBlockState()));
+        return tree;
     }
 
     /**

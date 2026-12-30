@@ -88,6 +88,9 @@ public final class GrandFarmTemplates {
         rooms(b);
         linkFences(b.blocks);
         b.settlePaths();
+        b.turns(Direction.Axis.Z, MX, AXLE, MZ + 4, SAIL + 1, 0, 1);
+        b.turns(Direction.Axis.Y, FX, 2, FZ, ARM + 1.2, 0, 1);
+        b.turns(Direction.Axis.Y, FX, 2, FZ, 4, 2, 8); // the mast
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:dirt");
         return b.built();
     }

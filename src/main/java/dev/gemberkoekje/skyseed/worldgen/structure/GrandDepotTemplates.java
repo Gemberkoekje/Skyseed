@@ -94,6 +94,7 @@ public final class GrandDepotTemplates {
         rooms(b);
         linkFences(b.blocks);
         b.settlePaths();
+        b.turns(Direction.Axis.X, 10, 3, 2, 2.3, 0, 1); // the wheel breaks when it has no room to put itself together
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:stone_bricks");
         return b.built();
     }

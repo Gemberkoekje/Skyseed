@@ -173,6 +173,13 @@ What we learned:
     whoever came up the other side had to jump. It now lies beside the stairs, where it broke a fence. If one side of a staircase
     can be walked, every step of it must be.
   - A whole floor is half a block higher than a slab, so the carriages now have two steps instead of one.
+- **A machine needs room, also from the trees of the island.** The crown of a wide tree hung between the sails of the farm (Arie saw
+  that with Biomes We've Gone). An island cuts branches only under a roof. `turns` in `MixedBuild.java` writes "air" in the circle
+  where something turns, one block more all round, so the building itself takes away what grows there, whichever way it is turned.
+  The windmill and the water wheel of Immersive Engineering would even stand still with a leaf in there, and a large water wheel
+  of Create would break. Everything beside the circle stays: a tree close to a building looks good.
+- **Leaves without wood wither one by one**, and that looks broken. Where a building cuts a branch, `BuildingSites` now takes the
+  leaves that lose their wood away at once.
 - **Cheap but not free.** `railway_casing` and `brass_casing` take brass, a step up. So at most one of each.
 
 **Batch C, the two with Immersive Engineering: built.** Arie approved the mock on 2026-12-30. Each stands beside its small version, on

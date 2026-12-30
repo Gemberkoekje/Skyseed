@@ -165,7 +165,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `worldgen/` — Working out an island and growing it in the world
 
 - **BuildingMemory** — What a world remembers of its rare buildings, so that the same one doesn't come twice in a row. → RareStructure
-- **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. → IslandPlan, Jigsaw, PlacedFind
+- **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. Takes away leaves that lose their wood. → IslandPlan, Jigsaw, PlacedFind
 - **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
@@ -295,7 +295,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LookWriter** — Writes a large building as a core and the looks of its parts, and checks that they fit into each other.
 - **MeadowFindTemplates** — The finds of the meadow: hay bales, scarecrow in its field, row of beehives, shepherd with one coloured sheep, sunflower maze (drawn in letters). → FindTemplates, LivingFindTemplates, QuietFindTemplates
 - **MineshaftTemplates** — The abandoned mineshaft, in oak and in dark oak.
-- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, the glue of Create and the wires of Immersive Engineering.
+- **MixedBuild** — Holds a large building while its class writes it: blocks of the game and of mods, what is in them, the glue of Create and the wires of Immersive Engineering, and the room that something needs to turn.
 - **MultiModRuinsTemplates** — The rarest finds, each of which needs two mods.
 - **MysticalRuinsTemplates** — An abandoned essence plot, with Mystical Agriculture.
 - **NetherFortressBlazeRooms** — What is left of a fortress on the Large Nether islands: a throne, half a tower and a kiln. → NetherFortressKeeps, NetherFortressStyle

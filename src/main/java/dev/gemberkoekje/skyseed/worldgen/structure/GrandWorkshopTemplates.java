@@ -91,6 +91,9 @@ public final class GrandWorkshopTemplates {
         rooms(b);
         linkFences(b.blocks);
         b.settlePaths();
+        b.turns(Direction.Axis.X, 9, 6, -4, 2.3, 0, 1); // a wheel breaks when it has no room to put itself together
+        b.turns(Direction.Axis.X, 9, 2, 3, 2.3, 0, 1);
+        b.turns(Direction.Axis.Y, TX, SKY, TZ, 4, 1, 9); // what goes round on the tower
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:polished_andesite");
         return b.built();
     }

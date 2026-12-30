@@ -111,6 +111,7 @@ public final class GrandSubstationTemplates {
             b.put(b.blocks.get(new BlockPos(11, y, -12)).setValue(BlockStateProperties.SOUTH, true), 11, y, -12);
             b.put(b.blocks.get(new BlockPos(12, y, -11)).setValue(BlockStateProperties.WEST, true), 12, y, -11);
         }
+        b.turns(Direction.Axis.Z, MX, PLATFORM + 2, MZ - 2, 5, -1, 0); // with anything in there the windmill stands still
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:polished_deepslate");
         return b.built();
     }

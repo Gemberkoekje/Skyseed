@@ -124,6 +124,7 @@ public final class GrandDistilleryTemplates {
         yard(b, look.yard());
         lamps(b);
         linkFences(b.blocks);
+        b.turns(Direction.Axis.Z, WHEEL_X, WHEEL_Y, CHANNEL, 3.2, 0, 1); // with anything in there the wheel stands still
         anchor(b.blocks, b.data, BlockPos.ZERO, "minecraft:bricks");
         return b.built();
     }
