@@ -340,7 +340,7 @@ every height.
 mod or NeoForge. The check **`Tests with other mods`** is red when any of them is, so that is the one to require on `main`.
 This is the pattern to copy for a real placement test of any other content integration.
 
-CI (`.github/workflows/build.yml`) builds + gametests every node by running `chiseledBuild` + `chiseledRunGameTestServer` — a chiseled fan-out over the `settings.gradle` version list (not a GitHub Actions matrix), so adding a version needs no workflow edit. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
+CI (`.github/workflows/build.yml`) builds every node with `chiseledBuild` and runs the gametests of every node with and without the guide mods, each on a machine of its own, because two servers on one machine take twice as long. Both follow the version list in `settings.gradle`, so adding a version needs no workflow edit. The check **`build`** waits for the jars and all gametests, and is the other one that `main` requires. The first invocation downloads Gradle, NeoForge, and Minecraft (and the 26.1.2 node decompiles via NeoForm), so it takes a while.
 
 A pull request or merge that only touches the modpacks, `modpack-tools/`, `island-check/`, `tools/`, `images/` or a top-level `.md` file skips the build and the gametests (except the tests with other mods, if the modpack got another version of one); the `changes` job in `build.yml` holds that list. Anything else builds, and so do tags and manual runs.
 
