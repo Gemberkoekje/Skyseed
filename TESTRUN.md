@@ -49,7 +49,8 @@ hundreds of islands. This list is about what they can't judge: does it look good
 - [ ] **The worn signs**, on the way: beside the lift; in the Farm by the ladder of the mill and in the engine room; in the
   Workshop inside the door and by the forge; in the Substation (Rocky, Huge) in the control room and by the crystals in the
   cellar; in the Distillery by the way to the fire. Are they easy to read, and do they help?
-- [ ] **Five or six Huge Explore Skyseeds**, the real ones: each brings a building. Does a huge island feel worth it now?
+- [x] **Five or six Huge Explore Skyseeds**, the real ones: each brings a building. Does a huge island feel worth it now?
+  Two big, one medium, three small: a bit better. With the two or three small ones of the next version it will be fine.
 
 ### The small versions, rebuilt since 0.232.0
 
@@ -174,6 +175,7 @@ Ticked means repaired, all in `0.233.0-test3`.
 - [x] **Huge islands give a small building too often.** On a huge Meadow with the mods only 29% of the buildings were big ones, and
   the Farmstead and the Tool Shed came most of all. Repaired: at least four out of five are big ones now, on every huge island
   and with any of the mods. In `0.233.0-test3`.
+  At one place over and over it is about half: a Meadow has three big ones, and those that just came have to rest.
 - [x] **"Where do I find it?", the End City:** it said "In every biome (End)", but the seed fizzles outside the highlands and the
   midlands. The same for the Bastion Remnant, which fizzles in the basalt deltas. Repaired, with a test. In `0.233.0-test3`.
 - [ ] **End City, the balloon:** its four chains end one block below the balloon (found while looking for loose chains).

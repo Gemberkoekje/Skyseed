@@ -130,8 +130,9 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
   different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
   Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.
-- **A building on a huge island is nearly always a big one now.** At least four out of five are, with any of the mods. It was one
-  in four on a Huge Desert and a Huge Meadow. That also goes for the Huge Explore Skyseed, which always brings a building.
+- **A building on a huge island is much more often a big one.** On a Huge Desert and a Huge Meadow it was one in four, and now it is
+  four in five. If you keep throwing at the same place it is about half, because the big ones you just had don't come back at once.
+  That also goes for the Huge Explore Skyseed, which always brings a building.
 - **Islands come in seven shapes.** Four in ten look as they always did. The others have terraces, a bay like a crescent moon, a hole
   in the middle, or a crack with a fallen trunk across it, hang full of long points of rock, or wind up like a snail's shell. Small,
   large and huge ones, in all three dimensions. A shape gives as much ground and ore as an ordinary island of that size. An island

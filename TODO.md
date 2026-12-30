@@ -42,6 +42,9 @@ What is merged before the release comes along with it, and then somebody has to 
      changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
    - **A huge seed always pays off** (Arie's idea): when a huge island gets a small building, it gets two or three different ones,
      each in a place of its own. It belongs with the small houses above, and with the land that makes room below.
+     The test run showed that it is needed: six Huge Explore Skyseeds at one place gave three small buildings. The memory lets
+     the big ones rest, and a Meadow has only three, the Aquatic island one. So choose the size first, and then which one.
+     The Outpost counts as a big one in the weights, but it is more of a medium one.
    - Together with that: **let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
      it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
      large one moves ten blocks at most. Cut a terrace in the slope, and let the island grow a bit where the plot is over the edge.
