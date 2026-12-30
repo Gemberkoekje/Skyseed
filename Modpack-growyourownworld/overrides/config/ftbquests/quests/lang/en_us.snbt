@@ -18,7 +18,7 @@
 		""
 		"There's nothing out here but you, a few seeds, and the sky. Throw a seed and an island grows beneath it — that's how you build a whole world, one island at a time."
 		""
-		"This book guides you mod by mod: what each one does and the one thing you need to get started. Take it slow — there's no rush in the void."
+		"This book guides you mod by mod: what each one does and the one thing you need to get started. Press §eI§r to open it at any time. Take it slow — there's no rush in the void."
 	]
 	quest.5C0000000000B001.quest_subtitle: "Grow your own world"
 	quest.5C0000000000B001.title: "Welcome to the Void"
@@ -96,16 +96,22 @@
 	quest.5C0000000000B109.quest_subtitle: "The Nether opens"
 	quest.5C0000000000B109.title: "Through the Portal"
 	quest.5C0000000000B110.quest_desc: [
-		"Down here, new seeds grow §enether§r islands — basalt, soul sand, crimson and warped forests, lava and netherrack. Quartz, glowstone, gold and nether wood are yours."
+		"Down here, new seeds grow §cnether§r islands — basalt, soul sand, crimson and warped forests, lava and netherrack. Quartz, glowstone, gold and nether wood are yours."
 		""
-		"Build a foothold; it's a long way to the Fortress."
+		"Start by throwing an ordinary §eRocky Skyseed§r in the Nether. It only grows a small island, but it has the netherrack and §equartz§r for a §eNether Rocky Skyseed§r. That one has quartz in nearly every island."
+		""
+		"Take plenty of quartz home. Create's electronics and Applied Energistics both need it."
 	]
 	quest.5C0000000000B110.quest_subtitle: "Nether resources"
 	quest.5C0000000000B110.title: "Nether Bound"
 	quest.5C0000000000B111.quest_desc: [
-		"Grow a §eNether Fortress§r island for §eBlaze Rods§r — the key to Eyes of Ender — and a §eBastion§r for piglin gold and netherite scrap."
+		"Grow a §eNether Fortress§r island. Somewhere in its main building is a caged §eblaze spawner§r. You need it for §eBlaze Rods§r, the key to Eyes of Ender, and for a §eBlaze Burner§r, the key to brass (Create chapter)."
 		""
-		"These are the relics and resources that unlock the End."
+		"The seed takes nether bricks, nether brick fences and one §enether wart block§r:"
+		"§e- Nether bricks§r: smelt netherrack."
+		"§e- Nether wart block§r: the red cap of a huge crimson fungus. Throw a §eForest Skyseed§r in the Nether and use bone meal on a crimson fungus there. It may take a few tries."
+		""
+		"A §eBastion§r has piglin gold and netherite scrap. You don't need one yet, but its relic is one of those that unlock the End."
 	]
 	quest.5C0000000000B111.quest_subtitle: "Blaze \\& plunder"
 	quest.5C0000000000B111.title: "Fortress \\& Bastion"
@@ -166,71 +172,150 @@
 	]
 	quest.5C0000000000B203.title: "Get It Spinning"
 	quest.5C0000000000B204.quest_desc: [
-		"A pair of §eCrushing Wheels§r (or a Millstone) grinds ore into §etwice§r the nuggets — doubling everything you mine. On a skyblock, that's gold."
+		"A pair of §eCrushing Wheels§r gets more out of your ore, and that counts on a skyblock."
 		""
-		"Feed ore in on a belt, collect the output. This is what makes your islands' ores go far."
+		"You make both at once in §eMechanical Crafters§r, with andesite alloy, planks and one stone. Put them next to each other with one block in between, and let them turn §einwards§r. What you drop in from above comes out below."
+		""
+		"§eWhat to put in:§r the ore §eblock§r, mined with §eSilk Touch§r. One iron ore gives almost two crushed iron, and deepslate iron ore more than two. Raw iron only gives one back, with a little experience."
+		"Then wash the crushed ore with an §eEncased Fan§r that blows through water. That gives nine nuggets, and sometimes something extra."
+		""
+		"§7Crushing also makes gravel, sand and obsidian dust, and gets the zinc and iron out of some kinds of stone. JEI shows what comes out of what.§r"
 	]
 	quest.5C0000000000B204.quest_subtitle: "The skyblock superpower"
 	quest.5C0000000000B204.title: "Double Your Ore"
 	quest.5C0000000000B205.quest_desc: [
-		"Mid-game Create runs on §eBrass§r — copper + §ezinc§r, combined in a heated §eMechanical Mixer§r."
+		"Mid-game Create runs on §eBrass§r. Put one §ecopper§r and one §ezinc§r in a basin with a burning §eBlaze Burner§r under it and a §eMechanical Mixer§r above it. You get two brass back."
 		""
-		"This is the zinc gate. Head back to a §eRocky island§r and mine its zinc. Brass unlocks the good stuff: deployers, mechanical arms, mechanical crafters."
+		"Zinc comes from a §eRocky§r or an §eAncient island§r."
+		""
+		"Use brass on a stripped log for a §eBrass Casing§r. It is the start of nearly every better machine: deployers, mechanical arms, mechanical crafters."
 	]
 	quest.5C0000000000B205.quest_subtitle: "Now you need that zinc"
 	quest.5C0000000000B205.title: "Brass"
 	quest.5C0000000000B206.quest_desc: [
-		"§eCreate: Crafts  Additions§r bridges rotation and §eForge Energy (FE)§r: an §eAlternator§r turns spinning into FE, an §eElectric Motor§r turns FE back into spinning."
+		"§eCreate: Crafts \\& Additions§r connects rotation and §eForge Energy (FE)§r. An §eAlternator§r turns rotation into FE, and an §eElectric Motor§r turns FE back into rotation."
 		""
-		"That FE grid will power the bigger tech mods later. Pair it with §eFlux Networks§r to beam power between islands — no cables across the void."
+		"You make both in §eMechanical Crafters§r. They need §ecopper spools§r: press copper into sheets, pull those into wire in a §eRolling Mill§r, and wind the wire on a spool."
+		""
+		"With an Alternator every water wheel, windmill or steam engine of Create gives power for your other mods."
 	]
 	quest.5C0000000000B206.title: "Power Up"
 	quest.5C0000000000B207.quest_desc: [
-		"A §eMechanical Press§r hammers metal into §esheets§r — the ingredient for casings, brass machines and tools."
+		"A §eMechanical Press§r hammers metal into §esheets§r. Put a §eDepot§r or a belt under it, with one empty block in between, and lay the metal there."
 		""
-		"Set a §eBasin§r under a §eMechanical Mixer§r too, and you can combine and wash materials. The press and mixer are your crafting backbone."
+		"Make a §eMechanical Mixer§r and a §eBasin§r too. The mixer hangs above the basin, again with one empty block in between, and turns ingredients into something new. You need it for brass."
+		""
+		"§eNot working?§r"
+		"§7- Leave exactly one empty block between the machine and what is under it."
+		"- The mixer needs speed: a single water wheel is too slow. Let a large cogwheel drive a small one: that doubles the speed. Do that twice.§r"
 	]
-	quest.5C0000000000B207.quest_subtitle: "Sheets, mixing  assembly"
+	quest.5C0000000000B207.quest_subtitle: "Sheets and mixing"
 	quest.5C0000000000B207.title: "Press It"
 	quest.5C0000000000B209.quest_desc: [
 		"Brass unlocks Create's §eautomators§r:"
-		""
 		"§e- Deployer§r: uses tools and places blocks for you."
 		"§e- Mechanical Arm§r: shuttles items between machines."
 		"§e- Mechanical Crafter§r: assembles crafting recipes on its own."
 		""
-		"Chain them and your islands start running themselves. Ponder each one (§aW§r) to see how."
+		"Start with the §eDeployer§r: an andesite casing, an electron tube and a §eBrass Hand§r. Three of them along a belt make §eprecision mechanisms§r, and you need those for the Jetpack and the Meteorite Seed."
+		""
+		"Ponder each one (§aW§r) to see how."
 	]
 	quest.5C0000000000B209.quest_subtitle: "Automation"
 	quest.5C0000000000B209.title: "Hands-Free"
-	quest.5C0000000000B211.quest_desc: ["§eBetter Motors§r adds stronger, tunable electric motors. One good motor can drive a big contraption straight off your FE grid — no wall of stock motors."]
+	quest.5C0000000000B211.quest_desc: [
+		"§eBetter Motors§r adds stronger, tunable electric motors. One good motor can drive a big contraption straight off your FE grid."
+		""
+		"They come in steps: an Electric Motor becomes a §eStarter Motor§r, and that becomes a §eBasic Motor§r."
+		""
+		"Both need §ereggarfonite§r. Crush §etuff§r from an Ancient island to get it. One in ten gives a nugget and each motor takes 27, so count on some 270 tuff per motor."
+		"They also need a §eLava Tube§r: fill rose quartz with lava in a §eSpout§r, polish it, and craft it with a reggarfonite sheet."
+	]
 	quest.5C0000000000B211.quest_subtitle: "Create: Better Motors"
 	quest.5C0000000000B211.title: "Bigger Motors"
-	quest.5C0000000000B212.quest_desc: ["§eFlux Networks§r ties your power into one wireless FE grid. A §eFlux Plug§r where you generate, a §eFlux Point§r where you need it — energy across the void with no cables."]
+	quest.5C0000000000B212.quest_desc: [
+		"§eFlux Networks§r ties your power into one wireless FE grid. This quest is about the first half: the §eFlux Plug§r, which stands next to your generator and puts its power into the network."
+		""
+		"You need §e13 flux dust§r, §e8 obsidian§r and §e2 Eyes of Ender§r:"
+		"§e1. Flux dust:§r press 8 redstone and 1 obsidian in a basin under a Mechanical Press. That gives eight, and needs no heat."
+		"§e2. Flux Cores:§r four dust, four obsidian and an Eye of Ender (blaze powder and an ender pearl) make four."
+		"§e3. Flux Block:§r four cores and five dust."
+		"§e4. Flux Plug:§r the block with four more cores."
+		""
+		"Right-click the plug to make a network, and choose that network again in everything you add later. The Power chapter goes on with the other half."
+	]
 	quest.5C0000000000B212.quest_subtitle: "Flux Networks"
 	quest.5C0000000000B212.title: "Wireless Watts"
-	quest.5C0000000000B213.quest_desc: ["§eSteam'n'Rails§r lets you lay §etrack§r and build real §etrains§r. A station, a powered loco, and your islands are connected — the comfiest way to get around."]
+	quest.5C0000000000B213.quest_desc: [
+		"Lay §etrack§r between your islands and take the train. §eSteam'n'Rails§r adds more kinds of track and wheels to Create's own."
+		""
+		"§e1. Track:§r a stone slab on a belt gets two iron nuggets from Deployers, and then goes under the press."
+		"§e2. Train Casing:§r a brass casing with a §eSturdy Sheet§r. For the sheet, crush obsidian, fill the dust with lava in a §eSpout§r and press it twice."
+		"§e3. Train Station:§r a Train Casing and a compass. Click the track with it, place it beside the track, and choose assembly mode."
+		"§e4. Train:§r use Train Casings on the track for the wheels, build on top with §eSuper Glue§r, add §eTrain Controls§r and finish it in the station."
+		""
+		"Ponder the Train Station (§aW§r): it shows every step."
+	]
 	quest.5C0000000000B213.quest_subtitle: "Steam'n'Rails"
 	quest.5C0000000000B213.title: "All Aboard"
 	quest.5C0000000000B214.quest_desc: [
 		"§eCreate: Enchantment Industry§r automates the tedious parts of enchanting — bottling §eXP§r into a fluid, auto-printing books and disenchanting in bulk."
 		""
-		"Build it once and never grind levels by hand again."
+		"The §eBlaze Enchanter§r is a Blaze Burner with a new job. Upgrade one at a §eSmithing Table§r with an enchanting table and a §eBlaze Upgrade§r template. You find the template in chests of §eNether Fortresses§r and §eBastions§r."
 	]
 	quest.5C0000000000B214.quest_subtitle: "Create: Enchantment Industry"
 	quest.5C0000000000B214.title: "Enchanted Industry"
 	quest.5C0000000000B215.quest_desc: ["Craft §eEngineer's Goggles§r to read stress and fluid levels at a glance — wear them whenever you build. Small Create add-ons fill the gaps in your toolkit."]
 	quest.5C0000000000B215.quest_subtitle: "Quality-of-life"
-	quest.5C0000000000B215.title: "Goggles  Gadgets"
-	quest.5C0000000000B216.quest_desc: ["Build a §eCreate Jetpack§r, fuel it, and fly. Powered from your FE grid, it turns island-hopping into a hop — no scaffolding required."]
+	quest.5C0000000000B215.title: "Goggles \\& Gadgets"
+	quest.5C0000000000B216.quest_desc: [
+		"The §eJetpack§r is the way to travel once you've been to the End."
+		""
+		"You make it in Mechanical Crafters, with:"
+		"§e- an Elytra§r: from the ship of an §eEnd City§r island."
+		"§e- a Copper Backtank§r: copper and andesite alloy."
+		"§e- two Precision Mechanisms§r and six brass sheets."
+		"§e- four chutes§r and a shaft."
+		""
+		"It flies on §ecompressed air§r. Put it down like a block and give it rotation, and it fills itself. §eSpace§r takes you up, §eG§r turns it on and off, and §eH§r makes it hover."
+	]
 	quest.5C0000000000B216.quest_subtitle: "Create: Jetpack"
 	quest.5C0000000000B216.title: "Take Flight"
 	quest.5C0000000000B217.quest_desc: ["A couple of add-ons widen Create for fun: §eAquatic Ambitions§r (sea machines) and §eDragons Plus§r (new blocks and gadgets). Pure bonus — poke around when you're curious."]
 	quest.5C0000000000B217.quest_subtitle: "Content add-ons"
 	quest.5C0000000000B217.title: "New Horizons"
-	quest.5C0000000000B218.quest_desc: ["Createdeco, Rechiseled, Bells  Whistles, Interiors and Design'n'Decor add hundreds of §edecoration§r blocks — palettes, trims, lamps and furniture to turn a factory into a home."]
+	quest.5C0000000000B218.quest_desc: ["Createdeco, Rechiseled, Bells \\& Whistles, Interiors and Design'n'Decor add hundreds of §edecoration§r blocks — palettes, trims, lamps and furniture to turn a factory into a home."]
 	quest.5C0000000000B218.quest_subtitle: "Decoration"
 	quest.5C0000000000B218.title: "Make It Beautiful"
+	quest.5C0000000000B219.quest_desc: [
+		"Brass needs a hot mixer, and only a caught §eblaze§r gives that heat. Lava or a campfire isn't enough."
+		""
+		"§e1.§r Craft an §eEmpty Blaze Burner§r: four iron sheets from your press and one netherrack."
+		"§e2.§r Go to a §eNether Fortress§r island. Its main building always has a blaze spawner."
+		"§e3.§r Right-click a §eblaze§r with the empty burner. Right-clicking the spawner works too, and is safer."
+		"§e4.§r At home, put the burner right under the basin and feed it coal, charcoal or wood."
+		""
+		"§eNot working?§r"
+		"§7- The mixer turns, but nothing happens? The burner has to stand directly under the basin, and it has to burn. Right-click it with fuel again.§r"
+	]
+	quest.5C0000000000B219.quest_subtitle: "The heat behind brass"
+	quest.5C0000000000B219.title: "Catch a Blaze"
+	quest.5C0000000000B21A.quest_desc: [
+		"Big machines don't fit in a crafting table. §eMechanical Crafters§r stand next to each other and make one big grid."
+		""
+		"For three of them you need a §eBrass Casing§r, a crafting table and an §eElectron Tube§r. This is how you make the tube:"
+		"§e1.§r One nether quartz and eight redstone make §eRose Quartz§r."
+		"§e2.§r Polish it: hold it in one hand and §eSand Paper§r (paper and sand) in the other, and keep right-clicking."
+		"§e3.§r Put it on an iron sheet."
+		""
+		"Build a square of five by five without the corners. That is 21 crafters, and enough for the Crushing Wheels, the Alternator and the Electric Motor."
+		""
+		"§eNot working?§r"
+		"§7- Turn the arrows with a wrench, so that they all lead to one crafter."
+		"- They need rotation, and every crafter has to hold its item. Take away the crafters a recipe doesn't use.§r"
+	]
+	quest.5C0000000000B21A.quest_subtitle: "A crafting table of any size"
+	quest.5C0000000000B21A.title: "Mechanical Crafters"
 	quest.5C0000000000B301.quest_desc: [
 		"§eSilent Gear§r builds tools and armor from parts. Craft a §eBlueprint§r for the tool you want, then combine a §emain part§r (the head) with a §erod§r in the grid."
 		""
@@ -240,10 +325,9 @@
 	quest.5C0000000000B301.title: "Forge a Tool"
 	quest.5C0000000000B302.quest_desc: [
 		"Silent Gear tools grow with you:"
-		""
 		"§e- Traits§r come from materials — extra durability, speed, luck and more."
 		"§e- Repair Kits§r fix tools on the go, no anvil needed."
-		"§e- Tips  grips§r add bonuses; re-coat with better materials as you progress."
+		"§e- Tips \\& grips§r add bonuses; re-coat with better materials as you progress."
 		""
 		"Browse the parts in JEI to plan your perfect tool."
 	]
@@ -257,13 +341,16 @@
 	quest.5C0000000000B401.title: "Pack It Up"
 	quest.5C0000000000B402.quest_desc: [
 		"Drop §eupgrades§r into your pack's slots to make it work for you:"
-		""
 		"§e- Pickup§r: auto-collects items you walk over."
 		"§e- Magnet§r: pulls in drops and XP from range."
 		"§e- Stack§r: each slot holds far more."
 		"§e- Compacting§r: auto-crafts nuggets → ingots → blocks to save space."
 		""
-		"Craft them in JEI and slot them in — no more inventory juggling."
+		"They all start with an §eUpgrade Base§r: iron, string and leather. The Pickup Upgrade also needs a sticky piston, so a §eslime ball§r."
+		""
+		"§eNo slimes around?§r Make the slime yourself:"
+		"§7- Grind wheat in a §eMillstone§r§7, and craft the flour with a bucket of water into dough."
+		"- Craft the dough with §elime dye§r§7. That is green dye (a smelted cactus) with white dye (bone meal).§r"
 	]
 	quest.5C0000000000B402.title: "Upgrade Your Pack"
 	quest.5C0000000000B403.quest_desc: [
@@ -281,9 +368,15 @@
 	quest.5C0000000000B404.quest_subtitle: "The gateway crystal"
 	quest.5C0000000000B404.title: "Certus Quartz"
 	quest.5C0000000000B405.quest_desc: [
-		"The §bMeteorite Skyseed§r grows the AE2 endgame island. Its recipe is deliberately steep: the §ecertus§r you mined, §eIE steel§r, and a §eCreate precision mechanism§r."
+		"The §bMeteorite Skyseed§r grows the AE2 endgame island: a charred meteorite of §bsky stone§r, with something special in its core."
 		""
-		"Craft it, then throw it — up comes a charred meteorite studded with §bsky stone§r and certus."
+		"Its recipe is deliberately steep:"
+		"§e- 2 certus quartz blocks§r: four crystals each."
+		"§e- 2 steel§r: from the blast furnace."
+		"§e- 4 blackstone§r: from Nether islands."
+		"§e- 1 precision mechanism§r: from Create."
+		""
+		"For the §eprecision mechanism§r, lay a golden sheet on a belt past three §eDeployers§r: one with a cogwheel, one with a large cogwheel and one with an iron nugget. After five rounds it is done. Now and then it fails, so make a few sheets."
 	]
 	quest.5C0000000000B405.quest_subtitle: "A shard of fallen sky"
 	quest.5C0000000000B405.title: "The Meteorite Seed"
@@ -295,30 +388,33 @@
 	quest.5C0000000000B406.quest_subtitle: "Sky stone"
 	quest.5C0000000000B406.title: "A Fallen Star"
 	quest.5C0000000000B407.quest_desc: [
-		"Processors need four §einscriber presses§r — Calculation, Engineering, Logic and Silicon. Normally they're meteorite-loot only; here you §epress them from sky stone§r."
+		"Processors need four §einscriber presses§r — Calculation, Engineering, Logic and Silicon. They are in the §eMeteorite Core§r, right in the centre of the globe of sky stone. Dig to it and break it."
+		""
+		"A small meteorite gives one press, and chance decides which. A Large one gives two different presses, and a Huge one all four."
 		""
 		"You only need one of each: after that, duplicate them in the §eInscriber§r with an iron block."
 	]
-	quest.5C0000000000B407.quest_subtitle: "Pressed from sky stone"
+	quest.5C0000000000B407.quest_subtitle: "At the heart of the meteorite"
 	quest.5C0000000000B407.title: "Inscriber Presses"
 	quest.5C0000000000B408.quest_desc: [
-		"Build a §eCharger§r and power it to turn certus into §echarged certus quartz§r."
+		"Build a §eCharger§r and power it to turn certus into §echarged certus quartz§r. It's the first spark of the network — and the first step toward fluix."
 		""
-		"It's the first spark of the network — and the first step toward fluix."
+		"It runs on §eForge Energy§r, from a cable or connector on its top or bottom. No power yet? Put a §eCrank§r on top (sticks and copper) and keep turning it."
 	]
 	quest.5C0000000000B408.quest_subtitle: "The Charger"
 	quest.5C0000000000B408.title: "Spark the Crystal"
 	quest.5C0000000000B409.quest_desc: [
-		"Toss §echarged certus§r, plain certus, §eredstone§r and §enether quartz§r into a block of water and they fuse into §dfluix crystals§r."
-		""
-		"Fluix runs through every cable, processor and terminal you'll build."
+		"Toss §echarged certus§r, §eredstone§r and §enether quartz§r into water, one of each, and they fuse into §dfluix crystals§r. Fluix runs through every cable, processor and terminal you'll build."
 	]
 	quest.5C0000000000B409.quest_subtitle: "The network's lifeblood"
 	quest.5C0000000000B409.title: "Fluix"
 	quest.5C0000000000B410.quest_desc: [
-		"With presses and fluix you can §eprint processors§r in the Inscriber — logic, calculation and engineering."
+		"With presses and fluix you can §eprint processors§r in the §eInscriber§r — logic, calculation and engineering. These are the brains of the network: cables, drives, terminals and the controller all want them."
 		""
-		"These are the brains of the network: cables, drives, terminals and the controller all want them."
+		"The Inscriber takes iron, copper and two pistons, and runs on §eForge Energy§r or a Crank. For every processor you make three things:"
+		"§e1.§r Print the circuit with its press: §egold§r for logic, §ecertus§r for calculation, §ediamond§r for engineering."
+		"§e2.§r Print silicon with the silicon press. For §esilicon§r, crush certus into dust in the Inscriber and smelt it."
+		"§e3.§r Put the circuit, redstone and the silicon together in the Inscriber."
 	]
 	quest.5C0000000000B410.quest_subtitle: "Print the circuits"
 	quest.5C0000000000B410.title: "Processors"
@@ -351,9 +447,11 @@
 	quest.5C0000000000B414.quest_subtitle: "Forge Energy to AE"
 	quest.5C0000000000B414.title: "Power the Network"
 	quest.5C0000000000B415.quest_desc: [
-		"A §ebudding certus§r block grows crystals on its exposed faces. Speed it up with §eGrowth Accelerators§r, or fully automate it with AE2 Things' §eCrystal Growth Chamber§r."
+		"A §ebudding certus§r block grows crystals on its exposed faces, and you can go on harvesting them."
 		""
-		"Certus is now infinite — the network feeds itself."
+		"Make one: throw a §ecertus quartz block§r and a §echarged certus§r into water. It wears out as it grows, and you repair it the same way."
+		""
+		"On its own it is slow. Put powered §eGrowth Accelerators§r next to it, or automate it all with AE2 Things' §eCrystal Growth Chamber§r."
 	]
 	quest.5C0000000000B415.quest_subtitle: "Endless crystals"
 	quest.5C0000000000B415.title: "Grow Your Own Certus"
@@ -381,9 +479,14 @@
 	quest.5C0000000000B501.quest_desc: [
 		"With islands scattered across the void, walking gets old fast. §eWaystones§r fix that."
 		""
-		"Craft and place a §eWaystone§r, then right-click to name it. Activate a few and you can teleport between any of them — instant travel across your world."
+		"A Waystone is made of stone bricks, obsidian and a §eWarp Stone§r. For the Warp Stone you need:"
+		"§e- 4 amethyst shards§r: from an Ancient island."
+		"§e- 1 emerald§r: rare deep in an Ancient island, or trade with villagers."
+		"§e- 4 ender pearls§r: from Endermen, at night or in the Nether."
 		""
-		"§7A §eWarp Stone§r lets you jump from anywhere back to a waystone, no stone underfoot needed.§r"
+		"Place a §eWaystone§r, then right-click to name it. Activate a few and you can teleport between any of them — instant travel across your world."
+		""
+		"§7Keep the next Warp Stone you make. With one in your hand you can jump to a waystone from anywhere.§r"
 	]
 	quest.5C0000000000B501.quest_subtitle: "Waystones"
 	quest.5C0000000000B501.title: "Set Your Home"
@@ -410,7 +513,7 @@
 	quest.5C0000000000B603.quest_desc: [
 		"Crush or smelt §eProsperity Ore§r for §eProsperity Shards§r, and gather §eInferium Essence§r — from Inferium Ore, or from §eany mob§r (they all drop a little)."
 		""
-		"Combine Inferium Essence on §eDirt§r to make §eInferium Farmland§r (your pot soil), and craft a §eProsperity Seed Base§r — the heart of every Mystical seed."
+		"Craft Inferium Essence, §edirt§r and a §ehoe§r together for §eInferium Farmland§r (your pot soil), and craft a §eProsperity Seed Base§r — the heart of every Mystical seed."
 	]
 	quest.5C0000000000B603.quest_subtitle: "Inferium → seed base"
 	quest.5C0000000000B603.title: "First Essence"
@@ -422,9 +525,11 @@
 	quest.5C0000000000B604.quest_subtitle: "Grow your first crop"
 	quest.5C0000000000B604.title: "Sow a Seed"
 	quest.5C0000000000B605.quest_desc: [
-		"Essence climbs §eInferium → Prudentium → Tertium → Imperium → Supremium§r — combine four of one tier to make the next."
+		"Essence climbs §eInferium → Prudentium → Tertium → Imperium → Supremium§r. An §eInfusion Crystal§r turns four of one tier into one of the next, and you can use it many times."
 		""
-		"Build an §eInfusion Altar§r and an §eInfusion Crystal§r to craft the bigger seeds, and raise your farmland tier to match higher crops. §7A Growth Accelerator under a pot speeds things up.§r"
+		"The seeds themselves are made on an §eInfusion Altar§r with eight §ePedestals§r around it. Place the altar, and it shows you where the pedestals go. Put the seed base in the middle, the rest on the pedestals, and give the altar a §eredstone signal§r."
+		""
+		"Raise your farmland tier to match higher crops. §7A Growth Accelerator under a pot speeds things up.§r"
 	]
 	quest.5C0000000000B605.quest_subtitle: "Infusion Altar"
 	quest.5C0000000000B605.title: "Climb the Tiers"
@@ -546,7 +651,7 @@
 	quest.5C0000000000B902.quest_desc: [
 		"The Engineer's Hammer is the one tool you can't do IE without."
 		""
-		"You'll use it to form every multiblock (right-click the built shell once), to connect wires, and to configure machines. Craft one and keep it on your hotbar."
+		"You'll use it to form every multiblock (right-click the built shell once), to hammer ingots into plates, and to configure machines. Craft one and keep it on your hotbar."
 	]
 	quest.5C0000000000B902.quest_subtitle: "IE's one essential tool"
 	quest.5C0000000000B902.title: "The Engineer's Hammer"
@@ -558,30 +663,43 @@
 	quest.5C0000000000B903.quest_subtitle: "The built-in guidebook"
 	quest.5C0000000000B903.title: "The Engineer's Manual"
 	quest.5C0000000000B904.quest_desc: [
-		"The Windmill is your first Immersive Engineering power — clean kinetic rotation, no fuel to feed."
+		"The §eWindmill§r is your first Immersive Engineering power: no fuel to feed, and up here the wind never stops."
 		""
-		"It loves open sky, and up here the wind never stops. Mount it on a Kinetic Dynamo, high and clear, to turn wind into a trickle of FE."
+		"It is made of §etreated wood§r, about 40 of it:"
+		"§e- Creosote oil§r: your Coke Oven makes it while it bakes. Two §eblocks§r of coal give the five buckets you need."
+		"§e- Treated wood§r: eight planks around a bucket of creosote."
+		""
+		"On its own it only turns. In the Power chapter it gets a dynamo, and then it makes electricity."
 	]
 	quest.5C0000000000B904.quest_subtitle: "Power from the open sky"
 	quest.5C0000000000B904.title: "Catch the Wind"
 	quest.5C0000000000B905.quest_desc: [
-		"IE carries power along wires, not cables or pipes."
+		"IE carries power along wires, not pipes. Put an §eLV Wire Connector§r on your generator and another on your machine. Then take an §eLV Wire Coil§r in your hand, right-click the first connector and then the second."
 		""
-		"Put an LV Connector on your generator and another on your machine, then run a Copper Wire Coil between them with the Engineer's Hammer. Low-voltage is the starter tier; MV and HV carry more, further."
+		"The connector is made of copper and terracotta. For the wire you hammer copper into plates and cut them with the §eEngineer's Wire Cutters§r."
+		""
+		"§7Nothing may stand in the way of the wire, or it breaks. Low voltage is the starter tier; MV and HV carry more, further.§r"
 	]
 	quest.5C0000000000B905.quest_subtitle: "Power runs on wires, not pipes"
 	quest.5C0000000000B905.title: "Wire It Up"
 	quest.5C0000000000B906.quest_desc: [
-		"The Coke Oven is IE's first multiblock — a 3×3×3 of coke brick you form with the hammer."
+		"The §eCoke Oven§r is IE's first multiblock: a cube of 3×3×3 coke bricks that you form with the hammer. It bakes coal into §eCoke§r (a hotter fuel) and drips out §eCreosote Oil§r. You need the coke for steel, and the creosote for treated wood."
 		""
-		"It bakes coal into Coke (a hotter fuel) and drips out Creosote Oil as a by-product. You'll need both for steel. Check the Engineer's Manual for the exact layout."
+		"§eFeed it blocks of coal, not loose coal.§r Two blocks give nine coke and five buckets of creosote. Sixteen loose coal give only one coke and half a bucket."
+		""
+		"Coke bricks are made of clay, bricks and sandstone. A §eDesert island§r has the sand and usually clay, and an §eAquatic island§r always has clay. For the whole oven you need 72 clay balls, half of them smelted into bricks, and 9 sandstone."
+		""
+		"§7Take out the creosote with a bucket. When the oven is full of it, it stops.§r"
 	]
 	quest.5C0000000000B906.quest_subtitle: "Coal into coke"
 	quest.5C0000000000B906.title: "Coke Oven"
 	quest.5C0000000000B907.quest_desc: [
-		"The Crude Blast Furnace is the stepping-stone to steel."
+		"The §eCrude Blast Furnace§r is the stepping-stone to steel: another cube of 3×3×3 that you form with the hammer. Feed it iron and coke and it smelts Steel Ingots — slow and manual, but it's how the backbone metal starts flowing."
 		""
-		"Another hammer-formed multiblock, built from blast bricks. Feed it iron and coke and it smelts Steel Ingots — slow and manual, but it's how the backbone metal starts flowing."
+		"You need the Nether for its §eblast bricks§r. For all 27 of them:"
+		"§e- 9 magma blocks§r: they lie on Nether islands."
+		"§e- 36 nether bricks§r: smelt netherrack."
+		"§e- 36 bricks§r: smelt clay."
 	]
 	quest.5C0000000000B907.quest_subtitle: "Iron into steel"
 	quest.5C0000000000B907.title: "Crude Blast Furnace"
@@ -593,9 +711,9 @@
 	quest.5C0000000000B908.quest_subtitle: "The backbone alloy"
 	quest.5C0000000000B908.title: "Forged in Steel"
 	quest.5C0000000000B909.quest_desc: [
-		"The Crusher is IE's ore-doubling multiblock — one ore in, two grit out (smelt the grit back into ingots)."
+		"The Crusher is IE's ore-doubling multiblock: one ore block in, two grit out (smelt the grit back into ingots). Mine the ore with Silk Touch for that. Raw ore gives one, and every third time an extra one."
 		""
-		"It's a big steel-and-concrete build that runs on FE, so it needs a wired power source. Once it's turning, every ore you mine goes twice as far."
+		"It's a big steel-and-concrete build that runs on FE, so it needs a wired power source. Once it's turning, your islands' ores go much further."
 	]
 	quest.5C0000000000B909.quest_subtitle: "Ore doubling"
 	quest.5C0000000000B909.title: "Crush It"
@@ -641,11 +759,40 @@
 	]
 	quest.5C0000000000B915.quest_subtitle: "Fuel to Flux"
 	quest.5C0000000000B915.title: "Burn for Power"
+	quest.5C0000000000B916.quest_desc: [
+		"Your first aircraft needs no engine and no fuel. The §eGyrodyne§r flies on your own muscles: give it a good push forward and off it goes."
+		""
+		"It takes three kinds of parts:"
+		"§e- Sails§r: string and white carpet."
+		"§e- Hulls§r: logs and iron."
+		"§e- A propeller§r: iron."
+		""
+		"Right-click the ground to put it down, and right-click the Gyrodyne to get in. Press §eR§r to get out."
+		""
+		"§7Practise above your island first, not above the void.§r"
+	]
 	quest.5C0000000000B916.quest_subtitle: "Muscle-powered lift"
 	quest.5C0000000000B916.title: "First Flight"
+	quest.5C0000000000B917.quest_desc: [
+		"Every bigger aircraft needs an §eEngine§r. It is made of a boiler, a blast furnace, two pistons and some cobblestone. The §eBoiler§r is a furnace with seven copper ingots around it."
+		""
+		"An engine runs on §ecoal§r or §echarcoal§r. Sit in the aircraft, press §eE§r and put the fuel in its slot. Take more than you think you need: when it runs out over the void, you go down."
+	]
 	quest.5C0000000000B917.title: "Build an Engine"
+	quest.5C0000000000B918.quest_desc: [
+		"The §eBiplane§r is the fast one: three hulls, an engine and a propeller."
+		""
+		"It can't rise straight up. It needs a long, flat runway to get up speed, and room to land again. A Large island works well, with nothing tall at the end."
+		""
+		"§7Fill up with coal before you leave, and bring some for the way back.§r"
+	]
 	quest.5C0000000000B918.quest_subtitle: "Fast — mind the runway"
 	quest.5C0000000000B918.title: "Take to the Skies"
+	quest.5C0000000000B919.quest_desc: [
+		"The §eAirship§r is slow, but easy to steer. It takes six sails, two hulls and an engine. A good first aircraft for visiting your islands."
+		""
+		"Moving house? The §eCargo Airship§r carries a whole storage, but it burns more fuel."
+	]
 	quest.5C0000000000B919.title: "The Airship"
 	quest.5C0000000000B920.quest_desc: [
 		"Your aircraft will burn coal or charcoal, but a tankful doesn't last long."
@@ -655,35 +802,51 @@
 	quest.5C0000000000B920.quest_subtitle: "Petrol beats coal"
 	quest.5C0000000000B920.title: "Aviation Fuel"
 	quest.5C0000000000BA01.quest_desc: [
-		"You've got a §eWater Wheel§r spinning — now turn that motion into power. Attach an §eAlternator§r (Crafts \\& Additions) to the shaft and it generates §eForge Energy (FE)§r."
+		"Time for electricity. Craft a §eKinetic Dynamo§r and put it high on an island, in the open. Then place the §eWindmill§r on the front of it, and it makes §eForge Energy (FE)§r."
 		""
-		"FE is the pack's §euniversal power§r: everything that isn't Create — Immersive Engineering, Applied Energistics — runs on it. This is where it all starts."
+		"FE is the pack's §euniversal power§r: Immersive Engineering, Applied Energistics and many more run on it."
+		""
+		"§eNot working?§r"
+		"§7- Put down the dynamo first, and the windmill after that."
+		"- Keep the space in front of the windmill empty. Wind that is blocked gives far less power."
+		"- Only Immersive Engineering's own windmill and water wheel fit on it. Rotation from Create needs an Alternator, which you can make after brass (quest Power Up).§r"
+		""
+		"§7Windmill sails make it turn faster: right-click the blades with them.§r"
 	]
-	quest.5C0000000000BA01.quest_subtitle: "Rotation becomes power"
+	quest.5C0000000000BA01.quest_subtitle: "Wind becomes power"
 	quest.5C0000000000BA01.title: "First Watts"
 	quest.5C0000000000BA02.quest_desc: [
-		"A §eCapacitor§r stores FE right where you make it — a local battery."
+		"The §eAccumulator§r of Crafts \\& Additions is a local battery. It fills up while you make more power than you use, and helps out when the wind drops. Put several together for one big battery."
 		""
-		"It smooths out the peaks and holds a charge for when the water wheel stalls or demand spikes."
+		"It takes a brass casing, two §eCapacitors§r, a copper rod and §eelectrum wire§r. Electrum is gold and silver from a hot mixer, and silver comes from an §eAncient island§r. Wires and rods come from the Rolling Mill."
+		""
+		"§7A Capacitor on its own stores nothing. It is only a part.§r"
 	]
 	quest.5C0000000000BA02.quest_subtitle: "A local battery"
 	quest.5C0000000000BA02.title: "Buffer It"
 	quest.5C0000000000BA03.quest_desc: [
-		"§eConnectors§r and wire coils carry FE between machines on the §esame island§r — cheap, simple, line-of-sight."
+		"§eConnectors§r and wire spools carry FE between machines on the §esame island§r — cheap, simple, line-of-sight."
 		""
-		"Perfect for wiring a workshop together. For jumping the void, you'll want something wireless…"
+		"For three connectors you need:"
+		"§e- a copper rod§r: from a §eRolling Mill§r, made of andesite, iron sheets and shafts."
+		"§e- andesite alloy§r."
+		"§e- a slime ball§r: no slimes around? Mix wheat flour and water into dough, and craft it with lime dye."
+		""
+		"Right-click one connector with a §eCopper Spool§r, and then the other. Set each one with a wrench: §ePull§r on the generator, §ePush§r on the machine."
 	]
 	quest.5C0000000000BA03.quest_subtitle: "Wires on one island"
 	quest.5C0000000000BA03.title: "Local Wiring"
 	quest.5C0000000000BA04.quest_desc: [
-		"Cables can't cross the void — but §eFlux Networks§r can. Place a §eFlux Plug§r on your generator island and a §eFlux Point§r on any other; they share §eone wireless grid§r."
+		"Cables can't cross the void — but §eFlux Networks§r can. Your §eFlux Plug§r already feeds the network. Now the other half: put a §eFlux Point§r next to a machine on any other island, choose the same network, and the power is there."
 		""
-		"This is how power reaches every island you grow — no cables strung across the empty sky. The Flux Network is the backbone that ties the whole world together."
+		"A Flux Point takes four §eFlux Cores§r and a block of redstone."
+		""
+		"§7No power? Check that plug and point are on the same network, and touch the generator and the machine.§r"
 	]
 	quest.5C0000000000BA04.quest_subtitle: "Wireless power, any island"
 	quest.5C0000000000BA04.title: "Across the Void"
 	quest.5C0000000000BA05.quest_desc: [
-		"§eFlux Storage§r banks the whole network's surplus — charge it while the wheel spins (or the sun shines on a windmill) and draw it down when a big machine kicks in."
+		"§eFlux Storage§r banks the whole network's surplus — charge it while the wheel spins (or the wind blows) and draw it down when a big machine kicks in."
 		""
 		"Bigger tiers hold truly absurd amounts. One good Flux bank and your grid never browns out."
 	]
@@ -718,7 +881,7 @@
 	quest.5C0000000000BB02.quest_subtitle: "The large frontier"
 	quest.5C0000000000BB02.title: "Wider Horizons"
 	quest.5C0000000000BB03.quest_desc: [
-		"Craft the Huge Explore Seed — the largest islands, and the only ones big enough for the grand set-pieces: the Mage's Sanctum, the Frozen Warren, the War Barrow and more."
+		"Craft the Huge Explore Seed from four Huge biome seeds. Each of those takes an ender pearl and blaze powder, so you need the Nether first. It grows the largest islands, and the only ones big enough for the grand set-pieces: the Mage's Sanctum, the Frozen Warren, the War Barrow and more."
 		""
 		"Optional, but it's where the best magic loot lives."
 	]

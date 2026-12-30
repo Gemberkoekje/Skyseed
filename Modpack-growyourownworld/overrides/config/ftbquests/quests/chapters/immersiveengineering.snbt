@@ -72,7 +72,7 @@
 			y: -1.5d
 		}
 		{
-			dependencies: ["5C0000000000B902"]
+			dependencies: ["5C0000000000B906"]
 			id: "5C0000000000B904"
 			rewards: [{
 				count: 6
@@ -133,7 +133,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B906"]
+			dependencies: [
+				"5C0000000000B906"
+				"5C0000000000B110"
+			]
 			id: "5C0000000000B907"
 			rewards: [{
 				count: 6

@@ -79,7 +79,10 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000BB02"]
+			dependencies: [
+				"5C0000000000BB02"
+				"5C0000000000B116"
+			]
 			id: "5C0000000000BB03"
 			optional: true
 			rewards: [{

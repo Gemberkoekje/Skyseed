@@ -1,7 +1,7 @@
 {
  "minecraft": "1.21.1",
  "loader": "neoforge-21.1.269",
- "questCheck": {"inputs": "cb1ece3d90c6b10f", "problems": [], "summary": "115 quests in 10 chapters, 0 blocked (17169 recipes, 9610 obtainable modded items)"},
+ "questCheck": {"inputs": "ecf9ededbb409981", "problems": [], "summary": "117 quests in 10 chapters, 0 blocked (17169 recipes, 9610 obtainable modded items)"},
  "files": [
   {"project": 844662, "id": 10460880, "kind": "mods", "name": "[EMF] Entity Model Features [Fabric & Forge]", "author": "Traben", "url": "https://www.curseforge.com/minecraft/mc-mods/entity-model-features", "file": "entity_model_features-3.3.17-1.21-neoforge.jar", "mods": {"entity_model_features": "3.3.17"}, "deps": [["entity_model_features", "neoforge", "required", "[1,)"], ["entity_model_features", "minecraft", "required", "[1,)"], ["entity_model_features", "entity_texture_features", "required", "[7.2.0,)"]]},
   {"project": 568563, "id": 10460477, "kind": "mods", "name": "[ETF] Entity Texture Features - [Fabric & Forge]", "author": "Traben", "url": "https://www.curseforge.com/minecraft/mc-mods/entity-texture-features-fabric", "file": "entity_texture_features-7.2.11-1.21-neoforge.jar", "mods": {"entity_texture_features": "7.2.11"}, "deps": [["entity_texture_features", "minecraft", "required", "[1,)"]]},
