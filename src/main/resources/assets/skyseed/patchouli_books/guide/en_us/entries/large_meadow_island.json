@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_meadow_large",
   "icon": "minecraft:bee_nest",
-  "sortnum": 11,
+  "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:text",

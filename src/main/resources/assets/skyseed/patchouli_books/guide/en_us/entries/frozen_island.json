@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_frozen",
   "icon": "minecraft:ice",
-  "sortnum": 8,
+  "sortnum": 10,
   "pages": [
     {
       "type": "patchouli:text",

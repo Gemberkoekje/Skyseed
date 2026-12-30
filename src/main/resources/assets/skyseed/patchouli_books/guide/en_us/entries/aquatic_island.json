@@ -3,7 +3,7 @@
   "category": "skyseed:overworld",
   "advancement": "skyseed:reveal_aquatic",
   "icon": "minecraft:lily_pad",
-  "sortnum": 18,
+  "sortnum": 20,
   "pages": [
     {
       "type": "patchouli:text",
