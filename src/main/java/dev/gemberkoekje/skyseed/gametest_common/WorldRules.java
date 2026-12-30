@@ -165,6 +165,7 @@ public final class WorldRules {
         TESTS.putAll(LargeBuildingRules.tests());
         TESTS.putAll(NetherFortressRules.tests());
         TESTS.putAll(EndCityRules.tests());
+        TESTS.putAll(WhereRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");

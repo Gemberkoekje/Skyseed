@@ -268,7 +268,7 @@ final class PondCarver {
     }
 
     /** Pond-bed material: mostly sand, some gravel and clay. @return the bed block, or {@code null} to keep the island's own block. */
-    private static BlockState pondBed(RandomSource random) {
+    static BlockState pondBed(RandomSource random) {
         final float x = random.nextFloat();
         if (x < 0.30f) {
             return Blocks.SAND.defaultBlockState();
@@ -283,7 +283,7 @@ final class PondCarver {
     }
 
     /** Shore material at the waterline: sandy/gravelly patches, otherwise {@code fallback}. @return the shore block, or {@code fallback} (which may be {@code null} = leave as-is). */
-    private static BlockState pondShore(RandomSource random, BlockState fallback) {
+    static BlockState pondShore(RandomSource random, BlockState fallback) {
         final float x = random.nextFloat();
         if (x < 0.22f) {
             return Blocks.SAND.defaultBlockState();

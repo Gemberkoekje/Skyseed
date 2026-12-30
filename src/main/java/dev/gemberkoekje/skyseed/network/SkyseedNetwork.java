@@ -1,8 +1,10 @@
 package dev.gemberkoekje.skyseed.network;
 
+import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
 import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.item.IslandSeedItem;
+import dev.gemberkoekje.skyseed.where.WhereReceived;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,6 +31,11 @@ public final class SkyseedNetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(ThrowSeedPayload.TYPE, ThrowSeedPayload.STREAM_CODEC, SkyseedNetwork::handleThrow);
         registrar.playToServer(ChooseDebugSeedPayload.TYPE, ChooseDebugSeedPayload.STREAM_CODEC, SkyseedNetwork::handleChoose);
+        // A player without JEI has no use for this, so their game doesn't ask for it, and the server doesn't send it.
+        if (Lookup.isServer() || Lookup.modLoaded("jei")) {
+            registrar.optional().playToClient(WhereItGrowsPayload.TYPE, WhereItGrowsPayload.STREAM_CODEC,
+                    (pkt, ctx) -> ctx.enqueueWork(() -> WhereReceived.set(pkt.list())));
+        }
     }
 
     private static void handleChoose(ChooseDebugSeedPayload pkt, IPayloadContext ctx) {

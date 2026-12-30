@@ -45,7 +45,7 @@ final class OrePlanner {
             coreSet.add(p.asLong());
         }
         final int deepMaxY = minCoreY + (int) Math.round((maxCoreY - minCoreY) * DEEP_CORE_FRACTION); // lower 40% = deep_core
-        final double volScale = Math.pow(Math.max(1.0, coreList.size() / REF_CORE), SCALE_EXP);
+        final double volScale = volumeScale(coreList.size());
         // A side RNG for the size-scaled extra veins — deterministic per island (its core span), never touches `random`.
         final RandomSource extra = RandomSource.create(coreList.size() * 2654435761L + minCoreY * 31L + maxCoreY);
 
@@ -80,6 +80,11 @@ final class OrePlanner {
                 }
             }
         }
+    }
+
+    /** How many times the veins of an ore's {@code count} an island gets that has {@code core} core blocks. */
+    static double volumeScale(double core) {
+        return Math.pow(Math.max(1.0, core / REF_CORE), SCALE_EXP);
     }
 
     private static BlockPos pickSeed(List<BlockPos> coreList, Set<Long> coreSet, OreDepth depth,
