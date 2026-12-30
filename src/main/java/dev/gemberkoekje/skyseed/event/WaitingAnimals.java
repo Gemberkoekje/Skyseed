@@ -2,15 +2,21 @@ package dev.gemberkoekje.skyseed.event;
 
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Entities;
+import dev.gemberkoekje.skyseed.entity.StayUndisturbedGoal;
 import dev.gemberkoekje.skyseed.entity.WaitForFriendGoal;
 import net.minecraft.world.entity.TamableAnimal;
+//? if >=26.1.2 {
+/*import net.minecraft.world.entity.animal.fox.Fox;*/
+//?} else {
+import net.minecraft.world.entity.animal.Fox;
+//?}
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /**
- * Tells the animals of a find to wait for somebody who tames them. The game doesn't save what an animal is up to, only the
- * mark that says it waits, so it is told again every time it is loaded.
+ * Tells the animals of a find to wait for somebody who tames them, and a fox to stay until it is disturbed. The game doesn't
+ * save what an animal is up to, only the mark that says it waits, so it is told again every time it is loaded.
  */
 @EventBusSubscriber(modid = Skyseed.MODID)
 public final class WaitingAnimals {
@@ -21,9 +27,13 @@ public final class WaitingAnimals {
 
     @SubscribeEvent
     static void onEntityJoin(EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide() && event.getEntity() instanceof TamableAnimal animal && !animal.isTame()
-                && Entities.tags(animal).contains(WAITS)) {
+        if (event.getLevel().isClientSide() || !Entities.tags(event.getEntity()).contains(WAITS)) {
+            return;
+        }
+        if (event.getEntity() instanceof TamableAnimal animal && !animal.isTame()) {
             WaitForFriendGoal.giveTo(animal);
+        } else if (event.getEntity() instanceof Fox fox) {
+            StayUndisturbedGoal.giveTo(fox);
         }
     }
 }

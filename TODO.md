@@ -38,8 +38,8 @@ What is merged before the release comes along with it, and then somebody has to 
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. Once there are about 25 finds, large and huge islands get several of them, and
    small houses too, spread over the island. At the end of it comes the Wool Carousel, a machine that runs in circles for
-   ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   five batches have the building chance and twenty-five finds.
+   ever and that a world gets only once. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). Batches 1
+   to 5 and 7 have the building chance and thirty finds. Batch 6, the island shapes, hasn't been started.
 3. **Bigger, better and more varied buildings.** Ideas are collected in [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) under "For
    later versions", so they don't make the overhaul in 0.232.0 larger.
 4. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with

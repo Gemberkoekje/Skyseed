@@ -76,12 +76,12 @@ final class HomelyFindRules {
     }
 
     /** The key of what stands on one line of a sign, if that is a text everybody reads in their own language. */
-    private static Optional<String> key(Component line) {
+    static Optional<String> key(Component line) {
         return Optional.of(line.getContents()).filter(TranslatableContents.class::isInstance).map(it -> ((TranslatableContents) it).getKey());
     }
 
     /** The game cuts off what doesn't fit on a line, in whatever language. */
-    private static void fits(GameTestHelper helper, SignBlockEntity sign, String key) {
+    static void fits(GameTestHelper helper, SignBlockEntity sign, String key) {
         Stream.concat(Stream.of("en_us"), SettingRules.LANGUAGES.stream()).forEach(language -> {
             final String text = SettingRules.texts(language).getOrDefault(key, "");
             helper.assertTrue(!text.isBlank() && width(text) <= sign.getMaxTextLineWidth(), language + " has \"" + text + "\" for " + key
