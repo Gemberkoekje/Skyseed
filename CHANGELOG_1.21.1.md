@@ -57,22 +57,22 @@ Islands you already have stay as they are. All details are below.
   small one. Meadow, Rocky, Lush and Mushroom.
 - **Three more large buildings on huge islands, with machines that run.** Four parts of each come in three versions, and three
   chests hold the same loot as in the small one. They come on two kinds of islands: where the small one is, and one more.
-  - **The Magitech Workshop** (Rocky and Ancient, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
-    makes paper of sugar cane, a millstone, and the top of the wizard's tower, which slowly turns. There is a library upstairs,
-    and a vault under the tower.
-  - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
-    engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
-  - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
-    that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it, beside the
-    gate, so you can also pull it while you stand on the lift.
+    - **The Magitech Workshop** (Rocky and Ancient, with Create and Iron's Spells). Two water wheels on an old aqueduct drive a press that
+      makes paper of sugar cane, a millstone, and the top of the wizard's tower, which slowly turns. There is a library upstairs,
+      and a vault under the tower.
+    - **The Essence Farm** (Meadow and Forest, with Create and Mystical Agriculture). A windmill grinds wheat into flour. Under the round field is an
+      engine room with a water wheel. Pull the lever there, and a harvester starts to go round over the inferium.
+    - **The Sky-Freight Depot** (Rocky and Badlands, with Create and Immersive Engineering). A train at the platform, a crane over it, and a lift
+      that a water wheel moves between the cellar, the platform and the loft. Every floor has a lever for it, beside the
+      gate, so you can also pull it while you stand on the lift.
 - **Two more large buildings on huge islands, fed by wind and water.** That makes six. They too come on two kinds of islands,
   with four parts in three versions each, and three chests with the same loot as in the small one.
-  - **The Substation** (Rocky and Frozen, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
-    gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
-    the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
-  - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
-    from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
-    the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
+    - **The Substation** (Rocky and Frozen, with Immersive Engineering and Applied Energistics 2). A round power hall under a glass dome, with a
+      gallery, a control room on legs, and a cellar where crystals grow. A windmill on a mast feeds the crystals and the lamps; throw
+      the switch in the control room for the light there. The other mast fell through the wall, and you can walk up over it.
+    - **The Distillery** (Badlands and Desert, with Immersive Engineering and Iron's Spells). The building is the still itself. Follow the steam:
+      from the fire into the copper pot, up into its neck, over the roof to the cooling tower, and down round the falling water to
+      the casks in the cellar. The water turns a wheel outside, which lights two lamps by the path.
 - **Worn signs in the five large buildings with machines.** Nine of them, each beside what it explains: what goes into the press and the
   millstones, what a lever does, when a crystal is ready, and which way the steam goes. A few letters have worn off. You read them
   in your own language.
