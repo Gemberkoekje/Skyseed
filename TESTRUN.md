@@ -39,16 +39,17 @@ hundreds of islands. This list is about what they can't judge: does it look good
 
 ### Once more, with test version 3
 
-- [ ] **Rocky, Huge, Large Sky-Freight Depot.** Ride the lift and pull the lever beside the gate on the way: in the cellar, the hall and
+- [x] **Rocky, Huge, Large Sky-Freight Depot.** Ride the lift and pull the lever beside the gate on the way: in the cellar, the hall and
   the loft. Then a look at the train, with nothing but floor under it, and through the doorway from the loft to the terrace.
-- [ ] **Rocky, Freight Depot**, the small one: no air left under the wagon and the engine.
-- [ ] **Forest, Huge, Large Essence Farm.** Do the sails turn free of the trees? Do the trees beside them still look good?
-- [ ] **Rocky, Huge, Large Magitech Workshop.** Is the way up the stairs to the library free?
-- [ ] **Desert, Huge, Large Distillery.** Only sand round its foot now?
+  All fine; only the lever in the loft is a bit hidden.
+- [x] **Rocky, Freight Depot**, the small one: no air left under the wagon and the engine.
+- [x] **Forest, Huge, Large Essence Farm.** Do the sails turn free of the trees? Do the trees beside them still look good?
+- [x] **Rocky, Huge, Large Magitech Workshop.** Is the way up the stairs to the library free?
+- [x] **Desert, Huge, Large Distillery.** Only sand round its foot now?
 - [ ] **The worn signs**, on the way: beside the lift; in the Farm by the ladder of the mill and in the engine room; in the
   Workshop inside the door and by the forge; in the Substation (Rocky, Huge) in the control room and by the crystals in the
   cellar; in the Distillery by the way to the fire. Are they easy to read, and do they help?
-- [ ] **A few huge seeds without choosing a building.** Does a huge island feel worth it now?
+- [ ] **Five or six Huge Explore Skyseeds**, the real ones: each brings a building. Does a huge island feel worth it now?
 
 ### The small versions, rebuilt since 0.232.0
 
@@ -156,6 +157,8 @@ All tests pass there too, so this is about what is on the screen.
 
 Ticked means repaired, all in `0.233.0-test3`.
 
+- [ ] **Large Sky-Freight Depot:** the lever of the lift in the loft is a bit hidden. It hangs under the beam over the fence, and on
+  the other two floors it is on the post beside the gate.
 - [x] **Large Sky-Freight Depot:** the lift works, but its levers are out of reach for somebody who is on it.
 - [x] **Large Sky-Freight Depot:** in the loft a lamp hangs in the doorway to the terrace, so nobody can get through.
 - [x] **Large Sky-Freight Depot:** half a block of air between the floor of the train and what stands on it.
