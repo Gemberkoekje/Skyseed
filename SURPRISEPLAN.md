@@ -311,6 +311,8 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 - **A cave can cut a column of ground free,** which then floats. On a shape these crumbs are cleared. Ordinary huge islands have them
   too, and those are unchanged.
 - **Not every crack can be bridged.** About one in fourteen has no two sides at the right distance. Then it is torn again.
+- **Luck in a test needs a way out.** Among sixty islands by chance one of the shapes was missing in about one of 22 runs, and GitHub
+  runs that test about ten times for every pull request. So a test that needs every shape goes on until all have come.
 
 ### Batch 6: where everything is
 
