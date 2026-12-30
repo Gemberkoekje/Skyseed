@@ -54,27 +54,27 @@ final class LivingFindTemplates {
             onGround(dir.resolve("bee_stand/hives_" + hives + ".nbt"), beeStand(hives));
         }
         onGround(dir.resolve("odd_armor_stand/pumpkin.nbt"), niche(Blocks.CANDLE, stand(3, item("carved_pumpkin"), "",
-                turned(0, 0, 8), turned(-85, 18, 0), turned(-85, -18, 0))));
+                numbers(0, 0, 8), numbers(-85, 18, 0), numbers(-85, -18, 0))));
         onGround(dir.resolve("odd_armor_stand/pink_cap.nbt"), niche(Blocks.PINK_CANDLE, stand(3, dyed("leather_helmet", 0xF38BAA), "poppy",
-                turned(8, -10, -6), turned(-65, 0, 0), turned(20, 0, -18))));
+                numbers(8, -10, -6), numbers(-65, 0, 0), numbers(20, 0, -18))));
         onGround(dir.resolve("odd_armor_stand/golden_boots.nbt"), niche(Blocks.YELLOW_CANDLE, stand(0, item("golden_boots"), "wooden_sword",
-                turned(0, 0, 0), turned(-165, 0, 14), turned(0, 0, -45))));
+                numbers(0, 0, 0), numbers(-165, 0, 14), numbers(0, 0, -45))));
         onGround(dir.resolve("odd_armor_stand/turtle_shell.nbt"), niche(Blocks.GREEN_CANDLE, stand(3, item("turtle_helmet"), "fishing_rod",
-                turned(-8, 0, 0), turned(-55, 0, 6), turned(10, 0, -25))));
+                numbers(-8, 0, 0), numbers(-55, 0, 6), numbers(10, 0, -25))));
     }
 
     // --- Who is there -----------------------------------------------------------------------------------------------
 
     /** Somebody who looks {@code yaw} degrees away from the south, clockwise. */
-    private static CompoundTag guest(String type, float yaw) {
+    static CompoundTag guest(String type, float yaw) {
         final CompoundTag nbt = new CompoundTag();
         nbt.putString("id", "minecraft:" + type);
-        nbt.put("Rotation", turned(yaw, 0));
+        nbt.put("Rotation", numbers(yaw, 0));
         return nbt;
     }
 
     /** An animal that sits and waits for somebody to tame it, and doesn't disappear before that. */
-    private static CompoundTag waiting(String type, float yaw) {
+    static CompoundTag waiting(String type, float yaw) {
         final CompoundTag nbt = guest(type, yaw);
         final ListTag marks = new ListTag();
         marks.add(StringTag.valueOf(WaitingAnimals.WAITS));
@@ -83,15 +83,15 @@ final class LivingFindTemplates {
         return nbt;
     }
 
-    private static ListTag turned(float... degrees) {
+    static ListTag numbers(float... numbers) {
         final ListTag out = new ListTag();
-        for (final float degree : degrees) {
-            out.add(FloatTag.valueOf(degree));
+        for (final float number : numbers) {
+            out.add(FloatTag.valueOf(number));
         }
         return out;
     }
 
-    private static CompoundTag item(String id) {
+    static CompoundTag item(String id) {
         final CompoundTag out = new CompoundTag();
         out.putString("id", "minecraft:" + id);
         out.putInt("count", 1);

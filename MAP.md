@@ -63,7 +63,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 | How islands are shaped or filled | The classes of step 4 above |
 | A building | Its class and files, see above. Then `python island-check/check.py <theme>` for a report and pictures |
 | Which island an Explore or Wild seed picks | `ExploreThemes` |
-| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates` or `QuietFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
+| Something small to find on islands | `data/skyseed/skyseed/find/<name>.json` for where it comes and its versions, `FindTemplates`, `LivingFindTemplates`, `PastimeFindTemplates`, `HomelyFindTemplates`, `QuietFindTemplates` or `ForestFindTemplates` for its blocks and who is there, `worldgen/find/` for how it is picked and placed; how to add one is in [SURPRISEPLAN.md](SURPRISEPLAN.md) |
 | How often a building comes | `IslandGenerator`, and `rare_structure_chance` in the island's file |
 | Loot in our own chests | `data/skyseed/loot_table/chests/` |
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
@@ -151,6 +151,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `entity/` — The seed in the air
 
 - **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BuildingMemory, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
+- **StayUndisturbedGoal** — Keeps a fox on its log until somebody disturbs it; then it is a wild one. → Entities, WaitingAnimals
 - **WaitForFriendGoal** — Lets the cat or dog of a find sit and wait until somebody tames it.
 
 ### `network/` — Messages between the player's game and the server
@@ -266,6 +267,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **EndCityTiers** — The five floors of the tower of the End City. Any of them fits on any other. → EndCityStyle
 - **FarmersRuinsTemplates** — An overgrown cook's homestead, with Farmer's Delight.
 - **FindTemplates** — What there is to find on an island: a camp, a cart, a well and so on.
+- **ForestFindTemplates** — The finds of the forest: swing, tree stump, hut in a tree, den of branches, fox on its log. Trees of their own, with living leaves. → FindTemplates, HomelyFindTemplates, LivingFindTemplates, QuietFindTemplates, StuckTools
 - **FrozenWarrenTemplates** — The Frozen Warren, our own version of the Ice Spider Den of Iron's Spells.
 - **GrandChapelTemplates** — The large Ruined Chapel of the huge islands, with three looks for each of four parts. → LookWriter
 - **GrandDepotTemplates** — The large Sky-Freight Depot of the huge islands, with a train, a crane and a lift that works, with Create and Immersive Engineering. → LookWriter, MixedBuild
@@ -328,8 +330,9 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `event/` — Reacts to what happens in the game
 
 - **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
+- **StuckTools** — An axe that sticks in the wood falls out when the wood goes. → Entities
 - **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
-- **WaitingAnimals** — Tells the animals of a find to wait, again every time they are loaded. → Entities, WaitForFriendGoal
+- **WaitingAnimals** — Tells the animals of a find to wait, and a fox to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
 
 ### `registry/` — Makes our things known to the game
 
@@ -421,6 +424,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugMenuRules** — The debug seed and its menu.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
+- **ForestFindRules** — Tests the forest finds: the way into the hut, the leaves, the mushrooms, the fox, the axe and the sign.
 - **GuideRules** — The guide as Modonomicon sees it.
 - **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
 - **JigsawBuilding** — What the tests ask of every building that is put together from pieces: a whole layout, the room it asks for, and a walk over islands that really grew.

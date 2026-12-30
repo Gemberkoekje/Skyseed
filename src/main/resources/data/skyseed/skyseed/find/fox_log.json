@@ -1,0 +1,9 @@
+{
+  "size": "small",
+  "terrains": ["forest"],
+  "designs": [
+    { "structure": "skyseed:find/fox_log/asleep", "weight": 2 },
+    { "structure": "skyseed:find/fox_log/at_home" },
+    { "structure": "skyseed:find/fox_log/on_watch" }
+  ]
+}

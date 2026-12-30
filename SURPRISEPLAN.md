@@ -1,6 +1,6 @@
 # SURPRISEPLAN — something new with every throw
 
-> **Status: batches 1 to 5 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
+> **Status: batches 1 to 5 and 7 are built,** see "Progress" below. Asked for on 28 December 2026: every throw should have something the
 > player hasn't seen before. It may be as small as a hay bale or a well, up to the big buildings that are mostly in the game
 > already. It goes in batches of four to six: first pictures, then Arie's approval, then building.
 
@@ -20,7 +20,8 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | 4 | Firewood, signpost with a bit of path, row of decorated pots, pet's grave, kite in a pole | built | [#122](https://github.com/Gemberkoekje/Skyseed/pull/122) |
 | 5 | Fallen column, half a wall with scaffolding, seesaw, rope ladder over the edge | built | [#123](https://github.com/Gemberkoekje/Skyseed/pull/123) |
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points | | |
-| 7-16 | Five finds for each of the ten terrains, one terrain at a time | | |
+| 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
+| 8-16 | Five finds for each of the other nine terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
 | after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
 
@@ -35,7 +36,11 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
      [LivingFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/LivingFindTemplates.java) does. They
      look south, like the front of the find, and turn along with it. What differs per island goes in `guest`, names in `names`.
    - **Something to read?** Put a sign in the structure file, and the key of its text in `signs`. The text itself goes in all
-     seven language files. It has to be short: 60 pixels on a hanging sign, 90 on any other. A test measures it.
+     seven language files. It has to be short: 60 pixels on a hanging sign, 90 on any other. A test measures it. A sign with two
+     lines has both keys, with a space between them.
+   - **A tree of its own?** Its leaves should be alive, so that they fall when somebody cuts the trunk. Call `alive` in
+     [ForestFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/ForestFindTemplates.java): it tells every
+     leaf how far its log is, and stops when one is too far away.
    - **Over the edge?** Say `"place": "edge"`. The row at the north side of the file (z = 0) stands on the island, and everything
      south of it hangs outside. [QuietFindTemplates.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/QuietFindTemplates.java)
      has three of them.
@@ -267,6 +272,55 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 | `worldgen/find/FindPlanner` | the search along the edge (`atTheEdge`), loot tables in a `swap`, and where moss and ferns don't grow |
 | `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json` | the finds, and what is in their barrels; five tables for the wall |
 | `gametest_common/QuietFindRules` | what lies under the moss, the stones in the barrel, who sits on the seesaw, and the way down the ladder |
+
+### Batch 7: decisions
+
+- **Built as in the pictures Arie approved** (30 December 2026). These five only come on forest islands, small, large and huge, in
+  the wood of whatever biome it is. Batch 6, the island shapes, waits for a session of its own.
+- **The fox stays until somebody disturbs it.** In the game a fox wakes up for every cow and chicken within twelve blocks, so on an
+  island it would be gone before anybody saw it. This one only minds being hurt, and a player who comes within six blocks without
+  sneaking. From then on it is a wild fox like any other, so it also hunts chickens and rabbits. In creative it never minds.
+- **The axe in the stump falls out when its wood goes.** The game can only show an item there, and it would go on hanging in the
+  air. In the drawing the axe was just for show, with a used one in the barrel. Now the one you see is the used one.
+- **Leaves live with their tree.** Cut the trunk and they fall, and give saplings, like those of any tree. Only the branches of a
+  den stay: somebody put those there by hand.
+- **Mushrooms only come with the forest floor (podzol) they grow on.** In sand and snow both are left out, like moss and ferns.
+- **A hut has two barrels:** a good one upstairs, and one at the foot of the ladder with ladders, for whoever wants to build on.
+- **The roof of a hut is of another wood** than its tree, and in a taiga or a dark forest its walls are of oak, or everything would
+  be one brown.
+
+- **One sees every find from its front.** Trees keep three blocks farther away on that side, and branches that hang under something
+  of a find are cut away. This goes for all finds. A tree moves to another spot if there is one, so islands keep nearly all of them.
+
+### Batch 7: pitfalls
+
+- **A sleeping fox woke up at once.** The game looks at what an animal can do in the order in which it learned it, so its own sleep
+  started first, and stopping that wakes the fox. Ours is now the first in the list. The pictures of the island check showed foxes that
+  sat, which looked fine: only the test noticed.
+- **One fox in five ran away in its sleep,** and so never left its log. Only the game's own sleep can wake a fox, and running away can
+  start before that. Now ours wakes it, also when somebody is there already as it comes back into the world. The test disturbed one fox
+  and passed for a day, until it failed on GitHub. It now disturbs twenty, half of them in that second way.
+- **Two tests on one spot.** Every find has a place of its own in the test world, and with thirty finds the last ones came where the
+  large buildings are tested. When the tree stump was done, those buildings fell asleep. The finds now start at place 100.
+- **A cherry tree hid a whole swing.** Its crown is far wider than that of any other tree.
+- **A pretend player can't stay in a game test.** On 26.1.2 the server stops if one is still there at the end of a tick. Let them come
+  and go within one step of the test, and let time go by only for the animal.
+- **A forest in a desert is half sand and half grass,** so mushrooms do grow there on some spots.
+- **A lantern in the middle of a den blocks the way in.** Both lanterns of the drawing moved: to the back, and to the ground.
+- **What only comes on one kind of island was hardly tested.** The test that looks whether a find stands well took two biomes for
+  each kind of island. For such a find it now takes ten.
+
+### Batch 7: where everything is
+
+| Where | What |
+|---|---|
+| `worldgen/structure/ForestFindTemplates` | the fifteen designs of the five finds, and the living leaves |
+| `entity/StayUndisturbedGoal`, `event/WaitingAnimals` | the fox that stays |
+| `event/StuckTools` | the axe that falls out |
+| `worldgen/BuildingSites`, `worldgen/GenerationJob` | trees that keep away from the front, and the branches that are cut |
+| `worldgen/find/FindPlanner`, `FindSigns`, `FindGuests` | forest floor and mushrooms, two lines on a sign, a white fox in the snow |
+| `data/skyseed/skyseed/find/`, `loot_table/chests/find_*.json`, `assets/skyseed/lang/` | the finds, six loot tables, and the sign of the den |
+| `gametest_common/ForestFindRules` | the way into a hut, the leaves, trees before a find, the mushrooms, the fox, the axe and the sign |
 
 ## Why throws look alike today
 
