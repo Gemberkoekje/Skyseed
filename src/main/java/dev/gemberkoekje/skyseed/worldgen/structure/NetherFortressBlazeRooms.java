@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.worldgen.structure;
 
 import static dev.gemberkoekje.skyseed.worldgen.structure.NetherFortressStyle.*;
+import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.octagon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
