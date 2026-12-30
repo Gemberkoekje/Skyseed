@@ -81,18 +81,26 @@ public final class IslandGenerator {
      */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme,
                                         Holder<Biome> biome, RandomSource random, DebugForce force) {
-        return planIsland(level, center, theme, biome, random, force, Optional.empty(), true);
+        return planIsland(level, center, theme, biome, random, force, BuildingMemory.EMPTY);
+    }
+
+    /** As above, for a world that remembers which rare buildings came before: the last one doesn't come again right away. */
+    public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
+                                        RandomSource random, DebugForce force, BuildingMemory memory) {
+        return planIsland(level, center, theme, biome, random, force, memory, Optional.empty(), true);
     }
 
     /**
      * As above, for an island that was planned before and has to come out the same.
      *
      * @param building the pool of the rare building it got then, or an empty string for none. The chance of one follows from
-     *                 the mods that are there, and those can change while an island is waiting to be finished
+     *                 the mods that are there and from the buildings that came before, and those can change while an island is
+     *                 waiting to be finished
      * @param mayMove  whether its building may stand somewhere else than in the middle
      */
     static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
-                                 RandomSource random, DebugForce force, Optional<String> building, boolean mayMove) {
+                                 RandomSource random, DebugForce force, BuildingMemory memory, Optional<String> building,
+                                 boolean mayMove) {
         // Pass 0: resolve the per-island config (palette/shape/variant/snow…) from the theme + matching biome override.
         final int height = force.heightAt(center.getY());
         final Resolved cfg = resolveConfig(level, height, theme, biome, random);
@@ -121,7 +129,7 @@ public final class IslandGenerator {
 
         // Rare structures: at most one germinates in place of the usual island. Rolled here, before the pond, so a
         // flooded ruin can suppress the pond it stands in for.
-        final RareStructure rare = rollRare(level, theme, biome, cfg, random, force, building);
+        final RareStructure rare = rollRare(level, theme, biome, cfg, random, force, memory, building);
 
         // Water: a Y-banded lava lake (rolled first; a hit suppresses the pond) or the theme/override pond/river.
         final Water water = planWater(buffers, cfg, theme, center, height, sh, lava, rare, random);
@@ -273,10 +281,13 @@ public final class IslandGenerator {
      * theme that declares a {@code rare_structure_chance} uses {@link #rollWeighted} (one per-seed gate, then a weighted
      * pick); one that doesn't uses {@link #rollLegacy} (the first whose own chance hits — kept byte-identical for the
      * unmigrated Nether/End themes). Gated to the theme's home dimension unless the structure names its own. The player's
-     * setting ({@link DebugForce#rareBuildings}) makes either chance larger or smaller.
+     * setting ({@link DebugForce#rareBuildings}) makes either chance larger or smaller. Which building it is also depends on
+     * the ones that came before ({@code memory}); whether one comes doesn't. An island that was planned before gets the
+     * building it had ({@code before}).
      */
     private static RareStructure rollRare(ServerLevel level, IslandTheme theme, Holder<Biome> biome, Resolved cfg,
-                                          RandomSource random, DebugForce force, Optional<String> before) {
+                                          RandomSource random, DebugForce force, BuildingMemory memory,
+                                          Optional<String> before) {
         final List<RareStructure> declared = theme.rareStructures();
         final int forcedRare = force.rareIndex();
         // A debug seed can force a specific rare structure (bypassing the gate + dimension/biome/mod gates entirely).
@@ -288,22 +299,29 @@ public final class IslandGenerator {
         }
         final Optional<Float> gate = theme.rareStructureChance();
         return gate.isPresent()
-                ? rollWeighted(level, declared, biome, cfg, random, force, gate.get(), before)
-                : rollLegacy(level, declared, biome, cfg, random, force);
+                ? rollWeighted(level, declared, biome, cfg, random, force, gate.get(), memory, before)
+                : rollLegacy(level, declared, biome, cfg, random, force, memory, before);
     }
 
     /**
      * Legacy per-entry model: the first rare whose own {@code chance} hits. Used by any theme that declares no
      * {@code rare_structure_chance} (the Nether/End themes + anything unmigrated), so their generation is byte-identical
-     * to before the weighted-gate model landed. Consumes one RNG roll per candidate up to the hit.
+     * to before the weighted-gate model landed. Consumes one RNG roll per candidate up to the hit. If the hit is the building
+     * that came last, the first other one that can come here takes its place.
      */
     private static RareStructure rollLegacy(ServerLevel level, List<RareStructure> rares, Holder<Biome> biome,
-                                            Resolved cfg, RandomSource random, DebugForce force) {
+                                            Resolved cfg, RandomSource random, DebugForce force, BuildingMemory memory,
+                                            Optional<String> before) {
         for (final RareStructure rs : rares) {
             // The eligibility gate (dimension/biome/mod/pool) is checked BEFORE the chance roll, so an absent-pool or
             // absent-mod rare consumes no RNG — the same inert tolerance the theme system gives an unknown block id.
             if (eligible(level, rs, biome, cfg.dim(), cfg.useBase()) && random.nextFloat() < force.rareChance(rs.chance())) {
-                return rs;
+                if (before.isPresent()) {
+                    return named(rares, before.get());
+                }
+                return memory.rested(rs.jigsaw().pool()) > 0f ? rs : rares.stream()
+                        .filter(other -> other.chance() > 0f && memory.rested(other.jigsaw().pool()) > 0f
+                                && eligible(level, other, biome, cfg.dim(), cfg.useBase())).findFirst().orElse(rs);
             }
         }
         return null;
@@ -311,7 +329,8 @@ public final class IslandGenerator {
 
     /**
      * Weighted-gate model (VARIETYSTRUCTUREPLAN D1/A2): one per-seed roll against {@link #buildingChance} and the
-     * player's setting, then a pick among the eligible candidates weighted by {@code weight}. To hold the
+     * player's setting, then a pick among the eligible candidates weighted by {@code weight} and by how long ago each of them
+     * came ({@link BuildingMemory#weights}). To hold the
      * inert-without-the-mod / determinism-parity invariant, the gate float is drawn whenever the theme <em>declares</em>
      * rares (not per eligibility), and on a hit exactly one selection float is drawn regardless of how many candidates are
      * eligible — so an absent mod changes only which structure is picked, never the RNG stream. Zero eligible on a hit →
@@ -319,34 +338,27 @@ public final class IslandGenerator {
      */
     private static RareStructure rollWeighted(ServerLevel level, List<RareStructure> rares, Holder<Biome> biome,
                                               Resolved cfg, RandomSource random, DebugForce force, float gate,
-                                              Optional<String> before) {
+                                              BuildingMemory memory, Optional<String> before) {
         if (rares.isEmpty()) {
             return null;
         }
         final float roll = random.nextFloat();
-        int totalWeight = 0;
-        final List<RareStructure> candidates = new ArrayList<>();
-        for (final RareStructure rs : rares) {
-            if (eligible(level, rs, biome, cfg.dim(), cfg.useBase())) {
-                candidates.add(rs);
-                totalWeight += Math.max(1, rs.weight());
-            }
-        }
+        final List<RareStructure> candidates = rares.stream()
+                .filter(rs -> eligible(level, rs, biome, cfg.dim(), cfg.useBase())).toList();
         if (before.map(String::isEmpty).orElse(roll >= force.rareChance(buildingChance(gate, candidates)))) {
             return null;
         }
-        final float pick = random.nextFloat() * totalWeight; // drawn on every hit → constant RNG cost, mod-independent
+        final float pick = random.nextFloat(); // drawn on every hit → constant RNG cost, mod-independent
         if (before.isPresent()) {
-            return rares.stream().filter(rs -> rs.jigsaw().pool().value().equals(before.get())).findFirst().orElse(null);
+            return named(rares, before.get());
         }
-        float acc = 0f;
-        for (final RareStructure rs : candidates) {
-            acc += Math.max(1, rs.weight());
-            if (pick < acc) {
-                return rs;
-            }
-        }
-        return null; // no eligible candidate, or float rounding at the top of the range
+        final int chosen = BuildingMemory.pick(memory.weights(candidates, rs -> Math.max(1, rs.weight())), pick);
+        return chosen < 0 ? null : candidates.get(chosen); // null: no eligible candidate
+    }
+
+    /** The one of {@code rares} with this pool, or null if it isn't there any more. */
+    private static RareStructure named(List<RareStructure> rares, String pool) {
+        return rares.stream().filter(rs -> rs.jigsaw().pool().value().equals(pool)).findFirst().orElse(null);
     }
 
     /**

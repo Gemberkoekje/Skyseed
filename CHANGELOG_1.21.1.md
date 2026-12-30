@@ -88,6 +88,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Rare buildings come more often on seeds that have many of them.** It was 5% for every seed. Now it is 1.5% for every
   different building that can come there, at least 5% and at most 20%. For most seeds that hardly matters without other mods:
   Meadow and Rocky go to 6%, a Huge Rocky to 10.5%.
+- **The same rare building never comes twice in a row,** whatever islands you throw, as long as something else can come. It slowly
+  gets its chance back while other buildings come. The large and the small version of a building count as the same one. The world
+  keeps count for everybody in it, and Explore Skyseeds follow it too. How often a building comes stays the same.
 
 The last six buildings of the overhaul, batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md). Their islands, loot and mobs are the
 same.

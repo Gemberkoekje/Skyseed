@@ -146,7 +146,7 @@ One JSON per theme under `data/<namespace>/skyseed/theme/<id>.json` (the `skysee
 | `jigsaw` | JigsawConfig | — | Assemble a structure on the island from a vanilla template pool |
 | `animals` | AnimalPack[] | `[]` | Weighted farm-animal packs (Animal Islands; rare-structure mobs) |
 | `rare_structures` | RareStructure[] | `[]` | Chance-gated structures that roll in place of / onto the island |
-| `rare_structure_chance` | float | — | Optional single per-seed gate; when present the rare-structure table uses one weighted roll instead of each entry's own `chance`. This is the least it can be: every different building that can come here (biome, mods) adds 1.5%, up to 20% |
+| `rare_structure_chance` | float | — | Optional single per-seed gate; when present the rare-structure table uses one weighted roll instead of each entry's own `chance`. This is the least it can be: every different building that can come here (biome, mods) adds 1.5%, up to 20%. The building that came last in this world is left out of the pick, and it slowly gets its weight back while eight others come |
 | `lava` | Lava | — | Lava veins + Y-banded contained lava lakes |
 | `dimensions` | string[] | `["minecraft:overworld"]` | Which dimensions the base config implements; a seed thrown into one it doesn't implement (and no dimension-keyed override covers) **fizzles** |
 | `twin` | id | — | Grow this theme at the vanilla 8:1 linked coordinate in the other dimension (the Ruined Portal's cross-dimension twin) |
