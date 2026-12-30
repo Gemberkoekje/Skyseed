@@ -15,7 +15,8 @@ import java.util.Optional;
  * <em>progress</em> indices. So after a hard crash mid-grow, {@code CrashRecovery} can re-plan the identical island and
  * resume it exactly where the last world-save left off, instead of losing the (already-consumed) seed's island. What was
  * settled by chance is kept as well where chance would not give the same answer again: the {@code building}, because its
- * chance follows from the mods that are there, and the {@code finds}, because the world remembers by now that they came.
+ * chance follows from the mods that are there, the {@code finds}, because the world remembers by now that they came, and
+ * in {@code force} the shape, because an update of the mod may bring others.
  *
  * <p>Kept a plain record: the version-specific persistence lives in {@link SkyseedWorldData} (a 1.21.1 {@code CompoundTag}
  * path and a 26.1.2 {@code Codec}), because the {@code CompoundTag} get/put API differs across the two nodes.
@@ -38,8 +39,8 @@ public record PendingIsland(String dimId, String themeId, int centerX, int cente
 
     /** This descriptor with what came by chance on {@code plan}. */
     public PendingIsland of(IslandPlan plan) {
-        return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force, blockIndex, treeIndex, treesPlaced,
-                scatterIndex, finalizeStep, Optional.of(plan.building().map(Id::value).orElse("")),
+        return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force.withShape(plan.shape().code()),
+                blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, Optional.of(plan.building().map(Id::value).orElse("")),
                 plan.finds().stream().map(PlacedFind::site).toList());
     }
 

@@ -145,6 +145,7 @@ public final class WorldRules {
         TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
         TESTS.put("the_menu_names_everything_apart", DebugMenuRules::theMenuNamesEverythingApart);
         TESTS.put("the_menu_says_what_is_not_normal", DebugMenuRules::theMenuSaysWhatIsNotNormal);
+        TESTS.put("the_menu_has_every_shape", DebugMenuRules::theMenuHasEveryShape);
         TESTS.put("the_menu_finds_and_combines", DebugMenuRules::theMenuFindsAndCombines);
         TESTS.put("the_menu_fits_every_window", DebugMenuRules::theMenuFitsEveryWindow);
         TESTS.put("a_debug_seed_only_takes_a_real_choice", DebugMenuRules::aDebugSeedOnlyTakesARealChoice);
@@ -160,6 +161,7 @@ public final class WorldRules {
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(BuildingMemoryRules.tests());
+        TESTS.putAll(ShapeRules.tests());
         TESTS.putAll(SpotRules.tests());
         TESTS.putAll(TrialChamberRules.tests());
         TESTS.putAll(LargeBuildingRules.tests());
@@ -613,7 +615,7 @@ public final class WorldRules {
         helper.succeed();
     }
 
-    private static List<String> loosePlants(ServerLevel level, IslandPlan plan) {
+    static List<String> loosePlants(ServerLevel level, IslandPlan plan) {
         final Map<BlockPos, BlockState> blocks = new HashMap<>();
         plan.blocks().forEach(bp -> blocks.put(bp.pos(), bp.state()));
         final LevelReader island = onlyThese(level, blocks);

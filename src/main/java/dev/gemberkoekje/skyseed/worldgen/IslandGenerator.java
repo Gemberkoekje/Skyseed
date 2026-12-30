@@ -7,6 +7,7 @@ import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan.BlockPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan.TreeSite;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 import dev.gemberkoekje.skyseed.worldgen.theme.AnimalPack;
 import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
 import dev.gemberkoekje.skyseed.worldgen.theme.GroundEntry;
@@ -40,6 +41,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -113,7 +115,7 @@ public final class IslandGenerator {
         final TerrainBuffers buffers = TerrainBuffers.create();
         final Map<BlockPos, BlockState> blockMap = buffers.blockMap();
         final List<BlockPos> coreList = buffers.coreList();
-        final ShapeBuilder.Result sh = buildTerrain(center, cfg, random, buffers);
+        ShapeBuilder.Result sh = buildTerrain(center, cfg, random, buffers);
         final int baseRadius = sh.baseRadius();
         final int topDome = sh.topDome();
 
@@ -132,13 +134,41 @@ public final class IslandGenerator {
         final RareStructure rare = rollRare(level, theme, biome, cfg, random, force, memory, building);
 
         // Water: a Y-banded lava lake (rolled first; a hit suppresses the pond) or the theme/override pond/river.
-        final Water water = planWater(buffers, cfg, theme, center, height, sh, lava, rare, random);
+        final WaterRoll rolled = rollWater(cfg, theme, height, lava, rare, random);
+        final OptionalInt wildMeteor = rollWildMeteor(theme, cfg, center);
+
+        // Shape: only now is it certain that there is no building, and whether there is a pond. An island with a shape of its
+        // own is built once more, with dice of its own, so an ordinary one comes out as it always did.
+        final IslandShape shape = rollShape(level, theme, cfg, center, baseRadius, rare, rolled, wildMeteor.isPresent(), force);
+        final WaterRoll wet = shape == IslandShape.ORDINARY || shape.holdsPond() && !rolled.runs() ? rolled : WaterRoll.DRY;
+        final List<BlockPos> treeGround;
+        if (shape == IslandShape.ORDINARY) {
+            treeGround = buffers.surfaceList();
+        } else {
+            final RandomSource dice = RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L ^ level.getSeed() ^ shape.code().hashCode());
+            final double deepShare = OrePlanner.deepShare(coreList, sh.minCoreY(), sh.maxCoreY());
+            buffers.clear();
+            final ShapeBuilder.Shaped shaped = ShapeBuilder.buildShaped(center, shape, sh, cfg.layers(), wet.pool(),
+                    center.getY() - level.dimensionType().minY(), dice, buffers);
+            sh = shaped.result();
+            treeGround = shaped.treeGround();
+            if (!coreList.isEmpty()) {
+                OrePlanner.planOres(blockMap, oreList, coreList, deepShare, dice);
+                // Lava that came to lie in a cliff would run down it.
+                blockMap.replaceAll((p, state) -> !state.getFluidState().isEmpty() && PondCarver.isOpen(blockMap, p) ? cfg.core() : state);
+            }
+            shaped.bridge().ifPresent(bridge -> FallenTrunk.lay(buffers, treeGround, center, bridge, cfg.variant(), cfg.core()));
+        }
+        final Water water = planWater(buffers, cfg, theme, center, topDome, baseRadius, wet, shape != IslandShape.ORDINARY, random);
 
         // Caves (huge islands): hollow the interior, keeping a solid skin below the surface + above the underside, and
         // roll a reachability (hidden / sinkhole / gash). Before the structure/decoration so a breach drops those columns.
         final List<GroundEntry> caveDeco = cfg.variant() != null ? cfg.variant().decoration().underside() : List.of();
         theme.caves().ifPresent(caves -> CaveCarver.carve(blockMap, buffers.surfaceList(), buffers.bottomList(),
-                center, baseRadius, caves, caveDeco, random));
+                center, baseRadius, caves, caveDeco, shape != IslandShape.ORDINARY, random));
+        if (theme.caves().isPresent() && shape != IslandShape.ORDINARY) {
+            buffers.dropCrumbs();
+        }
 
         // Meteor. The dedicated meteorite island (theme has a `meteor`) always gets one WITH a Meteorite Core (tiered).
         // Otherwise a NATURAL overworld island has a small chance (wildMeteorChance) of a WILD meteor — a sky-stone
@@ -146,17 +176,10 @@ public final class IslandGenerator {
         // structure/decoration passes so nothing grows in the crater. Inert without AE2. See MeteorPlacer.
         theme.meteor().ifPresentOrElse(
                 m -> MeteorPlacer.place(blockMap, buffers.surfaceList(), center, baseRadius, m.radius().sample(random), m.coreTier(), random),
+                // coreTier -1: sky-stone globe only, no Meteorite Core (no free presses from a wild meteor).
                 () -> {
-                    final double chance = SkyseedCommonConfig.wildMeteorChance();
-                    if (chance > 0 && "minecraft:overworld".equals(cfg.dim())
-                            && theme.jigsaw().isEmpty() && theme.ladderShaft().isEmpty()) {
-                        // Roll from a POSITION-derived RNG (not the shared stream), so the 99% of islands WITHOUT a wild
-                        // meteor generate byte-identically — no RNG shift into their decoration/mob passes.
-                        final RandomSource wild = RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L);
-                        if (wild.nextFloat() < chance) {
-                            // coreTier -1: sky-stone globe only, no Meteorite Core (no free presses from a wild meteor).
-                            MeteorPlacer.place(blockMap, buffers.surfaceList(), center, baseRadius, 1 + wild.nextInt(2), -1, wild);
-                        }
+                    if (wildMeteor.isPresent() && shape == IslandShape.ORDINARY) {
+                        MeteorPlacer.place(blockMap, buffers.surfaceList(), center, baseRadius, wildMeteor.getAsInt(), -1, wildMeteorDice(center, 2));
                     }
                 });
 
@@ -167,7 +190,7 @@ public final class IslandGenerator {
         final List<IslandPlan.AnimalSpawn> animals = structure.animals();
 
         // Decoration: the variant's trees + ground cover, then any rim waterfalls.
-        final Decor decor = planDecoration(level, buffers, cfg, center, baseRadius, random);
+        final Decor decor = planDecoration(level, buffers, treeGround, cfg, center, baseRadius, shape, random);
 
         // Mobs: theme/override + variant sprinkles, plus pond/river mobs for a carved pool.
         final List<IslandPlan.MobSpawn> mobs = planMobs(cfg, theme, buffers, center, water, random);
@@ -207,13 +230,73 @@ public final class IslandGenerator {
         return new IslandPlan(blocks, decor.trees(), mobs, hives, placedJigsaws, animals, random, twinTheme, fluidTicks,
                 decor.scatterPositions(), snow, decor.growSpots(),
                 new IslandPlan.Ground(List.copyOf(buffers.surfaceList()), List.copyOf(buffers.bottomList())),
-                Optional.ofNullable(rare).map(r -> r.jigsaw().pool()), List.of());
+                Optional.ofNullable(rare).map(r -> r.jigsaw().pool()), List.of(), shape);
+    }
+
+    /**
+     * Which shape an island has. A shape is for an island that is about itself: not around a building, a village, a portal, a ladder
+     * shaft or a meteor, nor for the tiny one that a seed makes of itself in a dimension that isn't its own. Beside a pond only the
+     * shapes come that can hold one, and beside water that runs to the rim none does. What a debug seed asks for goes before the
+     * water and the wild meteor: that island comes up without. Dice of its own, so that the rest of the island comes out as it would have.
+     */
+    private static IslandShape rollShape(ServerLevel level, IslandTheme theme, Resolved cfg, BlockPos center, int baseRadius,
+                                         RareStructure rare, WaterRoll water, boolean meteor, DebugForce force) {
+        final boolean byChance = force.shape().equals(DebugForce.SHAPE_BY_CHANCE);
+        final IslandShape wish = byChance ? IslandShape.ORDINARY : IslandShape.of(force.shape());
+        if (rare != null || !mayHaveShape(theme) || meteor && byChance
+                || baseRadius < (byChance ? IslandShape.LEAST_RADIUS : IslandShape.LEAST_RADIUS_ON_REQUEST)
+                || !byChance && wish == IslandShape.ORDINARY || byChance && water.runs()) {
+            return IslandShape.ORDINARY;
+        }
+        return !byChance ? wish : IslandShape.pick(RandomSource.create(center.asLong() * 0xC2B2AE3D27D4EB4FL ^ level.getSeed()).nextFloat(),
+                water.pool().isPresent());
+    }
+
+    /** Whether islands of {@code theme} come in different shapes at all. */
+    public static boolean mayHaveShape(IslandTheme theme) {
+        return theme.jigsaw().isEmpty() && theme.ladderShaft().isEmpty() && theme.twin().isEmpty() && theme.meteor().isEmpty()
+                && theme.shape().clusterOffsets().isEmpty();
+    }
+
+    /**
+     * The radius of the wild meteor that hits this island, if one does. Rolled from a POSITION-derived RNG (not the shared
+     * stream), so the 99% of islands WITHOUT a wild meteor generate byte-identically.
+     */
+    private static OptionalInt rollWildMeteor(IslandTheme theme, Resolved cfg, BlockPos center) {
+        final double chance = SkyseedCommonConfig.wildMeteorChance();
+        if (chance <= 0 || !"minecraft:overworld".equals(cfg.dim()) || theme.meteor().isPresent() || theme.jigsaw().isPresent()
+                || theme.ladderShaft().isPresent()) {
+            return OptionalInt.empty();
+        }
+        return wildMeteorDice(center, 0).nextFloat() < chance ? OptionalInt.of(1 + wildMeteorDice(center, 1).nextInt(2)) : OptionalInt.empty();
+    }
+
+    /** The dice of a wild meteor, from which {@code taken} numbers have been drawn: whether it comes, and then how large it is. */
+    private static RandomSource wildMeteorDice(BlockPos center, int taken) {
+        final RandomSource wild = RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L);
+        if (taken > 0) {
+            wild.nextFloat();
+        }
+        if (taken > 1) {
+            wild.nextInt(2);
+        }
+        return wild;
     }
 
     /** The per-island config resolved from the theme + the matching biome override (see {@link #resolveConfig}). */
     private record Resolved(BiomeOverride ov, boolean useBase, String dim, Shape shape, List<OreEntry> ores,
                             Variant variant, BlockState surface, BlockState fill, BlockState core, float snow,
-                            List<Scatter> scatter, List<BlockState> bands, int bandThickness, int baseFill) {}
+                            List<Scatter> scatter, List<BlockState> bands, int bandThickness, int baseFill) {
+
+        ShapeBuilder.Layers layers() {
+            return new ShapeBuilder.Layers(surface, fill, core, scatter, bands, bandThickness, baseFill);
+        }
+
+        /** How many waterfalls run over the rim. */
+        int waterfalls() {
+            return ov != null && ov.waterfalls().isPresent() ? ov.waterfalls().get() : 0;
+        }
+    }
 
     /**
      * Pass 0: resolve every per-island field from the theme and the matching biome override (each via {@link #eff}),
@@ -445,62 +528,94 @@ public final class IslandGenerator {
         return hives;
     }
 
+    /**
+     * What water or lava an island gets, before any of it is dug.
+     *
+     * @param lake the lava lake that takes the place of the pond
+     * @param pond the pond or the river
+     * @param runs whether some of it runs to the rim: a river, or waterfalls
+     */
+    private record WaterRoll(Optional<Pond> lake, Optional<Pond> pond, boolean runs) {
+        static final WaterRoll DRY = new WaterRoll(Optional.empty(), Optional.empty(), false);
+
+        /** The pool in the middle, of water or lava. */
+        Optional<Pond> pool() {
+            return lake.or(() -> pond);
+        }
+    }
+
+    /**
+     * Roll for the island's water. A rare structure that suppresses the pond gets none. After a lava lake the dice of the pond are
+     * still rolled, by {@link #planWater}.
+     */
+    private static WaterRoll rollWater(Resolved cfg, IslandTheme theme, int height, Lava lava, RareStructure rare, RandomSource random) {
+        final boolean suppressed = rare != null && rare.suppressPond();
+        // Only the first matching height band rolls.
+        final Optional<Pond> lake = lava == null || suppressed ? Optional.empty()
+                : lava.lakes().stream().filter(lk -> lk.matches(height)).findFirst().filter(lk -> random.nextFloat() < lk.chance())
+                        .map(Lava.Lake::toPond);
+        final Optional<Pond> pond = lake.isPresent() ? Optional.empty() : rollPond(cfg, theme, random).filter(p -> !suppressed);
+        return new WaterRoll(lake, pond, cfg.waterfalls() > 0 || pond.filter(Pond::isRiver).isPresent());
+    }
+
+    private static Optional<Pond> rollPond(Resolved cfg, IslandTheme theme, RandomSource random) {
+        return rollWaterFeature((cfg.ov() != null && cfg.ov().pond().isPresent()) ? cfg.ov().pond()
+                : (cfg.useBase() ? theme.pond() : Optional.<Pond>empty()), random);
+    }
+
     /** The carved water the mob pass needs: the resolved pond config + its carved columns + the water surface Y. */
     private record Water(Optional<Pond> pondCfg, Set<Long> pondColumns, int pondSurfaceY) {}
 
     /**
      * Carve the island's water. A Y-banded lava lake (home dimension only) rolls first and, on a hit, carves a lava pool
      * and suppresses the water pond — so a sub-zero Aquatic comes up with a lava lake, not a pond. Otherwise the
-     * theme/override pond (or river) is carved, contained and dressed. A rare structure that suppresses the pond skips
-     * both. Returns what the later mob pass needs to seed pond/river mobs.
+     * theme/override pond (or river) is carved, contained and dressed. {@link #rollWater} has said which of them comes.
+     * Returns what the later mob pass needs to seed pond/river mobs.
+     *
+     * @param closed whether nothing may run over the edge of the island
      */
-    private static Water planWater(TerrainBuffers buffers, Resolved cfg, IslandTheme theme, BlockPos center,
-                                   int height, ShapeBuilder.Result sh, Lava lava, RareStructure rare, RandomSource random) {
+    private static Water planWater(TerrainBuffers buffers, Resolved cfg, IslandTheme theme, BlockPos center, int topDome, int baseRadius,
+                                   WaterRoll rolled, boolean closed, RandomSource random) {
         final Map<BlockPos, BlockState> blockMap = buffers.blockMap();
         final List<BlockPos> surfaceList = buffers.surfaceList();
-        final int topDome = sh.topDome();
-        final int baseRadius = sh.baseRadius();
-        boolean lavaLake = false;
-        if (lava != null && (rare == null || !rare.suppressPond())) {
-            for (final Lava.Lake lk : lava.lakes()) {
-                if (lk.matches(height)) {
-                    if (random.nextFloat() < lk.chance()) {
-                        final Pond pool = lk.toPond();
-                        final int lakeY = PondCarver.pondWaterY(center, topDome, baseRadius, pool);
-                        final int lakeBottom = lakeY - Math.max(0, pool.depth() - 1);
-                        final BlockState lavaState = resolveBlock(pool.block(), Blocks.LAVA).defaultBlockState();
-                        final Set<Long> carved = PondCarver.carvePond(blockMap, surfaceList, center, topDome, lakeY, baseRadius, pool, lavaState, random);
-                        PondCarver.containPond(blockMap, surfaceList, center, lakeY, lakeBottom, cfg.surface(), cfg.fill(), carved, random, false);
-                        lavaLake = true;
-                    }
-                    break; // only the first matching height band rolls
-                }
+        if (rolled.lake().isPresent()) {
+            final Pond pool = rolled.lake().get();
+            final int lakeY = PondCarver.pondWaterY(center, topDome, baseRadius, pool);
+            final int lakeBottom = lakeY - Math.max(0, pool.depth() - 1);
+            final BlockState lavaState = resolveBlock(pool.block(), Blocks.LAVA).defaultBlockState();
+            final Set<Long> carved = PondCarver.carvePond(blockMap, surfaceList, center, topDome, lakeY, baseRadius, pool, lavaState, random);
+            PondCarver.containPond(blockMap, surfaceList, center, lakeY, lakeBottom, cfg.surface(), cfg.fill(), carved, random, false);
+            if (closed) {
+                PondCarver.closeRim(blockMap, surfaceList, center, lakeY, cfg.surface(), cfg.fill(), carved);
             }
+            // The pond would have come if the lake hadn't: roll its dice too, so that the rest of the island stays the same.
+            rollPond(cfg, theme, random);
         }
 
-        final Optional<Pond> pondCfg = rollWaterFeature((cfg.ov() != null && cfg.ov().pond().isPresent()) ? cfg.ov().pond()
-                : (cfg.useBase() ? theme.pond() : Optional.<Pond>empty()), random);
         final Set<Long> pondColumns = new HashSet<>();
         int pondSurfaceY = center.getY();
-        if (!lavaLake && pondCfg.isPresent() && (rare == null || !rare.suppressPond())) {
-            final Pond pond = pondCfg.get();
+        if (rolled.pond().isPresent()) {
+            final Pond pond = rolled.pond().get();
             // Ponds sit flush with the surface; rivers cut a channel down through it.
             final int waterY = pond.isRiver() ? center.getY() : PondCarver.pondWaterY(center, topDome, baseRadius, pond);
             pondSurfaceY = waterY;
             final int bottomY = waterY - Math.max(0, pond.depth() - 1);
             final BlockState pondWater = resolveBlock(pond.block(), Blocks.WATER).defaultBlockState();
-            final Set<Long> carved = PondCarver.carvePond(blockMap, surfaceList, center, topDome, waterY, baseRadius, pond, pondWater, random);
+            Set<Long> carved = PondCarver.carvePond(blockMap, surfaceList, center, topDome, waterY, baseRadius, pond, pondWater, random);
             // Wall up any open edge to the water surface (a containing ring) and dress the bed/shore with
             // sand/clay/gravel — before decorations, so cane and lily pads sit on contained ground.
             PondCarver.containPond(blockMap, surfaceList, center, waterY, bottomY, cfg.surface(), cfg.fill(), carved, random,
                     pond.isRiver() || pond.contained());
+            if (closed) {
+                carved = PondCarver.closeRim(blockMap, surfaceList, center, waterY, cfg.surface(), cfg.fill(), carved);
+            }
             // Soften the banks (steep / sloped / mixed per island) so a sheer channel can become a gentle shore.
             PondCarver.terraceBanks(blockMap, surfaceList, center, waterY, carved, cfg.surface(), random, pond.isRiver());
             PondCarver.placePondPlants(blockMap, center, waterY, pond, carved, random);
             PondCarver.placePondBanks(blockMap, surfaceList, center, pond, carved, random);
             pondColumns.addAll(carved);
         }
-        return new Water(pondCfg, pondColumns, pondSurfaceY);
+        return new Water(rolled.pond(), pondColumns, pondSurfaceY);
     }
 
     /**
@@ -612,21 +727,24 @@ public final class IslandGenerator {
 
     /**
      * Decoration: the rolled variant's trees + ground cover (placed before water-side passes have run their course), then
-     * any rim waterfalls. Both are no-ops when the variant/override doesn't ask for them.
+     * any rim waterfalls. Both are no-ops when the variant/override doesn't ask for them. On an island with a shape of its own,
+     * trees only stand on {@code treeGround}, and no water runs over the edge.
      */
-    private static Decor planDecoration(ServerLevel level, TerrainBuffers buffers, Resolved cfg, BlockPos center,
-                                        int baseRadius, RandomSource random) {
+    private static Decor planDecoration(ServerLevel level, TerrainBuffers buffers, List<BlockPos> treeGround, Resolved cfg, BlockPos center,
+                                        int baseRadius, IslandShape shape, RandomSource random) {
         final List<TreeSite> trees = new ArrayList<>();
         final Set<BlockPos> scatterPositions = new HashSet<>();
         final List<IslandPlan.GrowSpot> growSpots = new ArrayList<>();
         if (cfg.variant() != null) {
+            if (treeGround != buffers.surfaceList()) {
+                treeGround.retainAll(Set.copyOf(buffers.surfaceList())); // where the ground is still as it was
+            }
             DecorationPlanner.planDecoration(level, buffers.blockMap(), trees, buffers.surfaceList(),
-                    buffers.bottomList(), cfg.variant().decoration(), scatterPositions, growSpots, random);
+                    treeGround.isEmpty() ? buffers.surfaceList() : treeGround, buffers.bottomList(), cfg.variant().decoration(), scatterPositions, growSpots, random);
         }
         // Waterfalls: short static cascades off the rim (block placements, no flow physics).
-        final int waterfalls = (cfg.ov() != null && cfg.ov().waterfalls().isPresent()) ? cfg.ov().waterfalls().get() : 0;
-        if (waterfalls > 0) {
-            DecorationPlanner.placeWaterfalls(buffers.blockMap(), buffers.surfaceList(), center, baseRadius, waterfalls, random);
+        if (cfg.waterfalls() > 0 && shape == IslandShape.ORDINARY) {
+            DecorationPlanner.placeWaterfalls(buffers.blockMap(), buffers.surfaceList(), center, baseRadius, cfg.waterfalls(), random);
         }
         return new Decor(trees, scatterPositions, growSpots);
     }

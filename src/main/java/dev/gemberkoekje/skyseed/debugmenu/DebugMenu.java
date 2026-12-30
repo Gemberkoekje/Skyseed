@@ -7,6 +7,7 @@ import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.FindOption;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.Form;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.Island;
 import dev.gemberkoekje.skyseed.debugmenu.DebugIslands.Option;
+import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -82,6 +83,7 @@ public final class DebugMenu {
     private String building;
     private String height;
     private String find;
+    private String shape;
 
     private Tab tab;
     private String query;
@@ -97,7 +99,7 @@ public final class DebugMenu {
         for (int i = 0; i < islands.size(); i++) {
             for (final Form form : islands.get(i).forms()) {
                 if (form.theme().equals(choice.theme())) {
-                    choose(new Hit(i, form.size(), choice.biome(), choice.building(), choice.find()), choice.height());
+                    choose(new Hit(i, form.size(), choice.biome(), choice.building(), choice.find()), choice.height(), choice.shape());
                 }
             }
         }
@@ -107,7 +109,7 @@ public final class DebugMenu {
 
     /** Back to the first island, with nothing chosen or searched for. */
     public void startOver() {
-        choose(new Hit(0, islands.get(0).forms().get(0).size(), "", "", ""), "");
+        choose(new Hit(0, islands.get(0).forms().get(0).size(), "", "", ""), "", "");
         askedOn = now();
         tab = Tab.MATCHES;
         query = "";
@@ -117,7 +119,7 @@ public final class DebugMenu {
 
     /** What the seed is told. */
     public DebugChoice choice() {
-        return new DebugChoice(form().theme(), biome, building, height, find);
+        return new DebugChoice(form().theme(), biome, building, height, find, shape);
     }
 
     private Hit now() {
@@ -132,13 +134,14 @@ public final class DebugMenu {
         return chosen().form(size).orElseThrow();
     }
 
-    private void choose(Hit hit, String newHeight) {
+    private void choose(Hit hit, String newHeight, String newShape) {
         island = hit.island();
         size = hit.size();
         biome = hit.biome();
         building = hit.building();
         find = hit.find();
         height = newHeight;
+        shape = newShape;
         dropWhatIsNotHere();
     }
 
@@ -157,6 +160,14 @@ public final class DebugMenu {
         if (!form.heights().contains(height)) {
             height = "";
         }
+        if (form.shapes().isEmpty() || hasBuilding()) {
+            shape = "";
+        }
+    }
+
+    /** Whether a building was chosen. An island with a building always has the ordinary shape. */
+    private boolean hasBuilding() {
+        return !building.isEmpty() && !building.equals(DebugChoice.NO_BUILDING);
     }
 
     private void toSize(int newSize) {
@@ -202,6 +213,11 @@ public final class DebugMenu {
         return form.find(findId).filter(it -> !it.comesHere() || it.notIn().contains(biomeId)).isPresent();
     }
 
+    /** Whether the normal game never grows that island in this shape. */
+    private static boolean neverShaped(Form form, String biomeId, String shapeCode) {
+        return !shapeCode.isEmpty() && form.shapes().containsKey(biomeId) && !form.shapes().get(biomeId).contains(IslandShape.of(shapeCode));
+    }
+
     private static boolean never(Form form, Hit hit) {
         return never(form, hit.biome(), hit.building()) || neverFound(form, hit.biome(), hit.find());
     }
@@ -209,15 +225,15 @@ public final class DebugMenu {
     /** Whether the normal game never grows {@code choice}. */
     static boolean never(DebugChoice choice, DebugIslands.Surroundings around) {
         return DebugIslands.form(choice.theme(), around).filter(f -> never(f, choice.biome(), choice.building())
-                || neverFound(f, choice.biome(), choice.find())).isPresent();
+                || neverFound(f, choice.biome(), choice.find()) || neverShaped(f, choice.biome(), choice.shape())).isPresent();
     }
 
     /** What there is to say about the choice as it is now. */
     public Optional<Remark> remark() {
         final Optional<Remark> about = remark(form(), biome, building);
-        return about.filter(r -> r.never() || !neverFound(form(), biome, find))
-                .or(() -> !neverFound(form(), biome, find) ? Optional.empty()
-                        : Optional.of(new Remark(true, string("why.find_not_here", DebugTexts.find(find)))))
+        final Optional<Remark> small = neverFound(form(), biome, find) ? Optional.of(new Remark(true, string("why.find_not_here", DebugTexts.find(find))))
+                : neverShaped(form(), biome, shape) ? Optional.of(new Remark(true, string("why.shape_not_here"))) : Optional.empty();
+        return about.filter(r -> r.never() || small.isEmpty()).or(() -> small)
                 .map(r -> r.never() ? new Remark(true, string("why.never", r.text())) : r);
     }
 
@@ -228,7 +244,7 @@ public final class DebugMenu {
 
     /** What is chosen besides the island. */
     public String details() {
-        final String details = DebugTexts.details(biome, building, find, height);
+        final String details = DebugTexts.details(biome, building, find, height, shape);
         return details.isEmpty() ? string("as_normal") : details;
     }
 
@@ -252,14 +268,28 @@ public final class DebugMenu {
     }
 
     /**
-     * The buttons that each go through a few values: the height, on an island that changes with it. This is the place for
-     * anything else with only a handful of values, such as the shape of an island.
+     * The buttons that each go through a few values: the shape of the island, and the height on an island that changes with it.
+     * This is the place for anything else with only a handful of values.
      */
     public List<Button> switches() {
+        final List<Button> out = new ArrayList<>();
+        if (!form().shapes().isEmpty()) {
+            final String now = hasBuilding() ? IslandShape.ORDINARY.code() : shape;
+            out.add(new Button(string("shape", now.isEmpty() ? string("shape.by_chance") : DebugTexts.shape(now)), !hasBuilding(), false,
+                    () -> shape = next(Arrays.stream(IslandShape.values()).map(IslandShape::code).toList(), shape)));
+        }
         final List<String> heights = form().heights();
-        return heights.isEmpty() ? List.of() : List.of(new Button(
-                string("height", height.isEmpty() ? string("height.real") : DebugTexts.height(height)), true, false,
-                () -> height = heights.indexOf(height) + 1 < heights.size() ? heights.get(heights.indexOf(height) + 1) : ""));
+        if (!heights.isEmpty()) {
+            out.add(new Button(string("height", height.isEmpty() ? string("height.real") : DebugTexts.height(height)), true, false,
+                    () -> height = next(heights, height)));
+        }
+        return out;
+    }
+
+    /** What comes after {@code now}: first none of {@code values}, then each of them. */
+    private static String next(List<String> values, String now) {
+        final int next = values.indexOf(now) + 1;
+        return next < values.size() ? values.get(next) : "";
     }
 
     // --- The lists --------------------------------------------------------------------------------------------------
@@ -497,10 +527,10 @@ public final class DebugMenu {
         final boolean never = never(form, hit);
         final String note = plain ? "" : string("on_island", form.fullName());
         return new Row(Kind.CHOICE, plain ? form.fullName() : !hit.find().isEmpty() ? DebugTexts.find(hit.find())
-                : DebugTexts.details(hit.biome(), hit.building(), "", ""),
+                : DebugTexts.details(hit.biome(), hit.building(), "", "", ""),
                 never ? string("not_normal") + ", " + note : note, false, never, false,
                 island == hit.island() && picked.equals(Optional.of(hit)), "", Optional.of(form.theme()), () -> {
-                    choose(hit, "");
+                    choose(hit, "", "");
                     picked = Optional.of(hit);
                 });
     }
