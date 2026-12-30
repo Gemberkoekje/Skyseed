@@ -401,6 +401,9 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
 - **A chicken doesn't sit on an arm of the scarecrow:** that is a fence, and a fence is higher than a block. It sits on the head.
 - **A shorn sheep doesn't stay shorn:** it eats grass and has its wool back, after a minute and three quarters on average. That is
   how the game does it, so it stays. A test has to look at the sheep when it comes, not five seconds later.
+- **Animals that live for a while can't be relied on in a test on GitHub.** Now and then the dogs between the sheep weren't awake after
+  80 ticks, and one of twenty foxes didn't run away within 400. Neither was ever seen on a PC at home, so both tests are skipped on
+  GitHub (`LivingFindRules.skippedOnGitHub`). `awake` now waits until the ground is loaded, which is probably what the dogs lacked.
 
 ### Batch 8: where everything is
 

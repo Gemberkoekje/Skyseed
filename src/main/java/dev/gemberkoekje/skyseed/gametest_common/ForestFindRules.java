@@ -296,6 +296,9 @@ final class ForestFindRules {
     }
 
     public static void aFoxStaysUntilSomebodyDisturbsIt(GameTestHelper helper) {
+        if (LivingFindRules.skippedOnGitHub(helper, "a_fox_stays_until_somebody_disturbs_it")) {
+            return;
+        }
         final ServerLevel level = helper.getLevel();
         final BlockPos center = WorldRules.farAway(helper, FOX_PLACE);
         final PlacedFind onTop = grown(helper, FOREST, "fox_log", center, it -> asleepAt(it, 3));

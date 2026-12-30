@@ -298,6 +298,9 @@ One codebase, two version nodes via **Stonecutter** (`1.21.1` and `26.1.2`). Eac
 ./gradlew runClient                     # dev client for the active node
 ```
 
+Two tests in which animals live for a while (`a_waiting_cat_and_dog_stay_between_sheep` and `a_fox_stays_until_somebody_disturbs_it`)
+are skipped on GitHub, because they failed there now and then. So run all tests on your own PC as well before you open a pull request.
+
 **Optional dependencies for testing.** The optional guide-backend mods (Patchouli + Modonomicon) are on the dev
 runtime classpath by default, so `runClient` shows the rich illustrated Almanac and the gametests exercise the
 Modonomicon/Patchouli path. Add **`-PnoOptionalDeps`** to any run/test task to strip them (`compileOnly` stays, so the
