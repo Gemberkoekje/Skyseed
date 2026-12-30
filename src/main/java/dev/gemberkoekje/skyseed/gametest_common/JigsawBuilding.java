@@ -1,5 +1,7 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.Jigsaw;
@@ -12,17 +14,27 @@ import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.JigsawConfig;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,22 +43,41 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * A building that is put together from pieces, and what its tests ask of every such building: that its layout is whole, that it
- * asks for the room it takes, and that you can walk everywhere in it and out again on islands that really grew.
+ * A building that is put together from pieces, and what its tests ask of every such building: that its pieces have no gaps where
+ * blocks should touch, that its layout is whole, that it asks for the room it takes, and that you can walk everywhere in it and
+ * out again on islands that really grew.
  */
 final class JigsawBuilding {
     /** How many islands are planned to choose the ones to grow from. */
     private static final int ISLANDS = 100;
     /** How many are planned at most, if a rare piece is on none of those. Which pieces come is chance, in every run again. */
     private static final int AT_MOST = 1000;
+
+    /** One block in the file of a piece: where it is, and which one of the palette. */
+    private record Saved(List<Integer> pos, int state) {
+        private static final Codec<Saved> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.listOf().fieldOf("pos").forGetter(Saved::pos),
+                Codec.INT.fieldOf("state").forGetter(Saved::state)
+        ).apply(i, Saved::new));
+    }
+
+    private record File(List<BlockState> palette, List<Saved> blocks) {
+        private static final Codec<File> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockState.CODEC.listOf().fieldOf("palette").forGetter(File::palette),
+                Saved.CODEC.listOf().fieldOf("blocks").forGetter(File::blocks)
+        ).apply(i, File::new));
+    }
 
     private final String folder;
     private final String biome;
@@ -91,6 +122,53 @@ final class JigsawBuilding {
     /** How many of {@code block} there are in {@code pieces} together. */
     int count(ServerLevel level, List<String> pieces, Block block) {
         return pieces.stream().mapToInt(p -> template(level, p).filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), block).size()).sum();
+    }
+
+    /** The blocks in the file of a piece. */
+    private Map<BlockPos, BlockState> blocks(ServerLevel level, String piece) {
+        final File file = File.CODEC.parse(NbtOps.INSTANCE, template(level, piece).save(new CompoundTag())).getOrThrow();
+        return file.blocks().stream().collect(Collectors.toMap(
+                b -> new BlockPos(b.pos().get(0), b.pos().get(1), b.pos().get(2)), b -> file.palette().get(b.state())));
+    }
+
+    /**
+     * No piece has air where two blocks should touch: {@link #gapOver}. This only reads the files, so it can look at every one.
+     *
+     * @param known where that is so and stays so, as {@code piece x y z}
+     */
+    void holdsTogether(GameTestHelper helper, Set<String> known) {
+        final ServerLevel level = helper.getLevel();
+        final Map<String, String> gaps = new TreeMap<>();
+        for (final String piece : all(level)) {
+            final Map<BlockPos, BlockState> blocks = blocks(level, piece);
+            blocks.keySet().forEach(p -> gapOver(at -> blocks.getOrDefault(at, Blocks.AIR.defaultBlockState()), p)
+                    .ifPresent(gap -> gaps.put(piece + " " + p.getX() + " " + p.getY() + " " + p.getZ(), gap)));
+        }
+        final Set<String> gone = new TreeSet<>(known);
+        gone.removeAll(gaps.keySet());
+        gaps.keySet().removeAll(known);
+        helper.assertTrue(gaps.isEmpty(), gaps.size() + " loose ends in " + folder + ": " + gaps);
+        helper.assertTrue(gone.isEmpty(), "no longer loose in " + folder + ", so take them off the list: " + gone);
+        helper.succeed();
+    }
+
+    /**
+     * What is wrong between the block at {@code p} and the one on top of it, if anything: a chain with nothing to hang from, or
+     * something that lies on a low slab as if that were a whole block.
+     */
+    static Optional<String> gapOver(Function<BlockPos, BlockState> blocks, BlockPos p) {
+        final BlockState state = blocks.apply(p);
+        final BlockState above = blocks.apply(p.above());
+        final VoxelShape shape = above.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        final double air = shape.isEmpty() ? 1 : shape.min(Direction.Axis.Y);
+        if (state.getBlock() instanceof ChainBlock && state.getValue(BlockStateProperties.AXIS) == Direction.Axis.Y && air >= 0.5) {
+            return Optional.of("a chain hangs from nothing");
+        }
+        if (state.getBlock() instanceof SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM && air < 0.5
+                && !(above.getBlock() instanceof LeavesBlock) && !above.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
+            return Optional.of(Lookup.blockId(above.getBlock()) + " floats over a slab");
+        }
+        return Optional.empty();
     }
 
     /**

@@ -28,6 +28,7 @@ final class NetherFortressRules {
     static Map<String, Consumer<GameTestHelper>> tests() {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("nether_fortresses_are_whole_and_varied", NetherFortressRules::netherFortressesAreWholeAndVaried);
+        tests.put("the_pieces_of_a_nether_fortress_hold_together", helper -> FORTRESS.holdsTogether(helper, Set.of()));
         tests.put("nether_fortresses_ask_for_the_room_they_take", FORTRESS::asksForItsRoom);
         tests.put("you_can_walk_through_a_nether_fortress", NetherFortressRules::youCanWalkThroughANetherFortress);
         tests.put("you_can_walk_through_a_blaze_room", NetherFortressRules::youCanWalkThroughABlazeRoom);

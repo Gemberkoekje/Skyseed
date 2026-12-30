@@ -208,7 +208,7 @@ final class EndCityEnds {
         d.course(3, 5, 4, 6, D - 1, Half.TOP);
         for (final int x : new int[]{2, 6}) {
             for (final int z : new int[]{3, 7}) {
-                d.fill(x, x, D + 2, D + 6, z, z, CHAIN);
+                d.fill(x, x, D + 2, D + 7, z, z, CHAIN);  // the balloon is round, so it starts a block higher here
             }
         }
         d.set(5, D + 1, 6, StructureParts.standingBarrel());
