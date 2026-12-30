@@ -1,7 +1,8 @@
 # EPICSTRUCTUREPLAN — Band 4: grand epic structures on huge islands (#74)
 
 > **Status: all six are built, in three batches, each after an approved mock: A (the chapel) and B (Workshop, Essence Farm, Freight
-> Depot) on 2026-12-29, C (Substation, Distillery) on 2026-12-30. What is left is Arie's to decide: the open decisions at the end.
+> Depot) on 2026-12-29, C (Substation, Distillery) on 2026-12-30. Since that day the five with mods come on a second kind of huge
+> island too. What is left is Arie's to decide: the open decisions at the end.
 > Decisions D1–D2 are from 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
 > (same code-authored `.nbt`, `modNames` inert-safety, D4 loot gating, regen/gametest hygiene). Child of
 > [`Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md`](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (#68) and a
@@ -191,6 +192,34 @@ What we learned:
   the same. `backing` in `GrandSubstationTemplates` puts nine blocks there. GitHub tests with one mod at a time, so try that here too:
   `-PwithCreate` found it on the six islands of the test, all mods together and none at all did not.
 
+**A second kind of huge island for the five with mods: built.** Arie approved it on 2026-12-30, with a picture of each on its new
+island. Weight, plot and mobs are the same as at home. The small ones stay where they were.
+
+| Large building | At home on | Now also on |
+|---|---|---|
+| Magitech Workshop | Rocky | Ancient |
+| Sky-Freight Depot | Rocky | Badlands |
+| Essence Farm | Meadow | Forest |
+| Substation | Rocky | Frozen |
+| Distillery | Badlands | Desert |
+
+To understand this, start by reading the last entry of `rare_structures` in `huge_desert.json`, then
+`worldgen/processor_list/distillery_ground.json`, then `dropLoosePlants` in `GenerationJob.java`.
+
+What we learned:
+
+- **Ground that takes the colour of its island.** The Distillery stands in orange ground, which is wrong in a yellow desert. A
+  processor list can look at the block that is there before the building comes (`location_predicate`). Where that is sand, the orange
+  ground becomes sand. On Badlands, and in a desert of red sand, it stays. In the file of the building that ground is red terracotta,
+  so its ordinary terracotta is left alone.
+- **A cellar can take the rock that something hangs from.** On Ancient the glow berries in a cave lost their hold and lay about as
+  items. The island tidied only its plants on the ground. Now it also takes away what hangs, and stalagmites, wherever a building
+  took their hold. That was so for every building with a cellar on an island with caves, such as the chapel on Lush.
+- **The machines ran on all fifteen islands we grew**, three of each kind, with the real ground, trees and mobs around them, by day
+  and by night. On two of the three Frozen ones we put 350 to 500 extra layers of snow round the windmill.
+- **Such a trial needs a new place every time.** The test world stays between runs. A second run on the same place built over the
+  first one, and chests and wheels fell apart. By day the mobs outside burn, and what they drop looks like something that came off.
+
 ---
 
 ## How the machinery already works (reused verbatim)
@@ -323,11 +352,11 @@ and one or two mobs more than the small one. The normal and large islands keep o
 | Grand build | Huge theme file(s) to edit |
 |---|---|
 | Ruined Chapel | `huge_meadow.json`, `huge_rocky.json`, `huge_lush.json`, `huge_mushroom.json` (chapel wired on all four today) |
-| Magitech Workshop | `huge_rocky.json` |
-| Automated Essence Farm | `huge_meadow.json` |
-| FE→ME Substation | `huge_rocky.json` |
-| Alchemist's Distillery | `huge_badlands.json` |
-| Sky-Freight Depot | `huge_rocky.json` |
+| Magitech Workshop | `huge_rocky.json`, `huge_ancient.json` |
+| Automated Essence Farm | `huge_meadow.json`, `huge_forest.json` |
+| FE→ME Substation | `huge_rocky.json`, `huge_frozen.json` |
+| Alchemist's Distillery | `huge_badlands.json`, `huge_desert.json` |
+| Sky-Freight Depot | `huge_rocky.json`, `huge_badlands.json` |
 
 The golden master only locks five test themes (`gametest/*`), so there is nothing to capture again.
 
@@ -335,9 +364,10 @@ The golden master only locks five test themes (`gametest/*`), so there is nothin
 
 ## Cross-wiring: reuse each build across more seeds & biomes
 
-> **Not decided. This is Arie's call (open decision 1), so no batch does any of it.** What it says below about capturing the golden
-> master again is out of date: that only locks five test themes. The same building no longer comes twice in a row, on whatever
-> islands (30 December 2026, see "The memory for buildings" in [SURPRISEPLAN.md](SURPRISEPLAN.md)).
+> **Done for the five large buildings with mods, each on one more huge island (30 December 2026; see "Progress" for the list, which
+> is not the one below).** The rest is not decided: the small ones on more islands, and the chapel on Forest and Ancient. What it says
+> below about capturing the golden master again is out of date: that only locks five test themes. The same building no longer comes
+> twice in a row, on whatever islands (see "The memory for buildings" in [SURPRISEPLAN.md](SURPRISEPLAN.md)).
 
 A structure is one `.nbt` + a one-line pool; **wiring it onto another theme costs only a theme entry + a golden-master
 re-capture — no new build.** That's the whole economy of the surprise engine (VARIETYSTRUCTUREPLAN §4). The catalog is
@@ -447,7 +477,6 @@ never touched.
 Decided on 2026-12-29 with the mock of batch A: the large chapel comes on all four huge islands that have the small one, and gets
 one mob more than the small one, with a spawner in one of the three side rooms of its crypt. The other five were decided per mock, see "Progress".
 
-1. **Cross-wiring target list (§ Cross-wiring).** Confirm the indicative spread table before wiring it — especially
-   whether the mod epics should reach **Ancient** (Magitech/Substation) and the arid/rocky terrains (Freight/Distillery),
-   and whether to also use **vehicle 2** (a biome-keyed seed override) to make the grand Chapel a *guaranteed* cathedral
-   somewhere. Also confirm whether to include the lower-priority Band-2 spreads or leave them out of this pass.
+1. **Cross-wiring target list (§ Cross-wiring).** The five large ones with mods have a second huge island (see "Progress"). Still
+   open: whether the small ones should come on more kinds of islands, whether the chapel should, and whether to also use
+   **vehicle 2** (a biome-keyed seed override) to make the grand Chapel a *guaranteed* cathedral somewhere. Also confirm whether to include the lower-priority Band-2 spreads or leave them out of this pass.

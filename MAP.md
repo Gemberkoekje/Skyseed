@@ -169,7 +169,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, or a height. Also holds how often rare buildings come, so an island comes out the same after a crash.
 - **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, TreeEntry
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
-- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
+- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, DecorationPlanner, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
 - **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, Footprint, GroundEntry, IntRange, IslandPlan, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
@@ -452,19 +452,19 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | cursed_obelisk | IronsRuinsTemplates | – | ancient (all sizes), badlands (all sizes) | irons_spellbooks |
 | debug_streets | DebugStreetTemplates | debug_streets | – | – |
 | desert_temple | DesertTempleTemplates | desert_temple | badlands, badlands_large, desert (all sizes) | – |
-| distillery | GrandDistilleryTemplates, MultiModRuinsTemplates | – | badlands (all sizes) | immersiveengineering and irons_spellbooks |
+| distillery | GrandDistilleryTemplates, MultiModRuinsTemplates | – | badlands (all sizes), huge_desert | immersiveengineering and irons_spellbooks |
 | dragon_trophy | DragonTrophyTemplates | dragon_trophy | – | – |
 | drill_rig | CreateRuinsTemplates | – | badlands (all sizes), desert (all sizes) | create |
 | dungeon | DungeonTemplates | dungeon | ancient_large, frozen_large, lush_large, mushroom_large, rocky_large | – |
 | dungeon_complex | DungeonComplexTemplates | dungeon_large | huge_mushroom, huge_rocky | – |
 | end_city | EndCityTemplates | end_city | – | – |
 | end_portal | PortalChamberTemplates | end_portal | – | – |
-| essence_farm | GrandFarmTemplates, MultiModRuinsTemplates | – | meadow (all sizes) | create and mysticalagriculture |
+| essence_farm | GrandFarmTemplates, MultiModRuinsTemplates | – | huge_forest, meadow (all sizes) | create and mysticalagriculture |
 | evoker_cell | RareStructureTemplates | – | forest, meadow, meadow_large | – |
 | farmstead | CommonRuinsTemplates | – | meadow (all sizes) | – |
 | fishing_camp | CommonRuinsTemplates | – | aquatic, aquatic_large | – |
 | fossil_dig | CommonRuinsTemplates | – | badlands (all sizes), desert (all sizes) | – |
-| freight_depot | GrandDepotTemplates, MultiModRuinsTemplates | – | rocky (all sizes) | create and immersiveengineering |
+| freight_depot | GrandDepotTemplates, MultiModRuinsTemplates | – | huge_badlands, rocky (all sizes) | create and immersiveengineering |
 | frozen_warren | FrozenWarrenTemplates | – | huge_frozen | – |
 | graveyard | CommonRuinsTemplates | – | forest (all sizes) | – |
 | hamlet | HamletTemplates | hamlet | – | – |
@@ -474,7 +474,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | impaled_boat | RareStructureTemplates | – | aquatic_large, frozen_large | – |
 | inferium_plot | MysticalRuinsTemplates | – | hamlet, meadow (all sizes) | mysticalagriculture |
 | jungle_temple | JungleTempleTemplates | jungle_temple | forest_large, lush_large | – |
-| magitech_workshop | GrandWorkshopTemplates, MultiModRuinsTemplates | – | rocky (all sizes) | create and irons_spellbooks |
+| magitech_workshop | GrandWorkshopTemplates, MultiModRuinsTemplates | – | huge_ancient, rocky (all sizes) | create and irons_spellbooks |
 | mine_head | CommonRuinsTemplates | – | rocky (all sizes) | – |
 | mineshaft | MineshaftTemplates | – | huge_lush, huge_rocky | – |
 | mineshaft_mesa | MineshaftTemplates | – | huge_badlands | – |
@@ -489,7 +489,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | return_portal | ReturnPortalTemplates | return_portal | – | – |
 | ruined_chapel | GrandChapelTemplates, RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
 | ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
-| substation | GrandSubstationTemplates, MultiModRuinsTemplates | – | rocky (all sizes) | immersiveengineering and ae2 |
+| substation | GrandSubstationTemplates, MultiModRuinsTemplates | – | huge_frozen, rocky (all sizes) | immersiveengineering and ae2 |
 | tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |
 | trade_post | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_desert | TradePostTemplates | hamlet, trade_post, village_center | – | – |

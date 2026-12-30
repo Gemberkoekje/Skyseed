@@ -241,6 +241,7 @@ final class LargeBuildingRules {
         tests.put("large_buildings_hold_together", LargeBuildingRules::largeBuildingsHoldTogether);
         tests.put("large_buildings_keep_running", LargeBuildingRules::largeBuildingsKeepRunning);
         tests.put("large_buildings_stand_on_their_island", LargeBuildingRules::largeBuildingsStandOnTheirIsland);
+        tests.put("the_large_distillery_stands_on_the_sand_of_its_island", LargeBuildingRules::theLargeDistilleryStandsOnTheSandOfItsIsland);
         return tests;
     }
 
@@ -331,6 +332,9 @@ final class LargeBuildingRules {
                 .filter(pool -> LARGE.containsKey(pool) && !island.startsWith("huge_")).forEach(pool -> wrong.add(pool + " on " + island)));
         final var entries = entries(level);
         helper.assertTrue(entries.keySet().equals(LARGE.keySet()), "large buildings without an island: " + entries.keySet());
+        islands(level).forEach((island, theme) -> theme.rareStructures().stream()
+                .filter(rare -> LARGE.containsKey(rare.jigsaw().pool().path()) && !rare.equals(entries.get(rare.jigsaw().pool().path())))
+                .forEach(rare -> wrong.add(rare.jigsaw().pool() + " is another one on " + island)));
         entries.forEach((name, entry) -> {
             final Large large = LARGE.get(name);
             if (!large.mods().equals(Set.copyOf(entry.requires())) || entry.requiresPresent() != large.mods().stream().allMatch(Lookup::modLoaded)) {
@@ -453,6 +457,41 @@ final class LargeBuildingRules {
             helper.assertTrue(wrong.isEmpty(), wrong.size() + " things went wrong, see the log. The first: " + wrong.stream().limit(4).toList());
             helper.succeed();
         });
+    }
+
+    /** The orange ground round the Distillery becomes sand on an island of sand, and stays as it is on Badlands. */
+    public static void theLargeDistilleryStandsOnTheSandOfItsIsland(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final String name = "distillery/grand";
+        final RareStructure entry = entries(level).get(name);
+        int seed = 0;
+        while (!build(level, entry, BlockPos.ZERO, seed).looks().contains("yard_cacti")) {
+            seed++; // this one has red sand of its own
+        }
+        final Map<Block, Map<Block, Integer>> ground = new HashMap<>();
+        for (final Block sand : List.of(Blocks.SAND, Blocks.RED_SAND)) {
+            final Built built = build(level, entry, WorldRules.farAway(helper, 46).offset(0, 0, 64 * ground.size()), seed);
+            final int floor = built.anchor().getY();
+            final BoundingBox around = built.box().inflatedBy(1);
+            fill(level, around, floor - 1, Blocks.SANDSTONE.defaultBlockState());
+            for (final BlockPos p : BlockPos.betweenClosed(around.minX(), floor, around.minZ(), around.maxX(), floor, around.maxZ())) {
+                level.setBlock(p, sand.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            built.assembly().place(level, false);
+            final Map<Block, Integer> count = new HashMap<>();
+            for (final BlockPos p : BlockPos.betweenClosed(around.minX(), floor, around.minZ(), around.maxX(), floor, around.maxZ())) {
+                count.merge(level.getBlockState(p).getBlock(), 1, Integer::sum);
+            }
+            ground.put(sand, count);
+            fill(level, around, around.maxY() + 1, Blocks.AIR.defaultBlockState());
+        }
+        final Map<Block, Integer> desert = ground.get(Blocks.SAND);
+        final Map<Block, Integer> badlands = ground.get(Blocks.RED_SAND);
+        helper.assertTrue(!desert.containsKey(Blocks.ORANGE_TERRACOTTA) && !desert.containsKey(Blocks.RED_SAND) && !desert.containsKey(Blocks.RED_TERRACOTTA),
+                "orange ground on an island of sand: " + desert);
+        helper.assertTrue(badlands.getOrDefault(Blocks.ORANGE_TERRACOTTA, 0) > 10 && !badlands.containsKey(Blocks.RED_TERRACOTTA)
+                && badlands.get(Blocks.TERRACOTTA) > desert.get(Blocks.TERRACOTTA) + 10, "the ground on Badlands changed: " + badlands);
+        helper.succeed();
     }
 
     /** Click on a block with an empty hand, and say whether that did something. */

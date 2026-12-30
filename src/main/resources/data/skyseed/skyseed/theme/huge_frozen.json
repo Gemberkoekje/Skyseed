@@ -131,7 +131,10 @@
           ]
         }
       ]
-    }
+    },
+    { "weight": 3, "suppress_pond": true, "requires": ["immersiveengineering", "ae2"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Substation, as on huge_rocky.",
+      "jigsaw": { "pool": "skyseed:substation/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:creeper", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] }
   ],
   "mobs": [
     {

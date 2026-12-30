@@ -194,6 +194,9 @@
         "trestles": true
       },
       "mobs": []
-    }
+    },
+    { "weight": 3, "suppress_pond": true, "requires": ["create", "immersiveengineering"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Sky-Freight Depot, as on huge_rocky.",
+      "jigsaw": { "pool": "skyseed:freight_depot/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 3 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] }
   ]
 }
