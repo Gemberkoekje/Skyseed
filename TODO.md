@@ -17,6 +17,7 @@ _Last checked against `main` on 29 December 2026. Finished something? Move it to
    - at the finds. Choose one under "To find" in the menu of the debug seed.
    - at the Trial Chamber, on its own island and as the building on Huge Badlands: do the fights work well in the big rooms?
    - at a few Nether Fortresses, one with each main building: is the way up to the blaze a good fight?
+   - at a few End Cities, one with each main building: is it fun to climb to the roof and to cross to the ship?
    - at the debug seed's menu on 26.1.2: it has only been tried on 1.21.1.
    - at the settings (Mods, Skyseed, Config) on both versions, once with another language chosen.
 
