@@ -139,7 +139,7 @@ final class FindRules {
         out.putAll(ForestFindRules.tests());
         int n = 0;
         for (final String find : names()) {
-            final int place = 14 + n++;
+            final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45
             out.put("find_" + find.replace('/', '_') + "_fits_everywhere", helper -> fitsEverywhere(helper, find));
             out.put("find_" + find.replace('/', '_') + "_stands_well", helper -> standsWell(helper, find, place));
         }

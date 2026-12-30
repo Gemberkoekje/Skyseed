@@ -58,7 +58,7 @@ public final class StayUndisturbedGoal extends Goal {
                 || fox.level().getNearestPlayer(fox.getX(), fox.getY(), fox.getZ(), CLOSE,
                         player -> !player.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player)) != null;
         if (disturbed) {
-            fox.removeTag(WaitingAnimals.WAITS); // also if it never got to staying, or it would stop somewhere else later on
+            wakeUp(); // also if it never got to staying: somebody can be there already when the fox comes back into the world
         }
         return !disturbed;
     }
@@ -82,12 +82,16 @@ public final class StayUndisturbedGoal extends Goal {
         }
     }
 
+    @Override
+    public void stop() {
+        wakeUp();
+    }
+
     /**
      * It doesn't come back for more. In the game only the fox's own sleep can wake it. Without that a fox that wants to run away at
      * once would do so asleep, and never get anywhere.
      */
-    @Override
-    public void stop() {
+    private void wakeUp() {
         fox.removeTag(WaitingAnimals.WAITS);
         if (fox.isSleeping()) {
             final CompoundTag awake = new CompoundTag();

@@ -298,8 +298,10 @@ _To understand this, start by reading "What a throw becomes" and "Progress" belo
   started first, and stopping that wakes the fox. Ours is now the first in the list. The pictures of the island check showed foxes that
   sat, which looked fine: only the test noticed.
 - **One fox in five ran away in its sleep,** and so never left its log. Only the game's own sleep can wake a fox, and running away can
-  start before that. Now ours wakes it. The test disturbed one fox and passed for a day, until it failed on GitHub; it now disturbs
-  twenty.
+  start before that. Now ours wakes it, also when somebody is there already as it comes back into the world. The test disturbed one fox
+  and passed for a day, until it failed on GitHub. It now disturbs twenty, half of them in that second way.
+- **Two tests on one spot.** Every find has a place of its own in the test world, and with thirty finds the last ones came where the
+  large buildings are tested. When the tree stump was done, those buildings fell asleep. The finds now start at place 100.
 - **A cherry tree hid a whole swing.** Its crown is far wider than that of any other tree.
 - **A pretend player can't stay in a game test.** On 26.1.2 the server stops if one is still there at the end of a tick. Let them come
   and go within one step of the test, and let time go by only for the animal.

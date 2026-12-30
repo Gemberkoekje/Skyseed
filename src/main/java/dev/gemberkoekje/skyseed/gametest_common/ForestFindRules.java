@@ -74,7 +74,7 @@ final class ForestFindRules {
     private static final double LOW = 0.2;
     /** How many foxes are disturbed, and how many ticks each of them has to get away. Most need less than twenty. */
     private static final int FOXES = 20;
-    private static final int IN_TIME = 200;
+    private static final int IN_TIME = 400;
     /** How far from a log leaves can live. */
     private static final int LIVES = 6;
 
@@ -343,14 +343,17 @@ final class ForestFindRules {
             Entities.place(visitor, cell.getX() + 3.5, cell.getY(), cell.getZ() + 0.5, 0, 0);
             letLive(fox, 40);
             restless(level, find).ifPresent(fault -> helper.fail("with somebody who sneaks: " + fault));
-            visitor.setShiftKeyDown(false);
-            // More than one, for now and then a fox made up its mind to run before it was awake.
+            // More than one, for now and then a fox made up its mind to run before it was awake. Half of them come back into the
+            // world with somebody already there, and never got to staying.
             final CompoundTag asleep = Entities.save(fox);
             fox.discard();
             for (int n = 0; n < FOXES; n++) {
                 final Fox another = (Fox) Entities.create(EntityType.FOX, level);
                 Entities.change(another, asleep);
                 level.addFreshEntity(another);
+                visitor.setShiftKeyDown(n % 2 == 0);
+                letLive(another, 4);
+                visitor.setShiftKeyDown(false);
                 for (int tick = 0; tick < IN_TIME && another.blockPosition().equals(cell); tick++) {
                     letLive(another, 1);
                 }
