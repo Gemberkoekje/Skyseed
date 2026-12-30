@@ -6,6 +6,8 @@
 
 At the heart of this pack is **Skyseed**, a skyblock mod where you grow your world instead of mining it. You craft a seed, throw it into open air, and a couple of seconds later it sprouts a floating island stocked with whatever that seed grows: trees, ore, a pond, a village, a dungeon. You start on a small island with one tree and grow your world out across the sky, into the Nether, and on to the End.
 
+No two islands are the same. They come in seven shapes, and every one in the overworld has something small to find, like a lost cart or a dog waiting by its kennel.
+
 New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
 
 What's added around it is a small, deliberately chosen set of quality-of-life mods, with **no new blocks, no new items, and no new mobs**. Just the tools that make a long skyblock nicer to play. Everything you grow is still plain vanilla, so it all just works: the recipe viewer lists every seed, the map fills in as your archipelago spreads, and vein mining fells a whole tree in one swing.
@@ -22,7 +24,7 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 
 ## What's in it
 
-*   **Just Enough Items (JEI)** is the recipe viewer. Every Skyseed recipe shows up in it, so you can look up how to craft any seed without leaving the game.
+*   **Just Enough Items (JEI)** is the recipe viewer. Every Skyseed recipe shows up in it, so you can look up how to craft any seed without leaving the game. It also works the other way round: press R on any item to see which Skyseed grows it, how high to throw it, and in which biomes.
 *   **Just Enough Resources** adds to JEI what mobs drop, what's in dungeon chests and what villagers trade.
 *   **Jade** is a "what am I looking at" tooltip. Point at anything and it tells you the block and the tool you need to break it.
 *   **Xaero's Minimap + World Map** map the void for you. Drop a waypoint on each island you grow and you can always find your way back across all that empty sky.

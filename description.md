@@ -25,7 +25,9 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 3. **Watch it grow.** It germinates after a moment, then builds itself in over a few seconds.
 4. **Harvest, then craft the next.** Keep going and your archipelago spreads across the sky.
 
-No two islands of the same theme come out the same.
+No two islands of the same theme come out the same. They come in seven shapes, such as terraces, a bay or an island broken in two. And every island in the overworld has something small to find: a camp somebody left behind, a cart that lost its load, a dog waiting by its kennel.
+
+**Not sure which seed you need?** With JEI installed, point at any item and press **R**. It shows which Skyseed grows it, how high to throw it, and in which biomes. Press **U** on a seed to see everything that grows from it.
 
 New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
 
@@ -107,7 +109,7 @@ Not everything turns up with its own seed, either. Throw enough islands and you'
 
 ## Go huge
 
-Once you're deep into the late game, the **Huge** seeds grow islands well past the Large ones: a single enormous landmass, or a small cluster of them, shot through with cave systems to mine out. Most hide a structure deep inside, whether a multi-room dungeon, an abandoned mineshaft with rails and minecart chests, an ancient city, or a big ocean monument. There's a dedicated big-dungeon seed too, if that's all you're after. They cost an ender pearl and blaze powder, so they sit right at the end of the tech tree.
+Once you're deep into the late game, the **Huge** seeds grow islands well past the Large ones: a single enormous landmass, or a small cluster of them, shot through with cave systems to mine out. Most hide a structure deep inside, whether a multi-room dungeon, an abandoned mineshaft with rails and minecart chests, an ancient city, or a big ocean monument. Others carry a large building on top, such as a chapel with a bell tower and a crypt. With the right mods installed, some of those have machines that really run: water wheels, a windmill, a lift between the floors. There's a dedicated big-dungeon seed too, if that's all you're after. They cost an ender pearl and blaze powder, so they sit right at the end of the tech tree.
 
 ---
 

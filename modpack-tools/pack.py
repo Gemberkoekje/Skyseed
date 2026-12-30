@@ -44,6 +44,7 @@ SETTINGS = ('config', 'defaultconfigs', 'kubejs')                   # folders of
 SECRET = re.compile(r'''["']?\b(auth|token|password|passwd|secret|api_?key)["']?\s*[:=]\s*["']?[\w\-+/=.]{16,}''', re.I)
 HOME_PATH = re.compile(r'[A-Za-z]:[\\/]+Users[\\/]|/(?:home|Users)/\w')
 SAVED_AT = re.compile(rb'^#\w{3} \w{3} \d\d \d\d:\d\d:\d\d \S+ \d{4}\n', re.M)    # Java dates a .properties file on every save
+VOLUME = re.compile(rb'^(soundCategory_master:).*$', re.M)       # in options.txt; how loud your own game is
 VERSION = re.compile(r'\d+(?:\.\d+)+(?:-(alpha|beta)(?:\.\d+)?)?')
 
 # Headlines about developer matters: these words, or a name in `code` that isn't a /command.
@@ -85,11 +86,11 @@ def git(*args, data=None, ok=(0,)):
 
 
 def content(path):
-    """A file's bytes, or None when there is no such file. Text gets LF line endings and loses its save date."""
+    """A file's bytes, or None when there is no such file. Text gets LF line endings and loses its save date and your volume."""
     if not path.is_file():
         return None
     raw = path.read_bytes()
-    return raw if b'\0' in raw else SAVED_AT.sub(b'', raw.replace(b'\r\n', b'\n'))
+    return raw if b'\0' in raw else VOLUME.sub(rb'\g<1>1.0', SAVED_AT.sub(b'', raw.replace(b'\r\n', b'\n')))
 
 
 def write(path, raw):
@@ -499,10 +500,12 @@ def flagship_changes(pack, old, new):
             if heading.strip() == 'In short':
                 short.append(body.strip())
                 continue
+            if heading.strip() == 'Internal':       # for whoever works on the mod
+                continue
             for item in re.findall(r'^- (.+?)(?=^- |\Z)', body, re.M | re.S):
                 bold = re.match(r'\*\*(.+?)\*\*', item, re.S)
                 line = ' '.join((bold[1] if bold else re.split(r'(?<=\.)\s', item)[0]).split())
-                line = PLAN_REFERENCE.sub('', line).rstrip('.:')
+                line = PLAN_REFERENCE.sub('', line).rstrip('.:,')
                 if not NOT_FOR_PLAYERS.search(line):
                     changes.setdefault(heading.strip(), []).append(f'- {line}.')
     if not changes and not short:

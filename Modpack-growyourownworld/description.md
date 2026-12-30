@@ -6,6 +6,8 @@
 
 At the centre is **Skyseed**, a skyblock mod where you grow your world instead of mining it. You begin on one small floating island in an otherwise empty sky. Craft a seed, throw it into open air, and a couple of seconds later it sprouts a brand-new island: trees, ore, ponds, a village, a dungeon, all themed and generated fresh from whatever that seed grows. Island by island, you spread out across the sky, into the Nether, and on to the End.
 
+No two islands are the same. They come in seven shapes, and every one in the overworld has something small to find, like a lost cart or a dog waiting by its kennel. On huge islands you can run into large buildings where the machines still work: a windmill that grinds wheat, a train depot with a lift, a press driven by water wheels.
+
 New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
 
 You can throw a seed in two ways: Precise puts the island where you aim, Classic is a charged toss. In this pack you switch with **J**, because **V** casts your spells.
@@ -27,6 +29,8 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 The pack ships an **FTB quest book** split into four tracks: **Progression**, **Industry**, **Farming**, and **Magic & Exploration**. Each quest is short and written in plain language. It tells you what a mod does, why you'd want it, and where to start.
 
 It won't force you down one path. Several chapters are open at once, and most tasks just ask you to go and fetch something rather than lock the next step behind them. The deeper detail stays in each mod's own in-game guide, like Create's Ponder or the Skyfarer's Almanac.
+
+Looking for something? Point at any item and press **R**. JEI shows which Skyseed grows it, how high to throw it, and in which biomes.
 
 ---
 

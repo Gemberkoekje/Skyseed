@@ -6,3 +6,20 @@
 # Default: 0.01
 # Range: 0.0 ~ 1.0
 wildMeteorChance = 0.0
+#How often an ordinary island comes with a rare building. 1 is normal, 2 is twice as often, 0.5 is half
+#as often, 0 is never and 20 is always. Explore Skyseeds always look for one, whatever you choose
+#here. It only counts for islands you still have to grow.
+# Default: 1.0
+# Range: 0.0 ~ 20.0
+rareBuildings = 1.0
+#How fast islands grow. 1 is normal, 2 is twice as fast, 0.5 is half as fast. Lower is easier on a
+#slow server; higher can make the game stutter while an island grows.
+# Default: 1.0
+# Range: 0.1 ~ 10.0
+growingSpeed = 1.0
+#Whether every new Overworld island has something small to find on it: a camp somebody left, a cart
+#that lost its load, a lantern on a post. Set false for islands without them.
+finds = true
+#Whether everybody gets the Skyfarer's Almanac, the guide of Skyseed, on their first visit to a world.
+#You can always craft one from a Skyseed.
+guideForNewPlayers = true

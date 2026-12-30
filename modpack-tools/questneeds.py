@@ -240,8 +240,8 @@ ALSO_MACHINES = {
 # Nobody has to be told about these.
 OBVIOUS = {'minecraft:' + i for i in (
     'andesite beetroot book bucket carrot chest clay clay_ball coal cobbled_deepslate cobblestone copper_block copper_ingot '
-    'crafting_table dirt gold_ingot iron_block iron_ingot iron_nugget lava netherrack paper potato red_wool redstone sand '
-    'sandstone spruce_planks stick water water_bucket wheat_seeds wooden_shovel').split()} | {'silentgear:template_board'}
+    'crafting_table dirt flower_pot gold_ingot iron_block iron_ingot iron_nugget lava netherrack paper potato red_wool '
+    'redstone sand sandstone spruce_planks stick water water_bucket wheat_seeds wooden_shovel').split()} | {'silentgear:template_board'}
 # Words in a name that a text may leave out: "certus" is enough for a certus quartz crystal.
 VAGUE = set('ball block bucket crystal dust gem ingot item nugget plate raw rod shard sheet'.split())
 HELP = 'not working?'
