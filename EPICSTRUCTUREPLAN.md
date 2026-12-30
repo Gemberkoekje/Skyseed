@@ -1,6 +1,7 @@
 # EPICSTRUCTUREPLAN — Band 4: grand epic structures on huge islands (#74)
 
-> **Status: being built since 2026-12-29, one batch at a time, each after an approved mock. Batch A (the chapel) is built. Decisions D1–D2 are from
+> **Status: being built since 2026-12-29, one batch at a time, each after an approved mock. Batches A (the chapel) and B (Workshop, Essence Farm, Freight
+> Depot) are built. Decisions D1–D2 are from
 > 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
 > (same code-authored `.nbt`, `modNames` inert-safety, D4 loot gating, regen/gametest hygiene). Child of
 > [`Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md`](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (#68) and a
@@ -45,7 +46,8 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
   they were. The user asked to improve them, and batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) rebuilt all six (same
   place, size of pad, loot and mobs). Start a grand build from the new small one. The grand builds themselves are still to do._
 - **D2 — Motion = a real spinning Create water wheel.** In Create, a `water_wheel` spins on its own from adjacent
-  *flowing* water; a windmill needs player right-click assembly, so worldgen sails stay static. So every Create build
+  *flowing* water; a windmill needs player right-click assembly, so worldgen sails stay static (_not true: see batch B under
+  "Progress"_). So every Create build
   (Magitech, Essence Farm, Freight Depot) gets a water wheel on a walled flowing-water race that actually rotates.
   Windmill sails, where used for silhouette, are decorative/static only.
 - **D3 — The five mod buildings are the capstone of their mods** (Arie, 2026-12-29: "I want these on huge islands, and I want
@@ -74,9 +76,10 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
 
 ## Progress
 
-To understand this, start by reading D3, D5 and D6 above, then `worldgen/structure/GrandChapelTemplates.java` (the building),
-`worldgen/structure/LookWriter.java` (how one building becomes a core with parts), `gametest_common/LargeBuildingRules.java` (what
-is tested) and `island-check/README.md` (how to look at a grown island).
+To understand this, start by reading D3, D5 and D6 above, then `worldgen/structure/GrandChapelTemplates.java` (a building without
+mods), `worldgen/structure/GrandWorkshopTemplates.java` and `MixedBuild.java` (one with machines), `worldgen/structure/LookWriter.java`
+(how one building becomes a core with parts), `gametest_common/LargeBuildingRules.java` (what is tested) and
+`island-check/README.md` (how to look at a grown island).
 
 **Batch A, the Ruined Chapel: built.** Arie approved the mock on 2026-12-29. It comes on huge Meadow, Rocky, Lush and Mushroom
 islands, beside the small chapel.
@@ -93,7 +96,8 @@ What we learned, also for the next batches:
 - **Plot: `pad` 16 for a building of 24 by 29.** The corners reach 17.8 blocks from the anchor. With 14 and 15 a corner had no
   ground under it on 3 to 5 of 48 islands, and on Lush a bit of hill lay in the outer corners. With 16 it still went wrong on 3 of
   48, but only at the very farthest column of the tower, so the two buttresses on that corner now stand on corbels in the wall.
-  After that, 160 of 160 islands were good (40 of each kind). A building that stays within 17 blocks of its anchor needs no such trick.
+  After that, 160 of 160 islands were good (40 of each kind). Other places in batch B gave one of 160 with a single column of
+  the tower over the edge. A building that stays within 17 blocks of its anchor needs no such trick.
 - **Keep air over everything that stands outside**, not only in the rooms: outside the levelled ground the island may be higher.
 - **Water runs into a cellar.** On one of the first eight islands the pond of the Lush island filled the whole crypt. Anything with
   a cellar needs `suppress_pond` in its entry; that keeps lava lakes away too. The test on a grown island counts wet places.
@@ -107,6 +111,45 @@ What we learned, also for the next batches:
 - **The menu of the debug seed needs a name of its own** for a large building (`skyseed.debug_menu.building.<pool, with dots>`),
   or it carries the same name as the small one.
 - **Growing eight huge islands at once takes over two minutes**, most of it looking round. Ask for four at a time.
+
+**Batch B, the three with Create: built.** Arie approved the mocks on 2026-12-29. Each stands beside its small version, on the same
+islands, and has four parts in three looks, so 81 of each. Three chests with the loot of the small one.
+
+| | Magitech Workshop | Essence Farm | Sky-Freight Depot |
+|---|---|---|---|
+| Comes on, with | Rocky, Create and Iron's Spells | Meadow, Create and Mystical Agriculture | Rocky, Create and Immersive Engineering |
+| Story | a paper mill for scrolls, with a wizard's tower | a round field that harvests itself, with a windmill | a freight hall, a train and a crane tower |
+| Runs by itself | two water wheels, a press (sugar cane to paper), a millstone, the top of the tower | water wheel, windmill with a millstone (wheat to flour) | water wheel, a chute and conveyors to a crate by the train |
+| With a lever | | the harvester, from the engine room | the lift, from cellar, hall and loft |
+| Differs | tower top, west wing, vault, yard | barn, cloth on the sails, mill cellar, what rides on the harvester | train, wagon load, west end, yard |
+| To take apart | 32 andesite alloy, 15 iron | 112 andesite alloy, 27 iron, inferium farmland and crops | 32 andesite alloy, 28 iron, 16 copper, 27 track, two casings of brass |
+| Mobs | an archevoker, two magehunters | four zombies | three zombies, a skeleton |
+
+What we learned:
+
+- **Leave out the stone nobody can see.** The wheel pit of the farm lies far from the middle, where a meadow island is thin, so its
+  outer corner came out underneath. The stone under the walk and behind the corner held nothing, so it is gone. With the barn's
+  corner cut off as well (17.7 blocks out, now 16.4) and a `pad` of 17 instead of 16, the farm went from 18 wrong out of 100
+  islands to none. The depot reaches 16.4 blocks too and has 17 as well; the workshop, 15.6 blocks, is fine with 16. **Six islands per building, as in the test, don't find this: try 40 or 100 once
+  for every new building** (`ISLANDS` in `LargeBuildingRules`).
+- **One spring is enough for two large water wheels**: a channel of seven cells, a fall of four, and again seven cells. The hub is two
+  cells after the fall and two above the lower water. Four turns a minute each. The water dries up by itself at the end of the
+  channel, with or without the wheels, so nothing can run off the island.
+- **Create's machines can start by themselves.** A bearing with `ScrollValue` 1 and a windmill bearing with `QueueAssembly` put
+  themselves together. This corrects D2: sails don't need a player.
+- **What should wait gets a clutch with a lever that is already pulled.** Without it the harvester had mowed the field before anybody
+  could see it standing.
+- **Glue is an entity** (`create:super_glue`), with its corners measured from the middle of the bottom. So only odd sizes fit. Glue only
+  what has to go along: crops beside an arm would come too. It may reach over a part's box, since core and parts come in the same tick.
+- **A block of another mod turns into air without that mod**, and has no shape while the files are written. So nothing of ours may lean
+  on it, and it can't be the connector of a part. `LookWriter` refuses that.
+- **Look at it without the mods too.** Quark lets a ladder hang in the air. With the modpack all was well, without it the ladders in the
+  mill fell off: there was a window behind them.
+- **Half a block of air is easy to miss**: candles on a low slab, a lantern under a high one, crystals on crystals, a path under hay. They
+  stay until something beside them changes. `large_buildings_hold_together` asks the game about every block.
+- **Steps between two floors go over the building, not over a machine.** Every room can be reached with all machines standing still. Only
+  the terrace of the depot is reached over the lift, which has a lever in the loft.
+- **Cheap but not free.** `railway_casing` and `brass_casing` take brass, a step up. So at most one of each.
 
 ---
 
@@ -234,7 +277,7 @@ Shell: rail siding, signal gantry, aqueduct water+stone, crane frame, chest.
 ## Wiring (huge tiers only — small builds untouched)
 
 For each large building, in the **huge** theme(s) where its small one already comes, **add an entry** under it (D6): `pool`
-`skyseed:<dir>/grand`, `depth` 1 (enough for one layer of parts), `pad` 16 for this size (batch A), `weight` 3, the same `requires`,
+`skyseed:<dir>/grand`, `depth` 1 (enough for one layer of parts), `pad` 16 for this size (17 if a corner is more than 16 blocks from the anchor), `weight` 3, the same `requires`,
 and one or two mobs more than the small one. The normal and large islands keep only the small ones.
 
 | Grand build | Huge theme file(s) to edit |
