@@ -78,7 +78,9 @@ because the changelogs have it then._
    - The large versions of the six epic structures are there, each on two or more kinds of huge islands. What is left of
      [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should the small ones come on more kinds of islands too?
    - **More Wither Skeletons in the Nether Fortress?** Also a question for Arie. An island has 0.7 on average, counted on 60, and no new ones
-     appear. So the three skulls for the Wither take about 170 islands, or 80 with Looting III, unless you grow them with Mystical Agriculture. A spawner would help.
+     appear. So the three skulls for the Wither take about 170 islands, or 80 with Looting III, unless you grow them with Mystical Agriculture.
+     The design of a guard room with a spawner is in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md#waits-for-a-yes-the-guard-room) and waits for
+     a yes.
 5. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.

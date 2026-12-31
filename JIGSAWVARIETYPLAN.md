@@ -5,7 +5,7 @@ is one of the wishes under "Later" in [TODO.md](TODO.md). Buildings of one singl
 which also has the lessons that go for every building.
 
 **The Trial Chamber, the Nether Fortress, the End City and the Bastion are built. The pictures for batches 5 to 7 are made and wait for a yes
-from Arie.**
+from Arie. So does the [guard room](#waits-for-a-yes-the-guard-room), a new end for the Nether Fortress.**
 
 _To understand this, start by reading [Jigsaw.java](src/main/java/dev/gemberkoekje/skyseed/compat/Jigsaw.java) (how pieces are put together,
 and `Layout`), then one building with its style, such as
@@ -17,6 +17,7 @@ building._
 - [Progress](#progress)
 - [How to build a batch](#how-to-build-a-batch)
 - [What is built](#what-is-built): the four layouts
+- [Waits for a yes: the guard room](#waits-for-a-yes-the-guard-room)
 - [Pitfalls](#pitfalls)
 
 ## Progress
@@ -30,6 +31,7 @@ building._
 | 5 | Woodland Mansion | pictures made, waits for a yes |
 | 6 | Mineshaft | pictures made, waits for a yes |
 | 7 | Hamlet | pictures made, waits for a yes |
+| extra | A guard room for the Nether Fortress | design and picture made, waits for a yes |
 
 Less urgent: the dungeon complex, and the villages and trading posts, which have only 3 kinds of street.
 
@@ -143,6 +145,57 @@ On its own seed, with a small ruin on the Large Nether islands. Classes: `Bastio
 - The small ruin keeps its own yard, `remnant_yard`, which leads on to more of itself. None of the Bastion's own pieces comes on a Large
   island: those hang over the void, and a Large island is all ground.
 - It reaches 25 blocks from the middle on average and 32 at most. It takes 2 tries on average and 16 at most in 3000 bastions.
+
+## Waits for a yes: the guard room
+
+![The guard room on an island, cut open, inside, and beside the other ends](images/jigsaw/guard_room.jpg)
+
+A seventh end for the bridges of the Nether Fortress, `end_guardroom`: a great skull with a helmet, and behind its teeth a spawner with
+Wither Skeletons. Today a fortress has 0.7 of them on average and no new ones appear.
+
+**How it is made** (`x` 0 is the dock, `z` 4 the middle, the deck is at height 8)
+
+- It is 12 long, 9 wide and 21 high. The watchtower is 9 by 9 and 20 high.
+- The face is at `x` 2, with eyes of 2 by 2 and iron bars as teeth. A lamp in each eye shines out over the bridge and not into the room.
+- The gate is 3 wide and 2 high. A Wither Skeleton is 2.4 high, so it can't get out. You can.
+- The room is 7 by 7 inside, `x` 3 to 9. The spawner stands in its middle on a throne. Nearly every try of a spawner lands within 3 blocks
+  of it, and one outside the walls would drop a skeleton into the void.
+- One chest, like in the other ends. It is in a niche behind the spawner, so you have to go in for it.
+- In the pools it has weight 2 in `ends` and 1 in `spans`, like the chapel.
+
+**What a draft of it did,** in a copy of the code and not in Skyseed itself
+
+| | Now | With the guard room |
+|---|---|---|
+| Fortresses that have it | - | 394 of 1500, so 1 in 4 |
+| Chests on average | 2.3 | 2.3 |
+| Nether wart on average | 7 | 6.5 |
+| Spawners | 1 (Blaze) | 1 or 2 |
+| Three skulls for the Wither | 170 islands, 80 with Looting III | 4 islands to find one, then 120 kills, or 55 with Looting III |
+
+- It passes the fortress tests on 26.1.2: it holds together, it fits, and you can walk to the spawner and the chest and out again.
+- The spawner gives 6 Wither Skeletons a minute if you kill each one soon: 361 in an hour of the game, on 1.21.1. So 120 kills take 20
+  minutes or more, and 55 take 9 or more.
+- None appeared outside the walls and none came out through the gate.
+- Light in the room was 3 to 6 on three islands. They come at 7 or less. A lamp on the piece before it shines in through the gate, so a test
+  has to guard this.
+
+**Questions for Arie**
+
+1. **The face: bone or smooth basalt?** Advice: bone. You see it from far away, and so you know which fortress has the Wither Skeletons.
+   Basalt has their own colour but is hard to see in the dark.
+2. **The gate: 2 or 3 high?** Advice: 2. The price is that it is completely safe: from the gate you can always hit one and they never hit you.
+   With 3 they come out onto the bridge and hit you there, beside the void. But one block in that gate makes it 2 high again, so it is
+   only hard for players who don't know that.
+3. **One in four?** Three skulls go from 170 islands to about half an hour of fighting. That is much easier, against rule 4 above, but on
+   purpose. It can also be made rarer.
+
+**What else changes when it is built**
+
+- `NetherFortressRules`: 1 spawner now, and 2 with a guard room. New tests: Wither Skeletons appear and stay inside, and the light.
+- The Almanac page of the Nether Fortress, the changelogs, and [MAP.md](MAP.md).
+- The quest Star of the Nether (B121) says that the fortress gives far too few skulls. That is no longer true then.
+- Only fortresses that grow after the update have it.
 
 ## Pitfalls
 
