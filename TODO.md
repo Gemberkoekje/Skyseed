@@ -94,9 +94,10 @@ because the changelogs have it then._
    quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. What
    is left is one road of seven chapters, quests with steps that tick themselves, and a chapter "Stuck?".
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Chapters 1 to 3 are built. They go out together with the next Skyseed, because they need its advancement `first_island`.
+   - Chapters 1 to 5 are built. They go out together with the next Skyseed, because they need its advancement `first_island`.
      Until that Skyseed and FTB XMod Compat are in the profile and `sync` has run, the check of the modpack on GitHub is red.
-   - Next are chapters 4 and 5: brass, and one storage network. The design is ready and waits for a yes.
+   - Next are chapters 6 and 7: the End, and what comes after it. Then "Stuck?" and the workshops.
+   - To decide: a mod that shows the machines of Applied Energistics in JEI, see "Still to decide" in the plan.
 
 ## Small and optional
 

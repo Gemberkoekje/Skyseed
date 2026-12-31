@@ -14,6 +14,7 @@ import snbt
 ID = re.compile(r'^#?[a-z0-9_.\-]+:[a-z0-9_./\-]+$')
 ALMANAC = Path(__file__).parents[1] / 'src/main/resources/assets/skyseed/patchouli_books/guide/en_us/entries'
 OPEN_PAGE = 'docs:patchouli,skyseed:guide,skyseed:'
+MOD_PAGE = 'docs:guideme,ae2:guide,'     # the guide of Applied Energistics 2; "ae2:<page>.md" comes after it
 RESULT_KEY = re.compile(r'result|output|byproduct|secondar|slag', re.I)
 NOT_INGREDIENTS = {'type', 'category', 'group', 'conditions', 'neoforge:conditions', 'transitional_item', 'loops',
                    'heat_requirement'}
@@ -30,6 +31,7 @@ MADE_BY_CODE = [
     ({'minecraft:blaze_rod'}, {'create_dragons_plus:blaze_upgrade_smithing_template'}, 'chests in a Nether Fortress'),
     ({'fluxnetworks:flux_block', 'minecraft:redstone', 'minecraft:obsidian'}, {'fluxnetworks:flux_dust'},
      'crushing redstone with a flux block'),
+    ({'ae2:pattern_encoding_terminal', 'ae2:blank_pattern'}, {'ae2:crafting_pattern'}, 'writing a recipe at the terminal'),
 ]
 NOT_IN_SURVIVAL = {'minecraft:' + name for name in (
     'bedrock', 'barrier', 'command_block', 'structure_block', 'jigsaw', 'light', 'spawner', 'trial_spawner', 'vault',
@@ -43,6 +45,7 @@ class PackData:
         self.problems = []
         self.recipes, self.advancements, self.block_loot, self.other_loot = {}, {}, {}, {}
         self.tags, self.placed, self.grows, self.multiblocks = defaultdict(set), set(), defaultdict(set), {}
+        self.guide_pages = set()
         self.mods = {'minecraft', 'neoforge', 'c'}.union(*(j.mods for j in jars))
         # create_better_motors loads after createaddition; both replace the same Create recipe.
         ordered = [vanilla, *sorted(jars, key=lambda j: 'create_better_motors' in j.mods)]
@@ -77,6 +80,8 @@ class PackData:
                         self.grows[s].add(path)
         elif kind == 'multiblock':
             self.multiblocks[key] = content
+        elif kind == 'guide':
+            self.guide_pages.add(key)
 
     def add_kubejs(self, folder):
         for file in sorted(folder.glob('data/**/*.json')):
@@ -286,6 +291,11 @@ def recipe_link(click):
         return dict(part.partition('=')[::2] for part in click[1].removeprefix('recipe:').split('&'))
 
 
+def guide_page(click):
+    """The page of another mod's guide that a click opens, or None."""
+    return click[1].removeprefix(MOD_PAGE) if click and click[0] == 'open_url' and click[1].startswith(MOD_PAGE) else None
+
+
 def link_problem(click, known):
     """What is wrong with a link in a text. The game says nothing when somebody clicks a wrong one."""
     action, value = click
@@ -299,6 +309,8 @@ def link_problem(click, known):
         return f'a link goes to {page.stem} in the Almanac, which is locked at first' if locked else ''
     if action == 'run_command' and value.startswith('/ponder ') or action == 'open_url' and value.startswith('https://'):
         return ''
+    if guide_page(click):
+        return '' if ID.match(guide_page(click)) else f'a link has no page: {value}'
     if recipe_link(click):
         return '' if ID.match(recipe_link(click).get('id', '')) else f'a link has no item: {value}'
     return f'the checker does not know the link {action} {value}'

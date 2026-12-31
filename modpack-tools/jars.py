@@ -12,6 +12,8 @@ from itertools import repeat
 
 # Data folders the quest check needs.
 DATA_KINDS = ('recipe', 'tags', 'loot_table', 'advancement', 'skyseed', 'loot_modifiers')
+# Where mods keep the pages of the guide that GuideME shows in the game.
+GUIDE_FOLDERS = ('ae2guide',)
 
 # FML also accepts mods made for the previous version where Mojang shipped a hotfix (its VersionSupportMatrix).
 ALSO_ACCEPTED = {'1.21.1': {'minecraft': '1.21', 'neoforge': '21.0.9999'}}
@@ -64,6 +66,8 @@ def _walk(z, jar, minecraft, nested=False):
             jar.data.append(('skyseed', 'nbt', name, ids))
         elif len(parts) == 5 and parts[2:4] == ['structure', 'multiblocks'] and name.endswith('.nbt'):
             jar.data.append((parts[1], 'multiblock', 'multiblocks/' + parts[4][:-4], _blocks(z.read(name))))
+        elif parts[0] == 'assets' and len(parts) > 3 and parts[2] in GUIDE_FOLDERS and name.endswith('.md'):
+            jar.data.append((parts[1], 'guide', '/'.join(parts[3:]), None))
         elif parts[0] == 'data' and len(parts) > 3 and parts[2] in DATA_KINDS and name.endswith('.json'):
             try:
                 content = json.loads(z.read(name).decode('utf-8-sig'))

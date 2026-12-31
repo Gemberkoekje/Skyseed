@@ -17,23 +17,10 @@
   ],
   "questsLater": {
     "same": [
-      "5C0000000000B414 Power the Network (one quest in batch 4)",
-      "5C0000000000BA07 One Grid, Every Machine (one quest in batch 4)",
       "5C0000000000B915 Burn for Power (one quest in batch 6)",
       "5C0000000000BA06 Heavy Generation (one quest in batch 6)"
     ],
     "help": [
-      "5C0000000000B204 Double Your Ore (batch 4)",
-      "5C0000000000B206 Power Up (batch 4)",
-      "5C0000000000B209 Hands-Free (batch 4)",
-      "5C0000000000B212 Wireless Watts (batch 4)",
-      "5C0000000000BA02 Buffer It (batch 4)",
-      "5C0000000000BA04 Across the Void (batch 4)",
-      "5C0000000000B411 The ME Controller (batch 4)",
-      "5C0000000000B412 Never Sort a Chest Again (batch 4)",
-      "5C0000000000B414 Power the Network (batch 4)",
-      "5C0000000000BA07 One Grid, Every Machine (batch 4)",
-      "5C0000000000B415 Grow Your Own Certus (batch 4)",
       "5C0000000000B216 Take Flight (batch 5)",
       "5C0000000000B910 The Excavator (batch 5)",
       "5C0000000000B211 Bigger Motors (batch 6)",

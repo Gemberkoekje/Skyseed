@@ -12,33 +12,7 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: [
-				"5C0000000000BA03"
-				"5C0000000000B205"
-			]
-			id: "5C0000000000BA02"
-			rewards: [{
-				count: 4
-				id: "5C0000000000DA02"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CA02"
-				item: { count: 1, id: "createaddition:modular_accumulator" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: -1.0d
-		}
-		{
-			dependencies: [
-				"5C0000000000BA01"
-				"5C0000000000B207"
-			]
+			dependencies: ["5C0000000000B206"]
 			id: "5C0000000000BA03"
 			rewards: [{
 				count: 4
@@ -54,30 +28,7 @@
 				item: { count: 1, id: "createaddition:connector" }
 				type: "item"
 			}]
-			x: 1.5d
-			y: 0.0d
-		}
-		{
-			dependencies: [
-				"5C0000000000BA03"
-				"5C0000000000B212"
-			]
-			id: "5C0000000000BA04"
-			rewards: [{
-				count: 8
-				id: "5C0000000000DA04"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CA04"
-				item: { count: 1, id: "fluxnetworks:flux_point" }
-				type: "item"
-			}]
-			x: 3.0d
+			x: 0.0d
 			y: 0.0d
 		}
 		{
@@ -97,8 +48,8 @@
 				item: { count: 1, id: "fluxnetworks:basic_flux_storage" }
 				type: "item"
 			}]
-			x: 4.5d
-			y: -1.0d
+			x: 1.5d
+			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B914"]
@@ -121,29 +72,6 @@
 			}]
 			x: 0.0d
 			y: 1.5d
-		}
-		{
-			dependencies: [
-				"5C0000000000BA04"
-				"5C0000000000B411"
-			]
-			id: "5C0000000000BA07"
-			rewards: [{
-				count: 8
-				id: "5C0000000000DA07"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CA07"
-				item: { count: 1, id: "ae2:energy_acceptor" }
-				type: "item"
-			}]
-			x: 4.5d
-			y: 0.0d
 		}
 	]
 }

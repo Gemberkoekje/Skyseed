@@ -1,7 +1,7 @@
 # The quest book
 
-**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 to 3 are built. What batch 3 built is
-[here, quest by quest](#batch-3-the-design). [The design of batch 4](#batch-4-the-design) waits for a yes. The page on CurseForge says
+**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 to 4 are built. What is in them is
+here, quest by quest: [chapters 1 to 3](#batch-3-the-design) and [chapters 4 and 5](#batch-4-the-design). The page on CurseForge says
 "You won't need the wiki open". This is the plan to make that true. The items that were open before this design are at the bottom.
 
 To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
@@ -130,7 +130,7 @@ makes a quest wrong without anybody noticing.
 | 1 ✔ | The check | So that the rest can't go wrong again |
 | 2 ✔ | "Where do I find it?" in JEI | Answers the most questions, in both modpacks |
 | 3 ✔ | Chapters 1 to 3 | Every player sees these |
-| 4 | Chapters 4 and 5 | |
+| 4 ✔ | Chapters 4 and 5 | |
 | 5 | Chapters 6 and 7 | |
 | 6 | "Stuck?" and the workshops | |
 
@@ -298,6 +298,7 @@ A line of text that starts with `[` and ends with `]` is JSON, and there words c
 | Another quest | `change_page` | the number of the quest |
 | A film of a machine of Create | `run_command` | `/ponder <item>` |
 | A page of the Almanac | `open_url` | `docs:patchouli,skyseed:guide,skyseed:<page>` |
+| A page in the guide of Applied Energistics | `open_url` | `docs:guideme,ae2:guide,ae2:<folder>/<page>.md` |
 
 JEI and the Almanac only open with **FTB XMod Compat** in the pack (156 KB, from the makers of FTB Quests). The quest check says when a
 link goes nowhere, because the game itself says nothing.
@@ -327,13 +328,14 @@ script could switch that on for everybody, but then you have to see in the game 
 
 ### Batch 4: the design
 
-**Status:** designed on 31 December 2026, nothing built yet. Start with the pictures: [Brass](../images/quests/chapter_4.png),
-[One network](../images/quests/chapter_5.png) and [two of the quests](../images/quests/new_quests_2.png).
+**Status:** approved and built on 31 December 2026. Start with the pictures: [Brass](../images/quests/chapter_4.png),
+[One network](../images/quests/chapter_5.png) and [two of the quests](../images/quests/new_quests_2.png). Those are drawings from the design.
 
-28 quests in two chapters: 21 we have and 7 new ones. One disappears, One Grid, Every Machine (BA07), because it asks for the same thing as
-Power the Network. The whole book goes from 124 to 130. Create keeps 5 quests, Power 3 and Storage 5, until batch 6.
+29 quests in two chapters: 21 we have and 8 new ones. One disappears, One Grid, Every Machine (BA07), because it asks for the same thing as
+Power the Network. The whole book goes from 124 to 131. Create keeps 5 quests, Power 3 and Storage 5, until batch 6.
 
-The order was tried with our own check, on a draft outside the pack: all 130 quests can be finished, and everything you need comes in time.
+Our own check says that all 131 quests can be finished, and that everything you need comes in time. The tables below are the short version of
+the texts; the real ones are in `lang/en_us.snbt`.
 
 #### Chapter 4: Brass
 
@@ -343,7 +345,7 @@ The order was tried with our own check, on a draft outside the pack: all 130 que
 | **Electron Tubes (B21C, new)** | Make rose quartz; polish it; make a tube | Hold the quartz in one hand and the sand paper in the other. Split off from the next quest | 2 tubes |
 | Mechanical Crafters (B21A) | Make 13; give them rotation | 13 is enough for an Alternator, 21 for Crushing Wheels. *Not working?* One water wheel turns 16 of them, not 21 | 4 tubes |
 | Power Up (B206) | Make a Rolling Mill; make 4 copper spools; make an Alternator | It turns rotation into power. Put it right against the Flux Plug later, without a wire. *Not working?* It is too heavy for one water wheel | 16 wool, for the sails |
-| **Thirty-Two Sails (B21D, new)** | Make a Windmill Bearing; make 32 sails; let the wind turn it | Four times the power of the first windmill. *Not working?* Too many cogwheel steps, and everything stops | 1 ender pearl |
+| **Thirty-Two Sails (B21D, new)** | Make a Windmill Bearing; make 32 sails; let the wind turn it | Four times the power of the first windmill. *Not working?* Where to click the bearing. Too many cogwheel steps, and everything stops | 1 ender pearl |
 | Wireless Watts (B212) | Press flux dust; make 2 Eyes of Ender, a Flux Core and a Flux Plug | Where Endermen are. *Not working?* Switch on *Chunk Loading* in the plug, or the power stops when you are far away | 1 Eye of Ender |
 | **Goal:** Across the Void (BA04) | Make a Flux Point; put it on another island and look at it | *Not working?* Same network, and it has to touch the machine | A Large Rocky Skyseed |
 | Hands-Free (B209) | Make a Brass Hand; make a Deployer; give it rotation | *Not working?* It works on the block two in front of it | 4 golden sheets |
@@ -351,7 +353,7 @@ The order was tried with our own check, on a draft outside the pack: all 130 que
 | Double Your Ore (B204), optional | Make 2 Crushing Wheels; let them turn; crush obsidian | The Crusher from chapter 3 already doubles ore. These wheels are for obsidian dust. *Not working?* They have to turn inwards | 8 iron |
 | All Aboard (B213), optional | Make track, a Train Casing, a station and the controls; put a train together | As now | 2 Train Schedules |
 | Buffer It (BA02), optional | Make an Accumulator | Power goes in at the sides and comes out at the top and the bottom | 2 capacitors |
-| **Rotation Anywhere (B21F, new)**, optional | Make an Electric Motor | With a Flux Point it turns machines where there is no wind or water. 16 turns cost 30 power a tick, and are as strong as four water wheels | 4 connectors |
+| **Rotation Anywhere (B21F, new)**, optional | Make an Electric Motor | With a Flux Point it turns machines where there is no wind or water. 16 turns cost 30 power a tick, and are as strong as four water wheels. *Not working?* It starts at 32, and that is too much | 4 connectors |
 
 #### Chapter 5: One network
 
@@ -360,14 +362,15 @@ The order was tried with our own check, on a draft outside the pack: all 130 que
 | Certus Quartz (B404) | Mine a block of it; make crystals | Nearly half of the Rocky and Ancient islands have some, at every height. One block is four crystals | 4 crystals |
 | Spark the Crystal (B408) | Make a Charger; charge a crystal | *Not working?* Power goes in at the top or the bottom | 4 nether quartz |
 | Fluix (B409) | Make 6 | That is enough for the next quest | 3 quartz fiber, for cables |
-| Grow Your Own Certus (B415) | Make Budding Certus; make a Growth Accelerator; look at it while it has power | From here on you never have to look for certus again | 4 steel, for two Meteorite Skyseeds |
+| Grow Your Own Certus (B415) | Make Budding Certus; make a Growth Accelerator; look at it while it has power | From here on you never have to look for certus again. One charged crystal gives about six | 4 steel, for two Meteorite Skyseeds |
 | The Meteorite Seed (B405) | Make it; grow it | As now | 1 ender pearl |
-| A Fallen Star (B406) | Mine sky stone; smelt 18 | 14 for the next quest and 4 for the controller. One small meteorite has 32 | 1 blaze powder |
-| Inscriber Presses (B407) | Find all four | **Don't grow small ones until you have all four:** make a second seed Large and then Huge. That one has all four | 1 block of iron, for a copy |
+| A Fallen Star (B406) | Mine sky stone; smelt 4 | The controller takes four. One small meteorite has 32 | 1 blaze powder |
+| Inscriber Presses (B407) | Find all four | They are in the middle. A small meteorite gives one, and chance decides which. You need one of each, because an Inscriber copies them | 1 block of iron, for a copy |
+| **I'm stuck, give me a hint (B41C, new)**, optional | Tick the box | Only then the text appears: **don't grow small ones until you have all four.** Make a second seed Large and then Huge. That one has all four | Nothing |
 | **The Inscriber (B419, new)** | Make it; make 3 silicon; print it | *Not working?* No power: a Crank does it too, in seven turns | 4 gold |
 | Processors (B410) | Make one of each kind | As now | 2 diamonds |
 | The ME Controller (B411) | Make it | What a channel is, in two sentences | 8 cables |
-| Power the Network (B414) | Make an Energy Acceptor; see the controller light up | *Not working?* It goes on and off when there is too little power: the network asks 12 to 16 a tick, your first windmill gives 11 | 4 quartz glass |
+| Power the Network (B414) | Make an Energy Acceptor; see the controller light up | *Not working?* It stays dark when there is too little power: the network asks 13 to 18 a tick, your first windmill gives 11 | 4 quartz glass |
 | Never Sort a Chest Again (B412) | Make a drive | *Not working?* It needs a cell in it, and a cable to the controller | A 1k cell |
 | ME Terminal (B413) | Make a terminal; make a Crafting Terminal | As now | 8 glowstone, for patterns |
 | **Teach It a Recipe (B41A, new)** | Make a Pattern Encoding Terminal; make 2 blank patterns; write a recipe on one | Lay out a recipe as in a crafting table, and press the arrow | 4 blank patterns |
@@ -376,10 +379,11 @@ The order was tried with our own check, on a draft outside the pack: all 130 que
 #### What was wrong in the plan above
 
 - **Certus comes first, not last.** Everything in chapter 5 together takes about 90 crystals. A Rocky island has 8 on average, so that is
-  eleven islands. With a Growth Accelerator you need about 17, and after that one charged crystal gives about ten new ones in less
-  than a minute. It doesn't need anything from the meteorite.
+  eleven islands. With a Growth Accelerator you need about 17, and after that one charged crystal gives about six new ones in half
+  a minute. It doesn't need anything from the meteorite.
 - **Two meteorite seeds are enough.** A small one gives one press, and chance decides which. To get all four that way takes eight islands on
-  average, each with a precision mechanism. But the sky stone of the first one makes the second seed Large and then Huge. No quest says so.
+  average, each with a precision mechanism. But the sky stone of the first one makes the second seed Large and then Huge. That is a hint for
+  who asks for it: the other quests don't give it away.
 - **"Every water wheel gives power" isn't true.** An Alternator asks 64 stress for every turn. One water wheel has 256, so it gets to
   four turns and gives 5 a tick. That is why there is a quest about a real windmill.
 - **The two Flux quests stay two.** The plan had them as one, but the plug alone already takes five kinds of parts.
@@ -395,32 +399,53 @@ The order was tried with our own check, on a draft outside the pack: all 130 que
 
 | Takes | FE a tick |
 | --- | --- |
-| ME network with a drive and a terminal | 12 |
-| The same, with crafting | 16 |
+| ME network with a drive and terminals | 13 |
+| The same, with crafting | 18 |
 | One Growth Accelerator | 16 |
 
 So 32 sails are enough for the whole of chapter 5.
 
 #### What else goes with it
 
-- `questsLater` in `pack.json` loses all its lines of batch 4: eleven about "Not working?" and the pair that asks for the same thing.
+- `questsLater` in `pack.json` has no lines of batch 4 any more: eleven about "Not working?" and the pair that asked for the same thing.
 - Three quests that stay behind wait for another one: Bigger Motors (B211) for Rotation Anywhere, Local Wiring (BA03) for Power Up, and Take
   Flight (B216) also for Precision Mechanism.
-- The check has to learn two things: that you write a pattern at the terminal, and links to the guide of Applied Energistics. That guide is
-  in the game, with a page for every machine. A link to it looks like `docs:guideme,ae2:guide,<page>`.
+- The check knows three things more: that you write a pattern at the terminal, whether a page in the guide of Applied Energistics exists, and
+  that JEI shows nothing for its own machines. That guide is in the game, with a page for every machine.
+- A quest can keep its text hidden until it is done: `hide_text_until_complete: true`. That is how the hint works.
 - It needs the same Skyseed as batch 3, and no other mods.
 
-#### Read in the code, not tried in the game
+#### Tried in the game
 
-The numbers above come from the code and the settings of the pack. To try while building, before the texts are final:
+With the mods from batch 3 plus Create Crafts & Additions, Applied Energistics and Flux Networks, in the versions and with the settings
+of the pack:
 
-- 32 sails with three cogwheel steps, and the Alternator at 45 a tick.
-- The Flux Plug with Chunk Loading on, while the player is far away and in the Nether.
-- How many crystals one charged crystal really gives, and how fast.
-- Whether the controller really goes on and off on 11 a tick.
-- One 1k Crafting Storage on its own as the computer, and an order that comes out.
-- An Accumulator between the generator and the plug.
-- The steps "look at it" on the five blocks, and the links to the guide.
+- **32 sails** with three steps from a large to a small cogwheel turn the Alternator 32 times: exactly 45 a tick, and 2048 of the 2048
+  stress. It still turns after you leave the world and come back.
+- **You can click the bearing in the wrong place.** The little square in the middle of its side changes the direction, and nothing seems to
+  happen. Beside that square, the sails start. The quest says so.
+- **Thirteen crafters** on one water wheel use 208 of 256 stress and make a real Alternator, slowly. With 21, everything stands still.
+- **The Flux Plug** takes the power right from the Alternator, without a wire. With the player in the Nether, nothing arrives while Chunk
+  Loading is off, and all 45 when it is on.
+- **An Accumulator** gives power to a plug on top of it, and nothing to a plug at its side.
+- **An Electric Motor** starts at 32 turns. That takes 60 a tick, more than the windmill gives, so it stops again and again. At 16 it takes 30.
+- **One Deployer** above a depot, with the parts given by hand, makes a precision mechanism.
+- **One charged crystal** gave 7.8, 5.9 and 4.4 new ones on average, in three runs of 40 to 80 blocks: about six, and three dust. Half of
+  the blocks were done after half a minute.
+- **The network** takes 13 a tick, and 18 when it can craft. On 11 it stays dark; it doesn't go on and off.
+- **One 1k Crafting Storage** is a whole computer. An order for planks came out.
+- **A pattern** costs only the blank one. The items you lay out stay in your hand.
+- **The five steps "look at it"** tick. Without power, the controller and the accelerator don't.
+- **The hint** stays hidden until you tick the box, and then it is there at once.
+- **All 38 links to JEI and the guide, and all nine films,** open what they should.
+
+Not tried: the whole pack together, a world that comes from an older version, the train, and playing it from start to end.
+
+#### Still to decide
+
+**JEI doesn't know the machines of Applied Energistics.** Its own Inscriber, its Charger and what you throw into water have pages for other
+recipe viewers, not for JEI. The quests link to its guide instead, where every recipe is. An extra mod, AE2 JEI Integration, adds
+the pages, and also a button that writes a pattern from JEI. Nobody has checked yet whether it runs with our versions.
 
 ### After batch 6
 

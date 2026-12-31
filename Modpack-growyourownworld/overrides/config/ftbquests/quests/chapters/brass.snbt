@@ -1,0 +1,548 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "brass"
+	group: "5C0000000000E005"
+	icon: {
+		id: "create:brass_ingot"
+	}
+	id: "5C0000000000A014"
+	images: [ ]
+	order_index: 3
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["5C0000000000B219"]
+			icon: {
+				id: "create:brass_ingot"
+			}
+			id: "5C0000000000B205"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D205"
+				item: {
+					count: 1
+					id: "minecraft:redstone"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C205"
+					item: {
+						count: 1
+						id: "create:brass_ingot"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:brass_casing"
+					criterion: ""
+					id: "5C0000000002C205"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["5C0000000000B205"]
+			icon: {
+				id: "create:electron_tube"
+			}
+			id: "5C0000000000B21C"
+			rewards: [{
+				count: 2
+				id: "5C0000000000D21C"
+				item: {
+					count: 1
+					id: "create:electron_tube"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C21C"
+					item: {
+						count: 1
+						id: "create:rose_quartz"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000002C21C"
+					item: {
+						count: 1
+						id: "create:polished_rose_quartz"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000003C21C"
+					item: {
+						count: 1
+						id: "create:electron_tube"
+					}
+					type: "item"
+				}
+			]
+			x: 1.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["5C0000000000B21C"]
+			icon: {
+				id: "create:mechanical_crafter"
+			}
+			id: "5C0000000000B21A"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D21A"
+				item: {
+					count: 1
+					id: "create:electron_tube"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 13L
+					id: "5C0000000000C21A"
+					item: {
+						count: 1
+						id: "create:mechanical_crafter"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:mechanical_crafter"
+					criterion: ""
+					id: "5C0000000002C21A"
+					type: "advancement"
+				}
+			]
+			x: 3.0d
+			y: 1.5d
+		}
+		{
+			dependencies: [
+				"5C0000000000B21A"
+				"5C0000000000BA01"
+			]
+			icon: {
+				id: "createaddition:alternator"
+			}
+			id: "5C0000000000B206"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D206"
+				item: {
+					count: 1
+					id: "minecraft:white_wool"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C206"
+					item: {
+						count: 1
+						id: "createaddition:rolling_mill"
+					}
+					type: "item"
+				}
+				{
+					count: 4L
+					id: "5C0000000002C206"
+					item: {
+						count: 1
+						id: "createaddition:copper_spool"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000003C206"
+					item: {
+						count: 1
+						id: "createaddition:alternator"
+					}
+					type: "item"
+				}
+			]
+			x: 4.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["5C0000000000B206"]
+			icon: {
+				id: "create:white_sail"
+			}
+			id: "5C0000000000B21D"
+			rewards: [{
+				id: "5C0000000000D21D"
+				item: {
+					count: 1
+					id: "minecraft:ender_pearl"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C21D"
+					item: {
+						count: 1
+						id: "create:windmill_bearing"
+					}
+					type: "item"
+				}
+				{
+					count: 32L
+					id: "5C0000000002C21D"
+					item: {
+						count: 1
+						id: "create:white_sail"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:windmill"
+					criterion: ""
+					id: "5C0000000003C21D"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["5C0000000000B21D"]
+			icon: {
+				id: "fluxnetworks:flux_plug"
+			}
+			id: "5C0000000000B212"
+			rewards: [{
+				id: "5C0000000000D212"
+				item: {
+					count: 1
+					id: "minecraft:ender_eye"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 8L
+					id: "5C0000000001C212"
+					item: {
+						count: 1
+						id: "fluxnetworks:flux_dust"
+					}
+					type: "item"
+				}
+				{
+					count: 2L
+					id: "5C0000000002C212"
+					item: {
+						count: 1
+						id: "minecraft:ender_eye"
+					}
+					type: "item"
+				}
+				{
+					count: 4L
+					id: "5C0000000003C212"
+					item: {
+						count: 1
+						id: "fluxnetworks:flux_core"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C212"
+					item: {
+						count: 1
+						id: "fluxnetworks:flux_plug"
+					}
+					type: "item"
+				}
+			]
+			x: 7.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["5C0000000000B212"]
+			icon: {
+				id: "fluxnetworks:flux_point"
+			}
+			id: "5C0000000000BA04"
+			preset: "goal"
+			rewards: [{
+				id: "5C0000000000DA04"
+				item: {
+					count: 1
+					id: "skyseed:rocky_large_skyseed"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000CA04"
+					item: {
+						count: 1
+						id: "fluxnetworks:flux_point"
+					}
+					type: "item"
+				}
+				{
+					icon: {
+						id: "fluxnetworks:flux_point"
+					}
+					id: "5C0000000002CA04"
+					observation_type: "block_state"
+					observe_type: 2
+					timer: 0L
+					to_observe: "fluxnetworks:flux_point"
+					type: "observation"
+				}
+			]
+			x: 9.2d
+			y: 1.5d
+		}
+		{
+			dependencies: ["5C0000000000B21A"]
+			icon: {
+				id: "create:deployer"
+			}
+			id: "5C0000000000B209"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D209"
+				item: {
+					count: 1
+					id: "create:golden_sheet"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C209"
+					item: {
+						count: 1
+						id: "create:brass_hand"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C209"
+					item: {
+						count: 1
+						id: "create:deployer"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:deployer"
+					criterion: ""
+					id: "5C0000000003C209"
+					type: "advancement"
+				}
+			]
+			x: 4.5d
+			y: 3.6d
+		}
+		{
+			dependencies: ["5C0000000000B209"]
+			icon: {
+				id: "create:precision_mechanism"
+			}
+			id: "5C0000000000B21E"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D21E"
+				item: {
+					count: 1
+					id: "minecraft:blackstone"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C21E"
+					item: {
+						count: 1
+						id: "create:golden_sheet"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000002C21E"
+					item: {
+						count: 1
+						id: "create:precision_mechanism"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 3.6d
+		}
+		{
+			dependencies: ["5C0000000000B21A"]
+			icon: {
+				id: "create:crushing_wheel"
+			}
+			id: "5C0000000000B204"
+			optional: true
+			rewards: [{
+				count: 8
+				id: "5C0000000000D204"
+				item: {
+					count: 1
+					id: "minecraft:iron_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 2L
+					id: "5C0000000000C204"
+					item: {
+						count: 1
+						id: "create:crushing_wheel"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:crushing_wheel"
+					criterion: ""
+					id: "5C0000000002C204"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000003C204"
+					item: {
+						count: 1
+						id: "create:powdered_obsidian"
+					}
+					type: "item"
+				}
+			]
+			x: 3.0d
+			y: 5.4d
+		}
+		{
+			dependencies: [
+				"5C0000000000B204"
+				"5C0000000000B21E"
+			]
+			icon: {
+				id: "create:track_station"
+			}
+			id: "5C0000000000B213"
+			optional: true
+			rewards: [{
+				count: 2
+				id: "5C0000000000D213"
+				item: {
+					count: 1
+					id: "create:schedule"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					advancement: "create:track_0"
+					criterion: ""
+					id: "5C0000000001C213"
+					type: "advancement"
+				}
+				{
+					advancement: "create:train_casing_00"
+					criterion: ""
+					id: "5C0000000002C213"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000003C213"
+					item: {
+						count: 1
+						id: "create:track_station"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000004C213"
+					item: {
+						count: 1
+						id: "create:controls"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:train"
+					criterion: ""
+					id: "5C0000000000C213"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 5.4d
+		}
+		{
+			dependencies: [
+				"5C0000000000B206"
+				"5C0000000000B105"
+			]
+			icon: {
+				id: "createaddition:modular_accumulator"
+			}
+			id: "5C0000000000BA02"
+			optional: true
+			rewards: [{
+				count: 2
+				id: "5C0000000000DA02"
+				item: {
+					count: 1
+					id: "createaddition:capacitor"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000CA02"
+				item: {
+					count: 1
+					id: "createaddition:modular_accumulator"
+				}
+				type: "item"
+			}]
+			x: 4.5d
+			y: -0.5d
+		}
+		{
+			dependencies: ["5C0000000000B206"]
+			icon: {
+				id: "createaddition:electric_motor"
+			}
+			id: "5C0000000000B21F"
+			optional: true
+			rewards: [{
+				count: 4
+				id: "5C0000000000D21F"
+				item: {
+					count: 1
+					id: "createaddition:connector"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C21F"
+				item: {
+					count: 1
+					id: "createaddition:electric_motor"
+				}
+				type: "item"
+			}]
+			x: 6.0d
+			y: -0.5d
+		}
+	]
+}

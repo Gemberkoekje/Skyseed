@@ -361,17 +361,32 @@ def needs_problems(book):
 ISLAND_PAGE = 'skyseed:grows_on_an_island'
 
 
+def only_in_ae2(book):
+    """Items JEI shows no recipe for: AE2 shows its own machines only in its guide, unless this other mod is there."""
+    if 'ae2jeiintegration' in book.data.mods:
+        return set()
+    kinds = defaultdict(set)
+    for name, gives, _ in questcheck.parse_recipes(book.data):
+        for item in gives:
+            kinds[item].add(book.data.recipes[name].get('type', '').startswith('ae2:'))
+    return {item for item, ae2 in kinds.items() if ae2 == {True}}
+
+
 def link_problems(book, obtainable):
-    """Links to JEI that would open nothing, because no recipe or no island gives the item."""
-    problems, grown = [], book.needs.natural() - FOUND - IN_CHESTS
+    """Links that would open nothing, because no recipe or no island gives the item, or because the mod has no such page."""
+    problems, grown, hidden = [], book.needs.natural() - FOUND - IN_CHESTS, only_in_ae2(book)
     for i in book.quests:
         for line in book.lang.get(f'quest.{i}.quest_desc') or []:
             for _, click in questcheck.parts_of(line):
-                link = questcheck.recipe_link(click)
+                link, page = questcheck.recipe_link(click), questcheck.guide_page(click)
+                if page and page not in book.data.guide_pages:
+                    problems.append(f'quest {book.title(i)}: a link goes to {page}, and no guide in the pack has that page')
                 if link and link['id'] not in obtainable:
                     problems.append(f'quest {book.title(i)}: a link shows {link["id"]}, which can\'t be obtained')
                 elif link and link.get('recipe_type') == ISLAND_PAGE and link['id'] not in grown:
                     problems.append(f'quest {book.title(i)}: a link asks where {link["id"]} grows, and it grows nowhere')
+                elif link and not link.get('recipe_type') and link['id'] in hidden:
+                    problems.append(f'quest {book.title(i)}: JEI shows no recipe for {link["id"]}, so link to the guide of AE2')
     return problems
 
 

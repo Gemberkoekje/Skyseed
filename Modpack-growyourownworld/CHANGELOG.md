@@ -7,20 +7,25 @@ changed mods below it from the second version on.
 ## [0.234.0]
 
 ### Added
-- **One road through the quest book: The Climb.** Three chapters at the top of the book, in the order that really works, each with one
+- **One road through the quest book: The Climb.** Five chapters at the top of the book, in the order that really works, each with one
   goal at the end. The other chapters are still there, with the quests that belong to one subject.
     - *Land*: from your first seed to a Rocky island with everything the machines are made of.
     - *First Machines*: from andesite to your first machine on power. That works without the Nether and without brass.
     - *Into the Nether*: steel, a Nether Fortress and the blaze that you need for brass.
+    - *Brass*: a windmill with 32 sails, and its power without a wire on every island and in the Nether.
+    - *One Network*: Applied Energistics from the first crystal to a network that makes things for you. You grow your own certus from the start.
 - **Quests explain it now.** What you need it for, how you do it, where you find it, and what to do when it doesn't work.
 - **Steps that tick by themselves.** A quest sees that you grew an island, that your water wheel turns, or that your heater works.
-- **Links in the texts.** Click one, and JEI shows the recipe or the islands where it grows, a film of the machine starts, or the next
-  quest opens.
-- **Seven new quests:** Aim Your Throw, Mix It, Treated Wood, No More Coal, Magma and Nether Bricks, A Red Cap, and Bastion.
+- **Links in the texts.** Click one, and JEI shows the recipe or the islands where it grows, a film of the machine starts, the guide of
+  Applied Energistics opens, or the next quest.
+- **Fourteen new quests:** Aim Your Throw, Mix It, Treated Wood, No More Coal, Magma and Nether Bricks, A Red Cap, Bastion, Electron Tubes,
+  Thirty-Two Sails, Precision Mechanism, Rotation Anywhere, The Inscriber, Teach It a Recipe, and Make It For Me.
+- **A hint for who wants one.** Stuck on the presses in the meteorites? Tick "I'm stuck, give me a hint", and only then you see it.
 - **The mod FTB XMod Compat,** which makes those links work.
 
 ### Changed
 - **Better rewards in these chapters.** You get what the next step asks for, instead of bottles of experience.
+- **One Grid, Every Machine is gone.** It asked for the same thing as Power the Network.
 - **Do you already play in a world?** What you finished stays finished. New steps about islands tick by themselves for every seed you
   threw before, and the new quests are open.
 

@@ -25,7 +25,7 @@ class NeedsTest(unittest.TestCase):
             'rod': crafted('toys:rod', 'minecraft:blaze_rod'),
             'robot': crafted('toys:robot', 'toys:plate', 'toys:rod')}
         self.grows, self.multiblocks, self.advancements = {'theme/rocky': ['toys:ore', 'minecraft:iron_ore']}, {}, {}
-        self.quests, self.lang, self.tags = {}, {}, {}
+        self.quests, self.lang, self.tags, self.guide = {}, {}, {}, []
         self.quest('ore', 'toys:ore', 'Mine it on a Rocky island.')
         self.quest('press', 'create:mechanical_press', 'It presses ore.' + HELP, 'ore')
         self.quest('nether', 'minecraft:quartz', 'Go to the Nether.')
@@ -43,6 +43,7 @@ class NeedsTest(unittest.TestCase):
         files += [('toys', 'multiblock', name, blocks) for name, blocks in self.multiblocks.items()]
         files += [('c', 'tags', 'item/' + name, {'values': ids}) for name, ids in self.tags.items()]
         files += [('skyseed', 'skyseed', name, {'blocks': ids}) for name, ids in self.grows.items()]
+        files += [('toys', 'guide', page, None) for page in self.guide]
         with tempfile.TemporaryDirectory() as empty:
             return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', {'toys': '1'}, data=files)], jars.Jar('minecraft.jar'))
 
@@ -180,6 +181,15 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.link('open_url', page + 'bastion_island'),
                          ['a link goes to bastion_island in the Almanac, which is locked at first'])
 
+    def test_a_link_to_the_guide_of_another_mod_opens_a_page(self):
+        page = 'docs:guideme,ae2:guide,'
+        self.assertEqual(self.link('open_url', page + 'nothing here'), [f'a link has no page: {page}nothing here'])
+        self.guide = ['charger.md']
+        self.assertEqual(self.link('open_url', page + 'toys:charger.md'), [])
+        self.assertEqual(self.problems(), [])
+        self.link('open_url', page + 'toys:gone.md')
+        self.assertEqual(self.problems(), ['quest "Ore": a link goes to toys:gone.md, and no guide in the pack has that page'])
+
     def test_a_broken_line_with_links_is_found(self):
         self.lang['quest.ore.quest_desc'] = ['["", {"text": "Look"]']
         found = questcheck.structure_problems({'start': {'id': 'c', 'quests': [{'id': 'ore'}]}}, self.lang)
@@ -193,6 +203,13 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.problems(), ['quest "Ore": a link asks where toys:plate grows, and it grows nowhere'])
         self.link('open_url', 'recipe:id=toys:gone&type=item')
         self.assertEqual(self.problems(), ['quest "Ore": a link shows toys:gone, which can\'t be obtained'])
+
+    def test_jei_does_not_show_the_machines_of_ae2(self):
+        self.recipes['chip'] = crafted('toys:chip', 'toys:ore', kind='ae2:inscriber')
+        self.link('open_url', 'recipe:id=toys:chip&type=item')
+        self.assertEqual(self.problems(), ['quest "Ore": JEI shows no recipe for toys:chip, so link to the guide of AE2'])
+        self.recipes['chip by hand'] = crafted('toys:chip', 'toys:ore')
+        self.assertEqual(self.problems(), [])
 
     def test_only_the_words_of_a_link_count_as_told(self):
         self.lang['quest.robot.quest_desc'] = [json.dumps(['A plate and a ', {'text': 'rod', 'clickEvent': {
