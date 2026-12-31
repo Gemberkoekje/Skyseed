@@ -50,6 +50,7 @@ public final class GrowingRules {
         tests.put("the_sparkles_stay_until_the_island_is_done", GrowingRules::theSparklesStayUntilTheIslandIsDone);
         tests.put("every_island_has_a_picture", GrowingRules::everyIslandHasAPicture);
         tests.put("a_picture_opens_when_its_island_has_grown", GrowingRules::aPictureOpensWhenItsIslandHasGrown);
+        tests.put("any_island_counts_as_the_first", GrowingRules::anyIslandCountsAsTheFirst);
         return tests;
     }
 
@@ -186,9 +187,32 @@ public final class GrowingRules {
         }).thenSucceed();
     }
 
+    /** The quest book of our modpack waits for this one, and for nothing else to say that somebody has grown an island. */
+    public static void anyIslandCountsAsTheFirst(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final ServerPlayer near = GuideRules.join(level, new GameProfile(UUID.randomUUID(), "first-island-near"));
+        final ServerPlayer before = GuideRules.join(level, new GameProfile(UUID.randomUUID(), "first-island-old"));
+        final ServerLevel around = (ServerLevel) near.level();
+        helper.assertTrue(!hasDone(near, "first_island"), "nobody has seen an island grow yet");
+        GrownIslands.seen(around, Id.of("skyseed:forest"), near.blockPosition().offset(1_000, 0, 0));
+        helper.assertTrue(!hasDone(near, "first_island"), "an island far away was not seen");
+        GrownIslands.seen(around, Id.of("another_mod:island"), near.blockPosition().offset(60, 0, 0));
+        helper.assertTrue(hasDone(near, "first_island"), "the first island counts, whoever made its theme");
+        before.awardStat(Stats.ITEM_USED.get(ModItems.SEEDS.get("forest").get()));
+        GrownIslands.thrownBefore(before);
+        helper.assertTrue(hasDone(before, "first_island"), "somebody who threw a seed before this was kept should get it too");
+        level.getServer().getPlayerList().remove(near);
+        level.getServer().getPlayerList().remove(before);
+        helper.succeed();
+    }
+
     private static boolean has(ServerPlayer player, Id theme) {
-        final var grown = player.level().getServer().getAdvancements().get(Ids.mod("grown_" + theme.path()));
-        return player.getAdvancements().getOrStartProgress(grown).isDone();
+        return hasDone(player, "grown_" + theme.path());
+    }
+
+    private static boolean hasDone(ServerPlayer player, String advancement) {
+        final var kept = player.level().getServer().getAdvancements().get(Ids.mod(advancement));
+        return player.getAdvancements().getOrStartProgress(kept).isDone();
     }
 
     /** Whether the guide shows the picture of this island. */
