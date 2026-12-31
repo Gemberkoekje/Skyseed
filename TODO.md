@@ -94,6 +94,7 @@ because the changelogs have it then._
    quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. What
    is left is one road of seven chapters, quests with steps that tick themselves, and a chapter "Stuck?".
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
+   - Chapters 1 to 3 have a design quest by quest there, with two questions for Arie.
    - Next are chapters 1 to 3, with the crusher earlier.
 
 ## Small and optional

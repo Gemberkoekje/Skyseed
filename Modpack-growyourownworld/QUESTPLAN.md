@@ -1,8 +1,8 @@
 # The quest book
 
-**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 and 1 are built: the wrong quests in
-the book we have are repaired, and a check keeps them right. The page on CurseForge says "You won't need the wiki open". This is the
-plan to make that true. The ten chapters we have now, and the items that were open before this design, are at the bottom.
+**Status:** designed on 30 December 2026, and approved by Arie. Batches 0, 1 and 2 are built. Batch 3 has a design of its own,
+[quest by quest](#batch-3-the-design), which still has to be approved. The page on CurseForge says "You won't need the wiki open".
+This is the plan to make that true. The items that were open before this design are at the bottom.
 
 To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
 [one quest, now and new](../images/quests/quest.png) and [where do I find it](../images/quests/where.png).
@@ -192,6 +192,110 @@ To understand this, start by reading "What gets checked" in `modpack-tools/READM
 To understand this, start by reading `worldgen/IslandContents.java`, then `where/WhereFinder.java` and the tests in
 `gametest_common/WhereRules.java`.
 
+### Batch 3: the design
+
+**Status:** a proposal of 31 December 2026. Nothing of it is built. Start with the pictures: [Land](../images/quests/chapter_1.png),
+[First machines](../images/quests/chapter_2.png), [Into the Nether](../images/quests/chapter_3.png) and
+[two of the new quests](../images/quests/new_quests.png).
+
+33 quests in three chapters: 26 we have, in a better order and with real steps, and 7 new ones. The whole book goes from 117 to 124.
+The chapter Introduction disappears, because all its quests move to chapter 1. The other old chapters stay until batches 4 to 6, with
+what is left in them.
+
+The order was tried with our own check, on a draft outside the pack: all 124 quests can be finished, and everything you need comes in
+time. The texts below are what a quest has to say, not yet the text itself.
+
+#### Chapter 1: Land
+
+| Quest | Steps | What it has to say | Reward |
+| --- | --- | --- | --- |
+| Welcome to the Void (B001) | Tick it | The key I opens this book | 8 bread |
+| Your First Seed (B101) | Make a Wild Skyseed | Planks and dirt, both from the start island | 16 bone meal |
+| Grow Your World (B102) | See your first island grow | How to throw. Cobblestone comes from the stone inside an island | 6 string, 10 sand |
+| **Aim Your Throw (B117, new)** | Make a Small Ladder Skyseed; grow it | Height and biome decide what is inside. How far you throw, and the key J. Every Ladder island takes you 20 blocks lower | 8 cobblestone |
+| **Goal:** Grow a Rocky Island (B104) | Make the seed; grow it; mine copper; mine zinc | Grow it between height 9 and 69, and not over snow, or there may be no copper | 32 andesite, 2 Ladder seeds |
+| Sand and Water (B103, was A Bigger World) | Grow a Desert; grow an Aquatic island | Clay, sand and kelp. The Coke Oven and Large islands need them | 4 leather |
+| Pack It Up (B401), optional | Make a backpack | String and leather | 4 iron |
+| Your Almanac (B002), Tools of the Trade (B003), optional | Tick them | As now | 16 and 32 torches |
+
+- **Why the ladder comes first.** The start island is at height 100. Above 70 only 40% of the Rocky islands have copper, and none has gold,
+  lapis or redstone. Between 9 and 69 copper is certain. No quest says this today.
+- **Why 10 sand.** Sand only comes from an island in a desert or on a beach. Who has neither nearby is stuck. Ten is
+  exactly one Desert Skyseed.
+- **Why 6 string.** We found no string on the first islands. This is enough for a backpack, a hammer and goggles.
+- **Why 32 andesite.** Four Rocky islands out of five have none. The machines of chapter 2 need about 28.
+
+#### Chapter 2: First machines
+
+| Quest | Steps | What it has to say | Reward |
+| --- | --- | --- | --- |
+| Andesite Alloy (B201) | Make it | W on an item shows a film of how it works | 4 alloy |
+| Andesite Casing (B202) | Make it | Right-click a stripped log with alloy | 2 casings |
+| Get It Spinning (B203) | Make a water wheel; let water turn it | *Not working?* The water has to flow past it, not stand still | 4 cogwheels, 2 large ones |
+| Press It (B207) | Make a press; press a sheet | *Not working?* One empty block between press and depot | 8 iron sheets |
+| **Mix It (B21B, new)** | Make a basin; make a mixer; let a large cogwheel drive a small one; mix something | With the mixer, alloy takes half the andesite. *Not working?* One water wheel is too slow: go from large to small twice | 4 gold |
+| Goggles & Gadgets (B215), optional | Make goggles | They show speed and stress | A wrench |
+| Into the Deep (B105) | Mine cobbled deepslate; mine redstone; make an Ancient Skyseed; grow it | How to get to height 8: a few Ladder islands, each from the landing of the last | 3 diamonds |
+| Large Islands (B106), optional | Make a Large Wild Skyseed | Kelp from an Aquatic island | 16 bone meal |
+| The Engineer's Hammer (B902) | Make it | Forms machines, makes plates | 24 clay balls |
+| Coke Oven (B906) | 27 coke bricks; form it; fill a bucket with creosote | Blocks of coal, not loose coal. *Not working?* Right-click the middle with the hammer; a full oven stops | 2 blocks of coal |
+| **Treated Wood (B921, new)** | 40 treated wood | Five buckets of creosote, eight planks around each. That is enough for one windmill | 4 iron |
+| Catch the Wind (B904) | Make a windmill | *Not working?* It needs a clear 9 by 9 and open air in front | 8 copper |
+| First Watts (BA01) | Make a dynamo; place it; put the windmill on it | First the dynamo, then the windmill | 4 wire coils |
+| Wire It Up (B905) | 2 connectors; connect them | *Not working?* Click with the coil, not with the hammer. Nothing may be in the way of the wire | 4 redstone |
+| **Goal: No More Coal (B922, new)** | Make an External Heater; look at it while it works | *Not working?* It charges for 15 seconds first, and takes power on one side only | 4 obsidian, flint and steel |
+
+- **Why this ending.** "A machine that runs on power" has to be possible before brass. The External Heater is: copper, iron and one
+  redstone. It replaces the coal in a furnace, so you notice it. A lamp on power needs a workbench and a blueprint first.
+- **One windmill is enough,** by the numbers in the mod: 11 a tick without sails, and the heater asks 8.
+
+#### Chapter 3: Into the Nether
+
+| Quest | Steps | What it has to say | Reward |
+| --- | --- | --- | --- |
+| Through the Portal (B109) | Fill a bucket with lava; enter the Nether | An Aquatic island at height -1 or lower always has a lava lake. Rocky seldom has one | 2 Rocky Skyseeds |
+| Nether Bound (B110) | Mine quartz; make a Nether Rocky Skyseed; grow it | First throw an ordinary Rocky Skyseed there | 16 bone meal |
+| **Magma and Nether Bricks (B11A, new)** | 9 magma blocks; 36 nether bricks | Magma lies on most Nether Rocky islands; bricks are smelted netherrack. That is enough for one Blast Furnace | 18 bricks |
+| Crude Blast Furnace (B907) | 27 blast bricks; form it | *Not working?* It burns coke or charcoal, not coal | 8 coke |
+| Forged in Steel (B908) | Make steel | As now | 4 steel |
+| **A Red Cap (B11B, new)** | Get a crimson fungus; get a nether wart block | Throw an ordinary Forest Skyseed in the Nether, and use bone meal on the fungus there | 16 nether bricks |
+| Nether Fortress (B111, was Fortress & Bastion) | Make the seed; grow it | Where the blaze spawner is | 4 iron sheets |
+| **Goal:** Catch a Blaze (B219) | Make an empty burner; catch a blaze; look at it while it burns | As now | 8 copper, 8 zinc |
+| **Bastion (B11C, new)**, optional | Make the seed; grow it | Blackstone from a Nether Rocky island, crying obsidian from a Ruined Portal | 8 gold |
+
+#### What was wrong in the plan above
+
+- **No Nether Forest seed before the Fortress.** That seed needs warped stems and shroomlight, so it is harder than the Fortress itself. An
+  ordinary Forest Skyseed thrown in the Nether gives the same fungus.
+- **"I grew an island" is nearly there already.** Since the pictures in the guide, Skyseed remembers for every player which islands they
+  have seen grow, and the steps can use that. Only "your first island, whichever it is" is missing: a few lines in the mod.
+  Released versions up to 0.233.0 don't remember it, so this batch can only come out together with the next Skyseed.
+- **The Engineer's Hammer no longer waits for aluminium.** Nothing in chapters 1 to 3 needs it.
+
+#### What players in an existing world notice
+
+A quest you finished stays finished, also when it gets new steps. New quests in between are open, and steps about islands tick by
+themselves for seeds thrown before.
+
+#### Links in a quest
+
+A link to another quest works now. A link that opens JEI's page of an item, or a page of the Almanac, does nothing without the
+mod **FTB XMod Compat** (156 KB, from the makers of FTB Quests, fits the versions we have). "Watch it move" becomes a small picture
+you click, because a link can't start a Ponder film.
+
+#### To decide
+
+1. Does FTB XMod Compat come into the pack? Without it every "Where?" is only text.
+2. Is the External Heater the right end of chapter 2?
+
+#### Read in the code, not tried in the game
+
+- Everything under "Links in a quest".
+- Whether the step ticks when you look at the working heater or the burning burner.
+- Whether one windmill really keeps the heater going.
+- Whether the next step can be on the screen from the first minute. A small script would switch it on for everybody.
+- How new quests between finished ones look in an old world.
+
 ### After batch 6
 
 Then comes the real test: somebody who doesn't know the pack plays it, and writes down every time they want to look something up.
@@ -203,11 +307,9 @@ Each note is a missing line in the book.
   now. Whether an island should have it is still open.
 - **Reggarfonite.** The ore of Better Motors grows on none of our islands, so players have to crush hundreds of tuff for one motor.
   An Ancient island could have it.
-- Whether a quest can tick when you place a machine, or only when you look at it. The mod has a task for looking at a block. Not tried yet.
-- Whether the next step can be pinned to the screen for everybody from the start. Now a player has to switch it on.
 - A quest you did long ago stays done when a new quest comes before it, and the quests after it stay open. But the book draws it grey
   until the new one is done (read in the code of FTB Quests, not tried). See in a copy of a world whether that bothers, before batch 3.
-- Whether a link in a quest can open a page of our Almanac.
+- What batch 3 still has to try is under [its design](#batch-3-the-design).
 
 ## Older open items
 - **#43 Quark chapter** — low marginal value, so decide keep-or-drop. Three quests: *Sort Your Life Out* (sorting, and the other
