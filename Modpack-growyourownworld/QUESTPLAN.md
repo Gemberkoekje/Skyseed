@@ -1,7 +1,8 @@
 # The quest book
 
 **Status:** designed on 30 December 2026, and approved by Arie. Batches 0 to 4 are built. What is in them is
-here, quest by quest: [chapters 1 to 3](#batch-3-the-design) and [chapters 4 and 5](#batch-4-the-design). The page on CurseForge says
+here, quest by quest: [chapters 1 to 3](#batch-3-the-design) and [chapters 4 and 5](#batch-4-the-design).
+[Chapters 6 and 7](#batch-5-the-design) are designed and wait for a yes. The page on CurseForge says
 "You won't need the wiki open". This is the plan to make that true. The items that were open before this design are at the bottom.
 
 To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
@@ -64,8 +65,8 @@ the screen. About sixty quests; the numbers are quests we already have.
 | 3 Into the Nether | A burning Blaze Burner | Portal (B109), quartz (B110), *new:* magma and nether bricks, blast furnace (B907), steel (B908), *new:* Nether Forest, Nether Fortress (B111), *new:* catch a blaze, Bastion (split off from B111, optional) |
 | 4 Brass | Power on every island | Brass (B205), *new:* electron tubes, *new:* mechanical crafters, crushing wheels (B204), alternator and motor (B206), battery (BA02), Flux network (B212, BA04 goes into it), helpers (B209), *new:* precision mechanism, a real train (B213) |
 | 5 One network | The network makes things for you | Certus (B404), charger (B408), meteorite (B405, B406), presses (B407), *new:* inscriber, processors (B410), fluix (B409), controller (B411), drive (B412), terminal (B413), power (B414, BA07 goes into it), *new:* autocrafting |
-| 6 The End | The dragon | Ruins and relics (B108), portal (B112), *new:* the dragon, the way to the outer islands (B113), *new:* End City and elytra, jetpack (B216), Dragon Trophy seed (B114) |
-| 7 No limits | Any three of the list | Huge islands (B116), the rare catch (B115), Excavator (B910), Insanium (B609), MEGA cells (B417) |
+| 6 The End | The dragon | Ruins and shards (B108), *new:* four quests for the relics, the rare catch as a hint (B115), portal (B112), *new:* the dragon, the way to the outer islands (B113), *new:* End City and elytra, jetpack (B216), Dragon Trophy seed (B114) |
+| 7 No limits | Any three of the list | Huge islands (B116), *new:* the Wither and a beacon, Excavator (B910), Insanium (B609), MEGA cells (B417) |
 
 - Everything else moves to a **workshop** per subject: Create, Immersive Engineering, Applied Energistics, Mystical Agriculture,
   kitchen, magic, tools and travel, building and decoration. All optional. A workshop says from which chapter on you can do it.
@@ -441,11 +442,126 @@ of the pack:
 
 Not tried: the whole pack together, a world that comes from an older version, the train, and playing it from start to end.
 
+### Batch 5: the design
+
+**Status:** designed on 31 December 2026, waiting for a yes. Start with the pictures: [The End](../images/quests/chapter_6.png),
+[No limits](../images/quests/chapter_7.png) and [two of the quests](../images/quests/new_quests_3.png).
+
+18 quests in two chapters: 10 we have and 8 new ones. Nothing disappears, so the whole book goes from 131 to 139. The old chapter Skyseed
+goes, because only Good Neighbours (B107) is left in it. That one moves to Tools & Travel. Create keeps 4 quests, Immersive Engineering 7,
+Storage 4 and Mystical Agriculture 8, until batch 6.
+
+The order was tried with our own check, on a draft outside the pack: all 139 quests can be finished, and everything you need comes in time.
+
+#### Chapter 6: The End
+
+| Quest | Steps | What it has to say | Reward |
+| --- | --- | --- | --- |
+| Ruins & Landmarks (B108) | Make a Dungeon Skyseed; grow it; find a Portal Frame Shard | The whole plan: four shards from dungeons, eight relics from eight buildings, together four edges. A Large Dungeon gives four shards in about two islands | 1 ender pearl, 1 blaze powder, for a Large Dungeon |
+| **Two Temples (B118, new)** | Find the relic of the desert and of the jungle; make the edge | What the seeds need and where that is: TNT, jungle planks, mossy cobblestone | 4 copper blocks, for a Trial Chamber |
+| **Outpost and Trial (B119, new)** | The same, for these two | Dark oak, a crossbow, tuff bricks. Trial spawners drop the keys, and the relic is behind a key | 4 nether bricks, 1 soul sand |
+| **Fortress and Bastion (B11D, new)** | The same | Both seeds only grow in the Nether | 4 ender pearls, for Eyes of Ender |
+| **Mansion and Monument (B11E, new)** | The same | The Mansion needs a Totem, the Monument four sponges. Says honestly that an Evoker is really rare on an ordinary Forest island, and that there is a hint | 3 blaze rods, for Eyes of Ender |
+| The Rare Catch (B115), optional | Tick the box | The hint. Only then the text appears: the quick way to a Totem, to sponge and to the Bastion Relic | Nothing |
+| Eye of the End (B112) | Make the End Portal Skyseed; grow it; make 12 Eyes of Ender | As now | 8 ender pearls, for two ways home |
+| **Goal: The Dragon (B11F, new)** | Step into the End; beat the dragon | What to take. The island is 55 blocks straight ahead, in the dark. A Skyseed grows into a bridge. How you get home before it is beaten | 1 shulker shell |
+| The Chorus Path (B113) | Go through the gateway; grow a Chorus Forest; make the End City Skyseed | The gateway hangs outside the island, 12 blocks higher. Where the shulkers are | 16 chorus fruit |
+| **The End City (B120, new)** | Grow it; find the elytra on the ship | There is always a ship. *Not working?* The seed does nothing in the middle, in the barrens and on the small islands. Look for highlands or midlands | 2 precision mechanisms, for the jetpack |
+| Take Flight (B216), optional | Make a Copper Backtank; make the jetpack | *Not working?* It flies on air: fill it on a turning shaft | 8 andesite alloy |
+| The Dragon's Trophy (B114), optional | Catch the dragon's breath; make the seed; grow it; take the egg; put it on the pedestal and look at it | Hit the egg and it jumps away. A piston breaks it loose. Four End Crystals bring the dragon back | 2 ender pearls, 2 blaze powder |
+
+#### Chapter 7: No limits
+
+A list, not a road. After any three of the five, the goal ticks itself.
+
+| Quest | Steps | What it has to say | Reward |
+| --- | --- | --- | --- |
+| Huge Horizons (B116) | Make a Huge Wild Skyseed; see a huge island grow | Every huge seed comes from its large one. It is 50 to 65 blocks across, so throw it far from your other islands | 2 ender pearls, 2 blaze powder, for two more |
+| **Star of the Nether (B121, new)** | Make a Wither Arena Skyseed; grow it; find 3 skulls; win the Nether Star; light a beacon | The skulls come from the Nether Fortress. Set your spawn at the anchor first. *Not working?* The walls stop its skulls, but every time you hit it, it breaks the blocks around it. Take blocks, and stay away from the edge | 1 netherite scrap |
+| The Excavator (B910) | Make Survey Tools; build the Excavator | There is ore under nearly nine of ten places, and chance decides which. *Not working?* It asks as much power as one Diesel Generator gives | 16 steel |
+| The Insane Tier (B609) | Make a Master Infusion Crystal; make 1 insanium | One insanium is 1,024 inferium and 341 turns of the crystal. An ordinary one is worn out after 1,000, a Master one never | 4 diamonds |
+| MEGA Storage (B417) | Make a Matter Condenser; make a Singularity; make the press; make the 1M cell | The Singularity takes 256,000 items. *Not working?* With less than a 64k component in the condenser it never comes | 16 fluix |
+| **Goal: No Limits (B122, new)** | Three of the five above | What is left is yours: the workshops, and islands without end | A Huge Explore Skyseed |
+
+#### What was wrong in the plan above
+
+- **The Rare Catch isn't something for later.** The plan had it in chapter 7. But the Mansion, the Monument and the Trial Chamber each have
+  a relic, and without those there is no portal. So it goes to chapter 6, as the hint. The Wither takes its place in the list: nothing in
+  the book was about it yet.
+- **"About 1 in 20" for the Evoker is wrong,** in the quest and in the Almanac. That is the chance of any building at all. For an
+  Evoker it is 1 in 67. With an Explore Skyseed over a dark forest it is 1 in 5.
+- **The Bastion Relic is nearly impossible.** It only lies in the treasure room, and fewer than one in four Bastions have that. See the first
+  question below.
+- **Nobody says how you get from the portal to the dragon.** You stand on a small floor and see only black.
+- **The Wither Arena doesn't hold.** The Almanac says the Wither can't break it. Its ordinary skulls can't, but the Wither itself can,
+  as soon as you hit it. Obsidian too.
+- **MEGA Storage hides its price.** Its press takes a Singularity, and the quest didn't mention it.
+
+#### How many islands it takes
+
+Counted on islands we grew, and then thrown 40,000 times by the computer. Each chest has a relic one time in four, and a dungeon chest
+has a shard two times in five.
+
+| What you want | From | On average | Nine of ten players are done after |
+| --- | --- | --- | --- |
+| Four shards | Dungeon / Large Dungeon | 5 / 2 | 8 / 3 |
+| Desert Relic | Desert Temple | 1.5 | 3 |
+| Jungle, Outpost or Monument Relic | Its own building | 2.3 | 5 |
+| Trial Relic | Trial Chamber | 2 | 4 |
+| Fortress Relic | Nether Fortress | 1.8 | 3 |
+| Mansion Relic | Woodland Mansion | 1.2 | 2 |
+| **Bastion Relic, now** | Bastion | **18** | **40** |
+| Bastion Relic, now | Wither Arena | 4 | 9 |
+| Bastion Relic, if every chest in a Bastion can have it | Bastion | 2.5 | 5 |
+| Totem of Undying | Forest / Explore Skyseed, over a dark forest | 67 / 5 | 121 / 7 |
+| **Two shulker shells, now** | Chorus Forest | **about 20** | **38** |
+| One shell, and the dragon gives the other | Chorus Forest | 10 | 22 |
+| The same, with a shulker on every second forest | Chorus Forest | 4 | 9 |
+
+The whole portal is about 36 buildings now, and half of those are Bastions. With the change it is about 21. The Trial Chamber is the least
+sure number: that half of the trial spawners drop a key is what the game itself does, and we didn't count it.
+
+#### What else goes with it
+
+- **Skyseed gets one more advancement,** `first_huge_island`, made like `first_island`, with a test on both versions. A Huge Wild island has none,
+  so the book can't see it grow. It can go out in the same Skyseed as batch 3.
+- **The Almanac** gets the right chance for the Evoker and points to the Explore Skyseed, and says what the Wither does to its arena.
+- **The check has to learn** three things: a goal that opens after any three quests, the step that ticks that goal, and that Survey Tools
+  can be made.
+- `questsLater` in `pack.json` loses its two lines of batch 5, Take Flight and The Excavator.
+- Quests that stay behind and wait for these keep doing that. Only the jetpack waits for the End City instead of The Chorus Path.
+
+#### Tried in the game
+
+With the mods of batch 4 plus MEGA Cells and AE2 JEI Integration:
+
+- **The road through the End,** from the portal to the End City: arriving, the dragon, the egg, the gateway and growing the city. Every step
+  there that waits for an advancement got it.
+- **A Forest Skyseed at the arrival floor** grew an island of end stone against it, 16 blocks further. So two or three seeds are a bridge.
+- **Every End City had a ship** with an elytra, ten of ten.
+- **The Singularity** came after exactly 4,000 stacks with a 64k component. With 16k the condenser stays full at half, for ever.
+- **Ore for the Excavator** is under 2,727 of the 3,136 chunks we counted.
+- **The Wither in its arena,** against two iron golems. Half a minute of skulls did nothing to the walls. Then we hit it, and with a third of its
+  health gone, 50 of the 986 blocks of the arena were gone as well.
+- **"Any three of five".** The goal opens at the third one, not earlier. A quest without any step never finishes, not even after all five. With a
+  step that is always true it ticks itself at that moment.
+
+Not tried: the fight itself (a command killed the dragon), the Excavator while it digs, putting the egg on the pedestal, lighting the
+beacon, and the whole pack together. That comes while building.
+
 #### Still to decide
 
-**JEI doesn't know the machines of Applied Energistics.** Its own Inscriber, its Charger and what you throw into water have pages for other
-recipe viewers, not for JEI. The quests link to its guide instead, where every recipe is. An extra mod, AE2 JEI Integration, adds
-the pages, and also a button that writes a pattern from JEI. Nobody has checked yet whether it runs with our versions.
+1. **The Bastion Relic.** Let every chest in a Bastion have it, one time in four? That makes it 2.5 Bastions instead of 18. It is a change in
+   Skyseed. Advice: yes. Then the hint about the Wither Arena isn't needed any more.
+2. **Shulkers.** Now one in five Chorus Forests has one, and it drops its shell half of the time. Put one on every second forest? Also a change in
+   Skyseed. Advice: yes, together with the shell from the dragon.
+3. **The Singularity.** Keep 256,000 items, or make it less in this pack? Nobody has to do it, because three of the five are enough. Advice: keep
+   it, now that the quest says it.
+4. **AE2 JEI Integration.** JEI shows no pages for the machines of Applied Energistics.
+   [This mod](https://www.curseforge.com/projects/1074338) adds them. We tried version 1.2.1 with our versions, and it runs: pages for the
+   Inscriber (15), the Charger (3), the Matter Condenser (2), what you throw into water (8), growing certus (8), the P2P Tunnels (8) and the
+   Entropy Manipulator (10). Its button that writes a pattern from JEI isn't tried yet. Advice: add it. Then the quests of chapter 5 can link
+   to JEI, like all the others.
 
 ### After batch 6
 

@@ -96,8 +96,8 @@ because the changelogs have it then._
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
    - Chapters 1 to 5 are built. They go out together with the next Skyseed, because they need its advancement `first_island`.
      Until that Skyseed and FTB XMod Compat are in the profile and `sync` has run, the check of the modpack on GitHub is red.
-   - Next are chapters 6 and 7: the End, and what comes after it. Then "Stuck?" and the workshops.
-   - To decide: a mod that shows the machines of Applied Energistics in JEI, see "Still to decide" in the plan.
+   - Next are chapters 6 and 7: the End, and what comes after it. They are designed, with pictures, and wait for a yes and for four
+     answers: see "Still to decide" in the plan. Then "Stuck?" and the workshops.
 
 ## Small and optional
 
