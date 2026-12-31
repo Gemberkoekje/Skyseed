@@ -121,6 +121,7 @@ because the mod is compiled with it: a tool test says so when `patchouli_1.21.1`
   - Everything else a quest can't do without, and that isn't obvious, is named in its text or in a quest before it.
   - Every quest has a text, and no two quests ask for the same thing.
   - Every quest about a machine has a "Not working?".
+  - Every link in a text goes somewhere: to a quest, to an item in JEI, or to a page of the Almanac that is open from the start.
 - The resource packs and the shader that the settings turn on are really in the pack; the game drops wrong names silently.
 - No jars, zips, passwords, tokens or personal folder names are in the pack's settings.
 - Settings that must stay as they are, listed under `mustStay` in `pack.json`. Skyseed's throw mode is one: it's a personal choice

@@ -7,10 +7,13 @@ Needs the mod jars, so it runs on the PC with the CurseForge profile and not on 
 import json
 import re
 from collections import defaultdict
+from pathlib import Path
 
 import snbt
 
 ID = re.compile(r'^#?[a-z0-9_.\-]+:[a-z0-9_./\-]+$')
+ALMANAC = Path(__file__).parents[1] / 'src/main/resources/assets/skyseed/patchouli_books/guide/en_us/entries'
+OPEN_PAGE = 'docs:patchouli,skyseed:guide,skyseed:'
 RESULT_KEY = re.compile(r'result|output|byproduct|secondar|slag', re.I)
 NOT_INGREDIENTS = {'type', 'category', 'group', 'conditions', 'neoforge:conditions', 'transitional_item', 'loops',
                    'heat_requirement'}
@@ -249,6 +252,58 @@ def item_id(o):
     return o.get('components', {}).get('ftbquests:missing_item') or o.get('id', '')
 
 
+def observed_block(task):
+    """The block that an observation task wants the player to look at, or None when it wants something else."""
+    block = re.match(r'[a-z0-9_.\-]+:[a-z0-9_./\-]+', task.get('to_observe', ''))
+    return block and block[0] if task.get('observation_type') in ('block', 'block_state') else None
+
+
+def parts_of(line):
+    """[(words, click)] of a line of text. A line with links in it is JSON; every other line is one part without a click.
+
+    Raises ValueError when the JSON is broken. The game then shows an error in the middle of the quest.
+    """
+    if not (line[:1] == '[' and line[-1:] == ']' or line[:1] == '{' and line[-1:] == '}' and not line.startswith('{image:')):
+        return [(line, None)]
+    found = json.loads(line)
+    out = []
+    for part in found if isinstance(found, list) else [found]:
+        if isinstance(part, str):
+            out.append((part, None))
+        else:
+            click = part.get('clickEvent')
+            out.append((part.get('text', ''), click and (click.get('action'), click.get('value', ''))))
+    return out
+
+
+def text_lines(value):
+    return value if isinstance(value, list) else [value]
+
+
+def recipe_link(click):
+    """{'id': the item, 'recipe_type': the tab in JEI} when a click opens JEI, otherwise None."""
+    if click and click[0] == 'open_url' and click[1].startswith('recipe:'):
+        return dict(part.partition('=')[::2] for part in click[1].removeprefix('recipe:').split('&'))
+
+
+def link_problem(click, known):
+    """What is wrong with a link in a text. The game says nothing when somebody clicks a wrong one."""
+    action, value = click
+    if action == 'change_page':
+        return '' if value in known else f'a link goes to {value}, which does not exist'
+    if action == 'open_url' and value.startswith(OPEN_PAGE):
+        page = ALMANAC / f'{value.removeprefix(OPEN_PAGE)}.json'
+        if not page.is_file():
+            return f'a link goes to a page that the Almanac does not have: {page.stem}'
+        locked = json.loads(page.read_text('utf-8')).get('advancement')
+        return f'a link goes to {page.stem} in the Almanac, which is locked at first' if locked else ''
+    if action == 'run_command' and value.startswith('/ponder ') or action == 'open_url' and value.startswith('https://'):
+        return ''
+    if recipe_link(click):
+        return '' if ID.match(recipe_link(click).get('id', '')) else f'a link has no item: {value}'
+    return f'the checker does not know the link {action} {value}'
+
+
 def load_quests(folder):
     """(chapters, lang, problems) from the quest files."""
     chapters, lang, problems = {}, {}, []
@@ -284,6 +339,11 @@ def structure_problems(chapters, lang):
         match = re.match(r'(?:quest|chapter|task|reward)\.([0-9A-F]{16})\.', key)
         if match and match[1] not in users:
             problems.append(f'text for {key}, which does not exist')
+        for line in text_lines(lang[key]):
+            try:
+                problems += [f'{key}: {why}' for _, click in parts_of(line) if click and (why := link_problem(click, users))]
+            except ValueError as e:
+                problems.append(f'{key}: a line with links in it is broken: {e}')
     return problems
 
 
@@ -302,6 +362,11 @@ def task_problem(task, data, obtainable):
         criterion = task.get('criterion', '')
         missing = criterion and criterion not in advancement.get('criteria', {})
         return f'{task["advancement"]} has no criterion {criterion}' if missing else ''
+    if task['type'] == 'observation':
+        block = observed_block(task)
+        if block is None:
+            return f'the checker can\'t say how to look at {task.get("to_observe")} ({task.get("observation_type")})'
+        return '' if block in obtainable else f'{block} can\'t be obtained, so nobody can look at it'
     return f'the checker does not know the task type {task["type"]}'
 
 
