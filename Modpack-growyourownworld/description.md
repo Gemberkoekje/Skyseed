@@ -26,9 +26,9 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 
 ## You won't need the wiki open
 
-The pack ships an **FTB quest book** split into four tracks: **Progression**, **Industry**, **Farming**, and **Magic & Exploration**. Each quest is short and written in plain language. It tells you what a mod does, why you'd want it, and where to start.
+The pack ships an **FTB quest book** with one road through the whole pack: **The Climb**. Its seven chapters take you from your first seed to the dragon and beyond, in an order that really works. Beside it are chapters for everything else: **Progression**, **Industry**, **Farming**, and **Magic & Exploration**. Each quest is written in plain language. It tells you what you need, where you find it, and what to do when it doesn't work.
 
-It won't force you down one path. Several chapters are open at once, and most tasks just ask you to go and fetch something rather than lock the next step behind them. The deeper detail stays in each mod's own in-game guide, like Create's Ponder or the Skyfarer's Almanac.
+You don't have to follow that road. Several chapters are open at once, and many steps tick by themselves when you do them. Click a link in a quest, and JEI shows the recipe, a film of the machine starts, or the mod's own guide opens.
 
 Looking for something? Point at any item and press **R**. JEI shows which Skyseed grows it, how high to throw it, and in which biomes.
 

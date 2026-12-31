@@ -27,12 +27,14 @@ MADE_BY_CODE = [
     ({'irons_spellbooks:scroll_forge'}, {'irons_spellbooks:scroll'}, 'the scroll forge'),
     ({'ae2:wireless_crafting_terminal', 'ae2wtlib:wireless_pattern_encoding_terminal'},
      {'ae2wtlib:wireless_universal_terminal'}, 'combining wireless terminals'),
-    ({'ae2:condenser'}, {'ae2:singularity'}, 'the matter condenser'),
+    ({'ae2:condenser', 'ae2:cell_component_64k'}, {'ae2:singularity'}, 'the matter condenser'),
     ({'minecraft:blaze_rod'}, {'create_dragons_plus:blaze_upgrade_smithing_template'}, 'chests in a Nether Fortress'),
     ({'fluxnetworks:flux_block', 'minecraft:redstone', 'minecraft:obsidian'}, {'fluxnetworks:flux_dust'},
      'crushing redstone with a flux block'),
     ({'ae2:pattern_encoding_terminal', 'ae2:blank_pattern'}, {'ae2:crafting_pattern'}, 'writing a recipe at the terminal'),
 ]
+# A step that is always done, for a goal without a step of its own. FTB Quests never finishes a quest that has no steps.
+ALWAYS_DONE = 'minecraft:play_time'
 NOT_IN_SURVIVAL = {'minecraft:' + name for name in (
     'bedrock', 'barrier', 'command_block', 'structure_block', 'jigsaw', 'light', 'spawner', 'trial_spawner', 'vault',
     'end_portal_frame')}
@@ -180,6 +182,7 @@ def parse_recipes(data):
             continue
         if not all(data.applies(c) for c in recipe.get('neoforge:conditions', []) if isinstance(c, dict)):
             continue
+        recipe = recipe.get('baseRecipe', recipe)       # Immersive Engineering wraps a recipe that gives your tool back
         half_done = recipe.get('transitional_item')
         half_done = named(half_done) if isinstance(half_done, dict) else None
         gives, needs = set(), []
@@ -347,16 +350,25 @@ def structure_problems(chapters, lang):
     for q in quests:
         problems += [f'quest {q["id"]} depends on {d}, which does not exist'
                      for d in q.get('dependencies', []) if d not in users]
+        if enough(q) > len(q.get('dependencies', [])):
+            problems.append(f'quest {q["id"]} waits for more quests than it has lines to')
     for key in lang:
         match = re.match(r'(?:quest|chapter|task|reward)\.([0-9A-F]{16})\.', key)
         if match and match[1] not in users:
             problems.append(f'text for {key}, which does not exist')
         for line in text_lines(lang[key]):
+            if re.search(r'(?<!\\)&\s', line):
+                problems.append(f'{key}: write \\& for a loose &, or the game shows an error instead of the text')
             try:
                 problems += [f'{key}: {why}' for _, click in parts_of(line) if click and (why := link_problem(click, users))]
             except ValueError as e:
                 problems.append(f'{key}: a line with links in it is broken: {e}')
     return problems
+
+
+def enough(quest):
+    """How many of the quests before it have to be done. A goal can ask for any three of five."""
+    return int(quest.get('min_required_dependencies', 0)) or len(quest.get('dependencies', []))
 
 
 def task_problem(task, data, obtainable):
@@ -379,6 +391,8 @@ def task_problem(task, data, obtainable):
         if block is None:
             return f'the checker can\'t say how to look at {task.get("to_observe")} ({task.get("observation_type")})'
         return '' if block in obtainable else f'{block} can\'t be obtained, so nobody can look at it'
+    if task['type'] == 'stat' and task.get('stat') == ALWAYS_DONE and str(task.get('value')) == '1':
+        return ''
     return f'the checker does not know the task type {task["type"]}'
 
 
@@ -400,9 +414,10 @@ def check(chapters, lang, data):
     while changed:
         changed = False
         for i, q in quests.items():
-            needs = next((d for d in q.get('dependencies', []) if d in blocked), None)
-            if i not in blocked and needs:
-                blocked[i], changed = f'comes after {title(needs)}', True
+            before = q.get('dependencies', [])
+            needs = [d for d in before if d in blocked]
+            if i not in blocked and len(before) - len(needs) < enough(q):
+                blocked[i], changed = f'comes after {title(needs[0])}', True
     problems += [f'{title(i)} can\'t be finished: {why}' for i, why in blocked.items()]
     if not quests:
         problems.append('no quests found')

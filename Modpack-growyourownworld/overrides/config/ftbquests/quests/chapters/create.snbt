@@ -55,31 +55,6 @@
 			y: 1.5d
 		}
 		{
-			dependencies: [
-				"5C0000000000B21A"
-				"5C0000000000B113"
-				"5C0000000000B209"
-				"5C0000000000B21E"
-			]
-			id: "5C0000000000B216"
-			rewards: [{
-				count: 8
-				id: "5C0000000000D216"
-				item: {
-					count: 1
-					id: "create:andesite_alloy"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C216"
-				item: { count: 1, id: "create_jetpack:jetpack" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 1.5d
-		}
-		{
 			dependencies: ["5C0000000000B202"]
 			id: "5C0000000000B217"
 			rewards: [{

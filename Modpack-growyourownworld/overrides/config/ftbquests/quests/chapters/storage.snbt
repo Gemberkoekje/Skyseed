@@ -76,26 +76,6 @@
 			y: 1.5d
 		}
 		{
-			dependencies: ["5C0000000000B412"]
-			id: "5C0000000000B417"
-			rewards: [{
-				count: 8
-				id: "5C0000000000D417"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C417"
-				item: { count: 1, id: "megacells:item_storage_cell_1m" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 1.5d
-		}
-		{
 			dependencies: ["5C0000000000B411"]
 			id: "5C0000000000B418"
 			optional: true
@@ -113,7 +93,7 @@
 				item: { count: 1, id: "createstockbridge:ae_bridge" }
 				type: "item"
 			}]
-			x: 3.0d
+			x: 1.5d
 			y: 1.5d
 		}
 	]

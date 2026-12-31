@@ -77,6 +77,8 @@ because the changelogs have it then._
      in the pack yet.
    - The large versions of the six epic structures are there, each on two or more kinds of huge islands. What is left of
      [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should the small ones come on more kinds of islands too?
+   - **More Wither Skeletons in the Nether Fortress?** Also a question for Arie. An island has 0.7 on average, counted on 60, and no new ones
+     appear. So the three skulls for the Wither take about 170 islands, or 80 with Looting III, unless you grow them with Mystical Agriculture. A spawner would help.
 5. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
    every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
    languages still need somebody.
@@ -91,13 +93,13 @@ because the changelogs have it then._
    - Best after the better buildings and the variety in pieces. Otherwise buildings that are about to change get done twice.
 7. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
    wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
-   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. What
-   is left is one road of seven chapters, quests with steps that tick themselves, and a chapter "Stuck?".
+   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. The
+   one road of seven chapters is there. What is left is a chapter "Stuck?" and the workshops.
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Chapters 1 to 5 are built. They go out together with the next Skyseed, because they need its advancement `first_island`.
-     Until that Skyseed and FTB XMod Compat are in the profile and `sync` has run, the check of the modpack on GitHub is red.
-   - Next are chapters 6 and 7: the End, and what comes after it. They are designed, with pictures, and wait for a yes and for four
-     answers: see "Still to decide" in the plan. Then "Stuck?" and the workshops.
+   - All seven chapters are built. They go out together with the next Skyseed, because they need its advancements `first_island` and
+     `first_huge_island`. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check
+     of the modpack on GitHub is red.
+   - Next are "Stuck?" and the workshops, batch 6 in the plan. They aren't designed yet.
 
 ## Small and optional
 

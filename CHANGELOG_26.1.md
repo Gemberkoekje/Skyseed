@@ -15,19 +15,27 @@ the version-number sequence, so a version can appear in one changelog and not th
   the game's own setting for particles.
 - **The core of a meteorite has a look of its own.** It is dark rock with glowing cracks, and the higher its tier, the more cracks.
 - **A quest book can see that you grew an island.** For people who make a modpack: the advancement `skyseed:first_island` is there after
-  the first island, whichever it is, and `skyseed:grown_<island>` after one of that kind.
+  the first island, whichever it is, `skyseed:first_huge_island` after the first huge one, and `skyseed:grown_<island>` after one of
+  that kind.
 
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones
   take up to five, as before. The setting `growingSpeed` still makes that faster or slower.
 - **New icons for nearly every item,** all in one style: the Skyseeds in every size, the relics, and the edges of the End Portal. The
   colours stayed, so you still find them in your chests.
+- **The Bastion Relic is no longer nearly impossible to find.** Every chest in a Bastion can have it now, one time in four. Before, it only
+  lay in the treasure room, and most Bastions have none. That took about eighteen Bastions, and now two or three.
+- **Every second Chorus Forest has a shulker,** instead of one in five. You need two shells for your first End City.
 
 ### Fixed
 - **Islands with a large building don't stand still for seconds any more.** After the ground was there, the game went through every
   block once more to look for plants, and for a Trial Chamber that took almost five seconds in which nothing happened.
 - **The guide is right about crying obsidian and sky stone.** It said that you only find them on the islands of the Ruined Portal and
   the Meteorite, but a few other islands have some too.
+- **The guide is right about the Evoker and the Wither Arena.** It said that about 1 in 20 Forest islands in a dark forest has an Evoker. It is
+  more like 1 in 67, but 1 in 5 with an Explore Skyseed. And it said that the Wither can't break its arena. It can, when you hit it.
+- **The guide warns you about the Desert Temple.** It told you to come in from above. But the hole in the roof is right above a pressure plate
+  with TNT under it.
 
 ## [0.233.0] - 2026-12-30
 

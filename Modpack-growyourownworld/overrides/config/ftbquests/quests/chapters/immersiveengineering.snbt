@@ -52,30 +52,6 @@
 			y: 1.5d
 		}
 		{
-			dependencies: [
-				"5C0000000000B908"
-				"5C0000000000B905"
-			]
-			id: "5C0000000000B910"
-			rewards: [{
-				count: 16
-				id: "5C0000000000D910"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				advancement: "immersiveengineering:multiblocks/mb_excavator"
-				criterion: ""
-				id: "5C0000000000C910"
-				type: "advancement"
-			}]
-			x: 7.5d
-			y: 0.0d
-		}
-		{
 			dependencies: ["5C0000000000B908"]
 			id: "5C0000000000B911"
 			rewards: [{

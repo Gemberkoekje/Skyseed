@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:chest",
+  "_comment": "The stock of the Piglin Trading Post: the loot of an ordinary bastion chest. It has a table of its own because only a real Bastion gives the Bastion Relic.",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:loot_table", "value": "minecraft:chests/bastion_other" }
+      ]
+    }
+  ]
+}

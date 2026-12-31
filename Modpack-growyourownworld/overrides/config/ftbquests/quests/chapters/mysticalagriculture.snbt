@@ -176,22 +176,5 @@
 			x: 1.5d
 			y: 1.5d
 		}
-		{
-			dependencies: ["5C0000000000B605"]
-			id: "5C0000000000B609"
-			rewards: [{
-				exclude_from_claim_all: true
-				id: "5C0000000000D609"
-				table_id: 6629298651489390594L
-				type: "random"
-			}]
-			tasks: [{
-				id: "5C0000000000C609"
-				item: { count: 1, id: "mysticalagradditions:insanium_essence" }
-				type: "item"
-			}]
-			x: 6.0d
-			y: 1.5d
-		}
 	]
 }

@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Woodland Mansion$()$(br)Win a $(item)Totem of Undying$() from an $(item)evoker$(). One haunts the rare $(o)Evoker Cell$() — keep throwing $(item)Forest$() seeds into a $(bold)dark forest$() until one rolls the cell (about 1 in 20), then kill the evoker inside."
+      "text": "$(bold)Woodland Mansion$()$(br)Win a $(item)Totem of Undying$() from an $(item)evoker$(). One haunts the rare $(o)Evoker Cell$(). A $(item)Forest$() seed hardly ever grows one, but throw $(item)Explore$() seeds into a $(bold)dark forest$() and about $(bold)1 in 5$() does. Then kill the evoker inside."
     },
     {
       "type": "patchouli:text",

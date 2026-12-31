@@ -265,5 +265,25 @@
 			x: 7.5d
 			y: 1.5d
 		}
+		{
+			dependencies: ["5C0000000000B103"]
+			id: "5C0000000000B107"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D107"
+				item: {
+					count: 1
+					id: "minecraft:emerald"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C107"
+				item: { count: 1, id: "skyseed:village_center_skyseed" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 6.0d
+		}
 	]
 }

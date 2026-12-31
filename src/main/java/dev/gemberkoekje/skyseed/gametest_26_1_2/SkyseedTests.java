@@ -7207,7 +7207,11 @@ public final class SkyseedTests {
         final ServerLevel level = helper.getLevel();
         final String[][] cases = {
                 {"minecraft:chests/simple_dungeon", "portal_frame_shard"},
-                {"minecraft:chests/woodland_mansion", "mansion_relic"}};
+                {"minecraft:chests/woodland_mansion", "mansion_relic"},
+                {"minecraft:chests/bastion_treasure", "bastion_relic"},
+                {"minecraft:chests/bastion_other", "bastion_relic"},
+                // The Piglin Trading Post has the loot of a bastion, but its seed is far too cheap for a relic.
+                {"skyseed:chests/piglin_trading_post", null}};
         for (final String[] c : cases) {
             final var table = level.getServer().reloadableRegistries().getLootTable(
                     net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
@@ -7217,12 +7221,18 @@ public final class SkyseedTests {
                             net.minecraft.world.phys.Vec3.ZERO)
                     .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
             boolean found = false;
-            for (long seed = 1; seed <= 80 && !found; seed++) {
+            boolean relic = false;
+            int items = 0;
+            for (long seed = 1; seed <= 80; seed++) {
                 for (final net.minecraft.world.item.ItemStack s : table.getRandomItems(params, seed)) {
-                    if (s.is(ModItems.PARTS.get(c[1]).get())) { found = true; break; }
+                    items += s.getCount();
+                    found |= c[1] != null && s.is(ModItems.PARTS.get(c[1]).get());
+                    relic |= ModItems.PARTS.values().stream().anyMatch(part -> s.is(part.get()));
                 }
             }
-            helper.assertTrue(found, "the loot modifier never added " + c[1] + " to " + c[0] + " over 80 rolls");
+            helper.assertTrue(items > 0, c[0] + " is empty");
+            helper.assertTrue(c[1] == null ? !relic : found, c[1] == null ? c[0] + " gives a relic"
+                    : "the loot modifier never added " + c[1] + " to " + c[0] + " over 80 rolls");
         }
         helper.succeed();
     }

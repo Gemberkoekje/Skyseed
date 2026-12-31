@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)The economy$()$(br)Chorus plants regrow, so the island is a renewable farm. $(item)Chorus fruit$() is teleport-food; smelt it to $(item)popped chorus fruit$() → $(item)purpur$(). The resident $(item)endermen$() drop $(item)ender pearls$() (Eyes of Ender, the Return Portal Seed), and the odd $(item)shulker$() that drifts in drops a $(item)shell$() — slowly stocking the purpur + shells for your first $(item)End City$().",
+      "text": "$(bold)The economy$()$(br)Chorus plants regrow, so the island is a renewable farm. $(item)Chorus fruit$() is teleport-food; smelt it to $(item)popped chorus fruit$() → $(item)purpur$(). The resident $(item)endermen$() drop $(item)ender pearls$() (Eyes of Ender, the Return Portal Seed), and on about every second island sits a $(item)shulker$(), which drops its $(item)shell$() half of the time: two of those and purpur make your first $(item)End City$().",
       "advancement": "skyseed:craft_chorus_forest"
     }
   ]

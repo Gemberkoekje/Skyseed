@@ -76,7 +76,7 @@ files (`skyseed:void`, `skyseed:void_nether` and `skyseed:void_end`) can never c
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
 | Recipes | `recipes/`, written in the form of 26.1.2. `build.gradle` makes the 1.21.1 form from it |
 | The guide book | `assets/skyseed/patchouli_books/guide/`. `build.gradle` makes the Modonomicon edition from it; `SkyseedGuide` picks the book that fits the installed mods |
-| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name, and `grown_` for its picture. `first_island` is there after any island, for quest books |
+| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name, and `grown_` for its picture. `first_island` is there after any island and `first_huge_island` after any huge one, for quest books |
 | The pictures in the guide | `assets/skyseed/textures/guide/`, drawn by `island-check/guide_pictures.py` from islands that really grew |
 | How fast islands grow | `GenerationJob.groundPerTick`. The setting `growingSpeed` multiplies it |
 | What flies around a growing island | `GrowthLook` for which island gets what, `GrowingIslands` for how it looks |
@@ -506,7 +506,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `growing/` — What players see and remember of an island that grows
 
 - **GrowingNow** — The islands that are growing near this player, as far as the player's game knows. → GrowthStage, IslandGrowingPayload
-- **GrownIslands** — Remembers which islands a player has seen grow, in the `grown_` advancements, and `first_island` for any of them. The guide shows a picture only after that, and quests wait for it. → GrowthNews, ModItems
+- **GrownIslands** — Remembers which islands a player has seen grow, in the `grown_` advancements, and `first_island` for any of them and `first_huge_island` for any huge one. The guide shows a picture only after that, and quests wait for it. → GrowthNews, ModItems
 - **GrowthLook** — What flies around an island while it grows, by the words in its name.
 - **GrowthNews** — Sends news of a growing island to the players near enough to see it. → IslandGrowingPayload
 - **GrowthStage** — How far an island is: ground, waiting for its buildings, done.

@@ -7,6 +7,7 @@ from pathlib import Path
 import jars
 import questcheck
 import questneeds
+import snbt
 
 HELP = ' §eNot working?§r Turn it on.'
 
@@ -207,7 +208,7 @@ class NeedsTest(unittest.TestCase):
     def test_jei_does_not_show_the_machines_of_ae2(self):
         self.recipes['chip'] = crafted('toys:chip', 'toys:ore', kind='ae2:inscriber')
         self.link('open_url', 'recipe:id=toys:chip&type=item')
-        self.assertEqual(self.problems(), ['quest "Ore": JEI shows no recipe for toys:chip, so link to the guide of AE2'])
+        self.assertEqual(self.problems(), ['quest "Ore": JEI shows no recipe for toys:chip without the mod AE2 JEI Integration'])
         self.recipes['chip by hand'] = crafted('toys:chip', 'toys:ore')
         self.assertEqual(self.problems(), [])
 
@@ -231,6 +232,49 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.problems({'help': ['press Press (batch 3)', 'gone Gone (batch 3)']}), [
             'pack.json: questsLater.help still lists gone, which is fine now',
             'pack.json: questsLater.help still lists "Press", which is fine now'])
+
+    def test_a_recipe_inside_another_one_counts(self):
+        self.recipes['map'] = {'type': 'immersiveengineering:no_container_item', 'baseRecipe': crafted('toys:map', 'toys:plate')}
+        self.assertEqual(self.needs('toys:map') - self.needs('toys:plate'), {'toys:map'})
+
+    def goal(self, how_many, *after):
+        self.quests['goal'] = snbt.loads('{ id: "goal", dependencies: %s, min_required_dependencies: %d, tasks: [{ id: "tgoal", '
+                                         'type: "stat", stat: "minecraft:play_time", value: 1 }] }' % (json.dumps(after), how_many))
+        self.lang |= {'quest.goal.title': 'Goal', 'quest.goal.quest_desc': ['Any of them.']}
+
+    def test_after_some_of_the_quests_only_what_they_share_is_done(self):
+        self.quest('plate', 'toys:plate', 'Press it.', 'press')
+        self.goal(1, 'plate', 'nether')
+        self.quest('late', 'toys:robot', 'A plate and a rod.', 'goal')
+        del self.quests['robot'], self.lang['quest.robot.title'], self.lang['quest.robot.quest_desc']
+        self.assertEqual(self.problems(), [
+            'quest "Late" needs mechanical press, so quest "Press" has to come before it',
+            'quest "Late" needs blaze rod, ore, the Nether, but neither it nor a quest before it says so'])
+        self.quests['goal']['min_required_dependencies'] = '2'
+        self.assertEqual(self.problems(), ['quest "Late" needs blaze rod, but neither it nor a quest before it says so'])
+
+    def test_a_goal_can_leave_out_a_quest_that_nobody_can_finish(self):
+        check = lambda: questcheck.check({'start': {'id': 'start', 'quests': list(self.quests.values())}}, self.lang, self.data())[0]
+        self.quests, self.lang = {}, {}
+        self.quest('ore', 'toys:ore', 'Mine it.')
+        self.quest('nether', 'minecraft:quartz', 'Go to the Nether.')
+        self.quest('never', 'toys:unknown', 'It is not there.')
+        self.goal(2, 'ore', 'nether', 'never')
+        never = 'quest "Never" can\'t be finished: toys:unknown can\'t be obtained'
+        self.assertEqual(check(), [never])
+        self.quests['goal']['min_required_dependencies'] = '3'
+        self.assertEqual(check(), [never, 'quest "Goal" can\'t be finished: comes after quest "Never"'])
+        self.quests['goal']['min_required_dependencies'] = '4'
+        self.assertIn('quest goal waits for more quests than it has lines to', check())
+        self.quests['goal']['tasks'][0]['stat'] = 'minecraft:jump'
+        self.assertIn('quest "Goal" can\'t be finished: the checker does not know the task type stat', check())
+
+    def test_a_loose_and_needs_a_backslash(self):
+        self.lang['quest.ore.title'] = 'Ore & Dust'
+        check = lambda: questcheck.structure_problems({'start': {'id': 'start', 'quests': list(self.quests.values())}}, self.lang)
+        self.assertIn('quest.ore.title: write \\& for a loose &, or the game shows an error instead of the text', check())
+        self.lang['quest.ore.title'] = 'Ore \\& Dust'
+        self.assertEqual(check(), [])
 
     # ---------- the list for people ----------
     def test_says_what_changed(self):

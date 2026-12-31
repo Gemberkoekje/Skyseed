@@ -308,10 +308,12 @@ class Book:
         return re.sub('§.', '', whole).lower()
 
     def walk(self, i, path=()):
-        """All quests that have to be done before this one."""
+        """All quests that have to be done before this one. After any three of five, only what every three of them share."""
         if i not in self.before:
             direct = [d for d in self.quests[i].get('dependencies', []) if d in self.quests and d not in path]
-            self.before[i] = set(direct).union(*(self.walk(d, (*path, i)) for d in direct))
+            roads = [{d} | self.walk(d, (*path, i)) for d in direct]
+            free = max(0, len(direct) - questcheck.enough(self.quests[i]))      # how many of them a player can leave out
+            self.before[i] = {j for j in set().union(*roads) if sum(j in road for road in roads) > free}
         return self.before[i]
 
     def needed(self, i):
@@ -369,6 +371,9 @@ def only_in_ae2(book):
     for name, gives, _ in questcheck.parse_recipes(book.data):
         for item in gives:
             kinds[item].add(book.data.recipes[name].get('type', '').startswith('ae2:'))
+    for machines, gives, _ in questcheck.MADE_BY_CODE:
+        for item in gives:
+            kinds[item].add(any(machine.startswith('ae2:') for machine in machines))
     return {item for item, ae2 in kinds.items() if ae2 == {True}}
 
 
@@ -386,7 +391,8 @@ def link_problems(book, obtainable):
                 elif link and link.get('recipe_type') == ISLAND_PAGE and link['id'] not in grown:
                     problems.append(f'quest {book.title(i)}: a link asks where {link["id"]} grows, and it grows nowhere')
                 elif link and not link.get('recipe_type') and link['id'] in hidden:
-                    problems.append(f'quest {book.title(i)}: JEI shows no recipe for {link["id"]}, so link to the guide of AE2')
+                    problems.append(f'quest {book.title(i)}: JEI shows no recipe for {link["id"]} '
+                                    'without the mod AE2 JEI Integration')
     return problems
 
 

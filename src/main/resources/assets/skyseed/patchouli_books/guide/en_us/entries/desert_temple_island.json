@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Desert Temple Skyseed$() — $(item)sandstone$() and $(item)TNT$() over two $(item)sand$(). Four chests above a buried cache of TNT.$(br2)$(bold)Where to look$()$(br)Sand off any $(item)Desert$() isle; the TNT wants gunpowder, a creeper's parting gift."
+      "text": "The $(item)Desert Temple Skyseed$() — $(item)sandstone$() and $(item)TNT$() over two $(item)sand$(). Four chests around a trap.$(br2)$(bold)Where to look$()$(br)Sand off any $(item)Desert$() isle; the TNT wants gunpowder, a creeper's parting gift."
     },
     {
       "type": "patchouli:crafting",
@@ -24,12 +24,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A sealed sandstone chamber with four treasure chests — and a hidden 3×3 cache of $(item)TNT$() buried in the floor beneath them. Break in from above and loot the chests; mine the TNT out from the side if you want it.",
+      "text": "A buried sandstone chamber with four treasure chests. The only way in is a hole in the roof, and straight below it lies a $(item)pressure plate$() on a block of $(item)TNT$(). $(bold)Don't jump down$(): dig in beside the hole, then break the plate and take the TNT along.",
       "advancement": "skyseed:craft_desert_temple"
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)The haul$()$(br)Vanilla desert-pyramid loot: diamonds, gold, emerald, enchanted books, a golden apple — plus nine TNT for the taking. Keep open flame well away from that floor.",
+      "text": "$(bold)The haul$()$(br)Vanilla desert-pyramid loot: diamonds, gold, emerald, enchanted books, a golden apple.",
       "advancement": "skyseed:craft_desert_temple"
     },
     {
