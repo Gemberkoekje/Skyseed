@@ -25,6 +25,8 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ### Fixed
 - **Islands with a large building don't stand still for seconds any more.** After the ground was there, the game went through every
   block once more to look for plants, and for a Trial Chamber that took almost five seconds in which nothing happened.
+- **The guide is right about crying obsidian and sky stone.** It said that you only find them on the islands of the Ruined Portal and
+  the Meteorite, but a few other islands have some too.
 
 ## [0.233.0] - 2026-12-30
 

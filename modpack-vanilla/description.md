@@ -1,4 +1,4 @@
-![Skyseed banner](https://media.forgecdn.net/attachments/1752/165/banner2_with_name-png.png)
+![Skyseed banner](https://media.forgecdn.net/attachments/2562/610/banner-skyseed-vanilla-png.png)
 
 # Skyseed
 
@@ -55,4 +55,4 @@ For single-player, just install the pack and go. If you host a server, the clien
 
 _Not related to SkySeed - The Last Protocol._
 
-_Skyseed and this pack are by gemberkoekje. Bug reports and feedback for the mod itself go to the [issues page](https://github.com/Gemberkoekje/Skyseed/issues)._
+_Skyseed and this pack are by Gemberkoekman. Bug reports and feedback for the mod itself go to the [issues page](https://github.com/Gemberkoekje/Skyseed/issues)._

@@ -1,4 +1,4 @@
-![Skyseed banner](https://media.forgecdn.net/attachments/1752/165/banner2_with_name-png.png)
+![Skyseed banner](https://media.forgecdn.net/attachments/2562/446/banner-grow-your-own-world-png.png)
 
 # Skyseed: Grow Your Own World
 
@@ -87,4 +87,4 @@ Want something lighter? The **[Skyseed](https://www.curseforge.com/minecraft/mod
 
 *Not related to SkySeed - The Last Protocol.*
 
-*Skyseed and this pack are by gemberkoekje. Bug reports and feedback for the mod itself go to the [issues page](https://github.com/Gemberkoekje/Skyseed/issues).*
+*Skyseed and this pack are by Gemberkoekman. Bug reports and feedback for the mod itself go to the [issues page](https://github.com/Gemberkoekje/Skyseed/issues).*

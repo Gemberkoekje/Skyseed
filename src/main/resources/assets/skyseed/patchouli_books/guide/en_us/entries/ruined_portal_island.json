@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A scorched basalt platform with a broken Nether portal frame and a loot chest. The reward worth the throw: $(item)crying obsidian$() — the seed of a respawn anchor, and otherwise unobtainable up here.",
+      "text": "A scorched basalt platform with a broken Nether portal frame and a loot chest. The reward worth the throw: $(item)crying obsidian$() — the seed of a respawn anchor, and hard to find anywhere else.",
       "advancement": "skyseed:craft_ruined_portal"
     },
     {
