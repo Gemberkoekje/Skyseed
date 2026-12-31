@@ -1,5 +1,6 @@
 {
 	chapter_groups: [
+		{ icon: { id: "skyseed:ladder_small_skyseed" }, id: "5C0000000000E005" }
 		{ icon: { id: "skyseed:forest_skyseed" }, id: "5C0000000000E001" }
 		{ icon: { id: "create:cogwheel" }, id: "5C0000000000E002" }
 		{ icon: { id: "minecraft:wheat" }, id: "5C0000000000E003" }

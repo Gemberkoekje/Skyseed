@@ -1,7 +1,7 @@
 # The quest book
 
-**Status:** designed on 30 December 2026, and approved by Arie. Batches 0, 1 and 2 are built. Batch 3 has a design of its own,
-[quest by quest](#batch-3-the-design), which still has to be approved. The page on CurseForge says "You won't need the wiki open".
+**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 to 3 are built. What batch 3 built is
+[here, quest by quest](#batch-3-the-design). The page on CurseForge says "You won't need the wiki open".
 This is the plan to make that true. The items that were open before this design are at the bottom.
 
 To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
@@ -129,7 +129,7 @@ makes a quest wrong without anybody noticing.
 | 0 ✔ | Repair the quests in the table above, in the book we have. Hide the wrong ore heights. Give the book a key. | Small, and players of today have the most trouble with it |
 | 1 ✔ | The check | So that the rest can't go wrong again |
 | 2 ✔ | "Where do I find it?" in JEI | Answers the most questions, in both modpacks |
-| 3 | Chapters 1 to 3 | Every player sees these |
+| 3 ✔ | Chapters 1 to 3 | Every player sees these |
 | 4 | Chapters 4 and 5 | |
 | 5 | Chapters 6 and 7 | |
 | 6 | "Stuck?" and the workshops | |
@@ -194,16 +194,17 @@ To understand this, start by reading `worldgen/IslandContents.java`, then `where
 
 ### Batch 3: the design
 
-**Status:** a proposal of 31 December 2026. Nothing of it is built. Start with the pictures: [Land](../images/quests/chapter_1.png),
+**Status:** approved and built on 31 December 2026. Start with the pictures: [Land](../images/quests/chapter_1.png),
 [First machines](../images/quests/chapter_2.png), [Into the Nether](../images/quests/chapter_3.png) and
-[two of the new quests](../images/quests/new_quests.png).
+[two of the new quests](../images/quests/new_quests.png). Those are drawings from the design.
+[This is chapter 2 in the game](../images/quests/chapter_2_in_game.png); the question marks are mods that weren't there while testing.
 
 34 quests in three chapters: 27 we have, in a better order and with real steps, and 7 new ones. The whole book goes from 117 to 124.
 The chapter Introduction disappears, because all its quests move to chapter 1. The other old chapters stay until batches 4 to 6, with
 what is left in them.
 
 The order was tried with our own check, on a draft outside the pack: all 124 quests can be finished, and everything you need comes in
-time. The texts below are what a quest has to say, not yet the text itself.
+time. The tables below are the short version of the texts; the real ones are in `lang/en_us.snbt`.
 
 #### Chapter 1: Land
 
@@ -287,22 +288,41 @@ themselves for seeds thrown before.
 
 #### Links in a quest
 
-A link to another quest works now. A link that opens JEI's page of an item, or a page of the Almanac, does nothing without the
-mod **FTB XMod Compat** (156 KB, from the makers of FTB Quests, fits the versions we have). "Watch it move" becomes a small picture
-you click, because a link can't start a Ponder film.
+A line of text that starts with `[` and ends with `]` is JSON, and there words can be links. Every kind was clicked in the game:
 
-#### To decide
+| What it opens | `action` | `value` |
+| --- | --- | --- |
+| The islands where something grows | `open_url` | `recipe:id=<item>&type=item&recipe_type=skyseed:grows_on_an_island` |
+| A recipe | `open_url` | `recipe:id=<item>&type=item` |
+| Another quest | `change_page` | the number of the quest |
+| A film of a machine of Create | `run_command` | `/ponder <item>` |
+| A page of the Almanac | `open_url` | `docs:patchouli,skyseed:guide,skyseed:<page>` |
 
-1. Does FTB XMod Compat come into the pack? Without it every "Where?" is only text.
-2. Is the External Heater the right end of chapter 2?
+JEI and the Almanac only open with **FTB XMod Compat** in the pack (156 KB, from the makers of FTB Quests). The quest check says when a
+link goes nowhere, because the game itself says nothing.
 
-#### Read in the code, not tried in the game
+#### Decided
 
-- Everything under "Links in a quest".
-- Whether the step ticks when you look at the working heater or the burning burner.
-- Whether one windmill really keeps the heater going, and how slow the Crusher is on it.
-- Whether the next step can be on the screen from the first minute. A small script would switch it on for everybody.
-- How new quests between finished ones look in an old world.
+1. FTB XMod Compat comes into the pack.
+2. The External Heater is the end of chapter 2.
+
+#### Tried in the game
+
+With NeoForge, FTB Quests, JEI, Create, Immersive Engineering and Patchouli in the versions of the pack, in a new world:
+
+- A thrown Wild Skyseed ticks "See your first island grow".
+- Looking at the working heater ends chapter 2, and looking at a burner that you just fed with coal ends chapter 3. An empty burner doesn't.
+- One windmill without sails keeps the heater going, and the furnace is even about 12% faster than on coal. The heater puts all power
+  it can spare into speed.
+- A quest you finished before a new one came in front of it stays done, and the quests after it are open. It is drawn grey until the
+  new one is done too. "Aim Your Throw" before the Rocky island is one of those.
+
+Not tried: the whole pack together, a world that comes from an older version, the Crusher on one windmill, and playing it from start to end.
+
+#### Later
+
+The next step on the screen from the first minute. FTB Quests can do it when a player pins the book (the pin at the top right). A small
+script could switch that on for everybody, but then you have to see in the game whether it is in the way.
 
 ### After batch 6
 
@@ -315,9 +335,6 @@ Each note is a missing line in the book.
   now. Whether an island should have it is still open.
 - **Reggarfonite.** The ore of Better Motors grows on none of our islands, so players have to crush hundreds of tuff for one motor.
   An Ancient island could have it.
-- A quest you did long ago stays done when a new quest comes before it, and the quests after it stay open. But the book draws it grey
-  until the new one is done (read in the code of FTB Quests, not tried). See in a copy of a world whether that bothers, before batch 3.
-- What batch 3 still has to try is under [its design](#batch-3-the-design).
 
 ## Older open items
 - **#43 Quark chapter** — low marginal value, so decide keep-or-drop. Three quests: *Sort Your Life Out* (sorting, and the other

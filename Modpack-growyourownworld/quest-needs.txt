@@ -1,17 +1,6 @@
 What you can't do without for each quest, whichever way you make things. Written by pack.py; don't edit it.
 Something changed here after a mod update? Then a recipe changed: read the text of that quest again.
 
-5C0000000000B201 Andesite Alloy (create)
-  find:     andesite
-
-5C0000000000B202 Andesite Casing (create)
-  find:     andesite
-  make:     create:andesite_alloy
-
-5C0000000000B203 Get It Spinning (create)
-  find:     andesite
-  make:     create:andesite_alloy, create:shaft
-
 5C0000000000B204 Double Your Ore (create)
   go to:    the Nether
   machines: create:basin, create:blaze_burner, create:mechanical_crafter, create:mechanical_mixer
@@ -41,15 +30,6 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   machines: create:blaze_burner
   find:     blaze_rod, diamond, iron_ingot, netherrack, obsidian
   make:     book, create:empty_blaze_burner, create_dragons_plus:blaze_upgrade_smithing_template, enchanting_table, paper
-
-5C0000000000B207 Press It (create)
-  find:     andesite
-  make:     create:andesite_alloy, create:andesite_casing, create:shaft, iron_block
-
-5C0000000000B219 Catch a Blaze (create)
-  go to:    the Nether
-  find:     blaze_rod, iron_ingot, netherrack
-  make:     create:empty_blaze_burner
 
 5C0000000000B206 Power Up (create)
   go to:    the Nether
@@ -103,41 +83,62 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 5C0000000000B808 Taste of the End (farmersdelight)
   go to:    the End
 
-5C0000000000B902 The Engineer's Hammer (immersiveengineering)
+5C0000000000B201 Andesite Alloy (first_machines)
+  find:     andesite
+
+5C0000000000B202 Andesite Casing (first_machines)
+  find:     andesite
+  make:     create:andesite_alloy
+
+5C0000000000B203 Get It Spinning (first_machines)
+  find:     andesite
+  make:     create:andesite_alloy, create:shaft
+
+5C0000000000B207 Press It (first_machines)
+  find:     andesite
+  make:     create:andesite_alloy, create:andesite_casing, create:shaft, iron_block
+
+5C0000000000B21B Mix It (first_machines)
+  find:     andesite, iron_ingot
+  make:     create:andesite_alloy, create:andesite_casing, create:cogwheel, create:shaft, create:whisk
+
+5C0000000000B105 Into the Deep (first_machines)
+  find:     deepslate
+
+5C0000000000B106 Large Islands (first_machines)
+  find:     dirt, kelp, sand
+  make:     skyseed:wild_skyseed
+
+5C0000000000B902 The Engineer's Hammer (first_machines)
   find:     iron_ingot
 
-5C0000000000B903 The Engineer's Manual (immersiveengineering)
-  find:     cobblestone
-  make:     book, lever, paper
+5C0000000000B906 Coke Oven (first_machines)
+  find:     clay_ball
 
-5C0000000000B904 Catch the Wind (immersiveengineering)
+5C0000000000B921 Treated Wood (first_machines)
+  machines: coke oven
+  find:     clay_ball
+  make:     immersiveengineering:cokebrick, immersiveengineering:creosote
+
+5C0000000000B904 Catch the Wind (first_machines)
   machines: coke oven
   find:     clay_ball, iron_ingot
   make:     immersiveengineering:cokebrick, immersiveengineering:creosote, immersiveengineering:stick_treated, immersiveengineering:treated_wood_horizontal, immersiveengineering:windmill_blade
 
-5C0000000000B905 Wire It Up (immersiveengineering)
+5C0000000000BA01 First Watts (first_machines)
+  find:     copper_ingot, iron_ingot, redstone
+  make:     immersiveengineering:coil_lv, immersiveengineering:component_iron, immersiveengineering:wirecoil_copper
+
+5C0000000000B905 Wire It Up (first_machines)
   find:     copper_ingot
 
-5C0000000000B906 Coke Oven (immersiveengineering)
-  find:     clay_ball
-  make:     immersiveengineering:cokebrick
+5C0000000000B922 No More Coal (first_machines)
+  find:     copper_ingot, iron_ingot, redstone
+  make:     immersiveengineering:sheetmetal_iron, immersiveengineering:wirecoil_copper
 
-5C0000000000B907 Crude Blast Furnace (immersiveengineering)
-  go to:    the Nether
-  find:     magma_block
-  make:     immersiveengineering:blastbrick, nether_brick
-
-5C0000000000B908 Forged in Steel (immersiveengineering)
-  go to:    the Nether
-  machines: blast furnace
-  find:     magma_block
-  make:     immersiveengineering:blastbrick, nether_brick
-
-5C0000000000B909 Crush It (immersiveengineering)
-  go to:    the Nether
-  machines: blast furnace
-  find:     copper_ingot, iron_ingot, magma_block, redstone
-  make:     hopper, immersiveengineering:blastbrick, immersiveengineering:component_iron, immersiveengineering:ingot_steel, immersiveengineering:light_engineering, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:steel_fence, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, nether_brick
+5C0000000000B903 The Engineer's Manual (immersiveengineering)
+  find:     cobblestone
+  make:     book, lever, paper
 
 5C0000000000B910 The Excavator (immersiveengineering)
   go to:    the Nether
@@ -171,6 +172,46 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     copper_ingot, iron_ingot, magma_block, redstone
   make:     electrum, electrum, immersiveengineering:blastbrick, immersiveengineering:coil_mv, immersiveengineering:component_iron, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:generator, immersiveengineering:heavy_engineering, immersiveengineering:ingot_constantan, immersiveengineering:ingot_steel, immersiveengineering:plate_constantan, immersiveengineering:plate_steel, immersiveengineering:radiator, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersiveengineering:wirecoil_electrum, nether_brick
 
+5C0000000000B110 Nether Bound (into_the_nether)
+  go to:    the Nether
+  find:     cobblestone, netherrack, stone
+  make:     skyseed:rocky_skyseed
+
+5C0000000000B11A Magma and Nether Bricks (into_the_nether)
+  go to:    the Nether
+
+5C0000000000B907 Crude Blast Furnace (into_the_nether)
+  go to:    the Nether
+  find:     magma_block
+  make:     nether_brick
+
+5C0000000000B908 Forged in Steel (into_the_nether)
+  go to:    the Nether
+  machines: blast furnace
+  find:     magma_block
+  make:     immersiveengineering:blastbrick, nether_brick
+
+5C0000000000B909 Crush It (into_the_nether)
+  go to:    the Nether
+  machines: blast furnace
+  find:     copper_ingot, iron_ingot, magma_block, redstone
+  make:     hopper, immersiveengineering:blastbrick, immersiveengineering:component_iron, immersiveengineering:ingot_steel, immersiveengineering:light_engineering, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:steel_fence, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, nether_brick
+
+5C0000000000B11B A Red Cap (into_the_nether)
+  go to:    the Nether
+
+5C0000000000B111 Nether Fortress (into_the_nether)
+  go to:    the Nether
+  find:     nether_wart_block
+  make:     nether_brick, nether_brick_fence, nether_bricks
+
+5C0000000000B219 Catch a Blaze (into_the_nether)
+  go to:    the Nether
+  find:     blaze_rod, iron_ingot, netherrack
+
+5C0000000000B11C Bastion (into_the_nether)
+  find:     blackstone, crying_obsidian, gold_ingot
+
 5C0000000000BB01 The Explore Seed (ironsspells)
   find:     clay, dirt, sand, sandstone
   make:     skyseed:aquatic_skyseed, skyseed:desert_skyseed, skyseed:forest_skyseed, skyseed:meadow_skyseed
@@ -196,6 +237,19 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     amethyst_block, cobbled_deepslate, diamond
   make:     polished_deepslate
 
+5C0000000000B101 Your First Seed (land)
+  find:     dirt
+
+5C0000000000B117 Aim Your Throw (land)
+  find:     cobblestone, dirt
+  make:     ladder
+
+5C0000000000B104 Grow a Rocky Island (land)
+  find:     cobblestone, stone
+
+5C0000000000B401 Pack It Up (land)
+  make:     chest
+
 5C0000000000B601 Pot It Up (mysticalagriculture)
   find:     flower_pot, terracotta
 
@@ -219,10 +273,6 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 5C0000000000B609 The Insane Tier (mysticalagriculture)
   find:     diamond, mysticalagriculture:inferium_essence, mysticalagriculture:prosperity_shard
   make:     mysticalagriculture:imperium_essence, mysticalagriculture:infusion_crystal, mysticalagriculture:prudentium_essence, mysticalagriculture:supremium_essence, mysticalagriculture:tertium_essence
-
-5C0000000000BA01 First Watts (power)
-  find:     copper_ingot, iron_ingot, redstone
-  make:     immersiveengineering:coil_lv, immersiveengineering:component_iron, immersiveengineering:wirecoil_copper
 
 5C0000000000BA02 Buffer It (power)
   go to:    the Nether
@@ -257,35 +307,12 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     ae2:quartz_block, copper_ingot, iron_ingot
   make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:quartz_glass, certus quartz
 
-5C0000000000B101 Your First Seed (skyseed)
-  find:     dirt
-
-5C0000000000B104 Grow a Rocky Island (skyseed)
-  find:     cobblestone, stone
-
-5C0000000000B105 Into the Deep (skyseed)
-  find:     cobbled_deepslate, deepslate
-
-5C0000000000B106 Large Islands (skyseed)
-  find:     dirt, kelp, sand
-  make:     skyseed:wild_skyseed
-
 5C0000000000B107 Good Neighbours (skyseed)
   find:     anvil, cobblestone, dirt, emerald
   make:     skyseed:hamlet_skyseed, skyseed:trade_post_skyseed
 
 5C0000000000B108 Ruins & Landmarks (skyseed)
   find:     cobblestone, rotten_flesh
-
-5C0000000000B110 Nether Bound (skyseed)
-  go to:    the Nether
-  find:     cobblestone, netherrack, quartz, stone
-  make:     skyseed:rocky_skyseed
-
-5C0000000000B111 Fortress & Bastion (skyseed)
-  go to:    the Nether
-  find:     nether_wart_block
-  make:     nether_brick, nether_brick_fence, nether_bricks
 
 5C0000000000B112 Eye of the End (skyseed)
   find:     skyseed:bastion_relic, skyseed:desert_relic, skyseed:fortress_relic, skyseed:jungle_relic, skyseed:mansion_relic, skyseed:monument_relic, skyseed:outpost_relic, skyseed:portal_frame_shard, skyseed:trial_relic
@@ -303,9 +330,6 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   go to:    the Nether
   find:     blaze_rod, dirt, ender_pearl, kelp, sand
   make:     blaze_powder, skyseed:wild_large_skyseed, skyseed:wild_skyseed
-
-5C0000000000B401 Pack It Up (storage)
-  make:     chest
 
 5C0000000000B402 Upgrade Your Pack (storage)
   find:     cobblestone, iron_ingot, redstone, slime_ball
