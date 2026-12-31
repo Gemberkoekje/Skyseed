@@ -198,7 +198,7 @@ To understand this, start by reading `worldgen/IslandContents.java`, then `where
 [First machines](../images/quests/chapter_2.png), [Into the Nether](../images/quests/chapter_3.png) and
 [two of the new quests](../images/quests/new_quests.png).
 
-33 quests in three chapters: 26 we have, in a better order and with real steps, and 7 new ones. The whole book goes from 117 to 124.
+34 quests in three chapters: 27 we have, in a better order and with real steps, and 7 new ones. The whole book goes from 117 to 124.
 The chapter Introduction disappears, because all its quests move to chapter 1. The other old chapters stay until batches 4 to 6, with
 what is left in them.
 
@@ -258,6 +258,7 @@ time. The texts below are what a quest has to say, not yet the text itself.
 | **Magma and Nether Bricks (B11A, new)** | 9 magma blocks; 36 nether bricks | Magma lies on most Nether Rocky islands; bricks are smelted netherrack. That is enough for one Blast Furnace | 18 bricks |
 | Crude Blast Furnace (B907) | 27 blast bricks; form it | *Not working?* It burns coke or charcoal, not coal | 8 coke |
 | Forged in Steel (B908) | Make steel | As now | 4 steel |
+| Crush It (B909) | Form the Crusher; crush some iron | 24 steel and about 110 iron. Ore blocks give double, raw ore a third more. *Not working?* Power goes in at the plug on top; with one windmill an ore takes about half a minute | 40 treated wood, for a second windmill |
 | **A Red Cap (B11B, new)** | Get a crimson fungus; get a nether wart block | Throw an ordinary Forest Skyseed in the Nether, and use bone meal on the fungus there | 16 nether bricks |
 | Nether Fortress (B111, was Fortress & Bastion) | Make the seed; grow it | Where the blaze spawner is | 4 iron sheets |
 | **Goal:** Catch a Blaze (B219) | Make an empty burner; catch a blaze; look at it while it burns | As now | 8 copper, 8 zinc |
@@ -271,6 +272,13 @@ time. The texts below are what a quest has to say, not yet the text itself.
   have seen grow, and the steps can use that. Only "your first island, whichever it is" is missing: a few lines in the mod.
   Released versions up to 0.233.0 don't remember it, so this batch can only come out together with the next Skyseed.
 - **The Engineer's Hammer no longer waits for aluminium.** Nothing in chapters 1 to 3 needs it.
+- **The crusher comes earlier,** as `TODO.md` asks. That is the Crusher of Immersive Engineering: it needs steel but no brass, so it can
+  stand right after steel. The goal of the chapter doesn't wait for it. Create's crushing wheels need brass, and stay in chapter 4.
+
+#### What else goes with it
+
+The list `questsLater` in `pack.json` loses its six lines of batch 3 and the one of Crush It. One of the six is about The Cooking Pot
+(B802). It stays in its own chapter, and only gets its "Not working?".
 
 #### What players in an existing world notice
 
@@ -292,7 +300,7 @@ you click, because a link can't start a Ponder film.
 
 - Everything under "Links in a quest".
 - Whether the step ticks when you look at the working heater or the burning burner.
-- Whether one windmill really keeps the heater going.
+- Whether one windmill really keeps the heater going, and how slow the Crusher is on it.
 - Whether the next step can be on the screen from the first minute. A small script would switch it on for everybody.
 - How new quests between finished ones look in an old world.
 
