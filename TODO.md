@@ -8,8 +8,6 @@ because the changelogs have it then._
 
 ## Next
 
-**The new icons go on CurseForge by hand:** `icon.png`, `Modpack-growyourownworld/icon.png` and `modpack-vanilla/icon.png`.
-
 **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
 
 - A new world of Grow Your Own World: nothing at the bottom of the void.
@@ -132,5 +130,6 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 Since 0.233.0:
 
+- The new icons of the mod and both modpacks are on CurseForge.
 - The documentation is tidied. The README is short, [docs/](docs/developing.md) has the files of an island and how to build, test and publish,
   the large plans are sorted by subject, and fourteen small finished plans are gone. What was still open in them is in this list.
