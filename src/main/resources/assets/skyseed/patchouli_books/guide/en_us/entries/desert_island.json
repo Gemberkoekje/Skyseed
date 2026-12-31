@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_desert"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/desert.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_desert"
+    },
+    {
       "type": "patchouli:text",
       "text": "A sun-baked isle of sand over sandstone, cored with smooth sandstone. Dead bushes and the odd cactus dot the surface.",
       "advancement": "skyseed:craft_desert"

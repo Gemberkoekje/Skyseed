@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_frozen_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/frozen_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_frozen_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A grand frozen isle — tall and broad. It takes after the cold it lands in: deep powder snow and spruce over snowy lands, bare packed and blue ice with ice spikes over frozen ones.",
       "advancement": "skyseed:craft_frozen_large"

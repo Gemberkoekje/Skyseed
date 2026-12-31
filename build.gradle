@@ -177,10 +177,12 @@ tasks.withType(ProcessResources).configureEach { dependsOn(generateRecipes) }
 // The Patchouli guide (assets/.../patchouli_books/guide, hand-authored = golden) stays as-is and ships for the
 // Patchouli backend; this task DERIVES the Modonomicon edition from it into build/generated/guide (a resource srcDir,
 // ships on every node since Modonomicon is the primary backend). Mapping: patchouli:text -> modonomicon:text,
-// patchouli:crafting -> modonomicon:crafting_recipe (recipe_id_1); the entry reveal `advancement` -> a condition;
+// patchouli:crafting -> modonomicon:crafting_recipe (recipe_id_1); patchouli:image -> modonomicon:image; the entry reveal
+// `advancement` -> a condition, and so is that of a picture, which stays away until the player has seen that island grow;
 // categories pass name/icon/sort_number; INDEX display_mode auto-lays-out entries
 // (no manual x/y); and Patchouli $(...) text macros are expanded to vanilla section codes (Modonomicon renders via the
-// MC font). Page-level advancement gates are dropped (pages show once the entry unlocks) — acceptable approximation.
+// MC font). The advancement gates of text and crafting pages are dropped (those show once the entry unlocks). Modonomicon can lock
+// a single page too, as the pictures do, so that is a choice and not a limit.
 // The format differs per node: 1.21.1 has Modonomicon 1.x, 26.1.2 has 2.x. In 2.x an entry must say its `type`
 // and `id`, and each of its pages an `id` and, for text, a `title` (empty is fine). An entry can't be locked
 // with an advancement any more: a "research" hook notes that the advancement is earned (a fact), the fact unlocks a node,
@@ -252,14 +254,24 @@ def generateGuide = tasks.register('generateGuide') {
                 def e = slurper.parse(f)
                 def pages = e.pages.findAll { pp ->
                     // Drop the page-advancement-gated progress-checklist pages ("[x] … found it!"). Patchouli HIDES
-                    // such pages until their advancement is earned; Modonomicon doesn't honour page-level gates (we
-                    // drop them — an acceptable approximation for descriptive pages), so a "found it!" page would
-                    // always read as already-found. The Patchouli book keeps them (gated, correct there).
+                    // such pages until their advancement is earned; we drop the gates of text pages (an acceptable
+                    // approximation for descriptive pages), so a "found it!" page would always read as already-found.
+                    // The Patchouli book keeps them (gated, correct there).
                     !(pp.advancement && (pp.text ?: '').toString().contains('found it'))
                 }.collect { p ->
                     if (p.type == 'patchouli:crafting') {
                         def pg = [type: 'modonomicon:crafting_recipe', recipe_id_1: p.recipe]
                         if (p.text) pg.text = expandGuideMacros(p.text as String)
+                        pg
+                    } else if (p.type == 'patchouli:image') {
+                        // use_legacy_rendering: the picture is the top left 200 by 200 of a texture of 256 by 256, as in Patchouli
+                        def pg = [type: 'modonomicon:image', images: p.images, border: p.border ?: false, use_legacy_rendering: true,
+                                title: expandGuideMacros((p.title ?: '') as String), text: expandGuideMacros((p.text ?: '') as String)]
+                        if (p.advancement) {
+                            if (research) reveals << p.advancement
+                            pg.condition = research ? [type: 'modonomicon:research_node_unlocked', node_id: researchId(p.advancement)]
+                                    : [type: 'modonomicon:advancement', advancement_id: p.advancement]
+                        }
                         pg
                     } else {
                         [type: 'modonomicon:text', text: expandGuideMacros((p.text ?: '') as String)]

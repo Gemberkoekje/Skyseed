@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_trade_post"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/trade_post.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_trade_post"
+    },
+    {
       "type": "patchouli:text",
       "text": "A small street village — a central square radiating lanes lined with shops, fields and gardens, each shop with its own villager. The mid-tier village island: one throw, $(bold)2 to 4$() trades.",
       "advancement": "skyseed:craft_trade_post"

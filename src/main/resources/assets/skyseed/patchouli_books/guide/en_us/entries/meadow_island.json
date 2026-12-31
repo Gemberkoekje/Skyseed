@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_meadow"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/meadow.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_meadow"
+    },
+    {
       "type": "patchouli:text",
       "text": "The flower isle — grass smothered in blooms. Wildflower, tulip, cornflower, and cherry-blossom looks, every dye-flower among them.",
       "advancement": "skyseed:craft_meadow"

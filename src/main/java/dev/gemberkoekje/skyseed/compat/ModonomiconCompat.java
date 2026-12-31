@@ -4,6 +4,7 @@ package dev.gemberkoekje.skyseed.compat;
 /*import com.klikli_dev.modonomicon.book.conditions.context.BookConditionContext;
 *///?}
 import com.klikli_dev.modonomicon.book.error.BookErrorManager;
+import com.klikli_dev.modonomicon.book.page.BookImagePage;
 //? if >=26.1.2 {
 /*import com.klikli_dev.modonomicon.bookstate.BookVisualStateManager;
 *///?} else {
@@ -136,5 +137,17 @@ public final class ModonomiconCompat {
         //?} else {
         return BookUnlockStateManager.get().isUnlockedFor(player, entry);
         //?}
+    }
+
+    /** How many pictures {@code player} can see on {@code page} of {@code book}. For the gametests. */
+    public static long openPictures(Id book, Id page, ServerPlayer player) {
+        var b = BookDataManager.get().getBook(Ids.parse(book.value()));
+        var entry = b.getEntry(Ids.parse(page.value()));
+        //? if >=26.1.2 {
+        /*var open = entry.getPages().stream().filter(p -> p.getCondition().test(BookConditionContext.of(b, p), player)).toList();*/
+        //?} else {
+        var open = BookUnlockStateManager.get().getUnlockedPagesFor(player, entry);
+        //?}
+        return open.stream().filter(BookImagePage.class::isInstance).count();
     }
 }

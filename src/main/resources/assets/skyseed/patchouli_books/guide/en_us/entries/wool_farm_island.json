@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_wool_farm"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/wool_farm.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_wool_farm"
+    },
+    {
       "type": "patchouli:text",
       "text": "A roomy hillside pen with a small flock of $(bold)sheep in assorted wool colours$() — renewable wool of every shade without hunting down dyes. The grass regrows as they graze, so shearing is endless.",
       "advancement": "skyseed:craft_wool_farm"

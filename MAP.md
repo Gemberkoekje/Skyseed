@@ -33,9 +33,12 @@ script can't see that. A pull request with a map that doesn't match the code can
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
    a few islands with a stored result. `BuildingSpot` and the shapes have random numbers of their own, and so has `Finds.forThrow`,
    which adds something small to find at the end.
-5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick: blocks, trees, plants, then the buildings
+5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick: blocks (the ground takes about two seconds,
+   and up to five on a huge island; the setting `growingSpeed` changes that; water comes last in every layer), trees, plants, then the buildings
    (`Jigsaw` puts the pieces together, `Traps`, `PathSurfacer` makes roads and bridges, villagers go to their beds), then mobs,
    animals, crops and running water, and snow last. `Footprint` and `BuildingSites` keep plants and buildings apart.
+   Meanwhile `GrowthNews` tells the players nearby how far it is, and `GrowingIslands` draws particles in their own game until the
+   last building is there. At the end `GrownIslands` opens the island's picture in the guide for everybody nearby.
 6. **After a crash.** `SkyseedWorldData` keeps a `PendingIsland` for everything that is still growing; `CrashRecovery` finishes it.
    A ruined portal also grows its other half in the other dimension, through `TwinPlacer`.
 
@@ -70,7 +73,10 @@ script can't see that. A pull request with a map that doesn't match the code can
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
 | Recipes | `recipes/`, written in the form of 26.1.2. `build.gradle` makes the 1.21.1 form from it |
 | The guide book | `assets/skyseed/patchouli_books/guide/`. `build.gradle` makes the Modonomicon edition from it; `SkyseedGuide` picks the book that fits the installed mods |
-| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name |
+| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name, and `grown_` for its picture |
+| The pictures in the guide | `assets/skyseed/textures/guide/`, drawn by `island-check/guide_pictures.py` from islands that really grew |
+| How fast islands grow | `GenerationJob.groundPerTick`. The setting `growingSpeed` multiplies it |
+| What flies around a growing island | `GrowthLook` for which island gets what, `GrowingIslands` for how it looks |
 | Texts in the game | `assets/skyseed/lang/en_us.json`, and then the same text in every other language there. A test names what is missing. Only the texts of the debug menu stay in English |
 | A new language | Its file in `assets/skyseed/lang/`, and its name in the list in `SettingRules` |
 | The menu of the debug seed | `debugmenu/`. It reads the islands' files, so a new island shows up in it by itself |
@@ -83,7 +89,8 @@ script can't see that. A pull request with a map that doesn't match the code can
 
 **A new seed** needs all of these, each with the seed's name in it: the list in `ModItems`, `data/skyseed/skyseed/theme/`, `recipes/`,
 `assets/skyseed/models/item/`, `assets/skyseed/textures/item/`, the name in every file in `assets/skyseed/lang/`,
-`data/skyseed/tags/item/skyseeds.json`, three files in `data/skyseed/advancement/` and a place in the guide. Tests check most of it.
+`data/skyseed/tags/item/skyseeds.json`, four files in `data/skyseed/advancement/`, a place in the guide and a picture there. Tests
+check most of it.
 
 ## Two Minecraft versions from one source
 
@@ -162,7 +169,8 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `network/` — Messages between the player's game and the server
 
 - **ChooseDebugSeedPayload** — What was chosen in the menu of the debug seed. → DebugChoice
-- **SkyseedNetwork** — Registers the messages and handles what players send; the server decides. → ChooseDebugSeedPayload, DebugSeedItem, IslandSeedEntity, IslandSeedItem, ThrowSeedPayload, WhereItGrowsPayload, WhereReceived
+- **IslandGrowingPayload** — Tells the players nearby where an island grows, how far it is and what should fly around it. → GrowthLook, GrowthStage
+- **SkyseedNetwork** — Registers the messages and handles what players send; the server decides. → ChooseDebugSeedPayload, DebugSeedItem, GrowingNow, IslandGrowingPayload, IslandSeedEntity, IslandSeedItem, ThrowSeedPayload, WhereItGrowsPayload, WhereReceived
 - **ThrowSeedPayload** — A throw: which way of throwing, how long it was wound up, the target and the hand.
 - **WhereItGrowsPayload** — The list of where everything grows, sent to a player who has JEI. → WhereItGrows
 
@@ -178,7 +186,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, MissingContent, TreeEntry
 - **FallenTrunk** — The bridge of an island that broke in two: the trunk of a tree that grows there, or a bar of its rock. → ShapedGround, TerrainBuffers, Variant
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
-- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, DecorationPlanner, Entities, FindGuests, FindSigns, Footprint, IslandClearance, IslandPlan, Jigsaw, MissingContent, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
+- **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, DecorationPlanner, Entities, FindGuests, FindSigns, Footprint, GrownIslands, GrowthLook, GrowthNews, GrowthStage, IslandClearance, IslandGrowingPayload, IslandPlan, Jigsaw, MissingContent, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
 - **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
 - **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, IntRange, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
@@ -346,7 +354,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `event/` — Reacts to what happens in the game
 
-- **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
+- **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → GrownIslands, ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
 - **StuckTools** — An axe that sticks in the wood falls out when the wood goes. → Entities
 - **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
 - **WaitingAnimals** — Tells the animals of a find to wait, and one that can't be tamed to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
@@ -380,6 +388,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `client/` — Only in the player's game
 
 - **DebugSeedScreen** — The screen of the debug seed's menu. → ChooseDebugSeedPayload, DebugChoice, DebugIslands, DebugMenu, DebugMenuView, DebugSeedItem, DebugTexts, ScreenCanvas
+- **GrowingIslands** — Draws the particles around a growing island, on the player's side, until its last building is there. → GrowingNow, GrowthStage, IslandGrowingPayload
 - **ScreenCanvas** — Draws that menu on the screen. → Canvas, ModItems
 - **SkyseedClient** — The part of the entry point that only a player's game has: the settings screen. → SkyseedCommonConfig
 - **SkyseedClientEvents** — Sets up what a player sees, the keys, and Skyblock as the first choice for a new world. → DebugSeedItem, DebugSeedScreen, LateSave, ModEntities, SkyseedClientConfig, SkyseedKeyMappings, WhereItGrows, WhereReceived
@@ -443,6 +452,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **ForestFindRules** — Tests the forest finds: the way into the hut, the leaves, the mushrooms, the fox, the axe and the sign.
+- **GrowingRules** — How long an island grows, what flies around it, and that its picture in the guide opens.
 - **GuideRules** — The guide as Modonomicon sees it.
 - **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
 - **JigsawBuilding** — What the tests ask of every building that is put together from pieces: no gaps between the blocks in its files, a whole layout, the room it asks for, and a walk over islands that really grew.
@@ -487,6 +497,14 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **ShapedGround** — Turns a shape into columns of rock, with as much ground and rock as the ordinary island had. → Form, Grid, IslandShape
 - **Spiral** — A path that winds up to the top. → Form
 - **Terraces** — Steps of two blocks, with a strip where one can walk up. → Form
+
+### `growing/` — What players see and remember of an island that grows
+
+- **GrowingNow** — The islands that are growing near this player, as far as the player's game knows. → GrowthStage, IslandGrowingPayload
+- **GrownIslands** — Remembers which islands a player has seen grow, in the `grown_` advancements; the guide shows a picture only after that. → GrowthNews, ModItems
+- **GrowthLook** — What flies around an island while it grows, by the words in its name.
+- **GrowthNews** — Sends news of a growing island to the players near enough to see it. → IslandGrowingPayload
+- **GrowthStage** — How far an island is: ground, waiting for its buildings, done.
 
 <!-- end of classes -->
 

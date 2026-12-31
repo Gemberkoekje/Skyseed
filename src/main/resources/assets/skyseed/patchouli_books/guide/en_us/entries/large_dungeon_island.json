@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_dungeon_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/dungeon_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_dungeon_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)What you get$()$(br)A maze of spawner rooms (zombie, skeleton, spider), cells, and a $(item)treasure vault$() — loot and a renewable mob-farm core, with the surface stair the only tell.",
       "advancement": "skyseed:craft_dungeon_large"

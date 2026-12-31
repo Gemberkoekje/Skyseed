@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_ladder_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/ladder_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_ladder_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "The big sibling of the Small Ladder Island. A slightly larger island with a deeper shaft — its $(item)ladder$() drops a full $(bold)30 blocks$() to the cobblestone landing, for when mining level is a long way down.",
       "advancement": "skyseed:craft_ladder_large"

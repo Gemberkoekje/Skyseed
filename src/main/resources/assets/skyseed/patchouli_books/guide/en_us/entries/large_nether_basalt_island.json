@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_basalt_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_basalt_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_basalt_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A vast, hazardous $(bold)Basalt Deltas$() — a forest of basalt columns, magma underfoot, and $(item)gilded blackstone$() salted through the core for $(item)gold$().",
       "advancement": "skyseed:craft_nether_basalt_large"

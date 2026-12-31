@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_lava_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_lava_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_lava_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A broad $(bold)lava lagoon$() — a wide contained lake, a bigger $(item)Strider$() pack, magma shores. And like the normal Nether Lava, thrown $(bold)topside$() it grows a full-size $(bold)Large$() lava island, the overworld's only one.",
       "advancement": "skyseed:craft_nether_lava_large"

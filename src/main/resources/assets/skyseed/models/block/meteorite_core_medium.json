@@ -1,0 +1,7 @@
+{
+  "parent": "skyseed:block/meteorite_core",
+  "textures": {
+    "rock": "skyseed:block/meteorite_core_medium",
+    "glow": "skyseed:block/meteorite_core_medium_glow"
+  }
+}

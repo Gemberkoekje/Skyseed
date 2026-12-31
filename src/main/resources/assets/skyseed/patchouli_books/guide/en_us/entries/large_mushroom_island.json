@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_mushroom_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/mushroom_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_mushroom_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A great mycelium isle crowded with giant mushrooms — many more huge caps than the standard island, and a herd of mooshrooms beneath them.",
       "advancement": "skyseed:craft_mushroom_large"

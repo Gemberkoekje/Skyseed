@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_dragon_trophy"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/dragon_trophy.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_dragon_trophy"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)Crowning it$()$(br)The pedestal is left $(o)empty$() — set your one hard-won $(item)dragon egg$() on the purpur cap yourself (the egg is unique, so the monument never hands you a second). $(br2)A fitting end to the chapter: the dragon's heads keep watch, the egg on its plinth, and you with an $(item)elytra$() on your back.",
       "advancement": "skyseed:craft_dragon_trophy"

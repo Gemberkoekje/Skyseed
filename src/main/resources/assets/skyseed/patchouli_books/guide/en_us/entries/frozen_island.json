@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_frozen"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/frozen.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_frozen"
+    },
+    {
       "type": "patchouli:text",
       "text": "A snow-and-ice isle. Snowy, glacier, and deep-freeze looks; spruce trees on the snowy kind. Mind the hidden $(item)powder snow$() pockets.",
       "advancement": "skyseed:craft_frozen"

@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_huge_aquatic"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/huge_aquatic.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_huge_aquatic"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)What you get$()$(br)A wide lake with kelp, fish and squid, ringed by shore you can build on — and, about one throw in twenty, a grand $(item)Ocean Monument$() rises from it (guardians, gold, sponge). $(br2)Rivers running off the lake, cave systems and more come in a later update.",
       "advancement": "skyseed:craft_huge_aquatic"

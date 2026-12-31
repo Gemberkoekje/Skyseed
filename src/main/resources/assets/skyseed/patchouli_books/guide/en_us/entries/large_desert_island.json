@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_desert_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/desert_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_desert_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A sweeping dune field on a much larger scale — and, hidden among the sand, a small $(bold)oasis$().",
       "advancement": "skyseed:craft_desert_large"
