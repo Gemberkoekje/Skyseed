@@ -75,17 +75,9 @@ final class Walk {
 
     /** Start from every open spot on ground of height {@code ground} where {@code start} is right. */
     void from(int ground, Predicate<BlockPos> start) {
-        final Deque<BlockPos> queue = new ArrayDeque<>();
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                final BlockPos cell = new BlockPos(x, ground + 1, z);
-                if (start.test(cell) && free(body(cell, ground + 1)) && !free(body(cell, ground + 0.9))) {
-                    seen.put(cell, ground + 1.0);
-                    outside.add(cell);
-                    queue.add(cell);
-                }
-            }
-        }
+        final Deque<BlockPos> queue = new ArrayDeque<>(spots(ground, start));
+        outside.addAll(queue);
+        queue.forEach(cell -> seen.put(cell, ground + 1.0));
         while (!queue.isEmpty()) {
             final BlockPos cell = queue.remove();
             for (final Map.Entry<BlockPos, Double> next : next(cell, seen.get(cell), rise).entrySet()) {
@@ -94,6 +86,28 @@ final class Walk {
                 }
             }
         }
+    }
+
+    /** Every open spot on ground of height {@code ground} where {@code start} is right. */
+    private List<BlockPos> spots(int ground, Predicate<BlockPos> start) {
+        final List<BlockPos> spots = new ArrayList<>();
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                final BlockPos cell = new BlockPos(x, ground + 1, z);
+                if (start.test(cell) && free(body(cell, ground + 1)) && !free(body(cell, ground + 0.9))) {
+                    spots.add(cell);
+                }
+            }
+        }
+        return spots;
+    }
+
+    /** Every open spot on ground of height {@code ground} with the void right beside it, where a player can come in over a bridge. */
+    List<BlockPos> atTheVoid(int ground) {
+        return spots(ground, cell -> Direction.Plane.HORIZONTAL.stream().anyMatch(way -> {
+            final AABB beside = body(cell.relative(way), ground + 1);
+            return free(body(cell, ground + 1).minmax(beside)) && free(beside.setMinY(minY));
+        }));
     }
 
     /** Whether it gets to a place from where you reach the block at {@code p}. */

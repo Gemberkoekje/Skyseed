@@ -295,25 +295,72 @@ final class JigsawBuilding {
     }
 
     /**
-     * Grows the island and walks a player's box over it: from the ground onto every piece and to every chest and spawner, without
-     * a jump, and back out.
+     * Grows the islands and walks a player's box over each: from the ground onto every piece and to every chest and spawner,
+     * without a jump, and back out.
      *
      * @param noFloor pieces nobody can stand on, like a window sill
-     * @return what is wrong with it
+     * @return what is wrong with them
      */
-    Set<String> growAndWalk(GameTestHelper helper, IslandPlan plan, Set<String> noFloor) {
+    Set<String> growAndWalk(GameTestHelper helper, List<IslandPlan> islands, Set<String> noFloor) {
         final ServerLevel level = helper.getLevel();
         final Set<String> wrong = new TreeSet<>();
-        WorldRules.grow(helper, level, plan);
-        final Footprint area = Footprint.of(level, plan);
-        final Walk walk = new Walk(level, area.pieces(), avoid);
-        walk.from(plan.jigsaws().get(0).origin().getY() - 1, cell -> !area.contains(cell));
+        final List<String> shut = new ArrayList<>();
+        for (final IslandPlan plan : islands) {
+            WorldRules.grow(helper, level, plan);
+            final Footprint area = Footprint.of(level, plan);
+            final Walk ground = new Walk(level, area.pieces(), avoid);
+            ground.from(plan.jigsaws().get(0).origin().getY() - 1, cell -> !area.contains(cell));
+            if (leadsIn(level, plan, ground)) {
+                wrong.addAll(walk(level, plan, noFloor, ground));
+            } else {
+                shut.add(on(level, plan) + " at " + plan.jigsaws().get(0).origin().toShortString());
+                wrong.addAll(walk(level, plan, noFloor, overTheVoid(level, plan)));
+            }
+        }
+        if (2 * shut.size() > islands.size()) { // that isn't chance any more: its gates are closed
+            wrong.add("no way in from the ground on " + shut.size() + " of " + islands.size() + " islands: " + shut);
+        }
+        return wrong;
+    }
+
+    /** Whether a walk gets any further than the first piece. If it doesn't, it began in a corner that the building closes off. */
+    private boolean leadsIn(ServerLevel level, IslandPlan plan, Walk walk) {
+        final List<PoolElementStructurePiece> pieces = pieces(level, plan);
+        return pieces.stream().filter(piece -> onto(walk, piece)).count() >= Math.min(2, pieces.size());
+    }
+
+    private static boolean onto(Walk walk, PoolElementStructurePiece piece) {
+        return walk.seen.keySet().stream().filter(piece.getBoundingBox()::isInside).count() >= 4;
+    }
+
+    /**
+     * The walk of a player who comes over the void, for the rare building that takes the whole island. They come in at one opening,
+     * the one that leads furthest: from all of them at once, nobody would see that two pieces have no way between them.
+     */
+    private Walk overTheVoid(ServerLevel level, IslandPlan plan) {
+        final List<BoundingBox> pieces = Footprint.of(level, plan).pieces();
+        final int ground = plan.jigsaws().get(0).origin().getY() - 1;
+        final Set<BlockPos> tried = new HashSet<>();
+        Walk furthest = new Walk(level, pieces, avoid);
+        for (final BlockPos opening : furthest.atTheVoid(ground)) {
+            if (!tried.contains(opening)) {
+                final Walk walk = new Walk(level, pieces, avoid);
+                walk.from(ground, opening::equals);
+                tried.addAll(walk.seen.keySet());
+                furthest = walk.seen.size() > furthest.seen.size() ? walk : furthest;
+            }
+        }
+        return furthest;
+    }
+
+    /** What is wrong with the building on an island that grew, for a player who gets to where {@code walk} got. */
+    private Set<String> walk(ServerLevel level, IslandPlan plan, Set<String> noFloor, Walk walk) {
+        final Set<String> wrong = new TreeSet<>();
         final String name = " of " + on(level, plan) + " at " + plan.jigsaws().get(0).origin().toShortString();
-        helper.assertTrue(!walk.seen.isEmpty(), "no open ground to start from" + name);
         final Set<String> closed = new TreeSet<>();
         for (final PoolElementStructurePiece piece : pieces(level, plan)) {
             final BoundingBox b = piece.getBoundingBox();
-            if (!noFloor.contains(name(piece)) && walk.seen.keySet().stream().filter(b::isInside).count() < 4) {
+            if (!noFloor.contains(name(piece)) && !onto(walk, piece)) {
                 closed.add(name(piece) + " at " + b.getCenter().toShortString());
             }
             BlockPos.betweenClosedStream(b).filter(p -> level.getBlockState(p).is(Blocks.CHEST) || level.getBlockState(p).is(Blocks.SPAWNER))

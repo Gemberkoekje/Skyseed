@@ -474,7 +474,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **SpotRules** — Where buildings stand on their island.
 - **TestPlaces** — Gives every test its own fixed place in the world, so each run grows the same islands; `-PtestStart=random` grows others.
 - **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
-- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back. Or a mob's box, to see where it can get to.
+- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back. Or a mob's box, to see where it can get to. It also knows the openings beside the void.
 - **WhereRules** — What JEI says about where things grow is what really grows, and it fits on the page.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 

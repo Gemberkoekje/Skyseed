@@ -117,11 +117,10 @@ final class NetherFortressRules {
      */
     private static void youCanWalkThroughANetherFortress(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final Set<String> wrong = new TreeSet<>();
         final List<IslandPlan> islands = FORTRESS.islandsWith(helper, "nether_fortress", 0, all(level, false), 1);
+        final Set<String> wrong = FORTRESS.growAndWalk(helper, islands, Set.of());
         int pillars = 0;
         for (final IslandPlan plan : islands) {
-            wrong.addAll(FORTRESS.growAndWalk(helper, plan, Set.of()));
             pillars += FORTRESS.lookUnderneath(level, plan, Blocks.NETHER_BRICKS, wrong);
         }
         helper.assertTrue(pillars > islands.size() * 4, "the test needs broken pillars (got " + pillars + ")");
@@ -131,9 +130,8 @@ final class NetherFortressRules {
 
     /** The same walk through each of the rooms that are left of a fortress on the Large Nether islands. */
     private static void youCanWalkThroughABlazeRoom(GameTestHelper helper) {
-        final Set<String> wrong = new TreeSet<>();
-        FORTRESS.islandsWith(helper, "nether_rocky_large", 1, all(helper.getLevel(), true), ROOM_ISLANDS)
-                .forEach(plan -> wrong.addAll(FORTRESS.growAndWalk(helper, plan, Set.of())));
+        final Set<String> wrong = FORTRESS.growAndWalk(helper,
+                FORTRESS.islandsWith(helper, "nether_rocky_large", 1, all(helper.getLevel(), true), ROOM_ISLANDS), Set.of());
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " wrong: " + wrong.stream().limit(6).toList());
         helper.succeed();
     }

@@ -221,8 +221,12 @@ On its own seed, with a small ruin on the Large Nether islands. Classes: `Bastio
   of four minutes, so it can walk through many more grown buildings than usual.
 - The game has a folder `end_city` as well. A test that looks for pieces by name has to look for `skyseed:end_city/`.
 - `versions/1.21.1` keeps copies of lists that were deleted, and a test then passes on leftovers. Delete them there too.
-- **`you_can_walk_through_a_bastion` can fail by chance:** with `-PtestStart=114749` it does. That bastion has ten pieces that cover the whole
-  island. The only open ground to start from is then a closed nook of 7 blocks. The bastion is fine: from every yard you can walk to every
-  piece. The test should choose a better place to start. The fortress and the End City use the same walk (`JigsawBuilding.growAndWalk`).
+- **Sometimes a bastion covers its whole island,** about once in 30 runs of its test. The ground beside it is then a closed corner of a few
+  blocks, and a player comes in over the void. So `JigsawBuilding.growAndWalk` starts at an opening beside the void if the ground leads
+  nowhere. On most islands of a test the ground has to lead in, or else a building with all its gates closed would pass. An example is
+  `-PtestStart=114749`.
+- **Known and very rare:** `you_can_walk_through_a_bastion` can say "no way out from 2 places". It is a nook at the corner of `yard_stable`,
+  beside its gate. You can drop into it from the roof of the stable. With the wall of `core_foundry` on one side and the void on the other
+  you can't jump out again. Found once, among 6000 planned bastions of which only the fullest were grown, and not in 30 runs of the test.
 - A record's codec holds 16 fields and `JigsawConfig` has more. How a building stands on its island (`sink`, `encase`, `trestles`, `pillars`)
   shares one slot; in the JSON they are ordinary fields.
