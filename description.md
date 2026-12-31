@@ -1,4 +1,4 @@
-![Skyseed banner](https://media.forgecdn.net/attachments/1752/165/banner2_with_name-png.png)
+![Skyseed banner](https://media.forgecdn.net/attachments/2562/378/banner-skyseed-png.png)
 
 # Skyseed
 
@@ -73,7 +73,7 @@ Build a trading town up one seed at a time. Each tier uses the same jigsaw syste
 
 - **Hamlet.** A little green with a cottage or two and their villagers. Enough to get you going.
 - **Trade Post.** A small street village: a central square with lanes running off it, shops and fields and gardens along them, a landmark or two (a blacksmith's forge, a meeting hall), and short piers reaching out over the void. Each shop's villager works its own trade.
-- **Village Center.** The same village scaled up across a cluster of islands, with a deeper street network, four to six shops, an iron golem on guard, and an anvil at its heart. Raids are off on Skyseed worlds, so your villagers stay put.
+- **Village Center.** The same village scaled up across a cluster of islands, with a deeper street network, four to six shops, an iron golem on guard, and an anvil at its heart. Raids are off on Skyseed worlds, so your villagers stay safe.
 
 ---
 
@@ -94,7 +94,7 @@ Each one grows a fenced enclosure with a pack of animals already inside.
 Loot-and-encounter islands borrowed from the overworld's dungeons and ruins.
 
 - **Dungeon.** A mossy cobblestone room with a spawner and two chests (the Cat and 13 discs show up in the loot), sunk underground at the foot of a ruined stairwell, with broken stonework strewn across the island.
-- **Ruined Portal.** A broken Nether-portal frame and a chest of gold, your only crying obsidian up here, with a little lava pooled at the base.
+- **Ruined Portal.** A broken Nether-portal frame, your first source of crying obsidian, and a chest of gold, with a little lava pooled at the base.
 - **Desert Temple.** A sealed chamber, four treasure chests, and TNT buried underneath.
 - **Jungle Temple.** A tiered cobblestone-and-moss ziggurat under vines, with a trapped room inside: two chests and a tripwire dispenser.
 - **Witch Hut.** A swamp hut, a witch, and a cat to deal with.
@@ -103,7 +103,7 @@ Loot-and-encounter islands borrowed from the overworld's dungeons and ruins.
 - **Trial Chamber.** A complex of copper and tuff, sunk deep into a larger rocky island. Go down the stair of the gatehouse, or climb down where the ground caved in, and you come out on the gallery of a great hall with a breeze on the floor far below. Around it are three large rooms, each with its own way of fighting: a crypt, a shooting range, a spider nest, a room over a drop and more. Hardly any two chambers are the same. Clear the spawners for trial keys and spend them on the vaults. Bring an ominous bottle to turn the place ominous and roll for the heavy core — then a **mace**.
 - **Woodland Mansion.** A two-storey dark-oak manor on a big grassy island: a red-carpet hall, loot rooms, a library, a gabled roof, and side wings (a storeroom, another library, a hidden checkerboard room) that shuffle each time. An evoker and a pack of vindicators hold it. Kill the evoker for a **Totem of Undying**, and grow another mansion whenever you want more. It's the most reliable totem source in the game right now.
 
-Not everything turns up with its own seed, either. Throw enough islands and you'll start finding things you never crafted: a Frozen island sealed inside an igloo, a Hamlet gone cobwebbed and abandoned, a ruin buried just under the surface that you only spot by digging onto it. There are more salted through the ordinary islands, and the rest you can find for yourself.
+Not everything turns up with its own seed, either. Throw enough islands and you'll start finding things you never crafted: an igloo on a Frozen island, a Hamlet gone cobwebbed and abandoned, a ruin buried just under the surface that you only spot by digging onto it. There are more salted through the ordinary islands, and the rest you can find for yourself.
 
 ---
 
@@ -128,7 +128,7 @@ Just about every block you'd dig up in a normal world is here somewhere, so what
 Build a portal, step through, and the Nether works the same way: an empty sky over a lava sea, grown out one seed at a time.
 
 - **Your overworld seeds still work.** Throw a Rocky seed down here and it adapts into a small netherrack mining island. Desert turns into a soul-sand valley, Aquatic a lava lagoon, Forest a crimson or warped fungal patch. They're meant to be small, a foothold rather than a base. Seeds with no Nether form (Meadow, Frozen) just fizzle.
-- **The native seeds are where it pays off.** Craft a dedicated Nether seed from your overworld one plus a signature Nether block and you get the full island: a netherrack mountain rich in ancient debris, a broad lava lagoon with striders, a towering fungal forest, a soul-sand valley full of fossils, or a nasty basalt deltas of jagged columns. Each has a Large version. Throw one back in the overworld for a laugh and you get a tiny matching island — except the Nether Lava seed, which actually grows a full lava island up there. There's a **Nether Wild** seed too, the adaptive starter for the Nether: it reads the biome you throw it over and grows the matching native island.
+- **The native seeds are where it pays off.** Craft a dedicated Nether seed from your overworld one plus a signature Nether block and you get the full island: a netherrack mountain rich in ancient debris, a broad lava lagoon with striders, a towering fungal forest, a soul-sand valley full of fossils, or a nasty basalt delta of jagged columns. Each has a Large version. Throw one back in the overworld for a laugh and you get a tiny matching island — except the Nether Lava seed, which actually grows a full lava island up there. There's a **Nether Wild** seed too, the adaptive starter for the Nether: it reads the biome you throw it over and grows the matching native island.
 - **Lava is the new depth.** There's no bedrock to dig toward, so lava proximity does the gating instead. Throw a mining island low, near the sea, for the best ancient debris and gold.
 - **It has its own structures.** A Nether Fortress seed grows a castle, a great tower, a long hall or a high bridge, with a caged blaze spawner in it, so you get blaze rods without hunting a fortress down. Broken bridges run from it out over the void, each to something else: a watchtower, a chapel, a lava well. A Bastion Remnant is a ruined blackstone hold full of piglins and a brute: a treasury round a pit of lava, a foundry, dwellings on terraces, a great gate or a smaller ruin, with yards, halls and towers hanging off it over the void. A Piglin Trading Post is the Nether's version of a village, a hall of bartering piglins running a gold economy. And a Wither Arena gives you a blast-proof obsidian room to fight the Wither in safely, for the Nether Star and a first Beacon. The Large Nether islands sometimes carry a blaze spawner room of their own.
 - **Ruined portals link up.** Throw a Ruined Portal and a matching frame appears in the other dimension at the linked coordinate. Repair and light both and they connect into a working pair, no setup needed.
@@ -141,7 +141,7 @@ Farm up enough blaze rods and ender pearls for Eyes of Ender and you can grow in
 
 - **Getting there.** There's no stronghold to find. You craft your way to a working End portal instead: gather portal-frame shards and a set of structure relics from across your islands, assemble the frame, fill it with Eyes of Ender, and step through. A Return Portal seed gets you home.
 - **End-native seeds.** A Chorus Forest grows a chorus-and-purpur island with endermen wandering it, good for renewable chorus fruit, purpur and pearls. The End City is the showpiece: a stepped, overhanging purpur tower you can climb to the top, no two of them the same. Bridges run out over the void to a lighthouse, a floating garden or a moored balloon, and in its harbour lies a flying End ship with a guaranteed **elytra** on board.
-- **The dragon, and after.** A new world's Ender Dragon fight is restored at the centre, and once it's dead you can grow a Dragon Trophy seed to mark it. Your overworld seeds work out here too; thrown into the End they come up as bare end-stone platforms to build from.
+- **The dragon, and after.** A new world's Ender Dragon fight is restored at the centre, and once it's dead you can grow a Dragon Trophy seed to mark it. Your overworld seeds work out here too; thrown into the End they come up as bare end-stone platforms to build from, though Forest and Lush grow chorus far from the centre.
 
 ---
 
@@ -153,7 +153,7 @@ Skyseed ships ready-made island support for a few favourites — all of it dorma
 - **Mystical Agriculture.** Inferium and Prosperity ore grow on the Lush and Ancient islands (plus soulium in the Nether), so the essence loop bootstraps without any worldgen.
 - **Create.** Zinc ore turns up on the mining islands, so brass is a matter of growing the right island.
 - **Immersive Engineering.** Its metal ores — aluminium, lead, nickel, silver, uranium — surface on the mining islands, so the whole multiblock tech chain has raw material to grow from.
-- **Applied Energistics 2.** Certus quartz turns up on the mining islands to get a network started, and a dedicated Meteorite seed grows a cratered island with a sky-stone globe at its heart — the one place up here to mine sky stone and the inscriber presses AE2 otherwise buries in meteorites.
+- **Applied Energistics 2.** Certus quartz turns up on the mining islands to get a network started, and a dedicated Meteorite seed grows a cratered island with a sky-stone globe at its heart — the one place up here to find the inscriber presses AE2 otherwise buries in meteorites. Your first sky stone comes from a small meteor that now and then sits on an ordinary island.
 - **Quark.** Its stone types — limestone, jasper, shale — and the odd corundum geode surface on the mining islands, and its coloured blossom trees grow on the leafy ones.
 - **Farmer's Delight.** Wild crops grow on your biome islands — onions, carrots, cabbages and tomatoes, plus rice in the ponds — so its whole cooking loop bootstraps from what you grow. Its add-ons come along too: chorus succulents on a Chorus Forest, powdery cane in the Nether.
 - **Iron's Spells 'n Spellbooks.** Wizard's huts and towers turn up on ordinary islands, mages included, and Huge islands can hide bigger places, such as the Citadel and the Catacombs. Mithril ore grows deep in the Rocky and Ancient islands.
@@ -174,7 +174,7 @@ With **Modonomicon** (or **Patchouli**) installed you get the full illustrated v
 
 Under **Mods → Skyseed → Config** you can choose how often rare buildings turn up, how fast islands grow, whether new players get the guidebook, and more. Leave it alone and everything works the way it's meant to.
 
-Skyseed speaks English, Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese. The illustrated guidebook is in English only for now. The Dutch texts have been checked, but no native speaker has read the others yet. If something reads oddly, please tell me on the issues page.
+Skyseed speaks English, Dutch, German, French, Spanish, Brazilian Portuguese and Simplified Chinese. The illustrated guidebook is in English only for now. The Dutch texts have been checked, but no native speaker has read the others yet. If something reads oddly, please tell me on the [issues page](https://github.com/Gemberkoekje/Skyseed/issues).
 
 ---
 
@@ -215,4 +215,4 @@ If you'd rather not assemble a mod list yourself, there are two official Skyseed
 
 ---
 
-*Bug reports and feedback welcome, these can be reported on the issues page of the github (https://github.com/Gemberkoekje/Skyseed/issues). For add-on makers: every seed is a normal item in the `#skyseed:skyseeds` tag and the islands are plain datapack JSON, so adding new seeds is straightforward.*
+*Bug reports and feedback are welcome on the [issues page](https://github.com/Gemberkoekje/Skyseed/issues). For add-on makers: every seed is a normal item in the `#skyseed:skyseeds` tag and the islands are plain datapack JSON, so adding new seeds is straightforward.*

@@ -25,7 +25,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)The crater$()$(br)At the island's heart, an impact crater of $(item)obsidian$() and scorched glass rings a $(item)sky-stone globe$() — the meteoric rock an $(item)ME Controller$() is built from. Mine it out; sky stone falls nowhere else.",
+      "text": "$(bold)The crater$()$(br)At the island's heart, an impact crater of $(item)obsidian$() and scorched glass rings a $(item)sky-stone globe$() — the meteoric rock an $(item)ME Controller$() is built from. Mine it out; other islands have little sky stone, if any.",
       "advancement": "skyseed:craft_meteorite"
     },
     {
