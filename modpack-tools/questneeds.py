@@ -264,6 +264,8 @@ def goals(quest, data):
     for task in quest.get('tasks', []):
         if task['type'] == 'item':
             out.add(questcheck.item_id(task['item']))
+        if task['type'] == 'observation' and questcheck.observed_block(task):
+            out.add(questcheck.observed_block(task))
         for criterion in data.advancements.get(task.get('advancement'), {}).get('criteria', {}).values():
             conditions = criterion.get('conditions') or {}
             if 'multiblock' in conditions:
@@ -301,7 +303,8 @@ class Book:
         i = quest['id']
         parts = [self.lang.get(f'quest.{i}.{key}') or '' for key in ('title', 'quest_subtitle', 'quest_desc')]
         parts += [self.lang.get(f'task.{t["id"]}.title') or '' for t in quest.get('tasks', [])]
-        whole = ' '.join(' '.join(p) if isinstance(p, list) else p for p in parts)
+        whole = ' '.join(''.join(words for words, _ in questcheck.parts_of(line))
+                         for p in parts for line in questcheck.text_lines(p))
         return re.sub('§.', '', whole).lower()
 
     def walk(self, i, path=()):
@@ -355,12 +358,30 @@ def needs_problems(book):
     return [f'quest {book.title(i)} {why}' for i, reasons in problems.items() for why in reasons]
 
 
+ISLAND_PAGE = 'skyseed:grows_on_an_island'
+
+
+def link_problems(book, obtainable):
+    """Links to JEI that would open nothing, because no recipe or no island gives the item."""
+    problems, grown = [], book.needs.natural() - FOUND - IN_CHESTS
+    for i in book.quests:
+        for line in book.lang.get(f'quest.{i}.quest_desc') or []:
+            for _, click in questcheck.parts_of(line):
+                link = questcheck.recipe_link(click)
+                if link and link['id'] not in obtainable:
+                    problems.append(f'quest {book.title(i)}: a link shows {link["id"]}, which can\'t be obtained')
+                elif link and link.get('recipe_type') == ISLAND_PAGE and link['id'] not in grown:
+                    problems.append(f'quest {book.title(i)}: a link asks where {link["id"]} grows, and it grows nowhere')
+    return problems
+
+
 def check(chapters, lang, data, blocked=(), later=None):
     """Returns (problems, what every quest needs as text)."""
     book, later = Book(chapters, lang, data), later or {}
     problems = needs_problems(book)
     problems += [f'quest {book.title(i)}: questneeds.py finds no way to get {name(g)}' for i in book.quests if i not in blocked
                  for g in sorted(book.goals[i]) if g[0] != '@' and not book.needs.of(g)]
+    problems += link_problems(book, questcheck.Obtainable(data))
     problems += [f'quest {book.title(i)} has no text' for i in book.quests if not lang.get(f'quest.{i}.quest_desc')]
     found = {'same': {}, 'help': {}}
     for i in book.quests:

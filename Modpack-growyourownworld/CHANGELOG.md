@@ -4,6 +4,29 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [0.234.0]
+
+### Added
+- **One road through the quest book: The Climb.** Three chapters at the top of the book, in the order that really works, each with one
+  goal at the end. The other chapters are still there, with the quests that belong to one subject.
+    - *Land*: from your first seed to a Rocky island with everything the machines are made of.
+    - *First Machines*: from andesite to your first machine on power. That works without the Nether and without brass.
+    - *Into the Nether*: steel, a Nether Fortress and the blaze that you need for brass.
+- **Quests explain it now.** What you need it for, how you do it, where you find it, and what to do when it doesn't work.
+- **Steps that tick by themselves.** A quest sees that you grew an island, that your water wheel turns, or that your heater works.
+- **Links in the texts.** Click one, and JEI shows the recipe or the islands where it grows, a film of the machine starts, or the next
+  quest opens.
+- **Seven new quests:** Aim Your Throw, Mix It, Treated Wood, No More Coal, Magma and Nether Bricks, A Red Cap, and Bastion.
+- **The mod FTB XMod Compat,** which makes those links work.
+
+### Changed
+- **Better rewards in these chapters.** You get what the next step asks for, instead of bottles of experience.
+- **Do you already play in a world?** What you finished stays finished. New steps about islands tick by themselves for every seed you
+  threw before, and the new quests are open.
+
+### Fixed
+- **The Cooking Pot says what heats it.** A furnace under it does nothing; a campfire, a stove or a magma block does.
+
 ## [0.233.0]
 
 ### Fixed

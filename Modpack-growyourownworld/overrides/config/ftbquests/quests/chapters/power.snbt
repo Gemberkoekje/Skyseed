@@ -12,26 +12,6 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["5C0000000000B904"]
-			id: "5C0000000000BA01"
-			rewards: [{
-				count: 6
-				id: "5C0000000000DA01"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CA01"
-				item: { count: 1, id: "immersiveengineering:dynamo" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
 			dependencies: [
 				"5C0000000000BA03"
 				"5C0000000000B205"

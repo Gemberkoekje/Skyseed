@@ -1,0 +1,316 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "land"
+	group: "5C0000000000E005"
+	icon: {
+		id: "minecraft:grass_block"
+	}
+	id: "5C0000000000A011"
+	images: [ ]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				id: "skyseed:forest_skyseed"
+			}
+			id: "5C0000000000B001"
+			rewards: [{
+				count: 8
+				id: "251605C7132D7BCB"
+				item: {
+					count: 1
+					id: "minecraft:bread"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C001"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["5C0000000000B001"]
+			icon: {
+				id: "skyseed:wild_skyseed"
+			}
+			id: "5C0000000000B101"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D101"
+				item: {
+					count: 1
+					id: "minecraft:bone_meal"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C101"
+				item: {
+					count: 1
+					id: "skyseed:wild_skyseed"
+				}
+				type: "item"
+			}]
+			x: 1.5d
+			y: 1.0d
+		}
+		{
+			dependencies: ["5C0000000000B101"]
+			icon: {
+				id: "minecraft:grass_block"
+			}
+			id: "5C0000000000B102"
+			rewards: [
+				{
+					count: 6
+					id: "5815CA9160FE2478"
+					item: {
+						count: 1
+						id: "minecraft:string"
+					}
+					type: "item"
+				}
+				{
+					count: 10
+					id: "5C0000000002D102"
+					item: {
+						count: 1
+						id: "minecraft:sand"
+					}
+					type: "item"
+				}
+			]
+			tasks: [{
+				advancement: "skyseed:first_island"
+				criterion: ""
+				icon: {
+					id: "minecraft:grass_block"
+				}
+				id: "5C0000000001C102"
+				type: "advancement"
+			}]
+			x: 3.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["5C0000000000B102"]
+			icon: {
+				id: "skyseed:ladder_small_skyseed"
+			}
+			id: "5C0000000000B117"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D117"
+				item: {
+					count: 1
+					id: "minecraft:cobblestone"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C117"
+					item: {
+						count: 1
+						id: "skyseed:ladder_small_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_ladder_small"
+					criterion: ""
+					icon: {
+						id: "skyseed:ladder_small_skyseed"
+					}
+					id: "5C0000000002C117"
+					type: "advancement"
+				}
+			]
+			x: 4.5d
+			y: 1.0d
+		}
+		{
+			dependencies: ["5C0000000000B117"]
+			icon: {
+				id: "skyseed:rocky_skyseed"
+			}
+			id: "5C0000000000B104"
+			preset: "goal"
+			rewards: [
+				{
+					count: 32
+					id: "255AD0F55985B7DD"
+					item: {
+						count: 1
+						id: "minecraft:andesite"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5C0000000002D104"
+					item: {
+						count: 1
+						id: "skyseed:ladder_small_skyseed"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "5C0000000000C104"
+					item: {
+						count: 1
+						id: "skyseed:rocky_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_rocky"
+					criterion: ""
+					icon: {
+						id: "skyseed:rocky_skyseed"
+					}
+					id: "5C0000000002C104"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000003C104"
+					item: {
+						count: 1
+						id: "minecraft:raw_copper"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000004C104"
+					item: {
+						count: 1
+						id: "create:raw_zinc"
+					}
+					type: "item"
+				}
+			]
+			x: 6.5d
+			y: 1.0d
+		}
+		{
+			dependencies: ["5C0000000000B001"]
+			icon: {
+				components: {
+					"patchouli:book": "skyseed:guide"
+				}
+				id: "patchouli:guide_book"
+			}
+			id: "5C0000000000B002"
+			optional: true
+			rewards: [{
+				count: 16
+				id: "5C0000000000D002"
+				item: {
+					count: 1
+					id: "minecraft:torch"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C002"
+				type: "checkmark"
+			}]
+			x: 0.0d
+			y: 2.5d
+		}
+		{
+			dependencies: ["5C0000000000B001"]
+			icon: {
+				id: "silentgear:jeweler_tools"
+			}
+			id: "5C0000000000B003"
+			optional: true
+			rewards: [{
+				count: 32
+				id: "5C0000000000D003"
+				item: {
+					count: 1
+					id: "minecraft:torch"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C003"
+				type: "checkmark"
+			}]
+			x: 1.5d
+			y: 2.5d
+		}
+		{
+			dependencies: ["5C0000000000B102"]
+			icon: {
+				id: "skyseed:desert_skyseed"
+			}
+			id: "5C0000000000B103"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D103"
+				item: {
+					count: 1
+					id: "minecraft:leather"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					advancement: "skyseed:grown_desert"
+					criterion: ""
+					icon: {
+						id: "skyseed:desert_skyseed"
+					}
+					id: "5C0000000001C103"
+					type: "advancement"
+				}
+				{
+					advancement: "skyseed:grown_aquatic"
+					criterion: ""
+					icon: {
+						id: "skyseed:aquatic_skyseed"
+					}
+					id: "5C0000000002C103"
+					type: "advancement"
+				}
+			]
+			x: 3.0d
+			y: -0.5d
+		}
+		{
+			dependencies: ["5C0000000000B103"]
+			icon: {
+				id: "sophisticatedbackpacks:backpack"
+			}
+			id: "5C0000000000B401"
+			optional: true
+			rewards: [{
+				count: 4
+				id: "5C0000000000D401"
+				item: {
+					count: 1
+					id: "minecraft:iron_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C401"
+				item: {
+					count: 1
+					id: "sophisticatedbackpacks:backpack"
+				}
+				type: "item"
+			}]
+			x: 4.5d
+			y: -0.5d
+		}
+	]
+}

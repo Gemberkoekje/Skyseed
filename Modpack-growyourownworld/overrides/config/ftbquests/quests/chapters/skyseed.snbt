@@ -8,124 +8,9 @@
 	}
 	id: "5C0000000000A002"
 	images: [ ]
-	order_index: 1
+	order_index: 0
 	quest_links: [ ]
 	quests: [
-		{
-			dependencies: ["5C0000000000B001"]
-			id: "5C0000000000B101"
-			rewards: [{
-				count: 16
-				id: "5C0000000000D101"
-				item: {
-					count: 1
-					id: "minecraft:bone_meal"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C101"
-				item: { count: 1, id: "skyseed:wild_skyseed" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B101"]
-			icon: {
-				id: "skyseed:forest_skyseed"
-			}
-			id: "5C0000000000B102"
-			rewards: [{
-				exclude_from_claim_all: true
-				id: "5815CA9160FE2478"
-				table_id: 6629298651489390593L
-				type: "random"
-			}]
-			tasks: [{
-				id: "5C0000000000C102"
-				type: "checkmark"
-			}]
-			x: 1.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B102"]
-			icon: {
-				id: "skyseed:forest_large_skyseed"
-			}
-			id: "5C0000000000B103"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D103"
-				item: {
-					count: 1
-					id: "minecraft:iron_ingot"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C103"
-				type: "checkmark"
-			}]
-			x: 1.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B102"]
-			id: "5C0000000000B104"
-			rewards: [{
-				exclude_from_claim_all: true
-				id: "255AD0F55985B7DD"
-				table_id: 6629298651489390594L
-				type: "random"
-			}]
-			tasks: [{
-				id: "5C0000000000C104"
-				item: { count: 1, id: "skyseed:rocky_skyseed" }
-				type: "item"
-			}]
-			x: 3.0d
-			y: 0.75d
-		}
-		{
-			dependencies: ["5C0000000000B104"]
-			id: "5C0000000000B105"
-			rewards: [{
-				count: 2
-				id: "5C0000000000D105"
-				item: {
-					count: 1
-					id: "minecraft:diamond"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C105"
-				item: { count: 1, id: "skyseed:ancient_skyseed" }
-				type: "item"
-			}]
-			x: 4.5d
-			y: -0.75d
-		}
-		{
-			dependencies: ["5C0000000000B104"]
-			id: "5C0000000000B106"
-			rewards: [{
-				exclude_from_claim_all: true
-				id: "5C0000000000D106"
-				table_id: 6629298651489390593L
-				type: "random"
-			}]
-			tasks: [{
-				id: "5C0000000000C106"
-				item: { count: 1, id: "skyseed:wild_large_skyseed" }
-				type: "item"
-			}]
-			x: 3.0d
-			y: -2.0d
-		}
 		{
 			dependencies: ["5C0000000000B103"]
 			id: "5C0000000000B107"
@@ -143,8 +28,8 @@
 				item: { count: 1, id: "skyseed:village_center_skyseed" }
 				type: "item"
 			}]
-			x: 3.0d
-			y: 2.0d
+			x: 0.0d
+			y: 1.5d
 		}
 		{
 			dependencies: ["5C0000000000B104"]
@@ -160,69 +45,8 @@
 				item: { count: 1, id: "skyseed:dungeon_skyseed" }
 				type: "item"
 			}]
-			x: 4.5d
-			y: 2.0d
-		}
-		{
-			dependencies: ["5C0000000000B104"]
-			id: "5C0000000000B109"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D109"
-				item: {
-					count: 1
-					id: "minecraft:obsidian"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				advancement: "minecraft:story/enter_the_nether"
-				criterion: "entered_nether"
-				id: "5C0000000000C109"
-				type: "advancement"
-			}]
-			x: 4.5d
-			y: 0.75d
-		}
-		{
-			dependencies: ["5C0000000000B109"]
-			id: "5C0000000000B110"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D110"
-				item: {
-					count: 1
-					id: "minecraft:gold_ingot"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C110"
-				item: { count: 1, id: "skyseed:nether_rocky_skyseed" }
-				type: "item"
-			}]
-			x: 6.0d
-			y: 0.75d
-		}
-		{
-			dependencies: ["5C0000000000B110"]
-			id: "5C0000000000B111"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D111"
-				item: {
-					count: 1
-					id: "minecraft:blaze_rod"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C111"
-				item: { count: 1, id: "skyseed:nether_fortress_skyseed" }
-				type: "item"
-			}]
-			x: 7.5d
-			y: 0.75d
+			x: 1.5d
+			y: 1.5d
 		}
 		{
 			dependencies: ["5C0000000000B111"]
@@ -241,8 +65,8 @@
 				item: { count: 1, id: "skyseed:end_portal_skyseed" }
 				type: "item"
 			}]
-			x: 9.0d
-			y: 0.75d
+			x: 0.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B112"]
@@ -261,8 +85,8 @@
 				item: { count: 1, id: "skyseed:end_city_skyseed" }
 				type: "item"
 			}]
-			x: 10.5d
-			y: 0.75d
+			x: 1.5d
+			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B113"]
@@ -278,8 +102,8 @@
 				item: { count: 1, id: "skyseed:dragon_trophy_skyseed" }
 				type: "item"
 			}]
-			x: 12.0d
-			y: 0.75d
+			x: 3.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B108"]
@@ -297,8 +121,8 @@
 				id: "5C0000000000C115"
 				type: "checkmark"
 			}]
-			x: 6.0d
-			y: 2.0d
+			x: 3.0d
+			y: 1.5d
 		}
 		{
 			dependencies: [
@@ -317,8 +141,8 @@
 				item: { count: 1, id: "skyseed:huge_wild_skyseed" }
 				type: "item"
 			}]
-			x: 9.0d
-			y: -2.0d
+			x: 4.5d
+			y: 0.0d
 		}
 	]
 }

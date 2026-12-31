@@ -12,66 +12,6 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["5C0000000000B104"]
-			id: "5C0000000000B201"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D201"
-				item: {
-					count: 1
-					id: "create:andesite_alloy"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C201"
-				item: { count: 1, id: "create:andesite_alloy" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B201"]
-			id: "5C0000000000B202"
-			rewards: [{
-				count: 2
-				id: "5C0000000000D202"
-				item: {
-					count: 1
-					id: "create:andesite_casing"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C202"
-				item: { count: 1, id: "create:andesite_casing" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B202"]
-			id: "5C0000000000B203"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D203"
-				item: {
-					count: 1
-					id: "create:cogwheel"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C203"
-				item: { count: 1, id: "create:water_wheel" }
-				type: "item"
-			}]
-			x: 3.0d
-			y: 0.0d
-		}
-		{
 			dependencies: ["5C0000000000B21A"]
 			id: "5C0000000000B204"
 			rewards: [{
@@ -169,60 +109,6 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B203"]
-			id: "5C0000000000B207"
-			rewards: [{
-				count: 8
-				id: "5C0000000000D207"
-				item: {
-					count: 1
-					id: "create:iron_sheet"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C207"
-				item: { count: 1, id: "create:mechanical_press" }
-				type: "item"
-			}]
-			x: 4.5d
-			y: 0.0d
-		}
-		{
-			dependencies: [
-				"5C0000000000B207"
-				"5C0000000000B111"
-			]
-			id: "5C0000000000B219"
-			rewards: [
-				{
-					count: 8
-					id: "5C0000000000D219"
-					item: {
-						count: 1
-						id: "minecraft:copper_ingot"
-					}
-					type: "item"
-				}
-				{
-					count: 8
-					id: "5C0000000000F219"
-					item: {
-						count: 1
-						id: "create:zinc_ingot"
-					}
-					type: "item"
-				}
-			]
-			tasks: [{
-				id: "5C0000000000C219"
-				item: { count: 1, id: "create:blaze_burner" }
-				type: "item"
-			}]
-			x: 6.0d
-			y: 0.0d
-		}
-		{
 			dependencies: ["5C0000000000B21A"]
 			id: "5C0000000000B206"
 			rewards: [{
@@ -313,26 +199,6 @@
 			y: -1.5d
 		}
 		{
-			dependencies: ["5C0000000000B203"]
-			id: "5C0000000000B215"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D215"
-				item: {
-					count: 1
-					id: "create:brass_ingot"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C215"
-				item: { count: 1, id: "create:goggles" }
-				type: "item"
-			}]
-			x: 3.0d
-			y: 1.5d
-		}
-		{
 			dependencies: [
 				"5C0000000000B21A"
 				"5C0000000000B113"
@@ -373,7 +239,7 @@
 				item: { count: 1, id: "create_aquatic_ambitions:prismarine_alloy" }
 				type: "item"
 			}]
-			x: 1.5d
+			x: 6.0d
 			y: -1.5d
 		}
 		{
@@ -393,7 +259,7 @@
 				item: { count: 1, id: "createdeco:andesite_bars" }
 				type: "item"
 			}]
-			x: 1.5d
+			x: 6.0d
 			y: 1.5d
 		}
 	]

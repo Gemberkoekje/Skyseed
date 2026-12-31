@@ -1,0 +1,407 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "into_the_nether"
+	group: "5C0000000000E005"
+	icon: {
+		id: "minecraft:obsidian"
+	}
+	id: "5C0000000000A013"
+	images: [ ]
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["5C0000000000B922"]
+			icon: {
+				id: "minecraft:obsidian"
+			}
+			id: "5C0000000000B109"
+			rewards: [{
+				count: 2
+				id: "5C0000000000D109"
+				item: {
+					count: 1
+					id: "skyseed:rocky_skyseed"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C109"
+					item: {
+						count: 1
+						id: "minecraft:lava_bucket"
+					}
+					type: "item"
+				}
+				{
+					advancement: "minecraft:story/enter_the_nether"
+					criterion: ""
+					id: "5C0000000000C109"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 1.25d
+		}
+		{
+			dependencies: ["5C0000000000B109"]
+			icon: {
+				id: "skyseed:nether_rocky_skyseed"
+			}
+			id: "5C0000000000B110"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D110"
+				item: {
+					count: 1
+					id: "minecraft:bone_meal"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C110"
+					item: {
+						count: 1
+						id: "minecraft:quartz"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C110"
+					item: {
+						count: 1
+						id: "skyseed:nether_rocky_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_nether_rocky"
+					criterion: ""
+					icon: {
+						id: "skyseed:nether_rocky_skyseed"
+					}
+					id: "5C0000000003C110"
+					type: "advancement"
+				}
+			]
+			x: 1.8d
+			y: 1.25d
+		}
+		{
+			dependencies: ["5C0000000000B110"]
+			icon: {
+				id: "minecraft:magma_block"
+			}
+			id: "5C0000000000B11A"
+			rewards: [{
+				count: 18
+				id: "5C0000000000D11A"
+				item: {
+					count: 1
+					id: "minecraft:brick"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 9L
+					id: "5C0000000000C11A"
+					item: {
+						count: 1
+						id: "minecraft:magma_block"
+					}
+					type: "item"
+				}
+				{
+					count: 36L
+					id: "5C0000000002C11A"
+					item: {
+						count: 1
+						id: "minecraft:nether_brick"
+					}
+					type: "item"
+				}
+			]
+			x: 3.6d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5C0000000000B11A"
+				"5C0000000000B906"
+			]
+			icon: {
+				id: "immersiveengineering:blast_furnace"
+			}
+			id: "5C0000000000B907"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D907"
+				item: {
+					count: 1
+					id: "immersiveengineering:coal_coke"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 27L
+					id: "5C0000000001C907"
+					item: {
+						count: 1
+						id: "immersiveengineering:blastbrick"
+					}
+					type: "item"
+				}
+				{
+					advancement: "immersiveengineering:main/mb_blastfurnace"
+					criterion: ""
+					id: "5C0000000000C907"
+					type: "advancement"
+				}
+			]
+			x: 5.4d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B907"]
+			icon: {
+				id: "immersiveengineering:ingot_steel"
+			}
+			id: "5C0000000000B908"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D908"
+				item: {
+					count: 1
+					id: "immersiveengineering:ingot_steel"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C908"
+				item: {
+					count: 1
+					id: "immersiveengineering:ingot_steel"
+				}
+				type: "item"
+			}]
+			x: 7.2d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"5C0000000000B908"
+				"5C0000000000B905"
+			]
+			icon: {
+				id: "immersiveengineering:crusher"
+			}
+			id: "5C0000000000B909"
+			rewards: [{
+				count: 40
+				id: "5C0000000000D909"
+				item: {
+					count: 1
+					id: "immersiveengineering:treated_wood_horizontal"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					advancement: "immersiveengineering:multiblocks/mb_crusher"
+					criterion: ""
+					id: "5C0000000000C909"
+					type: "advancement"
+				}
+				{
+					count: 2L
+					id: "5C0000000002C909"
+					item: {
+						count: 1
+						id: "immersiveengineering:dust_iron"
+					}
+					type: "item"
+				}
+			]
+			x: 9.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B110"]
+			icon: {
+				id: "minecraft:nether_wart_block"
+			}
+			id: "5C0000000000B11B"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D11B"
+				item: {
+					count: 1
+					id: "minecraft:nether_brick"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C11B"
+					item: {
+						count: 1
+						id: "minecraft:crimson_fungus"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000002C11B"
+					item: {
+						count: 1
+						id: "minecraft:nether_wart_block"
+					}
+					type: "item"
+				}
+			]
+			x: 3.6d
+			y: 2.5d
+		}
+		{
+			dependencies: ["5C0000000000B11B"]
+			icon: {
+				id: "skyseed:nether_fortress_skyseed"
+			}
+			id: "5C0000000000B111"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D111"
+				item: {
+					count: 1
+					id: "create:iron_sheet"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C111"
+					item: {
+						count: 1
+						id: "skyseed:nether_fortress_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_nether_fortress"
+					criterion: ""
+					icon: {
+						id: "skyseed:nether_fortress_skyseed"
+					}
+					id: "5C0000000002C111"
+					type: "advancement"
+				}
+			]
+			x: 5.4d
+			y: 2.5d
+		}
+		{
+			dependencies: [
+				"5C0000000000B111"
+				"5C0000000000B21B"
+			]
+			icon: {
+				id: "create:blaze_burner"
+			}
+			id: "5C0000000000B219"
+			preset: "goal"
+			rewards: [
+				{
+					count: 8
+					id: "5C0000000000D219"
+					item: {
+						count: 1
+						id: "minecraft:copper_ingot"
+					}
+					type: "item"
+				}
+				{
+					count: 8
+					id: "5C0000000000F219"
+					item: {
+						count: 1
+						id: "create:zinc_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "5C0000000001C219"
+					item: {
+						count: 1
+						id: "create:empty_blaze_burner"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C219"
+					item: {
+						count: 1
+						id: "create:blaze_burner"
+					}
+					type: "item"
+				}
+				{
+					icon: {
+						id: "create:blaze_burner"
+					}
+					id: "5C0000000003C219"
+					observation_type: "block_state"
+					observe_type: 2
+					timer: 0L
+					to_observe: "create:blaze_burner[blaze=kindled]"
+					type: "observation"
+				}
+			]
+			x: 7.4d
+			y: 2.5d
+		}
+		{
+			dependencies: ["5C0000000000B111"]
+			icon: {
+				id: "skyseed:bastion_skyseed"
+			}
+			id: "5C0000000000B11C"
+			optional: true
+			rewards: [{
+				count: 8
+				id: "5C0000000000D11C"
+				item: {
+					count: 1
+					id: "minecraft:gold_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C11C"
+					item: {
+						count: 1
+						id: "skyseed:bastion_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_bastion"
+					criterion: ""
+					icon: {
+						id: "skyseed:bastion_skyseed"
+					}
+					id: "5C0000000002C11C"
+					type: "advancement"
+				}
+			]
+			x: 5.4d
+			y: 4.25d
+		}
+	]
+}

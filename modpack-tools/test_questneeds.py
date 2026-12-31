@@ -1,4 +1,5 @@
 """Tests for the rules of the quest book: python -m unittest discover -s modpack-tools"""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,7 +44,7 @@ class NeedsTest(unittest.TestCase):
         files += [('c', 'tags', 'item/' + name, {'values': ids}) for name, ids in self.tags.items()]
         files += [('skyseed', 'skyseed', name, {'blocks': ids}) for name, ids in self.grows.items()]
         with tempfile.TemporaryDirectory() as empty:
-            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', data=files)], jars.Jar('minecraft.jar'))
+            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', {'toys': '1'}, data=files)], jars.Jar('minecraft.jar'))
 
     def problems(self, later=None):
         return questneeds.check({'start': {'quests': list(self.quests.values())}}, self.lang, self.data(), later=later)[0]
@@ -113,6 +114,20 @@ class NeedsTest(unittest.TestCase):
         self.quests['robot']['dependencies'] = ['press']
         self.assertEqual(self.problems(), ['quest "Robot" needs the Nether, so quest "Nether" has to come before it'])
 
+    def test_looking_at_a_machine_is_a_step_too(self):
+        look = {'id': 'look task', 'type': 'observation', 'observation_type': 'block_state',
+                'to_observe': 'toys:robot[awake=true]'}
+        data = self.data()
+        why = lambda: questcheck.task_problem(look, data, questcheck.Obtainable(data))
+        self.assertEqual(why(), '')
+        look['to_observe'] = 'toys:nowhere[awake=true]'
+        self.assertEqual(why(), 'toys:nowhere can\'t be obtained, so nobody can look at it')
+        look |= {'to_observe': 'minecraft:pig', 'observation_type': 'entity_type'}
+        self.assertEqual(why(), 'the checker can\'t say how to look at minecraft:pig (entity_type)')
+        look |= {'to_observe': 'create:mechanical_press[facing=north]', 'observation_type': 'block_state'}
+        self.quests['ore']['tasks'] = [look]
+        self.assertIn('quest "Ore" is about a machine, but has no "Not working?"', self.problems())
+
     def test_what_is_not_obvious_has_to_be_told_in_time(self):
         self.lang['quest.robot.quest_desc'] = ['A plate and a rod.']
         self.assertEqual(self.problems(), ['quest "Robot" needs blaze rod, but neither it nor a quest before it says so'])
@@ -143,6 +158,46 @@ class NeedsTest(unittest.TestCase):
     def test_a_quest_has_a_text(self):
         self.lang['quest.ore.quest_desc'] = []
         self.assertEqual(self.problems(), ['quest "Ore" has no text'])
+
+    # ---------- links ----------
+    def link(self, action, value, words='Look'):
+        click = {'text': words, 'clickEvent': {'action': action, 'value': value}}
+        self.lang['quest.ore.quest_desc'] = ['Mine it.', json.dumps(['', click, ' and go on.'])]
+        chapters = {'start': {'id': 'c', 'quests': [{'id': 'ore', 'tasks': [], 'rewards': []}]}}
+        return [p.partition(': ')[2] for p in questcheck.structure_problems(chapters, self.lang) if ' link' in p]
+
+    def test_a_link_goes_somewhere(self):
+        self.assertEqual(self.link('change_page', 'ore'), [])
+        self.assertEqual(self.link('change_page', 'gone'), ['a link goes to gone, which does not exist'])
+        self.assertEqual(self.link('run_command', '/ponder create:water_wheel'), [])
+        self.assertEqual(self.link('run_command', '/kill'), ['the checker does not know the link run_command /kill'])
+        self.assertEqual(self.link('open_url', 'recipe:type=item'), ['a link has no item: recipe:type=item'])
+
+    def test_a_link_to_the_almanac_opens_a_page(self):
+        page = 'docs:patchouli,skyseed:guide,skyseed:'
+        self.assertEqual(self.link('open_url', page + 'introduction'), [])
+        self.assertEqual(self.link('open_url', page + 'gone'), ['a link goes to a page that the Almanac does not have: gone'])
+        self.assertEqual(self.link('open_url', page + 'bastion_island'),
+                         ['a link goes to bastion_island in the Almanac, which is locked at first'])
+
+    def test_a_broken_line_with_links_is_found(self):
+        self.lang['quest.ore.quest_desc'] = ['["", {"text": "Look"]']
+        found = questcheck.structure_problems({'start': {'id': 'c', 'quests': [{'id': 'ore'}]}}, self.lang)
+        self.assertTrue(any(p.startswith('quest.ore.quest_desc: a line with links in it is broken') for p in found), found)
+
+    def test_a_link_to_jei_shows_something(self):
+        island = '&type=item&recipe_type=skyseed:grows_on_an_island'
+        self.link('open_url', 'recipe:id=toys:ore' + island)
+        self.assertEqual(self.problems(), [])
+        self.link('open_url', 'recipe:id=toys:plate' + island)
+        self.assertEqual(self.problems(), ['quest "Ore": a link asks where toys:plate grows, and it grows nowhere'])
+        self.link('open_url', 'recipe:id=toys:gone&type=item')
+        self.assertEqual(self.problems(), ['quest "Ore": a link shows toys:gone, which can\'t be obtained'])
+
+    def test_only_the_words_of_a_link_count_as_told(self):
+        self.lang['quest.robot.quest_desc'] = [json.dumps(['A plate and a ', {'text': 'rod', 'clickEvent': {
+            'action': 'open_url', 'value': 'recipe:id=minecraft:blaze_rod&type=item'}}])]
+        self.assertEqual(self.problems(), ['quest "Robot" needs blaze rod, but neither it nor a quest before it says so'])
 
     def test_no_two_quests_ask_for_the_same_thing(self):
         self.quest('again', 'toys:ore', 'Once more.')

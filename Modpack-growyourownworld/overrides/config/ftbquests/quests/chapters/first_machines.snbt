@@ -1,0 +1,555 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "first_machines"
+	group: "5C0000000000E005"
+	icon: {
+		id: "create:andesite_alloy"
+	}
+	id: "5C0000000000A012"
+	images: [ ]
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["5C0000000000B104"]
+			icon: {
+				id: "create:andesite_alloy"
+			}
+			id: "5C0000000000B201"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D201"
+				item: {
+					count: 1
+					id: "create:andesite_alloy"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C201"
+				item: {
+					count: 1
+					id: "create:andesite_alloy"
+				}
+				type: "item"
+			}]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B201"]
+			icon: {
+				id: "create:andesite_casing"
+			}
+			id: "5C0000000000B202"
+			rewards: [{
+				count: 2
+				id: "5C0000000000D202"
+				item: {
+					count: 1
+					id: "create:andesite_casing"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C202"
+				item: {
+					count: 1
+					id: "create:andesite_casing"
+				}
+				type: "item"
+			}]
+			x: 1.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B202"]
+			icon: {
+				id: "create:water_wheel"
+			}
+			id: "5C0000000000B203"
+			rewards: [
+				{
+					count: 4
+					id: "5C0000000000D203"
+					item: {
+						count: 1
+						id: "create:cogwheel"
+					}
+					type: "item"
+				}
+				{
+					count: 2
+					id: "5C0000000002D203"
+					item: {
+						count: 1
+						id: "create:large_cogwheel"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "5C0000000000C203"
+					item: {
+						count: 1
+						id: "create:water_wheel"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:water_wheel"
+					criterion: ""
+					id: "5C0000000002C203"
+					type: "advancement"
+				}
+			]
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B203"]
+			icon: {
+				id: "create:mechanical_press"
+			}
+			id: "5C0000000000B207"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D207"
+				item: {
+					count: 1
+					id: "create:iron_sheet"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C207"
+					item: {
+						count: 1
+						id: "create:mechanical_press"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:mechanical_press"
+					criterion: ""
+					id: "5C0000000002C207"
+					type: "advancement"
+				}
+			]
+			x: 4.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B207"]
+			icon: {
+				id: "create:mechanical_mixer"
+			}
+			id: "5C0000000000B21B"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D21B"
+				item: {
+					count: 1
+					id: "minecraft:gold_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C21B"
+					item: {
+						count: 1
+						id: "create:basin"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000002C21B"
+					item: {
+						count: 1
+						id: "create:mechanical_mixer"
+					}
+					type: "item"
+				}
+				{
+					advancement: "create:shifting_gears"
+					criterion: ""
+					id: "5C0000000003C21B"
+					type: "advancement"
+				}
+				{
+					advancement: "create:mechanical_mixer"
+					criterion: ""
+					id: "5C0000000004C21B"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B207"]
+			icon: {
+				id: "create:goggles"
+			}
+			id: "5C0000000000B215"
+			optional: true
+			rewards: [{
+				id: "5C0000000000D215"
+				item: {
+					count: 1
+					id: "create:wrench"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C215"
+				item: {
+					count: 1
+					id: "create:goggles"
+				}
+				type: "item"
+			}]
+			x: 6.0d
+			y: -1.95d
+		}
+		{
+			dependencies: ["5C0000000000B104"]
+			icon: {
+				id: "skyseed:ancient_skyseed"
+			}
+			id: "5C0000000000B105"
+			rewards: [{
+				count: 3
+				id: "5C0000000000D105"
+				item: {
+					count: 1
+					id: "minecraft:diamond"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C105"
+					item: {
+						count: 1
+						id: "minecraft:cobbled_deepslate"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000002C105"
+					item: {
+						count: 1
+						id: "minecraft:redstone"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C105"
+					item: {
+						count: 1
+						id: "skyseed:ancient_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_ancient"
+					criterion: ""
+					icon: {
+						id: "skyseed:ancient_skyseed"
+					}
+					id: "5C0000000004C105"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 1.75d
+		}
+		{
+			dependencies: [
+				"5C0000000000B104"
+				"5C0000000000B103"
+			]
+			icon: {
+				id: "skyseed:wild_large_skyseed"
+			}
+			id: "5C0000000000B106"
+			optional: true
+			rewards: [{
+				count: 16
+				id: "5C0000000000D106"
+				item: {
+					count: 1
+					id: "minecraft:bone_meal"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C106"
+				item: {
+					count: 1
+					id: "skyseed:wild_large_skyseed"
+				}
+				type: "item"
+			}]
+			x: 0.0d
+			y: 3.25d
+		}
+		{
+			dependencies: ["5C0000000000B104"]
+			icon: {
+				id: "immersiveengineering:hammer"
+			}
+			id: "5C0000000000B902"
+			rewards: [{
+				count: 24
+				id: "5C0000000000D902"
+				item: {
+					count: 1
+					id: "minecraft:clay_ball"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C902"
+				item: {
+					count: 1
+					id: "immersiveengineering:hammer"
+				}
+				type: "item"
+			}]
+			x: 1.5d
+			y: 3.25d
+		}
+		{
+			dependencies: [
+				"5C0000000000B902"
+				"5C0000000000B103"
+			]
+			icon: {
+				id: "immersiveengineering:coke_oven"
+			}
+			id: "5C0000000000B906"
+			rewards: [{
+				count: 2
+				id: "5C0000000000D906"
+				item: {
+					count: 1
+					id: "minecraft:coal_block"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 27L
+					id: "5C0000000001C906"
+					item: {
+						count: 1
+						id: "immersiveengineering:cokebrick"
+					}
+					type: "item"
+				}
+				{
+					advancement: "immersiveengineering:main/mb_cokeoven"
+					criterion: ""
+					id: "5C0000000000C906"
+					type: "advancement"
+				}
+				{
+					advancement: "immersiveengineering:main/creosote"
+					criterion: ""
+					id: "5C0000000003C906"
+					type: "advancement"
+				}
+			]
+			x: 3.0d
+			y: 3.25d
+		}
+		{
+			dependencies: ["5C0000000000B906"]
+			icon: {
+				id: "immersiveengineering:treated_wood_horizontal"
+			}
+			id: "5C0000000000B921"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D921"
+				item: {
+					count: 1
+					id: "minecraft:iron_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				count: 40L
+				id: "5C0000000000C921"
+				item: {
+					count: 1
+					id: "immersiveengineering:treated_wood_horizontal"
+				}
+				type: "item"
+			}]
+			x: 4.5d
+			y: 3.25d
+		}
+		{
+			dependencies: ["5C0000000000B921"]
+			icon: {
+				id: "immersiveengineering:windmill"
+			}
+			id: "5C0000000000B904"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D904"
+				item: {
+					count: 1
+					id: "minecraft:copper_ingot"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C904"
+				item: {
+					count: 1
+					id: "immersiveengineering:windmill"
+				}
+				type: "item"
+			}]
+			x: 6.0d
+			y: 3.25d
+		}
+		{
+			dependencies: [
+				"5C0000000000B904"
+				"5C0000000000B207"
+				"5C0000000000B105"
+			]
+			icon: {
+				id: "immersiveengineering:dynamo"
+			}
+			id: "5C0000000000BA01"
+			rewards: [{
+				count: 4
+				id: "5C0000000000DA01"
+				item: {
+					count: 1
+					id: "immersiveengineering:wirecoil_copper"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000CA01"
+					item: {
+						count: 1
+						id: "immersiveengineering:dynamo"
+					}
+					type: "item"
+				}
+				{
+					advancement: "immersiveengineering:main/place_dynamo"
+					criterion: ""
+					id: "5C0000000002CA01"
+					type: "advancement"
+				}
+				{
+					advancement: "immersiveengineering:main/place_windmill"
+					criterion: ""
+					id: "5C0000000003CA01"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 1.75d
+		}
+		{
+			dependencies: ["5C0000000000BA01"]
+			icon: {
+				id: "immersiveengineering:connector_lv"
+			}
+			id: "5C0000000000B905"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D905"
+				item: {
+					count: 1
+					id: "minecraft:redstone"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					count: 2L
+					id: "5C0000000000C905"
+					item: {
+						count: 1
+						id: "immersiveengineering:connector_lv"
+					}
+					type: "item"
+				}
+				{
+					advancement: "immersiveengineering:main/connect_wire"
+					criterion: ""
+					id: "5C0000000002C905"
+					type: "advancement"
+				}
+			]
+			x: 7.5d
+			y: 1.75d
+		}
+		{
+			dependencies: ["5C0000000000B905"]
+			icon: {
+				id: "immersiveengineering:furnace_heater"
+			}
+			id: "5C0000000000B922"
+			preset: "goal"
+			rewards: [
+				{
+					count: 4
+					id: "5C0000000000D922"
+					item: {
+						count: 1
+						id: "minecraft:obsidian"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000002D922"
+					item: {
+						count: 1
+						id: "minecraft:flint_and_steel"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "5C0000000000C922"
+					item: {
+						count: 1
+						id: "immersiveengineering:furnace_heater"
+					}
+					type: "item"
+				}
+				{
+					icon: {
+						id: "immersiveengineering:furnace_heater"
+					}
+					id: "5C0000000002C922"
+					observation_type: "block_state"
+					observe_type: 2
+					timer: 0L
+					to_observe: "immersiveengineering:furnace_heater[active=true]"
+					type: "observation"
+				}
+			]
+			x: 9.25d
+			y: 1.75d
+		}
+	]
+}

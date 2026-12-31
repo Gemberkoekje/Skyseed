@@ -14,6 +14,8 @@ the version-number sequence, so a version can appear in one changelog and not th
   embers for lava. It goes on until the building is there, so you can see that more is coming. How much of it you see follows
   the game's own setting for particles.
 - **The core of a meteorite has a look of its own.** It is dark rock with glowing cracks, and the higher its tier, the more cracks.
+- **A quest book can see that you grew an island.** For people who make a modpack: the advancement `skyseed:first_island` is there after
+  the first island, whichever it is, and `skyseed:grown_<island>` after one of that kind.
 
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones
