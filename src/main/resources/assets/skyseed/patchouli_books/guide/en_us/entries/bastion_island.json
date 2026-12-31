@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_bastion"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/bastion.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_bastion"
+    },
+    {
       "type": "patchouli:text",
       "text": "A piece of a $(bold)bastion$() set adrift, and no two are the same. In the middle stands a $(bold)treasury$(), a $(bold)foundry$(), $(bold)dwellings$() on terraces, a $(bold)great gate$() or one of three smaller ruins. Yards, halls, walks and towers hang off it over the void. Piglins, a brute and hoglins hold it; barter your way past in gold.",
       "advancement": "skyseed:craft_bastion"

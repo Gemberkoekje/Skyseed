@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_witch_hut"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/witch_hut.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_witch_hut"
+    },
+    {
       "type": "patchouli:text",
       "text": "A little spruce hut on a muddy island, home to a $(item)witch$() and a stray $(item)cat$(). No chest here — the witch is the reward, dropping brewing ingredients when killed.",
       "advancement": "skyseed:craft_witch_hut"

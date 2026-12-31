@@ -10,6 +10,7 @@ _Last checked against `main` on 30 December 2026. Finished something? Move it to
 1. **Both modpacks with 0.233.0** are ready in the repository. After the merge, push the tags `growyourownworld-v0.233.0` and
    `skyseed-vanilla-v0.233.0`, and put the texts of the three CurseForge pages there by hand: [the mod](description.md),
    [Grow Your Own World](Modpack-growyourownworld/description.md) and [SkySeed Vanilla](modpack-vanilla/description.md).
+   Put the new icons there by hand too: `icon.png`, `Modpack-growyourownworld/icon.png` and `modpack-vanilla/icon.png`.
 2. **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
    - A new world of Grow Your Own World: nothing at the bottom of the void.
    - The way of the steam in the Large Distillery, and the worn signs in the large buildings.

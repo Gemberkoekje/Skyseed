@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_aquatic_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/aquatic_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_aquatic_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A broad island cradling a $(bold)proper deep lake$() — a wide, deep pool rather than the small pond of the standard Aquatic isle.",
       "advancement": "skyseed:craft_aquatic_large"

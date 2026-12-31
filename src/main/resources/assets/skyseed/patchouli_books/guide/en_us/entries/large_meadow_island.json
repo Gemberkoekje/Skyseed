@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_meadow_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/meadow_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_meadow_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A vast wildflower meadow — every flower variant on a larger canvas, dotted with oak and cherry trees.",
       "advancement": "skyseed:craft_meadow_large"

@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_stable"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/stable.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_stable"
+    },
+    {
       "type": "patchouli:text",
       "text": "A roofed three-stall stable with $(bold)horses$(), $(bold)donkeys$(), or — rarely — a $(bold)mule$() inside. A source of leather, and mounts for crossing between your larger islands.",
       "advancement": "skyseed:craft_stable"

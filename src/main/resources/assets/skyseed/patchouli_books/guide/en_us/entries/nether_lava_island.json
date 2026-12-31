@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_lava"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_lava.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_lava"
+    },
+    {
       "type": "patchouli:text",
       "text": "Tier-2 of the Lava Lagoon: a $(bold)full-size$() basalt island built around a contained $(item)lava$() lake, with magma-block shores, a wandering pack of $(item)Striders$() and a $(item)Magma Cube$() or two. The molten cousin of the Aquatic isle.",
       "advancement": "skyseed:craft_nether_lava"

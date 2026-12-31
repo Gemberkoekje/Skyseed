@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_lush"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/lush.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_lush"
+    },
+    {
       "type": "patchouli:text",
       "text": "A cave garden afloat. Moss over rooted dirt, azalea trees above, and a tangle of roots, vines, and spore blossoms hanging beneath.",
       "advancement": "skyseed:craft_lush"

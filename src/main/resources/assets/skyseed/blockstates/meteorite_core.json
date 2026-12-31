@@ -1,8 +1,14 @@
 {
-  "_comment": "All three tiers render the same (the globe size already conveys the tier); the `tier` value only drives the loot table.",
+  "_comment": "The larger the meteor, the more cracks. The `tier` value drives the loot table too.",
   "variants": {
-    "tier=0": { "model": "skyseed:block/meteorite_core" },
-    "tier=1": { "model": "skyseed:block/meteorite_core" },
-    "tier=2": { "model": "skyseed:block/meteorite_core" }
+    "tier=0": {
+      "model": "skyseed:block/meteorite_core_small"
+    },
+    "tier=1": {
+      "model": "skyseed:block/meteorite_core_medium"
+    },
+    "tier=2": {
+      "model": "skyseed:block/meteorite_core_large"
+    }
   }
 }

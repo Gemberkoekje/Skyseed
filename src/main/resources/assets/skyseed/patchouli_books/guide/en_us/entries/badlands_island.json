@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_badlands"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/badlands.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_badlands"
+    },
+    {
       "type": "patchouli:text",
       "text": "A mesa isle. Red sand over a striped body of $(item)terracotta$() — orange, yellow, white, gray, red, and brown bands cross its cliffs.",
       "advancement": "skyseed:craft_badlands"

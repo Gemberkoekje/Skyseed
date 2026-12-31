@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_huge_forest"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/huge_forest.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_huge_forest"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)What you get$()$(br)A vast forest to build on — dozens of trees, a thick stone body veined with coal, iron and copper, and (some of the time) a central lake or a winding river. $(br2)Cave systems and the rare buried structure are coming in a later update.",
       "advancement": "skyseed:craft_huge_forest"

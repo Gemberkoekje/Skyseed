@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_ancient"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/ancient.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_ancient"
+    },
+    {
       "type": "patchouli:text",
       "text": "A shard of the deep, hung in the sky. Mossy deepslate and tuff, with dripstone teeth on its underside. Craft it from deepslate dug out of a low-thrown Rocky island.",
       "advancement": "skyseed:craft_ancient"

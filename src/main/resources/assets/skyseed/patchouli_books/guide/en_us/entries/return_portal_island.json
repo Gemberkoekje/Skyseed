@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_return_portal"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/return_portal.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_return_portal"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)Stepping through$()$(br)The shrine's gateway is a real End exit portal, so it lands you wherever you last slept (or world spawn). Pack a few Skyseeds before you go — the overworld grows empty too.$(br2)And like the dragon's own portal, the first trip out may roll the $(o)end credits$(). You earned them.",
       "advancement": "skyseed:craft_return_portal"

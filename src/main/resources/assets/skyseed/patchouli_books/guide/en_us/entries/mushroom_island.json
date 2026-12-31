@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_mushroom"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/mushroom.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_mushroom"
+    },
+    {
       "type": "patchouli:text",
       "text": "A mycelium isle crowned with huge mushrooms. Unlike on dirt, mushrooms stay put and spread on mycelium in any light, so it makes a tidy fungus farm. (It takes the biome it lands in, though — so it isn't mob-proof unless grown over mushroom fields.)",
       "advancement": "skyseed:craft_mushroom"

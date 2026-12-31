@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_ruined_portal"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/ruined_portal.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_ruined_portal"
+    },
+    {
       "type": "patchouli:text",
       "text": "A scorched basalt platform with a broken Nether portal frame and a loot chest. The reward worth the throw: $(item)crying obsidian$() — the seed of a respawn anchor, and otherwise unobtainable up here.",
       "advancement": "skyseed:craft_ruined_portal"

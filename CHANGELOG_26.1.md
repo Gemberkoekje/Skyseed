@@ -9,6 +9,27 @@ the version-number sequence, so a version can appear in one changelog and not th
 > and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
 > gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
+## [Unreleased]
+
+### Added
+- **Skyseed has its own picture in the list of mods.** It shows the Forest Skyseed with a seedling growing out of it.
+- **Pictures of the islands in the guide.** Every island has one, on a page of its own. It stays hidden until you have thrown that
+  Skyseed, or were nearby when somebody else's island grew. In a world you already play in, the islands you threw before count too.
+- **Something flies around an island while it grows,** and every kind has its own: petals for a meadow, snow for a frozen island,
+  embers for lava. It goes on until the building is there, so you can see that more is coming. How much of it you see follows
+  the game's own setting for particles.
+- **The core of a meteorite has a look of its own.** It is dark rock with glowing cracks, and the higher its tier, the more cracks.
+
+### Changed
+- **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones
+  take up to five, as before. The setting `growingSpeed` still makes that faster or slower.
+- **New icons for nearly every item,** all in one style: the Skyseeds in every size, the relics, and the edges of the End Portal. The
+  colours stayed, so you still find them in your chests.
+
+### Fixed
+- **Islands with a large building don't stand still for seconds any more.** After the ground was there, the game went through every
+  block once more to look for plants, and for a Trial Chamber that took almost five seconds in which nothing happened.
+
 ## [0.233.0] - 2026-12-30
 
 ### In short

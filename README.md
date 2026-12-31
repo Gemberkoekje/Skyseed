@@ -237,7 +237,7 @@ A near-pure function `planIsland(ServerLevel, BlockPos center, IslandTheme, Hold
 5. **Pond / waterfalls / decoration.** Carve the pond; pick weighted variant; place trees (vanilla features queued, or `skyseed:mangrove` hand-built into the plan) and per-column ground cover; add rim cascades.
 6. **RNG.** `RandomSource.create(worldSeed ^ center.asLong())` — unique per island, reproducible, decorrelated from neighbours.
 
-**Two guards:** *tick-budget placement* drains ~512 blocks + 2 trees per tick (no stutter; doubles as a grow-in animation, using block flags that avoid cascading neighbour/light updates); *placement safety* grows the island where it lands if clear, else nudges it **horizontally** off whatever it would interpenetrate — a block-level overlap test, so islands may sit flush but never merge — out to a "decent" distance, falling back to up/down lifts only when boxed in, and won't drop a block onto a player; if nothing's clear it fizzles and drops the seed back (see `IslandPlacement.check` + `IslandSeedEntity.findClearSpot`).
+**Two guards:** *tick-budget placement* spreads the ground over about two seconds, with at most 512 blocks + 2 trees per tick, times `growingSpeed` (no stutter; doubles as a grow-in animation, using block flags that avoid cascading neighbour/light updates); *placement safety* grows the island where it lands if clear, else nudges it **horizontally** off whatever it would interpenetrate — a block-level overlap test, so islands may sit flush but never merge — out to a "decent" distance, falling back to up/down lifts only when boxed in, and won't drop a block onto a player; if nothing's clear it fizzles and drops the seed back (see `IslandPlacement.check` + `IslandSeedEntity.findClearSpot`).
 
 ---
 

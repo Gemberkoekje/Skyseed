@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_village_center"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/village_center.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_village_center"
+    },
+    {
       "type": "patchouli:text",
       "text": "The premium village island: the same street village as a Trade Post, but bigger in every way — spread across a $(bold)cluster$() of small islands ringed around a void centre, a deeper street network, and a guaranteed $(bold)4 to 6$() shops, with an iron golem on guard. One throw, a whole settled village.",
       "advancement": "skyseed:craft_village_center"

@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_outpost"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/outpost.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_outpost"
+    },
+    {
       "type": "patchouli:text",
       "text": "A wide $(o)pillager watchtower$() of cobblestone and dark oak, ringed by a small camp — tents, an archery target, a campfire and a banner. Walk in through the arched base, past the caged golem, and climb the corner ladder.",
       "advancement": "skyseed:craft_outpost"

@@ -17,6 +17,13 @@
       "advancement": "skyseed:gathered_meteorite"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/meteorite.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_meteorite"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)The crater$()$(br)At the island's heart, an impact crater of $(item)obsidian$() and scorched glass rings a $(item)sky-stone globe$() — the meteoric rock an $(item)ME Controller$() is built from. Mine it out; sky stone falls nowhere else.",
       "advancement": "skyseed:craft_meteorite"

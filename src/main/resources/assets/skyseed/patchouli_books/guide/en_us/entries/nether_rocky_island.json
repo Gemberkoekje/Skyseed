@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_rocky"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_rocky.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_rocky"
+    },
+    {
       "type": "patchouli:text",
       "text": "The first $(bold)Nether-native$() Skyseed — and the first to grow a $(bold)full-size$() island down here, not the tiny foothold an overworld seed makes in the Nether. A netherrack isle over a $(item)blackstone$() core, built for one thing: mining.",
       "advancement": "skyseed:craft_nether_rocky"

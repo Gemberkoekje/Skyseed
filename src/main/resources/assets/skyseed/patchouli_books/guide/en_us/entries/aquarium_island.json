@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_aquarium"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/aquarium.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_aquarium"
+    },
+    {
       "type": "patchouli:text",
       "text": "A glass-walled tank, lit by sea lanterns, full of life: $(bold)turtles$(), $(bold)axolotls$(), $(bold)tropical fish$() and a $(bold)squid$(), over a coral-and-sand floor. As much a display as a farm — but scutes and ink sacs are real rewards.",
       "advancement": "skyseed:craft_aquarium"

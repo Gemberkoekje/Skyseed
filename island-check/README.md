@@ -51,6 +51,17 @@ random layout. For blocks of a mod, add `--jar` with that mod's jar.
 python island-check/render.py stable.png src/main/resources/data/skyseed/structure/stable/stable.nbt
 ```
 
+## The pictures in the guide
+
+`guide_pictures.py` draws the picture of every island for the guide, in `src/main/resources/assets/skyseed/textures/guide/`. It
+grows them first, twelve at a time, so all 72 take a while; name the islands you changed to do only those. The list at its top
+says in which biome each one grows, from which seed and from which side you see it. If you have the `island.nbt` files already,
+put them in one folder as `<theme>-<biome>-<seed>.nbt` and give it with `--from`.
+
+```powershell
+python island-check/guide_pictures.py hamlet stable
+```
+
 ## How to read the results
 
 - **It reports, it doesn't judge.** A dark dungeon or a loft without a ladder can be on purpose. Only lines with `PROBLEM`
@@ -84,6 +95,7 @@ python island-check/render.py stable.png src/main/resources/data/skyseed/structu
 | `check.py` | The command: starts the server, then the report and pictures |
 | `render.py` | Draws islands and structure files |
 | `report.py` | Writes the report |
+| `guide_pictures.py` | Draws the pictures for the guide |
 | `../src/main/java/…/islandcheck/IslandExport.java` | Grows the islands and writes down what is there |
 | `../src/main/java/…/gametest/IslandCheck.java` | Starts it on 1.21.1 |
 | `../src/main/java/…/gametest_26_1_2/SkyseedTests.java` | Starts it on 26.1.2 |

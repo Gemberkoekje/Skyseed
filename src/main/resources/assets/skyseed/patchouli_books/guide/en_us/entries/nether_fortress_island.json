@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_fortress"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_fortress.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_fortress"
+    },
+    {
       "type": "patchouli:text",
       "text": "A piece of $(item)Nether Fortress$() torn loose and set adrift: a castle, a great tower, a long hall or a high bridge, and broken bridges that run out of it over the void. No two are the same. $(item)Wither Skeletons$() patrol it; a $(item)Blaze$() or two drift past.",
       "advancement": "skyseed:craft_nether_fortress"

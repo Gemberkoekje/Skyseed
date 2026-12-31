@@ -20,6 +20,13 @@
       "advancement": "skyseed:gathered_end_city"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/end_city.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_end_city"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)The spoils$()$(br)The chest in the main building rolls $(item)End City treasure$() — diamonds, enchanted gear, emeralds. If a bridge leads to a house or a lighthouse, there is another one. Follow the jetty to the harbour: the ship's chest holds the chapter's reward, a guaranteed $(item)elytra$(). And the resident $(item)shulkers$() are a renewable source of $(item)shells$() → $(item)shulker boxes$().",
       "advancement": "skyseed:craft_end_city"

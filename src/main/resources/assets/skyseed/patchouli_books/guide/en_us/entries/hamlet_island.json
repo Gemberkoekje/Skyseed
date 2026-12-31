@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_hamlet"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/hamlet.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_hamlet"
+    },
+    {
       "type": "patchouli:text",
       "text": "A small green on a grassy isle with one or two cottages — the Trade Post's profession shops in miniature, and the seed of a whole trading economy. The first of the village islands. Each is randomly turned and styled to the biome you grew it over, so no two hamlets look quite alike.",
       "advancement": "skyseed:craft_hamlet"

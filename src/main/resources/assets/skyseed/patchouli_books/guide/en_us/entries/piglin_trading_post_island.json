@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_piglin_trading_post"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/piglin_trading_post.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_piglin_trading_post"
+    },
+    {
       "type": "patchouli:text",
       "text": "The Nether's $(bold)trading post$() — a blackstone hall set adrift: an open colonnade around a $(item)gold$() trade pillar, lit by hanging lanterns, with $(item)gilded blackstone$() and two loot chests. Three to five $(bold)piglins$() keep it.",
       "advancement": "skyseed:craft_piglin_trading_post"

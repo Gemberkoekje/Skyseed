@@ -167,6 +167,7 @@ public final class WorldRules {
         TESTS.put("new_players_only_get_the_guide_if_the_setting_says_so", SettingRules::newPlayersOnlyGetTheGuideIfTheSettingSaysSo);
         TESTS.put("a_key_that_changes_a_setting_never_stops_the_game", SettingRules::aKeyThatChangesASettingNeverStopsTheGame);
         TESTS.put("what_is_missing_is_said_once", WorldRules::whatIsMissingIsSaidOnce);
+        TESTS.putAll(GrowingRules.tests());
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(BuildingMemoryRules.tests());
         TESTS.putAll(ShapeRules.tests());
