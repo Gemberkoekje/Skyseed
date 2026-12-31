@@ -97,7 +97,8 @@ because the changelogs have it then._
    - All seven chapters are built. They go out together with the next Skyseed, because they need its advancements `first_island` and
      `first_huge_island`. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check
      of the modpack on GitHub is red.
-   - Next are "Stuck?" and the workshops, batch 6 in the plan. They aren't designed yet.
+   - "Stuck?" and the workshops, batch 6, are [designed](Modpack-growyourownworld/QUESTPLAN.md#batch-6-the-design). The design has four
+     questions for Arie, and two are about faults in the pack: aircraft don't burn coal, and nobody can make a Soul Jar.
 
 ## Small and optional
 
