@@ -23,7 +23,8 @@ the version-number sequence, so a version can appear in one changelog and not th
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones
   take up to five, as before. The setting `growingSpeed` still makes that faster or slower.
-- **New icons for thirty-one items,** among them the relics and edges for the End Portal.
+- **New icons for nearly every item,** all in one style: the Skyseeds in every size, the relics, and the edges of the End Portal. The
+  colours stayed, so you still find them in your chests.
 
 ### Fixed
 - **Islands with a large building don't stand still for seconds any more.** After the ground was there, the game went through every
