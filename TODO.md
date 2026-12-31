@@ -97,9 +97,15 @@ because the changelogs have it then._
    - All seven chapters are built. They go out together with the next Skyseed, because they need its advancements `first_island` and
      `first_huge_island`. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check
      of the modpack on GitHub is red.
-   - "Stuck?" and the workshops, batch 6, are [designed](Modpack-growyourownworld/QUESTPLAN.md#batch-6-the-design). Arie said yes to aircraft on
-     coal and to Reggarfonite. Still open: Soulstone, one question about Quark's enchanting table, and the ores of Silent Gear, see
-     [the questions](Modpack-growyourownworld/QUESTPLAN.md#questions-for-arie).
+   - "Stuck?" and the workshops, batch 6, are [designed](Modpack-growyourownworld/QUESTPLAN.md#batch-6-the-design). Arie said yes to all of
+     it on 31 December 2026, and it is being built.
+8. **Blocks of mods that nobody can get.** Skyseed makes no ordinary world, so a block that a mod only puts in the world itself has to come from
+   one of our islands. Soulstone was forgotten that way for half a year. Do this after batch 6 of the quest book:
+   - **Silent Gear:** Azure Silver, Bort, wild flax and wild fluffy plants grow nowhere, and Crimson Iron only comes as ingots from chests in the
+     Nether. So nobody can make Azure Electrum, Tyrian Steel, a Metal Press, a Refabricator or a Recrystallizer. The idea: Crimson Iron on a
+     Nether island, Bort on Rocky or Ancient, Azure Silver in the End, the two plants on Meadow. It needs a new Skyseed.
+   - **Biomes We've Gone:** 62 plants and blocks came out of the same search. Look at each of them: does it really come nowhere, and is
+     that a pity? Then give it a biome on an island we have.
 
 ## Small and optional
 
