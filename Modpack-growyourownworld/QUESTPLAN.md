@@ -478,7 +478,7 @@ A list, not a road. After any three of the five, the goal ticks itself.
 | Quest | Steps | What it has to say | Reward |
 | --- | --- | --- | --- |
 | Huge Horizons (B116) | Make a Huge Wild Skyseed; see a huge island grow | Every huge seed comes from its large one. It is 50 to 65 blocks across, so throw it far from your other islands | 2 ender pearls, 2 blaze powder, for two more |
-| **Star of the Nether (B121, new)** | Make a Wither Arena Skyseed; grow it; find 3 skulls; win the Nether Star; light a beacon | You grow the skulls with Mystical Agriculture, because the Nether Fortress gives far too few. Set your spawn at the anchor first. *Not working?* The walls stop its skulls, but every time you hit it, it breaks the blocks around it. Take blocks, and stay away from the edge | 1 netherite scrap |
+| **Star of the Nether (B121, new)** | Make a Wither Arena Skyseed; grow it; find 3 skulls; win the Nether Star; light a beacon | You fight for the skulls in a guard room of the Nether Fortress, or grow them with Mystical Agriculture. Set your spawn at the anchor first. *Not working?* The walls stop its skulls, but every time you hit it, it breaks the blocks around it. Take blocks, and stay away from the edge | 1 netherite scrap |
 | The Excavator (B910) | Make Survey Tools; build the Excavator | There is ore under nearly nine of ten places, and chance decides which. First it digs away the eleven blocks under its wheel. *Not working?* It asks as much power as one Diesel Generator gives | 16 steel |
 | The Insane Tier (B609) | Make a Master Infusion Crystal; make 1 insanium | One insanium is 1,024 inferium and 341 turns of the crystal. An ordinary one is worn out after 1,000, a Master one never | 4 diamonds |
 | MEGA Storage (B417) | Make a Matter Condenser; make a Singularity; make the press; make the 1M cell | The Singularity takes 256,000 items. *Not working?* With less than a 64k component in the condenser it never comes | 16 fluix |
@@ -494,8 +494,9 @@ A list, not a road. After any three of the five, the goal ticks itself.
 - **The Bastion Relic was nearly impossible.** It only lay in the treasure room, and fewer than one in four Bastions have that. See the first
   answer below.
 - **Three skulls from the Fortress are nearly impossible too.** We grew 60 Fortress islands and found 42 Wither Skeletons. One in forty drops
-  its skull, so three skulls take about 170 islands. No others ever appear, because our islands aren't a fortress for the game. The quest
-  now says how you grow them: with four full Soulium Jars you make their seed, and eight essence and a Blank Skull are one skull.
+  its skull, so three skulls take about 170 islands. No others ever appear, because our islands aren't a fortress for the game. So one
+  fortress in four has a guard room with a spawner now. The quest names it, and it says how you grow the skulls: with four full Soulium
+  Jars you make their seed, and eight essence and a Blank Skull are one skull.
 - **Nobody says how you get from the portal to the dragon.** You stand on a small floor and see only black.
 - **The Wither Arena doesn't hold.** The Almanac says the Wither can't break it. Its ordinary skulls can't, but the Wither itself can,
   as soon as you hit it. Obsidian too.
@@ -585,8 +586,6 @@ Each note is a missing line in the book.
 
 ## To find out while building
 
-- **Wither Skeletons.** Without Mystical Agriculture, so in the vanilla pack, three skulls take about 170 Fortress islands, or 80
-  with Looting III. Should the Nether Fortress have more of them, or a spawner? That is a question about Skyseed, not about the book.
 - **Slime.** None of our island files gives any. Players can make it: dough (wheat flour and water) with lime dye. The quests say so
   now. Whether an island should have it is still open.
 - **Reggarfonite.** The ore of Better Motors grows on none of our islands, so players have to crush hundreds of tuff for one motor.

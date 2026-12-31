@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -19,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** Where a player can go from the open air on an island into a building, cell by cell. */
+/** Where a player can go from the open air on an island into a building, cell by cell, or a mob that is let loose somewhere. */
 final class Walk {
     private static final double STEP = 0.6;
     private static final double JUMP = 1.25;
@@ -30,14 +31,27 @@ final class Walk {
     private final int maxZ;
     private final int minY;
     private final Set<Block> avoid;
-    /** The cells a player stands in after walking there, with the exact height of the feet. */
+    private final AABB body;
+    private final double rise;
+    /** The cells it stands in after walking there, with the exact height of the feet. */
     final Map<BlockPos, Double> seen = new HashMap<>();
     private final Set<BlockPos> outside = new HashSet<>();
 
     /** Looks at the ground in and round {@code pieces}, and never walks into a block of {@code avoid}. */
     Walk(ServerLevel level, List<BoundingBox> pieces, Set<Block> avoid) {
+        this(level, pieces, avoid, 0.6, 1.8, STEP);
+    }
+
+    /** The same for a mob, which jumps onto a block by itself. */
+    Walk(ServerLevel level, List<BoundingBox> pieces, EntityType<?> mob) {
+        this(level, pieces, Set.of(), mob.getWidth(), mob.getHeight(), JUMP);
+    }
+
+    private Walk(ServerLevel level, List<BoundingBox> pieces, Set<Block> avoid, double width, double height, double rise) {
         this.level = level;
         this.avoid = avoid;
+        this.body = new AABB(-width / 2, 0, -width / 2, width / 2, height, width / 2).deflate(0.001);
+        this.rise = rise;
         final BoundingBox all = BoundingBox.encapsulatingBoxes(pieces).orElseThrow();
         minX = all.minX() - 2;
         minZ = all.minZ() - 2;
@@ -50,8 +64,8 @@ final class Walk {
         return !level.getBlockCollisions(null, body).iterator().hasNext();
     }
 
-    private static AABB body(BlockPos cell, double feet) {
-        return new AABB(-0.3, 0, -0.3, 0.3, 1.8, 0.3).deflate(0.001).move(cell.getX() + 0.5, feet, cell.getZ() + 0.5);
+    private AABB body(BlockPos cell, double feet) {
+        return body.move(cell.getX() + 0.5, feet, cell.getZ() + 0.5);
     }
 
     /** Start from every open spot at the edge of what it looks at, on ground of height {@code ground}. */
@@ -74,7 +88,7 @@ final class Walk {
         }
         while (!queue.isEmpty()) {
             final BlockPos cell = queue.remove();
-            for (final Map.Entry<BlockPos, Double> next : next(cell, seen.get(cell), STEP).entrySet()) {
+            for (final Map.Entry<BlockPos, Double> next : next(cell, seen.get(cell), rise).entrySet()) {
                 if (near(next.getKey()) && seen.putIfAbsent(next.getKey(), next.getValue()) == null) {
                     queue.add(next.getKey());
                 }

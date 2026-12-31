@@ -34,6 +34,11 @@
     },
     {
       "type": "patchouli:text",
+      "text": "$(bold)The guard room$()$(br)One fortress in four has a great skull of bone at the end of a bridge. In it is a caged $(item)Wither Skeleton spawner$(), with a chest behind it. They don't fit through the gate, so fight them from the doorstep, but mind the Blazes behind you. One in forty drops its $(item)skull$(), and more do with Looting. Put no light in there, or they stop coming.",
+      "advancement": "skyseed:craft_nether_fortress"
+    },
+    {
+      "type": "patchouli:text",
       "text": "$(bold)Yields$()$(br)Wither skeletons (coal, bones, and the rare $(item)skull$() for the Wither), blaze rods, nether wart for brewing, and a $(item)chest$() at the end of every bridge. Crafted from nether bricks, nether brick fence and a nether wart block.",
       "advancement": "skyseed:craft_nether_fortress"
     }

@@ -1133,7 +1133,7 @@ final class LargeBuildingRules {
     }
 
     /** How much light the blocks in {@code box} give. Worked out here, since the game does that in its own time. */
-    private static Map<BlockPos, Integer> light(ServerLevel level, BoundingBox box) {
+    static Map<BlockPos, Integer> light(ServerLevel level, BoundingBox box) {
         final Map<BlockPos, Integer> light = new HashMap<>();
         final Deque<BlockPos> todo = new ArrayDeque<>();
         for (final BlockPos p : cells(box)) {

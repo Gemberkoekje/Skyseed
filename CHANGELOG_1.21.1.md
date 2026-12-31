@@ -18,6 +18,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **A quest book can see that you grew an island.** For people who make a modpack: the advancement `skyseed:first_island` is there after
   the first island, whichever it is, `skyseed:first_huge_island` after the first huge one, and `skyseed:grown_<island>` after one of
   that kind.
+- **A guard room in the Nether Fortress.** One fortress in four has a great skull of bone at the end of a bridge, with a spawner for Wither
+  Skeletons and a chest behind it. They don't fit through the gate, so fight them from the doorstep, but mind the Blazes behind you. Until
+  now a fortress had one or two of them and no more came, so the three skulls for the Wither took about 170 islands. Fortresses that you
+  already have stay as they are.
 
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones

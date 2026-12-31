@@ -319,9 +319,10 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **NetherFortressBlazeRooms** — What is left of a fortress on the Large Nether islands: a throne, half a tower and a kiln. → NetherFortressKeeps, NetherFortressStyle
 - **NetherFortressBridges** — The ten kinds of bridge of the Nether fortress, with what is left of their pillars. → NetherFortressStyle
 - **NetherFortressEnds** — What is at the end of a fortress bridge: six things, from a chapel to a lava well. → NetherFortressBridges, NetherFortressStyle
+- **NetherFortressGuardroom** — The seventh end of a fortress bridge: a skull of bone with a spawner for Wither Skeletons, and a gate too low for them. → NetherFortressBridges, NetherFortressStyle
 - **NetherFortressKeeps** — The great tower, the long hall and the high bridge: main buildings of the Nether fortress. → NetherFortressStyle
 - **NetherFortressStyle** — What all pieces of the Nether fortress share: old brick, broken pillars, lamps, thrones and connectors. → PieceDraft
-- **NetherFortressTemplates** — The Nether fortress: writes the files of all its pieces, and holds the oldest main building and blaze room. → NetherFortressBlazeRooms, NetherFortressBridges, NetherFortressEnds, NetherFortressKeeps, NetherFortressStyle
+- **NetherFortressTemplates** — The Nether fortress: writes the files of all its pieces, and holds the oldest main building and blaze room. → NetherFortressBlazeRooms, NetherFortressBridges, NetherFortressEnds, NetherFortressGuardroom, NetherFortressKeeps, NetherFortressStyle
 - **OceanMonumentTemplates** — The ocean monument, in two sizes.
 - **OutpostTemplates** — The pillager outpost and its camp. → StructureWriter
 - **PastimeFindTemplates** — The finds of what somebody was doing for fun: a picnic, a telescope, a board game, a music corner and a job half done. → FindTemplates
@@ -464,7 +465,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, signs can be read, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **MeadowFindRules** — Tests the meadow finds: the way into a maze and up its lookout, the chicken, the field, the bees, the sheep and the cart.
-- **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.
+- **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, you can walk everywhere and out again, and Wither Skeletons come in the guard room and stay there.
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **QuietFindRules** — Those finds on grown islands: what lies under the moss, the missing stones of a wall, who sits on the seesaw, and a ladder one can climb down and up again.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
@@ -473,7 +474,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **SpotRules** — Where buildings stand on their island.
 - **TestPlaces** — Gives every test its own fixed place in the world, so each run grows the same islands; `-PtestStart=random` grows others.
 - **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
-- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back.
+- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back. Or a mob's box, to see where it can get to.
 - **WhereRules** — What JEI says about where things grow is what really grows, and it fits on the page.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 

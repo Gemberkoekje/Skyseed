@@ -20,7 +20,8 @@ import java.util.Map;
 /**
  * The Nether Fortress, put together from pieces: a <em>keep</em> with the one caged blaze spawner in the middle of the
  * island ({@link NetherFortressKeeps} and the oldest one here), <em>spans</em> that run out over the void
- * ({@link NetherFortressBridges}), and an <em>end</em> with a chest behind every one of them ({@link NetherFortressEnds}).
+ * ({@link NetherFortressBridges}), and an <em>end</em> with a chest behind every one of them ({@link NetherFortressEnds}, and
+ * {@link NetherFortressGuardroom} with a spawner of its own).
  *
  * <p>The keep's bridges start with a piece from the pool {@code first}, which has no ends, so there always is a bridge. After
  * that come {@code spans}, where some are ends, and at the theme's {@code depth} its fallback {@code ends}. The theme's
@@ -60,6 +61,7 @@ public final class NetherFortressTemplates {
         StructureParts.writeIfAbsent(dir.resolve("end_lava_well.nbt"), NetherFortressEnds.lavaWell());
         StructureParts.writeIfAbsent(dir.resolve("end_garden.nbt"), NetherFortressEnds.garden());
         StructureParts.writeIfAbsent(dir.resolve("end_chapel.nbt"), NetherFortressEnds.chapel());
+        StructureParts.writeIfAbsent(dir.resolve("end_guardroom.nbt"), NetherFortressGuardroom.guardroom());
 
         StructureParts.writeIfAbsent(dir.resolve("blaze_room.nbt"), blazeRoom());
         StructureParts.writeIfAbsent(dir.resolve("blaze_throne.nbt"), NetherFortressBlazeRooms.throne());

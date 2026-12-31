@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -248,6 +249,13 @@ final class JigsawBuilding {
                 site.origin(), site.capPrefix(), site.capCount(), null, level.getSeed(), site.layout()).pieces();
     }
 
+    /** The piece at the other side of the connector at {@code dock}, seen from {@code piece}, which looks {@code out} there. */
+    String behind(List<PoolElementStructurePiece> pieces, PoolElementStructurePiece piece, BlockPos dock, Direction out) {
+        final BlockPos there = StructureTemplate.transform(dock, Mirror.NONE, piece.getRotation(), BlockPos.ZERO)
+                .offset(piece.getPosition()).relative(piece.getRotation().rotate(out));
+        return pieces.stream().filter(p -> p.getBoundingBox().isInside(there)).map(this::name).findFirst().orElse("nothing");
+    }
+
     private Set<String> on(ServerLevel level, IslandPlan plan) {
         return new TreeSet<>(names(pieces(level, plan)));
     }
@@ -258,6 +266,12 @@ final class JigsawBuilding {
      * @param row where they are, a number for every test that grows something: see {@link WorldRules#farAway}
      */
     List<IslandPlan> islandsWith(GameTestHelper helper, String island, int row, Set<String> pieces, int times) {
+        return islandsWith(helper, island, row, pieces, times, there -> new TreeSet<>(names(there)));
+    }
+
+    /** The same for anything else that one can see from the pieces: {@code what} says what a building has of {@code pieces}. */
+    List<IslandPlan> islandsWith(GameTestHelper helper, String island, int row, Set<String> pieces, int times,
+            Function<List<PoolElementStructurePiece>, Set<String>> what) {
         final ServerLevel level = helper.getLevel();
         final Map<IslandPlan, Set<String>> on = new LinkedHashMap<>();
         int planned = 0;
@@ -268,7 +282,7 @@ final class JigsawBuilding {
                 while (planned < ISLANDS || planned < AT_MOST && on.values().stream().allMatch(has -> Collections.disjoint(has, missing))) {
                     // The tests of the finds and of the Trial Chamber have their own rows of places; this is beyond them.
                     final IslandPlan plan = plan(level, island, WorldRules.farAway(helper, row).offset(0, 0, 8000 + 120 * planned), planned);
-                    on.put(plan, on(level, plan));
+                    on.put(plan, what.apply(pieces(level, plan)));
                     planned++;
                 }
                 final IslandPlan next = on.keySet().stream().max(Comparator.comparingLong((IslandPlan p) ->
