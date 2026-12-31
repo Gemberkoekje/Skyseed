@@ -811,14 +811,29 @@ The big ones. The small ones are in the tables.
 
 #### Questions for Arie
 
-1. **Should aircraft burn coal?** Our advice: yes, one line in a config. Then the first engine works with what everybody has, and the barrel
-   with biodiesel is the step up. If not, the barrel comes before the engine, and Aviation Fuel moves up.
-2. **Soulstone on the Nether Soul islands?** Our advice: yes. It is the only way to the seeds of mobs. It needs a new Skyseed. If not, Soul Harvest
-   only asks for the dagger, and the tip about the skulls goes.
-3. **Reggarfonite on the Ancient islands?** Its ore grows nowhere now, and a motor takes some 270 tuff through the Crushing Wheels. Our
-   advice: yes, a little, together with the Soulstone.
-4. **The three Quark quests (#43)?** Our advice: no chapter. The Totem of Holding is now the answer to "I fell into the void", sorting becomes a
-   line in Barrels & Boxes, and Matrix Enchanting stays out. Then #43 is done.
+1. **Should aircraft burn coal?** **Yes** (Arie). One line in a config. The first engine then works with what everybody has, and the barrel with
+   biodiesel is the step up.
+2. **Soulstone on the Nether Soul islands?** Open. Our advice: yes. It is the only way to the seeds of mobs. It needs a new Skyseed. If not, Soul
+   Harvest only asks for the dagger, and the tip about the skulls goes.
+   - **How it was missed.** The old plan for Mystical Agriculture (June 2026) says that Soulium *Ore* sits in Soulstone in the Nether, and put the
+     ore on the Nether Soul islands. The stone around it was not in that plan, and the test only looks for the ore. With the ore you make the
+     Soulium Dagger, so it looked complete. The jar for it needs the stone.
+3. **Reggarfonite on the Ancient islands?** **Yes** (Arie), a little. Its ore grows nowhere now, and a motor takes some 270 tuff through the
+   Crushing Wheels.
+4. **The three Quark quests (#43)?** Open. Our advice: no chapter, but one more question in "Stuck?". Quest by quest:
+   - *Sort Your Life Out* is a button beside your inventory. The game can't see that you pressed it, so it would be a tick box, and those are just
+     what batch 6 takes out. It becomes a line in Barrels & Boxes.
+   - *Hold That Thought* would ask you to die. Somebody who needs it looks in "Stuck?", and there it is now.
+   - *Enter the Matrix* **has to be explained after all.** Quark replaces every enchanting table as soon as you place or open one: you buy pieces
+     with lapis and levels, and lay them in a grid. The book never says so. So: "My enchanting table looks different", the 32nd question.
+     Our first advice, to leave it out, was wrong.
+5. **The ores of Silent Gear?** Open. We looked for every block that mods only bring with the making of a world. Besides Soulstone and
+   Reggarfonite, these are missing for good: Azure Silver, Bort, and the wild flax and fluffy plants. Crimson Iron only comes as ingots from chests in
+   the Nether. Without them there is no Azure Electrum, Tyrian Steel, Metal Press, Refabricator or Recrystallizer. No quest asks for them. Our
+   advice: Crimson Iron and Bort on islands we have, Azure Silver in the End, the two plants on Meadow. That is work of its own, after batch 6.
+   - Create's coloured stones don't grow either, but there are other ways to them. The glowing mushrooms of Quark are off on purpose.
+   - Some 70 plants and blocks of Biomes We've Gone came out of the same search. We haven't checked those one by one.
+   - The check should do this search every time, so that a new mod can't bring a gap like this again.
 
 ### After batch 6
 
@@ -833,9 +848,9 @@ Each note is a missing line in the book.
   An Ancient island could have it.
 
 ## Older open items
-- **#43 Quark chapter** — low marginal value, so decide keep-or-drop. Three quests: *Sort Your Life Out* (sorting, and the other
-  comforts for chests), *Enter the Matrix* (Matrix Enchanting) and *Hold That Thought* (getting your things back with the Totem of
-  Holding after a death in the void).
+- **#43 Quark chapter** — see question 4 of [batch 6](#questions-for-arie). Three quests: *Sort Your Life Out* (sorting, and the other comforts for
+  chests), *Enter the Matrix* (Matrix Enchanting) and *Hold That Thought* (getting your things back with the Totem of Holding after a
+  death in the void).
 - **#44 Productive Bees chapter** — deferred; mod not installed, overlaps shipped content. Decide keep-or-drop.
 - **#47 "BYG content" scope** — resolve: the (uninstalled) BYG mod vs. deeper BWG coverage beyond B701–B703. A
   decision, not yet buildable.
