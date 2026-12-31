@@ -1,5 +1,5 @@
 {
-  "_comment": "AE2 endgame island — LARGE meteorite (AE2PLAN #18a, METEORPLAN #18e). Same overworld body/ores as meteorite.json, ~1.6x bigger, with a medium meteor (radius 3-4). BASE-density ores (identical to meteorite.json) — OrePlanner scales to volume. Mirror to meteorite.json + huge_meteorite.json.",
+  "_comment": "AE2 endgame island — LARGE meteorite. Same overworld body/ores as meteorite.json, ~1.6x bigger, with a medium meteor (radius 3-4). BASE-density ores (identical to meteorite.json) — OrePlanner scales to volume. Mirror to meteorite.json + huge_meteorite.json.",
   "dimensions": ["minecraft:overworld"],
   "shape": { "radius": { "min": 9, "max": 12 }, "rim_noise": 0.36, "underside": "teardrop", "top_dome": { "min": 5, "max": 8 } },
   "palette": { "surface": "minecraft:grass_block", "fill": "minecraft:dirt", "core": "minecraft:stone", "fill_depth": 3 },

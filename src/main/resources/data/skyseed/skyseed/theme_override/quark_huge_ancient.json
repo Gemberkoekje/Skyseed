@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party Quark compat (QUARKISLANDPLAN #71) — jasper + shale + a deep corundum geode on the huge ancient island. Extras only, no seed. Inert without Quark. SIGNOFFPLAN B2b: shale bumped to chance 0.80 + vein_size 6-10 (near-black in deepslate → chunkier/more reliable so it reads); count stays base-density (OrePlanner scales veins to volume — do NOT pre-inflate). The biome_override bands merge the veins into huge_ancient's deep (max_y:20) and high (min_y:96) Y-bands (which replace the top-level ores). Selectors match huge_ancient.json exactly.",
+  "_comment": "First-party Quark compat — jasper + shale + a deep corundum geode on the huge ancient island. Extras only, no seed. Inert without Quark. Shale bumped to chance 0.80 + vein_size 6-10 (near-black in deepslate → chunkier/more reliable so it reads); count stays base-density (OrePlanner scales veins to volume — do NOT pre-inflate). The biome_override bands merge the veins into huge_ancient's deep (max_y:20) and high (min_y:96) Y-bands (which replace the top-level ores). Selectors match huge_ancient.json exactly.",
   "target": "skyseed:huge_ancient",
   "ores": [
     { "block": "quark:jasper", "chance": 0.70, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },

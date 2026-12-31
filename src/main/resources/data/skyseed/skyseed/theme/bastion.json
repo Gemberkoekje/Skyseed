@@ -1,5 +1,5 @@
 {
-  "_comment": "Bastion Remnant Island — a Nether-native blackstone island with a bastion (skyseed:bastion/bastion, JIGSAWVARIETYPLAN batch 4): one of seven main buildings, with yards, halls, walks and towers hanging off it over the void, gold + gilded blackstone, loot, and in the two treasuries a magma-cube spawner. Piglins, a brute, hoglins and magma cubes drift across it. Fizzles in the basalt deltas (the vanilla rule). See SKYNETHERPLAN.",
+  "_comment": "Bastion Remnant Island — a Nether-native blackstone island with a bastion (skyseed:bastion/bastion, JIGSAWVARIETYPLAN batch 4): one of seven main buildings, with yards, halls, walks and towers hanging off it over the void, gold + gilded blackstone, loot, and in the two treasuries a magma-cube spawner. Piglins, a brute, hoglins and magma cubes drift across it. Fizzles in the basalt deltas (the vanilla rule).",
   "dimensions": ["minecraft:the_nether"],
   "shape": { "radius": { "min": 10, "max": 12 }, "rim_noise": 0.3, "underside": "teardrop", "top_dome": { "min": 1, "max": 1 } },
   "palette": { "surface": "minecraft:blackstone", "fill": "minecraft:blackstone", "core": "minecraft:basalt", "fill_depth": 2 },

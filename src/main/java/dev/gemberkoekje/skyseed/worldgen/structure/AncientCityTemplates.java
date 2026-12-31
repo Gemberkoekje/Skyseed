@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Ancient City — the huge Ancient island's rare deep-dark ruin (SKYHUGEPLAN §3). What is left of a square in a sunken
+ * The Ancient City — the huge Ancient island's rare deep-dark ruin. What is left of a square in a sunken
  * city: broken walls on the corners, among them a house with a piece of its dark-oak roof and an arch, lantern posts at
  * four ways in, and a rim that has crumbled into the ground. On a stepped dais at its heart burns a blue soul fire before a
  * tall broken frame, with one of its two horns still up and the central chest under the bow. Sculk creeps in from two

@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 2</b> Immersive Engineering derelicts of {@code VARIETYSTRUCTUREPLAN.md} §3 (B17–B18) — single-mod "rare"
+ * The <b>Band 2</b> Immersive Engineering derelicts — single-mod "rare"
  * surprise buildings that appear on an ordinary island only when <b>Immersive Engineering</b> is installed: a
  * dilapidated factory and a fallen powerline pylon. Like the Create batch ({@link CreateRuinsTemplates}), the modded
  * machinery is authored with the {@code modNames} side-map (a vanilla analog carries the property serialisation; the
@@ -29,7 +29,7 @@ import java.util.Map;
  * classpath). So each build deliberately carries a <em>vanilla</em> ruin shell — cobblestone rubble/footings, a lantern,
  * cobwebs, the loot chest — both as derelict clutter and as the anchors the assembly gametests assert on. Loot is the
  * inert-safe {@code skyseed:chests/ie_scrap} vanilla table + an {@code add_drop} GLM layering a token IE scrap
- * (component/plate/wire) — reward-bearing (D3) yet gate-safe (D4: never a working multiblock or high-tier blueprint).
+ * (component/plate/wire) — reward-bearing yet gate-safe (never a working multiblock or high-tier blueprint).
  *
  * <p><b>Verified IE ids (immersiveengineering 12.4.2).</b> Propertyless full cubes ({@code concrete*},
  * {@code sheetmetal_*}, {@code storage_*}, {@code crate}, {@code reinforced_crate}, {@code treated_wood_*},
@@ -52,7 +52,7 @@ public final class IeRuinsTemplates {
     }
 
     /**
-     * The <b>Dilapidated IE Factory</b> (B17) — a hall gone to rust, <em>not a box</em>: brick between concrete pillars on a
+     * The <b>Dilapidated IE Factory</b> — a hall gone to rust, <em>not a box</em>: brick between concrete pillars on a
      * concrete plinth, under a sawtooth roof of copper with green glass in its steep sides, and next to it a brick chimney with
      * its top broken off. Inside, a conveyor belt still runs under a press to the crates (it needs no power), and a furnace
      * stands at the foot of the chimney, with a barrel, a capacitor and the scrap chest beside it. A mast with three
@@ -183,7 +183,7 @@ public final class IeRuinsTemplates {
     }
 
     /**
-     * The <b>Fallen Powerline</b> (B18) — a transmission pylon out of service, <em>not a box</em> by nature: four concrete
+     * The <b>Fallen Powerline</b> — a transmission pylon out of service, <em>not a box</em> by nature: four concrete
      * feet carry lattice legs under a sloping cap, and a single mast rises from it to two pairs of arms. The insulators
      * hang under the arms with what is left of the lines (chains), one of them right down to the ground; razor wire keeps
      * climbers off the mast and a warning lantern burns on top. One lower arm has broken off and lies in the grass with a

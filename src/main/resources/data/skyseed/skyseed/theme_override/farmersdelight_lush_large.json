@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party Farmer's Delight WILD-RICE compat on the LARGE LUSH tier (FARMERSDELIGHTPLAN #16) — mirror of farmersdelight_lush.json. 'pond' is a scalar-REPLACE, so this is a verbatim copy of lush_large.json's base pond (water r6 d4 slope + lily/seagrass + axolotl/glow_squid) with wild_rice appended to plants — re-sync if the base pond changes. Inert without FD (Lookup.hasBlock gate).",
+  "_comment": "First-party Farmer's Delight WILD-RICE compat on the LARGE LUSH tier — mirror of farmersdelight_lush.json. 'pond' is a scalar-REPLACE, so this is a verbatim copy of lush_large.json's base pond (water r6 d4 slope + lily/seagrass + axolotl/glow_squid) with wild_rice appended to plants — re-sync if the base pond changes. Inert without FD (Lookup.hasBlock gate).",
   "target": "skyseed:lush_large",
   "pond": {
     "block": "minecraft:water", "radius": 6, "depth": 4, "slope": true,

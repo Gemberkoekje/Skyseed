@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Punches a vertical "way down" through an island's centre (README → ladder islands): the centre column becomes a
+ * Punches a vertical "way down" through an island's centre: the centre column becomes a
  * climbable shaft — ladders backed by a cobblestone wall — that hangs {@code depth} blocks below the island to a
  * small cobblestone landing at mining level, so you can get down without bridging out into the void. A
  * {@code waterfall_chance} roll instead leaves the shaft open and drops a <em>single</em> water source on the

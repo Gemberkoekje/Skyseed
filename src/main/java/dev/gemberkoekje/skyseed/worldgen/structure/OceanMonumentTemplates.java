@@ -28,7 +28,7 @@ import java.util.Map;
  * structure's {@code mobs}). Under water four gates stand round them; behind the south one lies the gold with a
  * {@code chests/buried_treasure} chest on either side — a Heart of the Sea + nautilus shells for a conduit. Two chests, so that
  * the End-chapter monument relic, gated to this table, gets two rolls. Sponges line the west wall. Mining the build is the
- * prismarine + sea-lantern source, and the guardians are the prismarine-shard source. See {@code PLANOFPLANS.md}.
+ * prismarine + sea-lantern source, and the guardians are the prismarine-shard source.
  *
  * <p>Laid out round its anchor at (0, 0) on the basin's floor, its front to −Z. A monument of {@code n} tiers is
  * {@code 6n + 1} wide and its water {@code n + 3} deep; {@code half} is the distance from the middle to the outer wall.
@@ -53,7 +53,7 @@ public final class OceanMonumentTemplates {
 
     public static void generateInto(Path dir) throws IOException {
         writeIfAbsent(dir.resolve("monument.nbt"), monument(2));
-        writeIfAbsent(dir.resolve("grand.nbt"), monument(3)); // the rare bonus on the Huge Aquatic seed (SKYHUGEPLAN)
+        writeIfAbsent(dir.resolve("grand.nbt"), monument(3)); // the rare bonus on the Huge Aquatic seed
     }
 
     private static Built monument(int n) {

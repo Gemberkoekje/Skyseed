@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 3 (B25) — the Ruined Chapel's reliquary altar chest. A vanilla EPIC reward (explorable, so it also floors the thin themes' Explore seed, D3): emeralds, a little gold, an enchanted book and the odd golden apple / diamond, with a rare enchanted golden apple. All-vanilla, so it loads in the base mod with no mod dependency.",
+  "_comment": "The Ruined Chapel's reliquary altar chest. A vanilla EPIC reward (explorable, so it also floors the thin themes' Explore seed): emeralds, a little gold, an enchanted book and the odd golden apple / diamond, with a rare enchanted golden apple. All-vanilla, so it loads in the base mod with no mod dependency.",
   "type": "minecraft:chest",
   "pools": [
     {

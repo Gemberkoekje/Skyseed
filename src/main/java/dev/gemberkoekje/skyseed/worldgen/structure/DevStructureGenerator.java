@@ -61,7 +61,7 @@ public final class DevStructureGenerator {
         TradePostTemplates.generateInto(base.resolve("trade_post_desert"), TradePostTemplates.DESERT);
         TradePostTemplates.generateInto(base.resolve("trade_post_savanna"), TradePostTemplates.SAVANNA);
         TradePostTemplates.generateInto(base.resolve("trade_post_spruce"), TradePostTemplates.SPRUCE);
-        // BWG-styled villages (BWGVILLAGEPLAN) — our jigsaw set in BWG's block palettes; inert without BWG.
+        // BWG-styled villages — our jigsaw set in BWG's block palettes; inert without BWG.
         BwgVillageTemplates.generateInto(base.resolve("village_skyris"), BwgVillageTemplates.SKYRIS);
         BwgVillageTemplates.generateInto(base.resolve("village_forgotten"), BwgVillageTemplates.FORGOTTEN);
         BwgVillageTemplates.generateInto(base.resolve("village_pumpkin_patch"), BwgVillageTemplates.PUMPKIN_PATCH);
@@ -71,12 +71,12 @@ public final class DevStructureGenerator {
         VillageCenterTemplates.generateInto(base.resolve("village_center"));
         AnimalTemplates.generateInto(base.resolve("animal"));
         DungeonTemplates.generateInto(base.resolve("dungeon"));
-        DungeonComplexTemplates.generateInto(base.resolve("dungeon_complex")); // SKYDUNGEONPLAN Part A — sprawling dungeon
-        MineshaftTemplates.generateInto(base); // SKYDUNGEONPLAN Part B/Phase 4 — abandoned mineshaft (oak + dark-oak mesa)
+        DungeonComplexTemplates.generateInto(base.resolve("dungeon_complex")); // sprawling dungeon
+        MineshaftTemplates.generateInto(base); // abandoned mineshaft (oak + dark-oak mesa)
         RuinedPortalTemplates.generateInto(base.resolve("ruined_portal"));
         NetherFortressTemplates.generateInto(base.resolve("nether_fortress"));
         BastionTemplates.generateInto(base.resolve("bastion"));
-        DebugStreetTemplates.generateInto(base.resolve("debug_streets")); // SKYJIGSAWPLAN Phase 0 spike
+        DebugStreetTemplates.generateInto(base.resolve("debug_streets")); // a spike
         PiglinTradingPostTemplates.generateInto(base.resolve("piglin_trading_post"));
         WitherArenaTemplates.generateInto(base.resolve("wither_arena"));
         DesertTempleTemplates.generateInto(base.resolve("desert_temple"));
@@ -87,31 +87,31 @@ public final class DevStructureGenerator {
         TrialChamberTemplates.generateInto(base.resolve("trial_chamber"));
         WoodlandMansionTemplates.generateInto(base.resolve("woodland_mansion"));
         OceanMonumentTemplates.generateInto(base.resolve("ocean_monument"));
-        AncientCityTemplates.generateInto(base.resolve("ancient_city")); // SKYHUGEPLAN §3 — huge Ancient's deep-dark ruin
-        PortalChamberTemplates.generateInto(base.resolve("end_portal")); // SKYENDPLAN Phase 1
-        ReturnPortalTemplates.generateInto(base.resolve("return_portal")); // SKYENDPLAN — the way home
-        EndCityTemplates.generateInto(base.resolve("end_city")); // SKYENDPLAN Phase 3 — the flagship
-        DragonTrophyTemplates.generateInto(base.resolve("dragon_trophy")); // SKYENDPLAN Phase 6 — the capstone trophy
+        AncientCityTemplates.generateInto(base.resolve("ancient_city")); // huge Ancient's deep-dark ruin
+        PortalChamberTemplates.generateInto(base.resolve("end_portal"));
+        ReturnPortalTemplates.generateInto(base.resolve("return_portal")); // the way home
+        EndCityTemplates.generateInto(base.resolve("end_city")); // the flagship
+        DragonTrophyTemplates.generateInto(base.resolve("dragon_trophy")); // the capstone trophy
         RareStructureTemplates.generateInto(base);
         GrandChapelTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch A — the large Ruined Chapel
-        CommonRuinsTemplates.generateInto(base); // VARIETYSTRUCTUREPLAN Band 1 — common vanilla surprise ruins
-        CreateRuinsTemplates.generateInto(base);  // VARIETYSTRUCTUREPLAN Band 2 — Create-gated rare surprise ruins
-        IeRuinsTemplates.generateInto(base);      // VARIETYSTRUCTUREPLAN Band 2 — Immersive Engineering-gated rare ruins
-        AeRuinsTemplates.generateInto(base);      // VARIETYSTRUCTUREPLAN Band 2 — Applied Energistics 2-gated rare ruin
-        IronsRuinsTemplates.generateInto(base);   // VARIETYSTRUCTUREPLAN Band 2 — Iron's Spells-gated wizard builds
-        MysticalRuinsTemplates.generateInto(base); // VARIETYSTRUCTUREPLAN Band 2 — Mystical Agriculture-gated essence plot
-        FarmersRuinsTemplates.generateInto(base);  // VARIETYSTRUCTUREPLAN Band 2 — Farmer's Delight-gated cook's homestead
-        MultiModRuinsTemplates.generateInto(base);  // VARIETYSTRUCTUREPLAN Band 3 — multi-mod epic set-pieces
+        CommonRuinsTemplates.generateInto(base); // common vanilla surprise ruins
+        CreateRuinsTemplates.generateInto(base);  // Create-gated rare surprise ruins
+        IeRuinsTemplates.generateInto(base);      // Immersive Engineering-gated rare ruins
+        AeRuinsTemplates.generateInto(base);      // Applied Energistics 2-gated rare ruin
+        IronsRuinsTemplates.generateInto(base);   // Iron's Spells-gated wizard builds
+        MysticalRuinsTemplates.generateInto(base); // Mystical Agriculture-gated essence plot
+        FarmersRuinsTemplates.generateInto(base);  // Farmer's Delight-gated cook's homestead
+        MultiModRuinsTemplates.generateInto(base);  // multi-mod epic set-pieces
         GrandWorkshopTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch B — the large Magitech Workshop
         GrandFarmTemplates.generateInto(base);     // EPICSTRUCTUREPLAN batch B — the large Essence Farm
         GrandDepotTemplates.generateInto(base);    // EPICSTRUCTUREPLAN batch B — the large Sky-Freight Depot
         GrandSubstationTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch C — the large Substation
         GrandDistilleryTemplates.generateInto(base); // EPICSTRUCTUREPLAN batch C — the large Distillery
 
-        FrozenWarrenTemplates.generateInto(base.resolve("frozen_warren")); // IRONSTRUCTUREREBUILDPLAN §Den — Ice Spider Den rebuild
-        WarBarrowTemplates.generateInto(base.resolve("war_barrow"));       // IRONSTRUCTUREREBUILDPLAN §Battleground — Ancient Battleground rebuild
-        CitadelTemplates.generateInto(base.resolve("citadel"));            // IRONSTRUCTUREREBUILDPLAN §Citadel — Citadel rebuild (Mage's Sanctum)
-        CatacombsTemplates.generateInto(base.resolve("catacombs"));         // IRONSCONTENTGAPPLAN §Catacombs — grand crypt + Dead King
+        FrozenWarrenTemplates.generateInto(base.resolve("frozen_warren")); // Ice Spider Den rebuild
+        WarBarrowTemplates.generateInto(base.resolve("war_barrow"));       // Ancient Battleground rebuild
+        CitadelTemplates.generateInto(base.resolve("citadel"));            // Citadel rebuild (Mage's Sanctum)
+        CatacombsTemplates.generateInto(base.resolve("catacombs"));         // grand crypt + Dead King
         FindTemplates.generateInto(base.resolve("find")); // SURPRISEPLAN part A — small things to come across
         LivingFindTemplates.generateInto(base.resolve("find"));
         PastimeFindTemplates.generateInto(base.resolve("find")); // a picnic, a telescope, a game, music, a workbench

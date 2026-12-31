@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Silhouette + vertical profile parameters (README → Generation algorithm). {@code maxUnderDepth}, when set, caps how
+ * Silhouette + vertical profile parameters. {@code maxUnderDepth}, when set, caps how
  * far the teardrop underside hangs below the centre — normally it scales with the radius (~radius deep), so a very wide
  * island would dangle a very deep point; the cap keeps a huge island a wide plateau instead of a bottomless cone.
  * {@code clusterOffsets}, when set, stamps the SAME shape again at each (x,z) offset from the centre — turning one

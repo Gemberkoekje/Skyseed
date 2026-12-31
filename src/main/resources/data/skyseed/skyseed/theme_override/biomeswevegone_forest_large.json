@@ -85,14 +85,14 @@
       "variants": [ { "weight": 1, "name": "rainbow_eucalyptus", "decoration": {
       "trees": [ { "feature": "biomeswevegone:rainbow_eucalyptus_trees", "tries": 24, "spacing": 3 } ],
       "ground": [ { "block": "minecraft:short_grass", "chance": 0.40 }, { "block": "minecraft:fern", "chance": 0.10 }, { "block": "biomeswevegone:protea_flower", "chance": 0.03 }, { "block": "biomeswevegone:delphinium", "chance": 0.03 } ] } } ] },
-    { "_comment": "BIOMECOVERAGEPLAN F2 — BWG 'frosted' conifers read as snowy but sit in #is_taiga / #is_forest with no vanilla snowy tag; force a snow cap over a spruce/podzol taiga look (large tier). Inert without BWG.",
+    { "_comment": "BWG 'frosted' conifers read as snowy but sit in #is_taiga / #is_forest with no vanilla snowy tag; force a snow cap over a spruce/podzol taiga look (large tier). Inert without BWG.",
       "biomes": ["biomeswevegone:frosted_taiga", "biomeswevegone:frosted_coniferous_forest"], "snow": 1.0,
       "surface_scatter": [ { "block": "minecraft:podzol", "chance": 0.20 } ],
       "variants": [ { "weight": 1, "name": "frosted", "decoration": {
       "trees": [ { "feature": "minecraft:spruce", "tries": 24, "spacing": 2 } ],
       "ground": [ { "block": "minecraft:fern", "chance": 0.15 }, { "block": "minecraft:short_grass", "chance": 0.10 } ] } } ] },
     { "biomes": ["biomeswevegone:orchard"],
-      "_verify": "verified vs BWG 2.6.0: biome orchard + dedicated feature orchard_trees; blossom flora lollipop_flower / white_allium / yellow_daffodil. BIOMECOVERAGEPLAN follow-up — orchard resolves to Forest (#is_forest) but had no forest band, so the adaptive seed grew generic oak/birch. Large tier. Inert without BWG.",
+      "_verify": "verified vs BWG 2.6.0: biome orchard + dedicated feature orchard_trees; blossom flora lollipop_flower / white_allium / yellow_daffodil. Orchard resolves to Forest (#is_forest) but had no forest band, so the adaptive seed grew generic oak/birch. Large tier. Inert without BWG.",
       "variants": [ { "weight": 1, "name": "orchard", "decoration": {
       "trees": [ { "feature": "biomeswevegone:orchard_trees", "tries": 40, "spacing": 2 } ],
       "ground": [ { "block": "minecraft:short_grass", "chance": 0.30 }, { "block": "biomeswevegone:lollipop_flower", "chance": 0.05 }, { "block": "biomeswevegone:white_allium", "chance": 0.04 }, { "block": "biomeswevegone:yellow_daffodil", "chance": 0.04 } ] } } ] }

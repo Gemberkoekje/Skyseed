@@ -22,7 +22,7 @@ import java.util.Map;
  * {@code archaeology/trail_ruins_*} loot: pottery sherds and friends), some of them under a heap.
  *
  * <p>Laid out round its anchor at (0, 0) with the ground at y = 0, its front to +Z; the theme's {@code sink} of 3 puts the
- * floor that far down. See {@code PLANOFPLANS.md}.
+ * floor that far down.
  */
 public final class TrailRuinsTemplates {
     private TrailRuinsTemplates() {}

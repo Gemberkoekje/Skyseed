@@ -48,10 +48,10 @@ public final class SkyseedWorldData extends SavedData {
     private final Set<UUID> guided = new HashSet<>();
     private final Set<UUID> spawned = new HashSet<>();
 
-    /** Chunks Skyseed currently force-loads for in-progress grows, as {@code "<dimId>;<cx>;<cz>"} (5.3 / CRASHRESUMEPLAN):
+    /** Chunks Skyseed currently force-loads for in-progress grows, as {@code "<dimId>;<cx>;<cz>"}:
      *  a clean stop drains every job so this ends empty, so anything present at startup is a crash leak to un-force. */
     private final Set<String> forcedChunks = new HashSet<>();
-    /** In-progress island grows resumable after a hard crash (5.2), keyed by {@link PendingIsland#key()}. */
+    /** In-progress island grows resumable after a hard crash, keyed by {@link PendingIsland#key()}. */
     private final Map<String, PendingIsland> pendingIslands = new LinkedHashMap<>();
     /** Which finds came when: one memory for everybody in this world. */
     private FindMemory finds = FindMemory.EMPTY;
@@ -311,7 +311,7 @@ public final class SkyseedWorldData extends SavedData {
         }
     }
 
-    // --- Crash-resume state (5.2 / 5.3 — CRASHRESUMEPLAN) ------------------------------------------------------------
+    // --- Crash-resume state ------------------------------------------------------------
 
     /** The overworld-scoped instance — all crash-resume state lives here, keyed by dimension id so twins are covered. */
     public static SkyseedWorldData get(MinecraftServer server) {

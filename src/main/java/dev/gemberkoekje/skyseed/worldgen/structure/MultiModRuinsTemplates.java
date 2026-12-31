@@ -18,14 +18,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 3</b> multi-mod <em>epic</em> set-pieces of {@code VARIETYSTRUCTUREPLAN.md} §3 (B26–B30) — the rarest
+ * The <b>Band 3</b> multi-mod <em>epic</em> set-pieces — the rarest
  * surprise buildings, each gated on <b>two</b> mods ({@code requires: [modA, modB]}) so they only germinate where the
  * whole combo is installed. Like the Band-2 batches, any modded machinery is authored with the {@code modNames} side-map
  * (a vanilla analog carries the property serialisation; the emitted {@code .nbt} palette {@code Name} is swapped to the
  * real mod id — see {@link StructureWriter} / {@link CreateRuinsTemplates}). Because a mod-heavy build resolves to AIR
  * without its mods, each carries a deliberate <b>vanilla shell</b> as the assertable gametest anchor.
  *
- * <p><b>D4 — the compounding gate (§5).</b> A two-mod build must be gate-safe against <em>both</em> mods' progressions:
+ * <p><b>The compounding gate.</b> A two-mod build must be gate-safe against <em>both</em> mods' progressions:
  * every machine/forge/controller is an empty <b>husk</b> and the loot is scrap + flavour from each mod (never a working
  * setup, never a gate-key). Per build, the loot is audited against both deny-lists.
  */
@@ -47,7 +47,7 @@ public final class MultiModRuinsTemplates {
     }
 
     /**
-     * The <b>Magitech Workshop</b> (B26, <b>Create + Iron's Spells</b>) — an arcane-forge workshop where a mage once
+     * The <b>Magitech Workshop</b> (<b>Create + Iron's Spells</b>) — an arcane-forge workshop where a mage once
      * married cogwork to spellcraft, long abandoned. <em>Not a box</em>: a stone house on casing corner posts under a
      * steep dark roof, a great cogwheel hung over the door as the guild's sign. The middle of its east side has come down:
      * the wall lies outside, and over the gap only broken rafters are left. Inside, a hand crank turns an axle through the
@@ -57,7 +57,7 @@ public final class MultiModRuinsTemplates {
      * mod, so the arcane fittings are all vanilla (and the assertable gametest shell); the "Iron's" flavour is the two
      * mages of the theme {@code mobs} pack and the loot. Fits Rocky. Laid out round its anchor at (0, 0), the door to +Z.
      *
-     * <p><b>D4.</b> Create side: only {@code andesite_casing}, shafts, cogwheels, a crank and one {@code mechanical_press}
+     * <p><b>Gate-safety.</b> Create side: only {@code andesite_casing}, shafts, cogwheels, a crank and one {@code mechanical_press}
      * — nothing past andesite; loot tops out at {@code andesite_alloy} (never brass / precision mechanisms).
      * Iron's side: loot is {@code arcane_essence} + a {@code blank_rune} (an uninscribed base rune, inert without a gated
      * Upgrade Orb) — never a spellbook, a named scroll or an Upgrade Orb.
@@ -219,7 +219,7 @@ public final class MultiModRuinsTemplates {
     }
 
     /**
-     * The <b>Automated Essence Farm</b> (B27, <b>Create + Mystical Agriculture</b>) — a mechanised inferium field seized
+     * The <b>Automated Essence Farm</b> (<b>Create + Mystical Agriculture</b>) — a mechanised inferium field seized
      * up mid-harvest. <em>Not a box</em>: a light pergola of fence posts, rails and slats stands over the beds of inferium
      * farmland, some trampled back to coarse dirt, with crops at mixed growth and a scarecrow. A <b>Create</b> bridge rides
      * the rails (one log beam with a cogwheel) and hangs two {@code mechanical_harvester}s into the south beds, stopped
@@ -229,7 +229,7 @@ public final class MultiModRuinsTemplates {
      * {@code mobs} pack (1–2 zombies) shambles the rows. Laid out round its anchor at (0, 0) on the path between the beds,
      * the ditch along X.
      *
-     * <p><b>D4 (both mods).</b> Create: only casing, shafts, a cogwheel and two harvesters — nothing past andesite; loot
+     * <p><b>Gate-safety (both mods).</b> Create: only casing, shafts, a cogwheel and two harvesters — nothing past andesite; loot
      * tops out at {@code andesite_alloy}. Mystical Agriculture: <b>tier-1 inferium only</b> — the farmland/crops and a
      * tier-1 growth accelerator; loot is a little {@code inferium_essence} (the mineable base tier) — never a seed, a
      * higher-tier essence, a prosperity block or an infusion component.
@@ -368,7 +368,7 @@ public final class MultiModRuinsTemplates {
     }
 
     /**
-     * The <b>FE→ME Substation</b> (B28, <b>Immersive Engineering + AE2</b>) — the sharpest D4 case in the catalog: a
+     * The <b>FE→ME Substation</b> (<b>Immersive Engineering + AE2</b>) — the sharpest case of gate-safety in the catalog: a
      * derelict power-conversion station where IE high-voltage power once fed an AE2 ME network. <em>Not a box</em>: both
      * mods are in every wall (a foot of concrete brick, piers and windows of certus quartz, a plate of treated wood), and
      * half of a dark timber roof is left; the east end has burst open. There a scorched <b>conversion core</b> of deepslate
@@ -376,7 +376,7 @@ public final class MultiModRuinsTemplates {
      * was torn out of, between the last two blocks of fluix. The switchgear stands along the west wall, and in front of the
      * door two lattice masts carry the insulators and what is left of the lines.
      *
-     * <p><b>D4 — the AE2 gate is the sharpest (AE2PLAN / [[skyseed-ae2-curated-set]]).</b> There is <b>NO</b>
+     * <p><b>The AE2 gate is the sharpest.</b> There is <b>NO</b>
      * {@code sky_stone_*} (harvestable ⇒ a Controller), <b>NO</b> {@code ae2:controller}, and <b>NO</b> inscriber
      * press/processor anywhere — the socket is deliberately <em>empty</em>. Built only from certus/fluix cubes (mid-game,
      * renewable, not gating) + IE concrete, a little sheetmetal and aluminium. Loot is fluix + a copper wire coil — never
@@ -483,7 +483,7 @@ public final class MultiModRuinsTemplates {
         lay(m, mods, facing(Direction.EAST), null, 2, 6, 3);
         lay(m, mods, facing(Direction.NORTH), null, 1, 6, 2);
 
-        // The EMPTY CONTROLLER SOCKET (D4): the Controller was torn out — nothing stands on it.
+        // The EMPTY CONTROLLER SOCKET: the Controller was torn out — nothing stands on it.
         final BlockState quartzStairs = Blocks.STONE_BRICK_STAIRS.defaultBlockState();
         lay(m, mods, Blocks.DEEPSLATE.defaultBlockState(), null, 1, 0, 2);
         lay(m, mods, cube(), AE + "fluix_block", 0, 1, 3, 2, 1, 3);
@@ -522,7 +522,7 @@ public final class MultiModRuinsTemplates {
     }
 
     /**
-     * The <b>Alchemist's Distillery</b> (B29, <b>Immersive Engineering + Iron's Spells</b>) — an IE refinery repurposed as
+     * The <b>Alchemist's Distillery</b> (<b>Immersive Engineering + Iron's Spells</b>) — an IE refinery repurposed as
      * an arcane still, gone cold in the badlands. <em>Not a box</em>: beside a small house of concrete and dark planks
      * under a green copper roof, open to the yard and broken at one corner, stands the great <b>still</b>: a copper belly
      * with a shoulder and a neck on a brick firebox, a pipe that runs over to the cooling barrel and down into it, and a tall
@@ -531,7 +531,7 @@ public final class MultiModRuinsTemplates {
      * (and the assertable gametest shell); the "Iron's" flavour is the mage of the theme {@code mobs} pack and the loot.
      * Fits Badlands. Laid out round its anchor at (0, 0), the door to −Z and the yard to −X.
      *
-     * <p><b>D4 (both mods).</b> IE: only concrete, planks, two barrels and a capacitor — no working multiblock; loot is an
+     * <p><b>Gate-safety (both mods).</b> IE: only concrete, planks, two barrels and a capacitor — no working multiblock; loot is an
      * iron plate. The copper is cut or weathered, so none of it goes back into ingots. Iron's Spells: loot is
      * {@code arcane_essence} (the common crafting mat) — never a spellbook, a named scroll or an Upgrade Orb.
      */
@@ -686,7 +686,7 @@ public final class MultiModRuinsTemplates {
     }
 
     /**
-     * The <b>Sky-Freight Depot</b> (B30, <b>Create + Immersive Engineering</b>) — a freight yard where a Create train sits
+     * The <b>Sky-Freight Depot</b> (<b>Create + Immersive Engineering</b>) — a freight yard where a Create train sits
      * stalled at its loading dock, long abandoned. <em>Not a box</em>: a siding of Create {@code track} on a gravel bed
      * carries a small engine (a boiler of brass and copper casing, a cab, a stack) and a flat wagon on {@code small_bogey}s.
      * Beside it a plank platform with a red-roofed canopy over an IE conveyor line, crates and the scrap chest, and a
@@ -695,7 +695,7 @@ public final class MultiModRuinsTemplates {
      * vanilla yard, crane, signal and chest are the assertable gametest shell. Fits Rocky; the theme {@code mobs} pack (two
      * zombies) shambles the yard. Laid out round its anchor at (0, 0), the track to −Z.
      *
-     * <p><b>D4 (both mods).</b> Create: only casing / bogey husks on a stretch of track, a cogwheel and a crank — no working
+     * <p><b>Gate-safety (both mods).</b> Create: only casing / bogey husks on a stretch of track, a cogwheel and a crank — no working
      * contraption, no station, no controls; loot is {@code andesite_alloy}. Immersive Engineering: conveyor / crate / barrel
      * husks — no working multiblock; loot is an iron plate. Neither skips its grind.
      */

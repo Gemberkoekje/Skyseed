@@ -8,8 +8,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * server only the server's own file counts. The defaults are how the mod is meant to be.
  *
  * <p>{@link #WILD_METEOR_CHANCE} is the odds that a natural overworld island also carries a small "wild" meteor (a
- * sky-stone globe with NO Meteorite Core), the standalone way to find your first sky stone for the Meteorite Skyseed
- * (METEORPLAN Phase 2). The modpack ships it at {@code 0.0} (the meteor comes only from the dedicated seed).
+ * sky-stone globe with NO Meteorite Core), the standalone way to find your first sky stone for the Meteorite Skyseed.
+ * The modpack ships it at {@code 0.0} (the meteor comes only from the dedicated seed).
  *
  * <p>A new setting also needs a name and an explanation in every language file: {@code skyseed.configuration.<name>} and
  * {@code skyseed.configuration.<name>.tooltip}.

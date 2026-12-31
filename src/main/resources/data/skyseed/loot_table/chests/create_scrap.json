@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 2 (D3/D4) — the Create derelicts' chest. Vanilla 'kinetic scrap' only, so it loads inert without Create yet is a real reward (D3); a token Create item (andesite alloy / cogwheel) is layered on via the inert-safe skyseed:create_scrap / create_cog add_drop GLMs. Never a Create rich table or a gate-key (D4/§5): no bulk brass, precision mechanisms or a working contraption.",
+  "_comment": "The Create derelicts' chest. Vanilla 'kinetic scrap' only, so it loads inert without Create yet is a real reward; a token Create item (andesite alloy / cogwheel) is layered on via the inert-safe skyseed:create_scrap / create_cog add_drop GLMs. Never a Create rich table or a gate-key: no bulk brass, precision mechanisms or a working contraption.",
   "type": "minecraft:chest",
   "pools": [
     {

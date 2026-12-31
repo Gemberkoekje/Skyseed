@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * matches. A match requires the biome to be in {@code biomes} (empty = any biome) AND the germination
  * Y to be within {@code min_y}..{@code max_y} (each optional) AND, when {@code dimension} is set, the
  * germination dimension to equal it (e.g. {@code minecraft:the_nether} — this is how an overworld seed
- * adapts to its Nether form, see PLANOFPLANS.md). Every other field is optional and, when present, replaces
+ * adapts to its Nether form). Every other field is optional and, when present, replaces
  * the base theme's corresponding field for that island — including {@code jigsaw}, which swaps the whole
  * jigsaw build (a desert biome can thus get its own sand/sandstone trade-post pool). First matching override wins.
  */
@@ -105,7 +105,7 @@ public record BiomeOverride(
      * listing the ordinary vanilla biomes for a band and <em>cannot know</em> that our base band also folds in a
      * mod-specific biome (e.g. {@code biomeswevegone:howling_peaks} in the snowy Rocky band). Under exact-match such a
      * patch would prepend, and — being ore-only — its {@code ores} list would then REPLACE the base ores for those
-     * biomes, so the island loses its base ore set entirely (SIGNOFFPLAN B3). Subset-absorb lets the patch merge without
+     * biomes, so the island loses its base ore set entirely. Subset-absorb lets the patch merge without
      * the author mirroring our internal biome additions. An empty {@code biomes} ("any biome") only pairs with an
      * equally-empty band, so a Y-only band never swallows a biome-scoped patch and vice-versa.
      */

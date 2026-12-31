@@ -18,9 +18,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 2</b> Create derelicts of {@code VARIETYSTRUCTUREPLAN.md} §3 — the single-mod "rare" surprise buildings
+ * The <b>Band 2</b> Create derelicts — the single-mod "rare" surprise buildings
  * that appear on an ordinary island only when <b>Create</b> is installed: a broken windmill, a derelict watermill, an
- * abandoned train shed, a rusted drill rig. Each is a small no-box single-piece jigsaw (see [[skyseed-no-boxes]]) whose
+ * abandoned train shed, a rusted drill rig. Each is a small no-box single-piece jigsaw whose
  * <em>machinery</em> is authored with the {@code modNames} side-map: a vanilla <b>analog</b> {@link BlockState} carries
  * the shape/property serialisation while the emitted {@code .nbt} palette {@code Name} is swapped to the real
  * {@code create:} id (the same trick the BWG villages use — see {@link BwgVillageTemplates} / {@link StructureWriter}).
@@ -30,7 +30,7 @@ import java.util.Map;
  * absent and its {@code create:}-id {@code .nbt} is never parsed. If it ever were, an unknown block id resolves to AIR,
  * so the assembly gametests assert on the <em>vanilla</em> shell (stone, wool, rail, scaffolding, chests) — the Create
  * blocks vanish without the mod. Loot is a curated vanilla-scrap table ({@code skyseed:chests/create_scrap}) plus an
- * inert-safe {@code add_drop} GLM injecting a token Create item, so the reward is real (D3) but gate-safe (D4).
+ * inert-safe {@code add_drop} GLM injecting a token Create item, so the reward is real but gate-safe.
  *
  * <p><b>Verified Create ids (create 6.0.10).</b> Propertyless full cubes ({@code andesite_casing}, {@code brass_casing},
  * {@code copper_casing}, {@code millstone}) map to a {@code STONE} analog; the six-way {@code facing} of
@@ -53,7 +53,7 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Broken Windmill</b> (B13) — a tower mill fallen still, <em>not a box</em>: an eight-sided stone stump, wide at
+     * The <b>Broken Windmill</b> — a tower mill fallen still, <em>not a box</em>: an eight-sided stone stump, wide at
      * the foot and tapering to a narrower tower, under a wooden cap that hangs out over it. Four arms of fence stand in one
      * plane before the door, hung with Create's own sails; one has broken off and lies in the grass. A corner of the tower
      * and its cap has fallen in, and ivy climbs the back. Below are hay, a machine with its cogwheel and a ladder; above, on
@@ -196,7 +196,7 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Derelict Watermill</b> (B14) — a mill house that has lost a corner while its wheel turns on, <em>not a box</em>:
+     * The <b>Derelict Watermill</b> — a mill house that has lost a corner while its wheel turns on, <em>not a box</em>:
      * three courses of stone, timber gables and a steep roof that reaches over the great wheel at the front. The wheel dips
      * into a race with one spring of water at the sluice, so the water runs under it and Create turns it; the mill brings its
      * own water (set {@code suppress_pond}). Its axle goes through the wall to a {@code mechanical_press} on an
@@ -332,7 +332,7 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Abandoned Train Shed</b> (B15) — a half-built locomotive left in its engine shed, <em>not a box</em>: brick
+     * The <b>Abandoned Train Shed</b> — a half-built locomotive left in its engine shed, <em>not a box</em>: brick
      * piers and oak posts under a slate roof with a smoke vent on the ridge, open at both ends and along the front, where
      * the slope has come down over the engine and only bare rafters are left. The engine stands on two axles with cogwheels
      * for wheels: a copper boiler, a firebox and a cab with one side still open, to climb into. One more wheel hangs from
@@ -480,7 +480,7 @@ public final class CreateRuinsTemplates {
     }
 
     /**
-     * The <b>Rusted Drill Rig</b> (B16) — a mining contraption left standing over its own hole, <em>not a box</em>: a
+     * The <b>Rusted Drill Rig</b> — a mining contraption left standing over its own hole, <em>not a box</em>: a
      * timber derrick on four stone feet, wide below and slim above, with one side broken and the drill's chain hanging
      * down its middle. The machine still works: the {@code hand_crank} turns the {@code gearbox} and that turns the
      * {@code mechanical_drill}, which stands on the coal it never reached. Scaffolding and a board lead up one side. The

@@ -28,8 +28,7 @@ import java.util.Set;
 /**
  * Version-volatile entity creation/placement, isolated behind stable signatures. 26.1.2 renamed
  * {@code Entity.moveTo} → {@code snapTo}, and moved the spawn reason into {@code EntityType.create} (it gained a
- * required {@code EntitySpawnReason} argument). Both swaps live here so the generator never names either. See
- * {@code REFACTORPLAN.md} §2.7.
+ * required {@code EntitySpawnReason} argument). Both swaps live here so the generator never names either.
  */
 public final class Entities {
     private Entities() {}

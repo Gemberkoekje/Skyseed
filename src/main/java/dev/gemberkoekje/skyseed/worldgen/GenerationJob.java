@@ -81,7 +81,7 @@ import java.util.Set;
 
 /**
  * Drains an {@link IslandPlan} into the world a bounded number of blocks per tick, so an island never
- * places thousands of blocks in a single tick (README → Generation algorithm). The gradual fill doubles as a "grows in"
+ * places thousands of blocks in a single tick. The gradual fill doubles as a "grows in"
  * animation. Trees (configured features) are heavier than a setBlock, so they go a couple per tick
  * once the solid blocks have landed; mobs are spawned last, once the whole island exists.
  */
@@ -295,7 +295,7 @@ public final class GenerationJob {
                 || plannedBlocks().contains(pos.asLong()) && !spared.contains(pos.asLong());
     }
 
-    /** @return the overworld-scoped SavedData holding this job's pending-island + forced-chunk records (5.2 / 5.3). */
+    /** @return the overworld-scoped SavedData holding this job's pending-island + forced-chunk records. */
     private SkyseedWorldData worldData() {
         if (worldData == null) {
             worldData = SkyseedWorldData.get(level.getServer());
@@ -443,8 +443,8 @@ public final class GenerationJob {
      * multi-tick job sees a stable, fully-loaded region (see {@link #tick()}'s first-tick call). Forced on the first
      * tick, released on completion. Ref-counted through {@link #acquireChunk}/{@link #releaseChunk} so a chunk shared
      * with another concurrently-growing island stays forced until <em>both</em> jobs finish. A hard crash mid-grow
-     * still leaves them forced (recoverable with {@code /forceload remove}) — persistent reconciliation is tracked
-     * separately (engineering-debt 5.3). A no-op for a plan with no blocks.
+     * still leaves them forced (recoverable with {@code /forceload remove}); {@link CrashRecovery} releases those at the
+     * next start. A no-op for a plan with no blocks.
      */
     private void setRegionForced(boolean add) {
         if (plan.blocks().isEmpty()) {
@@ -480,7 +480,7 @@ public final class GenerationJob {
                 touched++;
             }
         }
-        // Observability (engineering-debt #67): one line per island per phase so a force-load acquire/release can be
+        // Observability: one line per island per phase so a force-load acquire/release can be
         // followed without per-chunk spam; a lingering "acquired" with no matching "released" flags a leaked region.
         Skyseed.LOGGER.debug("[skyseed] {} force-load on {} chunk(s) for a growing island in {}",
                 add ? "acquired" : "released", touched, Lookup.dimensionId(level.dimension()));
@@ -582,7 +582,7 @@ public final class GenerationJob {
      * an overworld island, soul sand / nylium on a Nether one, end stone on an End one — read from the root cell rather
      * than hardcoded overworld dirt+grass. Forcing dirt/grass littered overworld soil onto Nether/End islands AND left
      * modded plants that need their native soil unplantable — My Nether's Delight powdery cane rejects grass, so the pad
-     * came up bare (SIGNOFFPLAN B1). Air is only ever cleared <em>above</em> the pad ({@link #FORCE_TREE_CLEAR_HEIGHT}
+     * came up bare. Air is only ever cleared <em>above</em> the pad ({@link #FORCE_TREE_CLEAR_HEIGHT}
      * tall), so it can never punch a hole through the island body below. What isn't the island's own stays: every tree may
      * have failed because somebody's base hangs right over the island.
      */
@@ -790,7 +790,7 @@ public final class GenerationJob {
         final Holder<StructureTemplatePool> pool = Lookup.templatePool(level.registryAccess(), js.pool());
         if (js.rotation().isPresent()) {
             // A Ruined-Portal frame: a single fixed piece at its forced rotation so it faces the same axis
-            // as its cross-dimension twin and the two frames link (PORTALTWINPLAN option B). No cap/child assembly.
+            // as its cross-dimension twin and the two frames link. No cap/child assembly.
             return Jigsaw.assembleSinglePiece(level, pool, js.origin(), js.rotation().get());
         }
         // Only the capped assembly uses the filler pool; a forced-rotation single piece never does, so resolve it here.
@@ -831,11 +831,11 @@ public final class GenerationJob {
             }
             // Foundation any solid lot floor left over the void FIRST (while the connective lanes are still markers
             // with empty decks, so they're skipped), THEN resolve the lane markers into terrain-aware paths and
-            // over-void bridges — the lanes stay floating bridges, only buildings/fields/gardens get a foundation (§3a).
+            // over-void bridges — the lanes stay floating bridges, only buildings/fields/gardens get a foundation.
             if (js.reach() > 0) {
                 if (js.stiltHeight() > 0) {
                     // A stilted bayou village: hang wooden legs down through the swamp water to the bed under the lots,
-                    // and render the street lanes as plank boardwalks over the water (BWGSWAMPVILLAGEPLAN #73).
+                    // and render the street lanes as plank boardwalks over the water.
                     final BlockState post = swampWood("log", Blocks.OAK_LOG);
                     PathSurfacer.supportStilts(level, js.origin(), area, post);
                     PathSurfacer.resolveStilted(level, js.origin(), area,
@@ -1132,7 +1132,7 @@ public final class GenerationJob {
      * Advance any planted crops (the Nether powdery cane) by their rolled bonemeal count, so they land at VARIED growth
      * stages instead of all as age-0 stubs. The crop's configured feature won't place through Skyseed's direct call, so
      * the theme plants the base {@link BonemealableBlock} via a {@code ground} entry with {@code grow} and we grow it
-     * here with the block's own bonemeal logic (SIGNOFFPLAN B1b). Inert when no crop declared a grow-spot.
+     * here with the block's own bonemeal logic. Inert when no crop declared a grow-spot.
      */
     private void growCrops() {
         for (IslandPlan.GrowSpot spot : plan.growSpots()) {

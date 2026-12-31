@@ -10,7 +10,7 @@
     { "block": "minecraft:iron_ore", "chance": 0.60, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" },
     { "block": "minecraft:coal_ore", "chance": 0.45, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" }
   ],
-  "_comment_rare": "VARIETYSTRUCTUREPLAN D5 — flat 5% gate (was ~20% stacked); per-entry chances → weights (round chance×100).",
+  "_comment_rare": "Flat 5% gate (was ~20% stacked); per-entry chances → weights (round chance×100).",
   "rare_structure_chance": 0.05,
   "rare_structures": [
     { "weight": 6,

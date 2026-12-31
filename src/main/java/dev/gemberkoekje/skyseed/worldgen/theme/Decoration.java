@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * What grows on a variant: count-based trees, per-column ground cover, and per-column {@code underside}
  * features that hang from the island's bottom (dripstone, cave vines, spore blossoms, hanging roots).
- * (README → Generation algorithm.)
  */
 public record Decoration(List<TreeEntry> trees, List<GroundEntry> ground, List<GroundEntry> underside, List<MobEntry> mobs) {
     public static final Decoration EMPTY = new Decoration(List.of(), List.of(), List.of(), List.of());

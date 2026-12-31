@@ -28,7 +28,7 @@ import java.util.Map;
  * the way in to +Z.
  *
  * <p>The piece is 13×13 and 20 tall; the host rare {@code sink}s it 10 so the floor between the fangs (structure y=10) sits
- * at the island surface, the cavern (y=1–8) buried below, the fangs (y=11–19) above. See {@code IRONSTRUCTUREREBUILDPLAN.md}.
+ * at the island surface, the cavern (y=1–8) buried below, the fangs (y=11–19) above.
  *
  * <p>Snow layers do not stay on ice or packed ice, only on snow or blue ice: {@link #bedSnow} sees to that.
  */

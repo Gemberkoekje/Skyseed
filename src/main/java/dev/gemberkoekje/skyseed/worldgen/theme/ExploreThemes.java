@@ -43,7 +43,7 @@ public final class ExploreThemes {
     public static final Id WILD_HUGE = Id.of("skyseed:huge_wild");
 
     /** The Nether Wild Skyseed sentinels ({@code wild_nether_skyseed} / {@code wild_nether_large_skyseed}) — the
-     *  adaptive Nether starter (SKYNETHERENDBIOMEPLAN §9b). Like the overworld Wild they resolve the germination
+     *  adaptive Nether starter. Like the overworld Wild they resolve the germination
      *  biome to that biome's dedicated seed, but over the <b>Nether</b> biome map ({@link #resolveNether}); no huge
      *  tier, and {@link #forcesRare} is false (the resolved theme's ordinary ~5% roll applies — only the {@code _large}
      *  nether themes carry rare structures). */
@@ -64,7 +64,7 @@ public final class ExploreThemes {
             new Rule("minecraft:snowy_beach", "frozen"),
             new Rule("#minecraft:is_beach", "aquatic"),
             new Rule("minecraft:desert", "desert"),
-            // BIOMECOVERAGEPLAN F1 — vanilla has no #is_desert tag, so modded deserts (BWG's atacama_outback /
+            // Vanilla has no #is_desert tag, so modded deserts (BWG's atacama_outback /
             // mojave_desert / windswept_desert, all in #biomeswevegone:desert) never matched the exact minecraft:desert
             // id and fell through to the Forest fallback (a green island on a desert). Route the BWG desert tag to the
             // Desert theme. Inert without BWG: the tag is empty/unknown, so this rule simply never fires.
@@ -73,7 +73,7 @@ public final class ExploreThemes {
             new Rule("minecraft:mushroom_fields", "mushroom"),
             new Rule("minecraft:swamp", "lush"),
             new Rule("minecraft:mangrove_swamp", "lush"),
-            // BIOMECOVERAGEPLAN F7 — Quark's glimmering_weald is an underground glow biome in no surface tag, so the
+            // Quark's glimmering_weald is an underground glow biome in no surface tag, so the
             // adaptive seed fell to the Forest fallback. Route it to Lush (the glow-berry / moss family). Inert without Quark.
             new Rule("quark:glimmering_weald", "lush"),
             new Rule("minecraft:snowy_plains", "frozen"),
@@ -93,20 +93,20 @@ public final class ExploreThemes {
             new Rule("minecraft:windswept_gravelly_hills", "rocky"),
             new Rule("minecraft:windswept_forest", "rocky"),
             new Rule("minecraft:stony_peaks", "rocky"),
-            // BIOMECOVERAGEPLAN F2 — vanilla has no #is_snowy tag either, so BWG's genuinely-frozen biomes (temperature
+            // Vanilla has no #is_snowy tag either, so BWG's genuinely-frozen biomes (temperature
             // -0.5) never matched the explicit snowy-id list the Frozen theme resolves and fell through to Forest (a
             // green island on a glacier). Route BWG's own snowy/icy tags to the Frozen theme. Placed AFTER #is_mountain
-            // on purpose: howling_peaks is both snowy and a peak and we keep it Rocky (F6 snow-caps it there) —
+            // on purpose: howling_peaks is both snowy and a peak and we keep it Rocky (the BWG overrides snow-cap it there) —
             // eroded_borealis (the other #biomeswevegone:snowy member) is not a mountain, so it reaches this rule.
             // #biomeswevegone:icy = shattered_glacier. NB crimson_tundra is deliberately NOT here — despite the name
-            // it's a temperate grassland (temp 0.75), so it falls to the F4 plains→Meadow rule below. Inert without BWG.
+            // it's a temperate grassland (temp 0.75), so it falls to the plains→Meadow rule below. Inert without BWG.
             new Rule("#biomeswevegone:snowy", "frozen"),
             new Rule("#biomeswevegone:icy", "frozen"),
             new Rule("minecraft:plains", "meadow"),
             new Rule("minecraft:sunflower_plains", "meadow"),
             // (meadow + cherry_grove are routed to Meadow above, before #minecraft:is_mountain, which contains them.)
             new Rule("#minecraft:is_savanna", "meadow"),
-            // BIOMECOVERAGEPLAN F4 — BWG's grassland/plains biomes sit only in #biomeswevegone:plains (no vanilla
+            // BWG's grassland/plains biomes sit only in #biomeswevegone:plains (no vanilla
             // is_plains tag), so the adaptive seed fell to the Forest fallback even though the Meadow theme already
             // carries dedicated flower-field bands for them (biomeswevegone_meadow). Route the whole BWG plains family to
             // Meadow so those bands fire (and pumpkin_valley gets its new pumpkin-patch band). This also correctly catches

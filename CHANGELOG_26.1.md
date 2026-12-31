@@ -1,13 +1,8 @@
 # Changelog — Minecraft 26.1.2 build
 
 Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built for multiple Minecraft versions (see
-`REFACTORPLAN.md`); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
+[docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
-
-> **Status: the multi-version refactor is COMPLETE — the 26.1.2 build compiles, builds, and passes its own gametest
-> suite.** Both version nodes are green (`./gradlew chiseledBuild` / per-node `:1.21.1:` / `:26.1.2:` tasks; CI builds
-> and gametests every node). Remaining repo-wide work is tracked in `PLANOFPLANS.md`. The per-feature build plans (the
-> gametest harness, the recipe generator, and the Modonomicon guide) shipped and were retired into this changelog.
 
 ## [Unreleased]
 
@@ -351,7 +346,7 @@ Islands you already have stay as they are. All details are below.
 ### Changed
 - **Shared-engine change from the pre-release polish pass** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md)
   [0.230.0]): removed the two B4 portal-twin diagnostic `LOGGER.info` probes — the residual twin drift is a vanilla
-  portal-linking limitation, **accepted as-is** ([SIGNOFFPLAN.md](SIGNOFFPLAN.md) B4). The crude-oil (T1) and Quark-shale
+  portal-linking limitation, **accepted as-is** ([SIGNOFFPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/SIGNOFFPLAN.md) B4). The crude-oil (T1) and Quark-shale
   (B2b) tunes are 1.21.1-pack compat data and **inert on 26.1.2** (ids skipped before any RNG — generation stays
   byte-identical, golden master unchanged). Both nodes green.
 
@@ -359,7 +354,7 @@ Islands you already have stay as they are. All details are below.
 
 ### Changed
 - **Shared-engine fixes from the 1.21.1 throw-test pass** (full notes in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md)
-  [0.229.0], tracked in [SIGNOFFPLAN.md](SIGNOFFPLAN.md)): the `canAbsorb` superset-tolerant `theme_override` band merge
+  [0.229.0], tracked in [SIGNOFFPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/SIGNOFFPLAN.md)): the `canAbsorb` superset-tolerant `theme_override` band merge
   (was exact-match `sameSelectorAs`), `forceOneTree`'s surface-aware planting pad, the new `grow` ground-entry (bonemeal
   a `BonemealableBlock` crop to a varied stage), the Rocky "deepslate beats biome at low throws" band reorder, and the
   vertical-only Ruined-Portal twin placement. All live in the shared codebase, so the code changes apply here too; the
@@ -371,7 +366,7 @@ Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Prairie House** — BWG's prairie farmhouse (intact + abandoned, 50/50), resurrected as a hamlet variant (→
-  [STRUCTURELONGTAILPLAN.md](STRUCTURELONGTAILPLAN.md) Phase D, #49): the Hamlet seed over BWG's `prairie` biome grows
+  [STRUCTURELONGTAILPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/STRUCTURELONGTAILPLAN.md) Phase D, #49): the Hamlet seed over BWG's `prairie` biome grows
   the BWG farmhouse (with a shape override enlarging the small hamlet island) instead of a hamlet. A second biome-keyed
   `theme_override` on the hamlet seed, **inert without BWG**. Golden-master gametest in this suite; both nodes green
   (26.1.2 220). The rugged fossil is left recorded (terrain-matching placement + already covered by `fossil_dig`). See
@@ -380,7 +375,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.227.0] - 2026-07-05
 
 ### Added
-- **Three new Trial Chamber pieces** (→ [STRUCTURELONGTAILPLAN.md](STRUCTURELONGTAILPLAN.md) Phase C, #33): a 4-way
+- **Three new Trial Chamber pieces** (→ [STRUCTURELONGTAILPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/STRUCTURELONGTAILPLAN.md) Phase C, #33): a 4-way
   **crossing** (passages cross into a grid, not just a tree), an **alcove corridor** (a straight hall that spurs a
   trial chamber off an L-shaped side alcove), and a grand **multi-cell vaulted chamber** (four corner spawner/vault
   cells around a central ominous-vault sanctum under a stepped groin vault). Woven into the halls/rooms pools; new
@@ -391,7 +386,7 @@ Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Aspen Manor + Bog Trial** — BWG's two special structures, resurrected as biome variants of existing seeds (→
-  [STRUCTURELONGTAILPLAN.md](STRUCTURELONGTAILPLAN.md), #26/#27). The Woodland-Mansion seed over a BWG `aspen_boreal`
+  [STRUCTURELONGTAILPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/STRUCTURELONGTAILPLAN.md), #26/#27). The Woodland-Mansion seed over a BWG `aspen_boreal`
   biome grows BWG's own Aspen Manor (both designs, 50/50) with the mansion's evoker → Totem garrison; the Trial-Chamber
   seed over `pale_bog` grows BWG's own Bog Trial (seated 1 block lower). Delivered as a biome-keyed `theme_override`
   (the BWG-village mechanism), **inert without BWG** (the host biome can't exist, so the vanilla mansion/trial grows
@@ -407,7 +402,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.225.0] - 2026-07-05
 
 ### Fixed
-- **Ruined-Portal twins now line up across the divide (→ [PORTALTWINPLAN.md](Modpack-growyourownworld/PORTALTWINPLAN.md), option B).**
+- **Ruined-Portal twins now line up across the divide (→ [PORTALTWINPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/PORTALTWINPLAN.md), option B).**
   A Ruined-Portal island grows a linked twin at the vanilla 8:1 coordinate in the paired dimension, but the two frames got
   **independent, position-seeded rotations** — so repairing + lighting one side dropped you *beside* the twin facing the
   wrong way. The frame is now stamped at a **fixed rotation** on both sides (both plans carry the theme's `twin` flag, so
@@ -428,7 +423,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.224.0] - 2026-07-05
 
 ### Added
-- **Per-biome Nether seed adaptation + a Nether Wild seed (→ [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md)).**
+- **Per-biome Nether seed adaptation + a Nether Wild seed (→ [SKYNETHERENDBIOMEPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/SKYNETHERENDBIOMEPLAN.md)).**
   The five dedicated Nether seed families (`nether_forest`/`soul`/`basalt`/`lava`/`rocky`, base + `_large`) now take on
   the **local Nether biome's flavor** — model A: the seed keeps its own body / ores / lava (identity), and the biome it
   germinates in adds a surface dusting, ground + underside growth, a stem tree and mobs. Thrown in a `crimson_forest` a
@@ -452,7 +447,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.223.0] - 2026-07-05
 
 ### Added
-- **Biome coverage pass — every overworld biome now grows a fitting island (→ [BIOMECOVERAGEPLAN.md](Modpack-growyourownworld/BIOMECOVERAGEPLAN.md)).**
+- **Biome coverage pass — every overworld biome now grows a fitting island (→ [BIOMECOVERAGEPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/BIOMECOVERAGEPLAN.md)).**
   Audited every overworld biome (vanilla + Oh The Biomes We've Gone + Quark) against the two-layer biome→look resolution
   (`ExploreThemes` biome→theme + each theme's `biome_overrides`). Root cause of the gaps: snowy/desert bands key off
   explicit vanilla ids (no vanilla `#is_snowy`/`#is_desert` tag), so modded snowy/desert biomes fell through to a green
@@ -465,7 +460,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.222.0] - 2026-07-05
 
 ### Changed
-- **Structure Variety Phase 4 — the weight-tuning pass (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Phase 4 — the weight-tuning pass (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §8), the last item on PLANOFPLANS #68.** An analytical pass over every overworld theme's weighted rare table.
   **Flagship dilution confirmed** — citadel 0.48%, woodland mansion 0.93%, ocean monument ~1.9%, ancient city 1.5% per
   fitting seed (genuine standouts). **Rebalanced the rare-heavy `huge_` tiers** by mirroring the base-tier small commons up
@@ -480,7 +475,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.221.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 COMPLETE — the Sky-Freight Depot (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 COMPLETE — the Sky-Freight Depot (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B30), the last build in the B1–B30 catalog.** A `requires:["create","immersiveengineering"]` epic (w1, Rocky) that
   only germinates where **both** Create and IE are installed: a freight yard where a Create train sits stalled at an IE
   loading dock — an open gravel-and-cobble pad with a vanilla rail siding carrying a stalled train (Create `small_bogey`
@@ -495,7 +490,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.220.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the Alchemist's Distillery (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the Alchemist's Distillery (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B29).** A `requires:["immersiveengineering","irons_spellbooks"]` epic (w1, Badlands) that only germinates where **both**
   IE and Iron's Spells are installed: an IE refinery repurposed as an arcane still gone cold — a roofless rusty-sheetmetal
   shed around a lava-cauldron fire, a weathered-copper still-head + brewing stand, a weathered-copper **condenser column**
@@ -509,7 +504,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.219.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the FE→ME Substation (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the FE→ME Substation (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B28), the sharpest D4 case in the plan.** A `requires:["immersiveengineering","ae2"]` epic (w1, Rocky) that only
   germinates where **both** IE and AE2 are installed: a derelict power-conversion station — a gutted roofless hall with an
   IE concrete/sheetmetal west end (wire-mast + post-transformer husk + capacitor), a certus-quartz/fluix AE2 east end, and
@@ -527,7 +522,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.218.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the Automated Essence Farm (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the Automated Essence Farm (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B27).** A `requires:["create","mysticalagriculture"]` epic (w1, Meadow) that only germinates where **both** Create and
   Mystical Agriculture are installed: a mechanised inferium field seized up mid-harvest — a derelict essence plot (inferium
   farmland rows, some trampled, crops at mixed growth) straddled by a stalled harvester **gantry** (a vanilla oak frame of
@@ -553,7 +548,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.216.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the Magitech Workshop (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the Magitech Workshop (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B26), the first multi-mod epic.** A `requires:["create","irons_spellbooks"]` epic (w1, Rocky) that only germinates
   where **both** Create and Iron's Spells are installed: an arcane-forge workshop, *not a box* — an andesite-and-stone hall
   with a caved roof, a breached wall and a broken brick forge-flue, holding a **Create** machine husk (`andesite_casing`
@@ -567,7 +562,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.215.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 begins — the Ruined Chapel (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 begins — the Ruined Chapel (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B25), plus the last theme migration.** An all-vanilla **epic** (w1) showpiece: a stone-brick chapel fallen to ruin —
   a caved nave open to the sky, arched shattered windows, a tall front bell-cote holding a hanging **bell**, and a chiseled
   chancel altar lit by a soul lantern behind a broken rose window with the reliquary chest (emeralds, an enchanted book, the
@@ -580,11 +575,11 @@ Islands you already have stay as they are. All details are below.
 ## [0.214.0] - 2026-07-05
 
 ### Added
-- **Item-icon audit + full redraw pass (→ [ICONAUDITPLAN.md](ICONAUDITPLAN.md)).** Reviewed all 93 item textures and
+- **Item-icon audit + full redraw pass (→ [ICONAUDITPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/ICONAUDITPLAN.md)).** Reviewed all 93 item textures and
   rebuilt the outliers so every icon reads at 16×16 and stays inside the family's visual language (silhouette = size
   tier, colour = theme). New dedicated **Large Forest** art (`island_seed_forest_large`, its model repointed off the
   shared generic disc). 30 textures redrawn/tweaked + 1 new + 1 model repoint.
-- **Crash-safe island grows — persist/resume + force-load reconciliation (→ [CRASHRESUMEPLAN.md](CRASHRESUMEPLAN.md)).**
+- **Crash-safe island grows — persist/resume + force-load reconciliation (→ [CRASHRESUMEPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/CRASHRESUMEPLAN.md)).**
   In-progress island grows now survive a hard crash: a new `PendingIsland` descriptor (re-plan inputs + progress) is
   written at germination (`IslandSeedEntity`) and for twins (`TwinPlacer`), persisted every tick by `GenerationJob`, and
   re-enqueued at its saved progress on server start by the new `CrashRecovery` handler (`GenerationJob.resume`).
@@ -614,7 +609,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.213.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 COMPLETE — the Farmer's Delight batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 COMPLETE — the Farmer's Delight batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B24).** The last single-mod Band 2 build — a `requires`-gated rare surprise building that germinates on an ordinary
   island only when **Farmer's Delight** is installed: the **Overgrown Cook's Homestead** (Forest / Meadow, no mobs) — a
   kitchen cottage abandoned to the weeds, with a 5×5 log-and-cobble cabin, a caved roof, a breached wall where a cold
@@ -631,7 +626,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.212.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Mystical Agriculture batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Mystical Agriculture batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B23).** One more `requires`-gated rare surprise building that germinates on an ordinary island only when **Mystical
   Agriculture** is installed: the **Abandoned Inferium Plot** (Meadow / Hamlet) — an essence farm gone to seed, with an
   irregular tilled bed of inferium farmland (rows trampled to coarse dirt, several bare) around a water-cauldron trough, a
@@ -646,7 +641,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.211.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Iron's Spells & Spellbooks batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Iron's Spells & Spellbooks batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B20–B22).** Three more `requires`-gated rare surprise buildings that germinate on an ordinary island only when
   **Iron's Spells** is installed: a **Small Wizard's Hut** (Forest / Meadow) under a pointed witch-hat spire, a two-storey
   **Wizard's Tower** (Rocky / Ancient) with a laddered shaft, arrow-slits and a jutting balcony, and a **Cursed Obelisk**
@@ -661,7 +656,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.210.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Applied Energistics 2 batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Applied Energistics 2 batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B19).** The AE2-gated **Gutted AE2 Lab** (Rocky/Ancient) ships to this node too (shared authoring code + the
   1.21.1-authored `.nbt` via DataFixerUpper). Germinates only with Applied Energistics 2 (`requires: ["ae2"]`, filtered
   before any RNG) and is inert-safe without it: the `ae2:` certus/fluix quartz blocks resolve to air, the vanilla ruin
@@ -671,7 +666,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.209.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Immersive Engineering batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Immersive Engineering batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B17–B18).** The two IE-gated rare buildings — **Dilapidated IE Factory** (Rocky/Badlands) and **Fallen Powerline**
   (Meadow/Desert) — ship to this node too (shared authoring code + the 1.21.1-authored `.nbt` via DataFixerUpper). Each
   germinates only with Immersive Engineering (`requires: ["immersiveengineering"]`, filtered before any RNG) and is
@@ -682,7 +677,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.208.0] - 2026-07-04
 
 ### Added
-- **Structure Variety Band 2 — the Create batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Create batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B13–B16).** The four Create-gated rare surprise buildings — **Broken Windmill**, **Derelict Watermill**, **Abandoned
   Train Shed**, **Rusted Drill Rig** — ship to this node too: shared authoring code + the 1.21.1-authored structure `.nbt`
   loaded here via DataFixerUpper. Each germinates only when Create is installed (`requires: ["create"]`, filtered before
@@ -693,7 +688,7 @@ Islands you already have stay as they are. All details are below.
 ## [0.207.0] - 2026-07-04
 
 ### Added
-- **Iron's Spells exploration pillar — the mod side (→ [IRONSCONTENTGAPPLAN.md](Modpack-growyourownworld/IRONSCONTENTGAPPLAN.md)).**
+- **Iron's Spells exploration pillar — the mod side (→ [IRONSCONTENTGAPPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/IRONSCONTENTGAPPLAN.md)).**
   The "Explore" seed tiers + `explore` theme, five home-curated structure rebuilds (Frozen Warren, War Barrow, Citadel,
   Impaled Boat, and the new grand **Catacombs** — a descending deepslate crypt that restores the **Dead King** boss via
   a baked dormant `dead_king_corpse` + `catacombs_zombie` spawners), **mithril ore** on the Rocky/Ancient families
@@ -710,7 +705,7 @@ Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Meteorite island family + Meteorite Core (the mod side of the Applied Energistics 2 integration, CONTENTPLAN #18 →
-  [AE2PLAN.md](Modpack-growyourownworld/AE2PLAN.md)).** The `meteorite` / `meteorite_large` / `huge_meteorite` themes
+  [AE2PLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/AE2PLAN.md)).** The `meteorite` / `meteorite_large` / `huge_meteorite` themes
   (a crater + sky-stone globe + a tiered **Meteorite Core** press source — skyseed's first custom block), the
   AE2-compat layer (seed + jar recipe present only with AE2), the 1 % wild-meteor `wildMeteorChance` common config, and
   the tiered/iron-tier press loot all ship to this node too. Gametests green (165). (The modpack-side content — jars,

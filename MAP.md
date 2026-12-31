@@ -1,7 +1,7 @@
 # Map of Skyseed
 
 What is where, and what is connected to what. Made for language models and people who don't know the project yet: read this
-first, then open the files it points to. What the mod does for a player is in [README.md](README.md), what to work on next in
+first, then open the files it points to. What the mod does for a player is in [description.md](description.md), what to work on next in
 [TODO.md](TODO.md).
 
 **How to read it**
@@ -31,10 +31,12 @@ script can't see that. A pull request with a map that doesn't match the code can
    shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room
    (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
-   a few islands with a stored result. `BuildingSpot` and the shapes have random numbers of their own, and so has `Finds.forThrow`,
+   a few islands with a stored result. The first number comes from the world's seed and the place of the island, so the same throw in
+   the same world always gives the same island. `BuildingSpot` and the shapes have random numbers of their own, and so has `Finds.forThrow`,
    which adds something small to find at the end.
-5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick: blocks (the ground takes about two seconds,
-   and up to five on a huge island; the setting `growingSpeed` changes that; water comes last in every layer), trees, plants, then the buildings
+5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick, so that the game doesn't stutter: blocks (the
+   ground takes about two seconds, and up to five on a huge island, with at most 512 blocks a tick; the setting `growingSpeed` changes
+   that; water comes last in every layer), trees (two a tick), plants, then the buildings
    (`Jigsaw` puts the pieces together, `Traps`, `PathSurfacer` makes roads and bridges, villagers go to their beds), then mobs,
    animals, crops and running water, and snow last. `Footprint` and `BuildingSites` keep plants and buildings apart.
    Meanwhile `GrowthNews` tells the players nearby how far it is, and `GrowingIslands` draws particles in their own game until the
@@ -43,8 +45,9 @@ script can't see that. A pull request with a map that doesn't match the code can
    A ruined portal also grows its other half in the other dimension, through `TwinPlacer`.
 
 **A new world** is empty: `data/skyseed/worldgen/world_preset/skyblock.json` uses the void of
-`data/skyseed/worldgen/noise_settings/` and `SkyseedVoidChunkGenerator`. `WorldSetupEvents` places the `StartIsland`, and
-`PlayerEvents` puts new players on it and gives them the guide.
+`data/skyseed/worldgen/noise_settings/` and `SkyseedVoidChunkGenerator`, but still has all biomes. **The names of those three
+files (`skyseed:void`, `skyseed:void_nether` and `skyseed:void_end`) can never change:** they are saved in every world.
+`WorldSetupEvents` places the `StartIsland`, and `PlayerEvents` puts new players on it and gives them the guide.
 
 ## From code to a building
 
@@ -61,7 +64,7 @@ script can't see that. A pull request with a map that doesn't match the code can
 
 | To change | Look at |
 |---|---|
-| What an island is made of, its ores, plants, mobs and buildings | `data/skyseed/skyseed/theme/<theme>.json`, in every size. The fields are the records in `worldgen/theme/`; the README explains them |
+| What an island is made of, its ores, plants, mobs and buildings | `data/skyseed/skyseed/theme/<theme>.json`, in every size. The fields are the records in `worldgen/theme/`; [docs/theme-files.md](docs/theme-files.md) explains them |
 | Something of another mod on an existing island | `data/skyseed/skyseed/theme_override/<mod>_<theme>.json`. A name that doesn't exist without the mod is only safe in some fields, `ores` for one |
 | How islands are shaped or filled | The classes of step 4 above |
 | Another shape for islands | A line in `IslandShape` with a class of its own beside `Ring` in `worldgen/shape/`, and its name in `src/main/resources/assets/skyseed/lang/en_us.json` (`skyseed.debug_menu.shape.<code>`); the menu and the tests take it from the list |
@@ -136,6 +139,7 @@ check most of it. Draw its icon in `tools/icons/`.
 | `island-check/` | Grows real islands on a test server and makes a report and pictures |
 | `Modpack-growyourownworld/`, `modpack-vanilla/` | The two modpacks: mod lists, settings, quests |
 | `modpack-tools/` | Checks, builds and updates the modpacks |
+| `docs/` | The files of an island field by field, and how to build, test and publish |
 | `images/` | Pictures for the project pages and the plans |
 | `gradle/`, `.github/` | The build tool, and what GitHub does by itself |
 

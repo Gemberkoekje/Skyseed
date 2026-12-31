@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 2 (D3/D4) — the Immersive Engineering derelicts' chest. Vanilla industrial scrap only, so it loads inert without IE yet is a real reward (D3); a token IE component/plate/wire is layered on via the inert-safe skyseed:ie_scrap / ie_wire add_drop GLMs. Never an IE rich table, a complete multiblock, a high-tier blueprint, or bulk metals that skip the IE ore loop (D4/§5).",
+  "_comment": "The Immersive Engineering derelicts' chest. Vanilla industrial scrap only, so it loads inert without IE yet is a real reward; a token IE component/plate/wire is layered on via the inert-safe skyseed:ie_scrap / ie_wire add_drop GLMs. Never an IE rich table, a complete multiblock, a high-tier blueprint, or bulk metals that skip the IE ore loop.",
   "type": "minecraft:chest",
   "pools": [
     {

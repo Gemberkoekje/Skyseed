@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 3 (B30, D3/D4) — the Sky-Freight Depot's freight-scrap chest (Create + Immersive Engineering). Vanilla rail/cargo scrap only, so it loads inert with neither mod; a Create token (andesite_alloy) + an IE token (iron plate) are layered on via the inert-safe skyseed:freight_gears / freight_plate add_drop GLMs. D4 compounding gate: Create tops out at andesite_alloy (a bogey/casing husk, no working contraption); IE tops out at plate_iron (conveyor/crate husks, no working multiblock) — neither skips its grind.",
+  "_comment": "The Sky-Freight Depot's freight-scrap chest (Create + Immersive Engineering). Vanilla rail/cargo scrap only, so it loads inert with neither mod; a Create token (andesite_alloy) + an IE token (iron plate) are layered on via the inert-safe skyseed:freight_gears / freight_plate add_drop GLMs. Compounding gate: Create tops out at andesite_alloy (a bogey/casing husk, no working contraption); IE tops out at plate_iron (conveyor/crate husks, no working multiblock) — neither skips its grind.",
   "type": "minecraft:chest",
   "pools": [
     {

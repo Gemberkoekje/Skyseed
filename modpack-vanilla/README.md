@@ -17,8 +17,6 @@ modpack-vanilla/
 └── overrides/         the settings that are copied into the player's profile
 ```
 
-`manifest.json` and `gen-mods-txt.ps1` are from before the pack tools and are no longer used.
-
 ## Update and release it
 
 Update and test the mods in the CurseForge profile, then sync it and push a `skyseed-vanilla-v<version>` tag. The mods

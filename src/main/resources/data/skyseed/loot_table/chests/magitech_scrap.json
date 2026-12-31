@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 3 (B26, D3/D4) — the Magitech Workshop's scrap chest (Create + Iron's Spells). Vanilla mechanical + arcane scrap only, so it loads inert with neither mod; a Create token (andesite_alloy) + Iron's tokens (arcane_essence, blank_rune) are layered on via the inert-safe skyseed:magitech_gears / magitech_essence / magitech_rune add_drop GLMs. D4 compounding gate: Create tops out at andesite_alloy (never brass / precision mechanisms); Iron's is arcane_essence + an uninscribed blank_rune (inert without a gated Upgrade Orb) — never a spellbook, named scroll or Upgrade Orb.",
+  "_comment": "The Magitech Workshop's scrap chest (Create + Iron's Spells). Vanilla mechanical + arcane scrap only, so it loads inert with neither mod; a Create token (andesite_alloy) + Iron's tokens (arcane_essence, blank_rune) are layered on via the inert-safe skyseed:magitech_gears / magitech_essence / magitech_rune add_drop GLMs. Compounding gate: Create tops out at andesite_alloy (never brass / precision mechanisms); Iron's is arcane_essence + an uninscribed blank_rune (inert without a gated Upgrade Orb) — never a spellbook, named scroll or Upgrade Orb.",
   "type": "minecraft:chest",
   "pools": [
     {

@@ -24,7 +24,7 @@ import java.util.Map;
  * <b>palisade siege line</b>, bone piles, skull pikes and dead bushes over trampled ground. No boxes: nothing is a
  * cube — the mound is a rounded dome, the altar is stepped-with-posts, the tents are A-frames, and the whole thing is a
  * scattered open-air composition. Centred by its central anchor. The mod's necromancer + cultists come from the theme
- * {@code mobs} pack (inert-safe). All vanilla blocks → ships in the base mod. See {@code IRONSTRUCTUREREBUILDPLAN.md}.
+ * {@code mobs} pack (inert-safe). All vanilla blocks → ships in the base mod.
  */
 public final class WarBarrowTemplates {
     private WarBarrowTemplates() {}

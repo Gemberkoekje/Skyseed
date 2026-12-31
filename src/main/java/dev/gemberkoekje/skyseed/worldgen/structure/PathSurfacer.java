@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Resolves the path markers a connective jigsaw piece leaves behind (SKYJIGSAWPLAN §3a) into a terrain-aware
+ * Resolves the path markers a connective jigsaw piece leaves behind into a terrain-aware
  * surface — a worn dirt path where the deck sits on ground, a self-railing wooden bridge where it runs out over
  * the void. Connective pieces bake no floor; they place a reserved {@link #MARKER} one block <em>above</em> each
  * path tile, and this pass reads what is under each marker and fills it in:
@@ -80,7 +80,7 @@ public final class PathSurfacer {
     /**
      * As {@link #resolve}, but for a STILTED bayou build: lanes over WATER (as well as void) become plank bridges in the
      * given {@code deck}/{@code beam}/{@code fence} wood, each railed edge dropping a {@code post} leg down to the bed —
-     * a boardwalk over the swamp. (BWGSWAMPVILLAGEPLAN #73.)
+     * a boardwalk over the swamp.
      */
     public static void resolveStilted(ServerLevel level, BlockPos origin, int reach,
                                       BlockState deck, BlockState beam, BlockState fence, BlockState post) {
@@ -142,7 +142,7 @@ public final class PathSurfacer {
      * another lane tile (kept walkable) and never on a solid block (a house floor/wall or the plaza), so it can neither
      * overwrite a building nor fence a road shut (both were the earlier bugs). The rail sits in the adjacent open cell at
      * deck height + a sparse post drops to the bed under it, so a walkway edge reads as a railed pier while the lanes and
-     * doorways themselves stay clear. Water is left visible between the sparse posts. (BWGSWAMPVILLAGEPLAN #73.)
+     * doorways themselves stay clear. Water is left visible between the sparse posts.
      */
     private static void boardwalk(ServerLevel level, BlockPos deck, Set<Long> deckTiles, Wood wood) {
         level.setBlock(deck, wood.deck(), FLAGS);
@@ -305,7 +305,7 @@ public final class PathSurfacer {
      * passes, which stop at the first non-air block (the water surface), this descends through the fluid so a house
      * standing over the marsh rests on legs planted in the bed, not on the water. Sparse so it reads as legs, not a
      * wall; {@code linkConnections} joins adjacent legs afterwards. Run BEFORE {@link #resolveStilted} (while the
-     * connective lanes are still empty-deck markers, so only the solid lot floors get legs). (BWGSWAMPVILLAGEPLAN #73.)
+     * connective lanes are still empty-deck markers, so only the solid lot floors get legs).
      */
     public static void supportStilts(ServerLevel level, BlockPos origin, int reach, BlockState post) {
         supportStilts(level, origin, Footprint.around(origin, reach), post);

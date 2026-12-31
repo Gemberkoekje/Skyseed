@@ -29,7 +29,7 @@ import java.util.Map;
  * within. Centred by its central anchor; {@code sink 5} seats the hall floor at the surface and buries the vault below.
  *
  * <p>The boss is a single Iron's <b>citadel_keeper</b> (via the theme {@code mobs} pack — no mixed factions that fight
- * each other, no oversized mob that shatters the floor). Inert-safe; all vanilla blocks. See {@code IRONSTRUCTUREREBUILDPLAN.md} §Citadel.
+ * each other, no oversized mob that shatters the floor). Inert-safe; all vanilla blocks.
  */
 public final class CitadelTemplates {
     private CitadelTemplates() {}

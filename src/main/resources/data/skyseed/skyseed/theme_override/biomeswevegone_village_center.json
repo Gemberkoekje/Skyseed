@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party BWG village compat (BWGVILLAGEPLAN Phase 3) — the VILLAGE CENTER tier (the big cluster village): grown over a BWG village biome it assembles that style's dense street network (start_dense), guarantees 4-6 shops, posts an iron golem, and stamps the anvil centerpiece — in that biome's BWG blocks. Reuses the per-style village_<style> piece set; inherits the base village_center cluster shape (the bands set no shape). Bands PREPENDED; inert without BWG. Mirrors the base village_center.json biome overrides (depth 6, pad 4, reach 64, cap shop_ 4-6).",
+  "_comment": "First-party BWG village compat — the VILLAGE CENTER tier (the big cluster village): grown over a BWG village biome it assembles that style's dense street network (start_dense), guarantees 4-6 shops, posts an iron golem, and stamps the anvil centerpiece — in that biome's BWG blocks. Reuses the per-style village_<style> piece set; inherits the base village_center cluster shape (the bands set no shape). Bands PREPENDED; inert without BWG. Mirrors the base village_center.json biome overrides (depth 6, pad 4, reach 64, cap shop_ 4-6).",
   "target": "skyseed:village_center",
   "biome_overrides": [
     { "biomes": ["biomeswevegone:skyris_vale"],
@@ -33,7 +33,7 @@
         "trees": [ { "feature": "biomeswevegone:witch_hazel_trees", "tries": 4, "spacing": 3 } ],
         "ground": [ { "block": "minecraft:short_grass", "chance": 0.25 }, { "block": "biomeswevegone:pink_anemone", "chance": 0.04 }, { "block": "biomeswevegone:white_anemone", "chance": 0.04 } ] } } ] },
     { "biomes": ["biomeswevegone:cypress_swamplands", "biomeswevegone:cypress_wetlands"],
-      "_comment_bayou": "BWGSWAMPVILLAGEPLAN #73 — the cypress village-center is ONE bigger swamp-water island (its own shape replaces the base 3-island cluster: no cluster_offsets, radius bumped to hold the dense net + shops), a broad shallow swamp (the #64 pond lever, extent raised so water dominates), lifted onto willow/cypress stilts + plank boardwalks. stilt_height is the in-game knob for floor clearance over the water.",
+      "_comment_bayou": "The cypress village-center is ONE bigger swamp-water island (its own shape replaces the base 3-island cluster: no cluster_offsets, radius bumped to hold the dense net + shops), a broad shallow swamp (the #64 pond lever, extent raised so water dominates), lifted onto willow/cypress stilts + plank boardwalks. stilt_height is the in-game knob for floor clearance over the water.",
       "shape": { "radius": { "min": 24, "max": 30 }, "rim_noise": 0.42, "underside": "teardrop", "top_dome": { "min": 2, "max": 3 }, "max_under_depth": 18 },
       "surface": "minecraft:mud",
       "pond": { "block": "minecraft:water", "radius": 40, "depth": 2, "slope": true, "extent": 0.9, "contained": true,

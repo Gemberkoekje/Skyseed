@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 2 (D3/D4) — the Iron's Spells wizard builds' chest (hut/tower/obelisk). Vanilla arcane scrap only, so it loads inert without Iron's Spells yet is a real reward (D3); token Arcane Essence + Common Ink are layered on via the inert-safe skyseed:irons_wizard_essence / irons_wizard_ink add_drop GLMs. Never an Upgrade Orb, a top-tier ink, or a high-tier/named scroll — those stay the reward of the mod's own deadly explore structures (D4/§5; IRONSPELLSPLAN).",
+  "_comment": "The Iron's Spells wizard builds' chest (hut/tower/obelisk). Vanilla arcane scrap only, so it loads inert without Iron's Spells yet is a real reward; token Arcane Essence + Common Ink are layered on via the inert-safe skyseed:irons_wizard_essence / irons_wizard_ink add_drop GLMs. Never an Upgrade Orb, a top-tier ink, or a high-tier/named scroll — those stay the reward of the mod's own deadly explore structures.",
   "type": "minecraft:chest",
   "pools": [
     {

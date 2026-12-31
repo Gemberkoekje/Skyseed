@@ -6,10 +6,10 @@
     { "block": "minecraft:clay", "chance": 1.0, "count": { "min": 10, "max": 16 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
     { "block": "minecraft:gravel", "chance": 0.90, "count": { "min": 4, "max": 8 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" }
   ],
-  "_comment_rare": "VARIETYSTRUCTUREPLAN D5 — flat 5% gate; per-entry chances → weights (round chance×100). Biome gates preserved (each fires only in its ocean/swamp band).",
+  "_comment_rare": "Flat 5% gate; per-entry chances → weights (round chance×100). Biome gates preserved (each fires only in its ocean/swamp band).",
   "rare_structure_chance": 0.05,
   "rare_structures": [
-    { "weight": 3, "requires": ["create"], "suppress_pond": true, "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Derelict Watermill (Create-gated; brings its own water).",
+    { "weight": 3, "requires": ["create"], "suppress_pond": true, "_comment": "Derelict Watermill (Create-gated; brings its own water).",
       "jigsaw": { "pool": "skyseed:watermill/mill", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
     { "weight": 6, "suppress_pond": true,

@@ -16,7 +16,7 @@ import java.util.Set;
  * planners read — {@code coreList} (where ores may go), {@code surfaceList} (where decoration/ponds go) and
  * {@code bottomList} (the lowest block of each column, for underside hangs). Bundled into one parameter object so
  * {@link ShapeBuilder#build} takes a single named output instead of four loose accumulators, and a cluster shares one
- * set across its stamps. See {@code PLANOFPLANS.md} (review Finding 3).
+ * set across its stamps.
  */
 record TerrainBuffers(Map<BlockPos, BlockState> blockMap, List<BlockPos> coreList,
                       List<BlockPos> surfaceList, List<BlockPos> bottomList) {

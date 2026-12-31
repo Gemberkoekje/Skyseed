@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 2</b> Mystical Agriculture derelict of {@code VARIETYSTRUCTUREPLAN.md} §3 (B23) — a single-mod "rare"
+ * The <b>Band 2</b> Mystical Agriculture derelict — a single-mod "rare"
  * surprise building that appears on an ordinary island only when <b>Mystical Agriculture</b> is installed: the
  * <b>Abandoned Inferium Plot</b>, an overgrown essence farm gone to seed. Gated {@code requires: ["mysticalagriculture"]}
  * so it is filtered before any RNG and its modded {@code .nbt} never parses without the mod.
@@ -32,7 +32,7 @@ import java.util.Map;
  * shell</b>: the leaning scarecrow (a carved pumpkin on a fence post), the caved tool lean-to, the water-cauldron trough,
  * the broken oak-fence perimeter, hay-bale straw, and the scrap chest.
  *
- * <p><b>D4 gate-safety (§5).</b> Mystical Agriculture's tier climb (inferium → prudentium → tertium → imperium →
+ * <p><b>Gate-safety.</b> Mystical Agriculture's tier climb (inferium → prudentium → tertium → imperium →
  * supremium) is the whole progression. So this plot uses only <b>tier-1 inferium</b> — the cheapest, renewable,
  * mob-droppable base tier — and shows it <em>derelict</em>: trampled beds reverted to coarse dirt, bare rows, a
  * <em>broken</em> inferium growth accelerator (not a working one), and only a handful of crops. It places <b>NO</b>
@@ -55,7 +55,7 @@ public final class MysticalRuinsTemplates {
     }
 
     /**
-     * The <b>Abandoned Inferium Plot</b> (B23) — an essence farm gone to seed, <em>not a box</em>: an irregular tilled
+     * The <b>Abandoned Inferium Plot</b> — an essence farm gone to seed, <em>not a box</em>: an irregular tilled
      * bed of inferium farmland (rows trampled back to coarse dirt, several harvested bare) around a water-cauldron
      * trough, a scatter of tier-1 essence crops at mixed growth, a lop-sided scarecrow (one arm snapped off), a caved
      * tool lean-to sheltering the scrap chest, a toppled inferium growth accelerator, spilled hay straw and a broken
@@ -130,7 +130,7 @@ public final class MysticalRuinsTemplates {
         m.put(new BlockPos(1, 2, 6), Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,
                 net.minecraft.world.level.block.state.properties.SlabType.BOTTOM));   // the surviving lower eave board
         m.put(new BlockPos(0, 2, 6), Blocks.COBWEB.defaultBlockState());              // decay in the rafters
-        // The scrap chest, sheltered under the lean-to. (1,2,5) is air so it opens ([[skyseed-structure-chest-openable]]).
+        // The scrap chest, sheltered under the lean-to. (1,2,5) is air so it opens.
         m.put(new BlockPos(1, 1, 5), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
         bes.put(new BlockPos(1, 1, 5), StructureParts.lootChest(SCRAP));
         m.put(new BlockPos(0, 1, 4), Blocks.COMPOSTER.defaultBlockState()

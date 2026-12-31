@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.function.IntBinaryOperator;
 
 /**
- * Carves an internal cave system into a (huge) island's body — SKYHUGEPLAN Phase 2. A ring of ellipsoid chambers in
+ * Carves an internal cave system into a (huge) island's body. A ring of ellipsoid chambers in
  * the outer interior (clear of the centre, where ponds/structures sit), linked by tunnels, all clipped so a solid skin
  * always remains below the surface and above the underside — the island never opens to the void. Cave surfaces are
  * dressed from the variant's underside palette (stalactites, cave vines, glow lichen) plus floor stalagmites, and one

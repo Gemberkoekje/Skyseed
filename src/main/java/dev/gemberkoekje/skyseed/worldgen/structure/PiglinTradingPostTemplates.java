@@ -26,7 +26,7 @@ import java.util.Map;
  *
  * <p>The theme's piglins appear on the floor round the anchor, so the nine cells round the pillar stay free; drop a gold
  * ingot near one and it barters (vanilla behaviour). Laid out round the anchor and {@linkplain StructureParts#shifted
- * moved} clear of zero at the end. See PLANOFPLANS.md.
+ * moved} clear of zero at the end.
  */
 public final class PiglinTradingPostTemplates {
     private PiglinTradingPostTemplates() {}

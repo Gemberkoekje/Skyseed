@@ -1,5 +1,5 @@
 {
-  "_comment": "Meteorite Core drop, tiered by the `tier` blockstate (METEORPLAN Phase 3). Tag-based on purpose: tag entries resolve empty (never error) when AE2 is absent, so the block is inert without AE2 — the core is only ever placed inside a sky-stone globe (AE2-present) anyway. tier 0 (small) = 1 random press; tier 1 (medium) = 2 DISTINCT, uniform over all 6 pairs (a tag entry with expand:false drops one of EVERY item in the tag, so each `meteorite_pair_N` tag = its 2 presses); tier 2 (huge) = all 4.",
+  "_comment": "Meteorite Core drop, tiered by the `tier` blockstate. Tag-based on purpose: tag entries resolve empty (never error) when AE2 is absent, so the block is inert without AE2 — the core is only ever placed inside a sky-stone globe (AE2-present) anyway. tier 0 (small) = 1 random press; tier 1 (medium) = 2 DISTINCT, uniform over all 6 pairs (a tag entry with expand:false drops one of EVERY item in the tag, so each `meteorite_pair_N` tag = its 2 presses); tier 2 (huge) = all 4.",
   "type": "minecraft:block",
   "pools": [
     {

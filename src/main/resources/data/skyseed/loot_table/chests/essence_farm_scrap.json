@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 3 (B27, D3/D4) — the Automated Essence Farm's control chest (Create + Mystical Agriculture). Vanilla farm + mechanical scrap only, so it loads inert with neither mod; a Create token (andesite_alloy) + an MA token (tier-1 inferium_essence) are layered on via the inert-safe skyseed:essence_farm_gears / essence_farm_inferium add_drop GLMs. D4 compounding gate: Create tops out at andesite_alloy (never brass / precision mechanisms); MA is tier-1 inferium_essence only (never a seed / higher-tier essence / prosperity block / infusion component).",
+  "_comment": "The Automated Essence Farm's control chest (Create + Mystical Agriculture). Vanilla farm + mechanical scrap only, so it loads inert with neither mod; a Create token (andesite_alloy) + an MA token (tier-1 inferium_essence) are layered on via the inert-safe skyseed:essence_farm_gears / essence_farm_inferium add_drop GLMs. Compounding gate: Create tops out at andesite_alloy (never brass / precision mechanisms); MA is tier-1 inferium_essence only (never a seed / higher-tier essence / prosperity block / infusion component).",
   "type": "minecraft:chest",
   "pools": [
     {

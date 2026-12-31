@@ -3,15 +3,14 @@
 > **Status: all six are built, in three batches, each after an approved mock: A (the chapel) and B (Workshop, Essence Farm, Freight
 > Depot) on 2026-12-29, C (Substation, Distillery) on 2026-12-30. Since that day the five with mods come on a second kind of huge
 > island too. What is left is Arie's to decide: the open decisions at the end.
-> Decisions D1–D2 are from 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** This is **VARIETYSTRUCTUREPLAN Band 4** — a strict superset of the shipped Band 1–3 surprise engine
-> (same code-authored `.nbt`, `modNames` inert-safety, D4 loot gating, regen/gametest hygiene). Child of
-> [`Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md`](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (#68) and a
-> sibling of the retired STRUCTURELONGTAILPLAN (shipped; history in the changelogs + git), whose `theme_override`
-> seed/biome vehicle this reuses. Tracked as **#74** in [`PLANOFPLANS.md`](PLANOFPLANS.md).
+> Decisions D1–D2 are from 2026-07-05, D3 (capstones with working machines) from 2026-12-29.** Small and large versions follow the same
+> decisions about rare buildings (weights, and nothing that a mod uses as a gate, called D4 below): see
+> [PLANOFPLANS.md](PLANOFPLANS.md#decisions-that-still-hold). From "How the machinery already works" on, this is the design as it was
+> before building. Where it differs from "Progress", "Progress" is right.
 
 ## Context
 
-VARIETYSTRUCTUREPLAN Band 3 shipped six "epic" surprise buildings — the vanilla **Ruined Chapel** and five multi-mod
+In July 2026 the mod got six "epic" surprise buildings — the vanilla **Ruined Chapel** and five multi-mod
 set-pieces (**Magitech Workshop**, **Automated Essence Farm**, **FE→ME Substation**, **Alchemist's Distillery**,
 **Sky-Freight Depot**). The owner compared the Magitech Workshop screenshot to BWG's **Aspen Manor** and was blunt: the
 Aspen Manor oozes epicness, the Workshop "looks like a boxy shed."
@@ -23,7 +22,7 @@ The screenshots don't lie, and neither do the numbers:
 | BWG Aspen Manor | 28×20 | 24 | 16 | multi |
 | Skyseed citadel (`huge_rocky`) | ~30×30 | ~25 | 15 | multi |
 | **The six "epics" when this was written** | **~7×7 / 7×5 / 9×5** | **~5** | **5–6** | **1** |
-| The six since batch 18 of BUILDINGLOOKPLAN | 9×9 to 11×11 | 8 to 12 | 5–6 | 1 |
+| The six since they were rebuilt in December 2026 | 9×9 to 11×11 | 8 to 12 | 5–6 | 1 |
 
 A **huge island is radius 24–30** (Ø 48–60) and comfortably hosts the pad-15 citadel or the pad-16 Aspen Manor. The six
 epics are pad-5/6 single-storey boxes with a hole in the roof — they use a fraction of the real estate. They read as
@@ -44,8 +43,8 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
 ### Decisions locked (2026-07-05)
 - **D1 — Scale = "big on huge + keep small."** Author a *new* grand build per structure, wired **huge-tier only**. The
   small builds stay on the base/large tiers. Net: 6 new `.nbt`. _Changed on 2026-12-29: the small ones no longer have to stay as
-  they were. The user asked to improve them, and batch 18 of [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) rebuilt all six (same
-  place, size of pad, loot and mobs). Start a grand build from the new small one. The grand builds themselves are still to do._
+  they were. All six were rebuilt, with the same
+  place, size of pad, loot and mobs, and the grand builds began from the new small ones._
 - **D2 — Motion = a real spinning Create water wheel.** In Create, a `water_wheel` spins on its own from adjacent
   *flowing* water; a windmill needs player right-click assembly, so worldgen sails stay static (_not true: see batch B under
   "Progress"_). So every Create build
@@ -72,7 +71,7 @@ already spread across ~12 theme/tier combos. See **§ Cross-wiring**.
   islands too. A large one gets weight 3, three times its small one. Every different building on an island raises the chance of
   one by 1.5% (`IslandGenerator.buildingChance`), so the others hardly get rarer: a huge island that can have a large chapel gets
   one in 70 to 100 throws.
-- **D7 — A large building isn't unique** (Arie, 2026-12-30). Farming its machines doesn't pay, see "Chosen on 30 December 2026" in
+- **D7 — A large building isn't unique** (Arie, 2026-12-30). Farming its machines doesn't pay, see "The memory for buildings" in
   [SURPRISEPLAN.md](SURPRISEPLAN.md). It never comes twice in a row, and its small version counts as the same one.
 
 ---
@@ -269,7 +268,7 @@ What we learned:
 
 - **Code-authored `.nbt`.** Each build is a `Built` map assembled in a `*Templates` class and written by
   `writeIfAbsent` (only if absent — safe to re-run), registered in
-  [DevStructureGenerator.onCommonSetup](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/DevStructureGenerator.java:45).
+  [DevStructureGenerator.onCommonSetup](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/DevStructureGenerator.java).
   Shared helpers live in
   [StructureParts.java](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/StructureParts.java): `anchor`
   (jigsaw seat at footprint centre — the portal-twin origin.xz rule), `lootChest`, `gableRoof`, `linkFences`,
@@ -277,18 +276,18 @@ What we learned:
 - **Inert-safe modded blocks.** Modded machinery is authored with the `modNames` side-map — a vanilla analog carries
   the property serialisation, the emitted palette `Name` is swapped to the real mod id. See the `set(...)`/`built(...)`
   helpers + the water-wheel precedent in
-  [CreateRuinsTemplates.watermill](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/CreateRuinsTemplates.java:143)
+  [CreateRuinsTemplates.watermill](src/main/java/dev/gemberkoekje/skyseed/worldgen/structure/CreateRuinsTemplates.java)
   (water_wheel → `END_ROD`, cogwheel/shaft → log, casing/press → `STONE`/`CARVED_PUMPKIN`). Without the mod, the id
   resolves to AIR, so each build carries a **vanilla shell** as the assertable gametest anchor.
 - **Wiring.** A theme `rare_structures` entry names a `pool` + `pad` (+ optional `sink`), a `weight`, `requires` mod
   ids, and a `mobs` pack. The epics sit at `weight: 1`. See
-  [huge_rocky.json:386](src/main/resources/data/skyseed/skyseed/theme/huge_rocky.json).
+  [huge_rocky.json](src/main/resources/data/skyseed/skyseed/theme/huge_rocky.json).
 - **Pools.** One-line `data/skyseed/worldgen/template_pool/<dir>/<name>.json` (single `single_pool_element`) — e.g.
   [magitech_workshop/workshop.json](src/main/resources/data/skyseed/worldgen/template_pool/magitech_workshop/workshop.json).
 - **Gametests.** Per build, an on-pad assembly test in **both** suites
-  ([gametest/SkyseedGameTests](src/main/java/dev/gemberkoekje/skyseed/gametest/SkyseedGameTests.java:4216) +
+  ([gametest/SkyseedGameTests](src/main/java/dev/gemberkoekje/skyseed/gametest/SkyseedGameTests.java) +
   `gametest_26_1_2/SkyseedTests`) placing the pool on the 48×24×48 `big_region` pad and asserting the vanilla shell +
-  a signature no-box feature. Mirror `magitechWorkshopAssembles` (line 4216).
+  a signature no-box feature. Mirror `magitechWorkshopAssembles`.
 
 ---
 
@@ -413,16 +412,16 @@ The golden master only locks five test themes (`gametest/*`), so there is nothin
 > twice in a row, on whatever islands (see "The memory for buildings" in [SURPRISEPLAN.md](SURPRISEPLAN.md)).
 
 A structure is one `.nbt` + a one-line pool; **wiring it onto another theme costs only a theme entry + a golden-master
-re-capture — no new build.** That's the whole economy of the surprise engine (VARIETYSTRUCTUREPLAN §4). The catalog is
+re-capture — no new build.** That's the whole economy of the surprise engine. The catalog is
 under-reused today: the mod epics sit on a single terrain family each. Three vehicles already exist in the codebase:
 
 1. **Inline `rare_structures` on a terrain theme** — the 5% surprise, with a `requires` mod gate + optional `biomes`
    sub-filter. This is where every Band 1/2/3 build lives (e.g.
-   [huge_rocky.json:391](src/main/resources/data/skyseed/skyseed/theme/huge_rocky.json)). **Reuse = list the same pool
+   [huge_rocky.json](src/main/resources/data/skyseed/skyseed/theme/huge_rocky.json)). **Reuse = list the same pool
    on more terrain themes.** The `requires` gate keeps it inert without the mod; the biome filter narrows *where within*
    a theme it can roll. Cost per add: one entry + a golden-master re-capture of that theme.
-2. **`theme_override` → `biome_overrides[].jigsaw` on a SEED theme** — the aspen-manor / bog-trial vehicle
-   (STRUCTURELONGTAILPLAN): when a dedicated seed (woodland_mansion, trial_chamber, hamlet, …) is grown over a chosen
+2. **`theme_override` → `biome_overrides[].jigsaw` on a SEED theme** — the aspen-manor / bog-trial vehicle:
+   when a dedicated seed (woodland_mansion, trial_chamber, hamlet, …) is grown over a chosen
    biome, its structure is *replaced* by another pool. See
    [biomeswevegone_woodland_mansion.json](src/main/resources/data/skyseed/skyseed/theme_override/biomeswevegone_woodland_mansion.json).
    Inert because the host biome can't exist without its mod. **Best for a build with a natural host biome** (the vanilla
@@ -462,17 +461,17 @@ just entries.
 
 - **Cheap and safe.** No new `.nbt`; each add is a theme entry reusing the build's existing pool + loot + `requires`
   gate (inert-safe, determinism-parity preserved). The only cost is the per-theme golden-master re-capture (1.21.1).
-- **Weight budget (D2 of VARIETYSTRUCTUREPLAN).** Keep each theme near 50/35/15 — epics are `w1`, so 1–2 per theme is
+- **Weight budget.** Keep each theme near 50/35/15 — epics are `w1`, so 1–2 per theme is
   fine; don't stack four epics on one theme. The `huge_` tables that Phase-4 filled with commons have room.
 - **Folds into the batches, not a new phase.** When Batch A/B/C builds a grand epic, wire it to **all** its target huge
   themes at once, and spread its **small** sibling to the extra base/large themes in the same step (one golden-master
-  pass per touched theme). This *is* the VARIETYSTRUCTUREPLAN §8 open-decision-#1 "per-theme final lists" review.
+  pass per touched theme).
 
 ---
 
 ## Sequencing (batches — each = an approved mock first, then the changelogs and all tests green on both versions)
 
-Follows the standing #30 rule and the [[skyseed-structure-staging]] **regen dance** (edit `*Templates.java`, delete only
+Follows the standing #30 rule and the **regen dance** (edit `*Templates.java`, delete only
 the new `.nbt` from repo-root `src`, regen on the **1.21.1** node `runGameTestServer`, then green 26.1.2 which loads the
 shared `.nbt` via DataFixerUpper — never regen there). New `.nbt` only (`writeIfAbsent`) — the shipped small builds are
 never touched.
@@ -497,7 +496,7 @@ never touched.
   the same as before.
 - **In-world throw-test (human sign-off), mods present, on a huge island.** Confirm: (a) seats on `pad 16` with rim
   margin, no floating/burying/clipping; (b) **the water wheel actually spins**; (c) **zero water escapes to the void**;
-  (d) every chest opens (air-cell rule [[skyseed-structure-chest-openable]]); (e) it reads as *epic* — silhouette,
+  (d) every chest opens (a free block above it); (e) it reads as *epic* — silhouette,
   verticality, haunt. Both nodes green before any commit.
 
 ---

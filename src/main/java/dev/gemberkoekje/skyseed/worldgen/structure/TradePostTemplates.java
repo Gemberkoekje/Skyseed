@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Trade Post — a real little jigsaw village (SKYJIGSAWPLAN Phase 1). A solid {@code square} start piece radiates a
+ * Trade Post — a real little jigsaw village. A solid {@code square} start piece radiates a
  * {@code streets} pool ({@code straight}/{@code corner} + an empty terminator) that branches and twists, and the
  * streets hang {@code lot}s off their sides from a {@code lots} pool (the five trade shops; the surplus beyond the
  * shop cap is re-stamped from {@code fillers} = a {@code wheat_field}/{@code garden}). The street pieces bake no

@@ -155,7 +155,6 @@ Not checked: whether the game starts. Only step 1 shows that.
   why this one was added by hand (`git add -f`): it goes in the zip, and `sync` and `apply` leave it alone.
 - KubeJS keeps a private login token in `kubejs/config/web_server.json`. It is ignored and must stay that way. An export
   made with the CurseForge app does include it.
-- `sync` replaces the `gen-mods-txt.ps1` in the pack folders. That script reads `overrides/mods`, which is empty now.
 - Adding a pack: give its folder a `pack.json` with a `tagPrefix` of its own, add that tag and folder to
   `.github/workflows/modpack.yml`, and run `sync` with `--profile`. **A `tagPrefix` must never start with `v`:** every tag
   that does releases the mod. A test checks this.

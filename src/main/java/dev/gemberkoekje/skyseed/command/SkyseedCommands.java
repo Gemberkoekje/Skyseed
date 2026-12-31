@@ -51,7 +51,7 @@ import java.util.stream.Stream;
  * <p><b>TODO — remove before v1.0.</b> These are a one-time rescue stopgap for worlds created <em>before</em> the
  * void dimensions (v0.35.x). By 1.0 there should be no pre-void world left to convert, and the in-place conversion
  * leans on Minecraft's "experimental features" path — fine as a rescue route now, but not something a 1.0 release
- * should ship. Delete this class, its registration, and the conversion offer in {@code PlayerEvents}. (See README.)
+ * should ship. Delete this class, its registration, and the conversion offer in {@code PlayerEvents}. (See TODO.md.)
  */
 @EventBusSubscriber(modid = Skyseed.MODID)
 public final class SkyseedCommands {

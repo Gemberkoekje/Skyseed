@@ -197,8 +197,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
      * Choose which rare structure the Explore seed forces on {@code theme} at {@code biome}: a weighted-random pick
      * among the theme's {@code rare_structures} that can roll here — dimension-, biome- and mod-gated, whose jigsaw pool
      * is actually registered (an absent mod structure is skipped, staying inert), and that is {@code explorable} (a
-     * rewardless filler is barred — the premium Explore seed is guaranteed, so it must never land junk; VARIETYSTRUCTUREPLAN
-     * D3). Weighting is by {@code weight} for a weighted-gate theme, else the legacy {@code chance}, and by how long ago each
+     * rewardless filler is barred — the premium Explore seed is guaranteed, so it must never land
+     * junk). Weighting is by {@code weight} for a weighted-gate theme, else the legacy {@code chance}, and by how long ago each
      * of them came: never the one that came last, if there is another ({@link BuildingMemory#weights}). Returns -1 when none
      * fit, so the island still grows via the usual roll — usually a plain, biome-adapted island.
      */
@@ -372,8 +372,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         level.playSound(null, this.getX(), this.getY(), this.getZ(),
                 SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 1.2F);
 
-        // Tick-budgeted placement: the scheduler grows the island in over the next ticks (README → Generation algorithm).
-        // Carry a crash-resume descriptor (5.2) with the deterministic re-plan inputs at the CHOSEN grow centre
+        // Tick-budgeted placement: the scheduler grows the island in over the next ticks (see MAP.md).
+        // Carry a crash-resume descriptor with the deterministic re-plan inputs at the CHOSEN grow centre
         // (findClearSpot moved us there), so a hard crash mid-grow finishes the island on restart. themeId is null only
         // in the degenerate "no forest theme" fallback — there we grow without resume tracking.
         final BlockPos center = this.blockPosition();

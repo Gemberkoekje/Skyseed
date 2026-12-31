@@ -30,7 +30,6 @@ import java.util.Map;
  * <p>Above ground stands what the desert left of the temple: two pylon stumps with their painted bands, a paved way in
  * and broken walls round the hole. Its lowest course ({@code y6}) disappears in the sand on the desert islands, which
  * sink the temple a block, and stands on the surface on the temple's own seed.
- * See {@code PLANOFPLANS.md}.
  */
 public final class DesertTempleTemplates {
     private DesertTempleTemplates() {}

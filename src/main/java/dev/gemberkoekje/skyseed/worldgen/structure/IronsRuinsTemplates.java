@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 2</b> Iron's Spells & Spellbooks buildings of {@code VARIETYSTRUCTUREPLAN.md} §3 (B20–B22) — three
+ * The <b>Band 2</b> Iron's Spells & Spellbooks buildings — three
  * {@code requires}-gated "rare" surprise builds that germinate on an ordinary island only when <b>Iron's Spells</b> is
  * installed: a small <b>Wizard's Hut</b>, a <b>Wizard's Tower</b>, and a <b>Cursed Obelisk</b>.
  *
@@ -31,7 +31,7 @@ import java.util.Map;
  * inert {@code add_drop} GLMs layering a token <b>Arcane Essence</b> / <b>Common Ink</b>. So there is no {@code modNames}
  * side-map here, and the assembly gametests assert the vanilla structure directly.
  *
- * <p><b>D4 gate-safety (IRONSPELLSPLAN / §5).</b> Loot is the low tier only — arcane essence + common ink (common crafting
+ * <p><b>Gate-safety.</b> Loot is the low tier only — arcane essence + common ink (common crafting
  * mats) — never an <b>Upgrade Orb</b>, a top-tier ink, or a high-tier/named scroll (those stay the reward of the mod's
  * own deadly explore structures via the existing {@code irons_upgrade_orb} GLM).
  */
@@ -47,7 +47,7 @@ public final class IronsRuinsTemplates {
     }
 
     /**
-     * The <b>Small Wizard's Hut</b> (B20) — a hedge-wizard's cottage under a <em>wizard's hat</em>, not a box: a timber frame on
+     * The <b>Small Wizard's Hut</b> — a hedge-wizard's cottage under a <em>wizard's hat</em>, not a box: a timber frame on
      * a cobble foot with white walls between, glowing windows with shutters, and a roof with a wide brim, a purple band with a
      * lit buckle and a tip that has bent over and carries a lantern. Vines climb the walls and mushrooms grow by the door.
      * Inside, a bookshelf wall, a brewing stand beside a water cauldron, a lectern, an amethyst focus, a rug, candles, a cobweb
@@ -136,7 +136,7 @@ public final class IronsRuinsTemplates {
     }
 
     /**
-     * The <b>Wizard's Tower</b> (B21) — a mage's study risen over the land, <em>not a box</em> by nature: a 5×5
+     * The <b>Wizard's Tower</b> — a mage's study risen over the land, <em>not a box</em> by nature: a 5×5
      * stone-brick tower six courses tall (two storeys split by a plank floor, joined by a ladder), arrow-slit + glass
      * windows, a small railed balcony, and a tall dark-oak <b>witch's hat</b> of a roof: a brim flaring out on a stone
      * cornice, a lit window in the crown, a bent tip with a soul lantern on it, and one corner of the brim torn off.
@@ -254,7 +254,7 @@ public final class IronsRuinsTemplates {
     }
 
     /**
-     * The <b>Cursed Obelisk</b> (B22) — a necromancer's dark monument: a spire of blackstone brick and deepslate on a stepped
+     * The <b>Cursed Obelisk</b> — a necromancer's dark monument: a spire of blackstone brick and deepslate on a stepped
      * foot, with a band of runes that weep crying obsidian and a shaft that has snapped off at a slant. The tip lies in pieces
      * behind it, on ground that has died in a ragged ring. In front stands the altar, with a skull between black candles and
      * a soul lantern at both ends, one of them on a post that has lost its top; the niche behind it is where the necromancer

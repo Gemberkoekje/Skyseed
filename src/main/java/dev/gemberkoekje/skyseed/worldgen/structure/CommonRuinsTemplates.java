@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 1</b> common, all-vanilla ruins of {@code VARIETYSTRUCTUREPLAN.md} §3 — the humble surprise buildings
+ * The <b>Band 1</b> common, all-vanilla ruins — the humble surprise buildings
  * that dilute the flagships: a derelict shed, a collapsed cabin, a ruined farmstead, and so on. Each is a small,
  * self-contained single-piece jigsaw (all vanilla blocks, so it ships in the base mod), authored in code and written
  * to {@code .nbt} at dev time — see {@link DevStructureGenerator}. They ride the same {@code rare_structures} table as
@@ -47,8 +47,8 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Tool Shed</b> (B1) — a derelict homestead outbuilding, deliberately <em>not a box</em> (see
-     * [[skyseed-no-boxes]]): a 5×4 shed of patched oak boards on a stone foot, under a steep spruce roof that runs on in a
+     * The <b>Tool Shed</b> — a derelict homestead outbuilding, deliberately <em>not a box</em>:
+     * a 5×4 shed of patched oak boards on a stone foot, under a steep spruce roof that runs on in a
      * flatter slope over a woodpile. The back-east corner has given way, the roof has a hole, leaves grow on it and vines
      * hang down the back. Out front stand a rain barrel and a chopping stump with the handle still in it. Inside: a
      * toolsmith's chest, a crafting table, a barrel, a seat and cobwebs. All vanilla, so it ships in the base mod. Anchored
@@ -146,7 +146,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Roadside Shrine / Cairn</b> (B6) — a wayside shrine gone to ruin, <em>not a box</em>: one stack of old stone
+     * The <b>Roadside Shrine / Cairn</b> — a wayside shrine gone to ruin, <em>not a box</em>: one stack of old stone
      * that draws in at every course up to a wall post with a lantern, inside a broken ring of low stones, some of them
      * toppled. The offering lies at its foot: a temple chest let into the stack, candles, a pot and flowers. The plants
      * bring their own moss to stand on, because most of its islands are bare stone. All vanilla. Fits the stone themes
@@ -221,7 +221,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Graveyard Corner</b> (B10) — a small overgrown boneyard, <em>not a box</em>: two rows of leaning headstones
+     * The <b>Graveyard Corner</b> — a small overgrown boneyard, <em>not a box</em>: two rows of leaning headstones
      * over podzol mounds, one grave dug open from below, a bare dead tree, a wither rose, and at the back a stone-brick
      * crypt with a fallen roof corner and its iron door standing open on the coffin chest. A broken fence with a gate
      * that hangs open runs round it, corners cut to fit the round pad. Vanilla. Fits any spooky theme (wired to Forest);
@@ -365,7 +365,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Collapsed Cabin</b> (B2) — a frozen homestead fallen to ruin, <em>not a box</em>: a 7×6 log cabin on a stone
+     * The <b>Collapsed Cabin</b> — a frozen homestead fallen to ruin, <em>not a box</em>: a 7×6 log cabin on a stone
      * foot, under a dark oak roof with spruce verges and snow on it, whose back-east corner has <em>caved in</em>. Fallen
      * timbers and snow lie in the breach and snow has drifted in over the floor and up against the walls. The chimney stands
      * outside the west wall, a wide breast with a stack that lost its cap, over the hearth furnace. Shuttered windows, an open
@@ -465,7 +465,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Fossil Dig</b> (B12) — a half-excavated skeleton in a real pit, <em>not a box</em>: two steps lead down to a
+     * The <b>Fossil Dig</b> — a half-excavated skeleton in a real pit, <em>not a box</em>: two steps lead down to a
      * backbone that lies in the floor, with pairs of ribs standing up from it out of the sand, one of them snapped, and a
      * long skull with dark eyes and teeth at the western end. Toward the tail everything is still in the ground. Two
      * suspicious sands and a gravel in the floor wait for a brush. On the edge: a table of finds and a mason's chest under
@@ -587,7 +587,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Overgrown Well</b> (B5) — a mossy old draw-well that the green has taken back, <em>not a box</em>: a raised
+     * The <b>Overgrown Well</b> — a mossy old draw-well that the green has taken back, <em>not a box</em>: a raised
      * two-course cobble curb with one corner down, holding a pool of water, and half a canopy. One post stands and carries
      * what is left of the beam, with the winch lantern over the shaft; the other has snapped and its part of the roof lies
      * on the curb and in the grass. Azalea leaves sit on the roof with vines hanging off them. A traveller's chest stands on
@@ -649,7 +649,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Beached Fishing Camp</b> (B7) — a fisher's spot gone quiet, <em>not a box</em>: a sandy beach round a little inlet,
+     * The <b>Beached Fishing Camp</b> — a fisher's spot gone quiet, <em>not a box</em>: a sandy beach round a little inlet,
      * with a jetty on log posts and a lamp at its end. A spruce rowing boat with flared sides lies hauled up on the sand, a net
      * and the last catch hang on a drying rack, and seats stand round a dead campfire. The stores are at the head of the
      * jetty: barrels, a bale of dried kelp and the fisher's chest. All vanilla. Fits Aquatic; the theme's {@code mobs} pack
@@ -723,7 +723,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Ruined Farmstead</b> (B3) — a homestead's plot gone back to the wild, <em>not a box</em>: a rail fence between log
+     * The <b>Ruined Farmstead</b> — a homestead's plot gone back to the wild, <em>not a box</em>: a rail fence between log
      * posts, with gaps where rails have fallen and a gate left open; a field of wheat of all ages with dead patches, along a
      * ditch that still holds water, and a row of pumpkins; a scarecrow with a stuffed body; and a lean-to with a hole in its
      * roof over the stores chest and a barrel, with a trough, a compost bin and hay beside it. All vanilla. Fits Meadow; the
@@ -801,7 +801,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Hunter's Blind</b> (B4) — an abandoned hunting stand, <em>not a box</em>: a little hide with a steep roof, up on
+     * The <b>Hunter's Blind</b> — an abandoned hunting stand, <em>not a box</em>: a little hide with a steep roof, up on
      * four thin legs. A ladder on the climbing pole leads to its open side; the other sides are a breastwork of leaves, a
      * fletching table and the fletcher's chest, with a slit to look out over, and branches lie over the roof. Below it the
      * camp has gone cold: a dead campfire with a log to sit on, a barrel, and a rack with a hide on it. All vanilla. Fits
@@ -859,7 +859,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Collapsed Mine Head</b> (B11) — a played-out mine's entrance, <em>not a box</em>: a rocky mound with bare earth and
+     * The <b>Collapsed Mine Head</b> — a played-out mine's entrance, <em>not a box</em>: a rocky mound with bare earth and
      * dead bushes on top, and a real tunnel into it. A braced log frame with a lantern makes the mouth; four blocks in, behind a
      * second frame, the roof has come down in front of dark deepslate. A track runs out to a stop block with a derelict
      * chest-minecart on it, between spoil heaps (cobble, gravel, a lump of coal ore), a barrel and a lamp post. All vanilla.
@@ -967,7 +967,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Prospector's Camp</b> (B8) — a lone digger's camp gone cold, <em>not a box</em>: a striped canvas tent with
+     * The <b>Prospector's Camp</b> — a lone digger's camp gone cold, <em>not a box</em>: a striped canvas tent with
      * a bedroll and a lantern inside, a spoil heap showing the coal it was dug for, a short track to the ore tub, an
      * awning over the tools chest and stores, a dead campfire with log seats and a lamp on a post. The middle stays
      * clear for the theme's {@code mobs} pack (a husk). All vanilla. Fits the arid themes (Desert).
@@ -1024,7 +1024,7 @@ public final class CommonRuinsTemplates {
     }
 
     /**
-     * The <b>Bandit Camp</b> (B9) — an outlaws' hideout, <em>not a box</em>: two striped tents with bedrolls, facing a
+     * The <b>Bandit Camp</b> — an outlaws' hideout, <em>not a box</em>: two striped tents with bedrolls, facing a
      * trodden fire ring with a spit and log seats, under a black-and-red flag. Stolen barrels are stacked by a spoils
      * chest of pillager-outpost loot; stakes, a skull on a pole and the bones of a past victim warn visitors off. The
      * middle stays clear for the theme's {@code mobs} pack (a pair of pillagers). All vanilla. Fits the arid/rugged

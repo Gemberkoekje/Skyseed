@@ -7,7 +7,7 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import java.util.List;
 
 /**
- * The three layered blocks plus the dirt-band thickness (README → Generation algorithm). {@code surface_scatter}
+ * The three layered blocks plus the dirt-band thickness. {@code surface_scatter}
  * optionally mixes other blocks into the surface per column (e.g. some sand among dirt). {@code fill_bands},
  * when set, replaces the body (fill + core) with a Y-cycled list of blocks {@code band_thickness} tall each —
  * horizontal strata like a badlands cliff; the core still seeds ores normally. {@code snow} (0–1) is the per-column

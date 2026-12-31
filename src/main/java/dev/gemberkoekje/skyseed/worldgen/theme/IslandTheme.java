@@ -12,17 +12,17 @@ import java.util.Optional;
 
 /**
  * A datapack-defined island theme: shape, palette, ore table, and weighted decoration variants.
- * This codec is the keystone (README → Configuration) — recipes, the {@code skyseed:theme} component, and the
+ * This codec is the keystone (its fields are explained in {@code docs/theme-files.md}) — recipes, the {@code skyseed:theme} component, and the
  * generator all key off the same theme ids. Loaded as the {@code skyseed:theme} datapack registry.
  * {@code jigsaw} optionally assembles a building (or cluster) on the surface from a jigsaw template pool,
- * like a vanilla village — e.g. a villager island's cottage — see {@code PLANOFPLANS.md}.
+ * like a vanilla village — e.g. a villager island's cottage.
  * {@code animals} optionally rolls one weighted pack of farm animals into the jigsaw enclosure's centre,
- * for the dedicated Animal Islands — see {@code PLANOFPLANS.md}.
+ * for the dedicated Animal Islands.
  * {@code rare_structures} optionally lets a chance-gated structure (igloo, haunted cottage, flooded ruin)
- * germinate in place of the usual island — see {@code PLANOFPLANS.md}.
+ * germinate in place of the usual island.
  * {@code dimensions} declares which dimensions the <em>base</em> config is an implementation for (default
  * {@code [minecraft:overworld]}). A seed thrown in a dimension that is neither in {@code dimensions} nor covered by
- * a dimension-keyed {@link BiomeOverride} fizzles instead of growing the foreign base form — see PLANOFPLANS.md.
+ * a dimension-keyed {@link BiomeOverride} fizzles instead of growing the foreign base form.
  */
 public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, List<Variant> variants,
                           List<BiomeOverride> biomeOverrides, Optional<Pond> pond, List<MobEntry> mobs,
@@ -57,8 +57,8 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
             Lava.CODEC.optionalFieldOf("lava").forGetter(IslandTheme::lava),
             Codec.STRING.listOf().optionalFieldOf("dimensions", List.of("minecraft:overworld")).forGetter(IslandTheme::dimensions),
             // If present, germinating this island also grows the named theme at the vanilla 8:1 dimension-linked
-            // coordinate in the other dimension (overworld <-> nether). The Ruined Portal names itself — see
-            // PLANOFPLANS.md. (RareStructure has the same field, so a rolled ruined portal on a big island pairs too.)
+            // coordinate in the other dimension (overworld <-> nether). The Ruined Portal names itself.
+            // (RareStructure has the same field, so a rolled ruined portal on a big island pairs too.)
             Id.CODEC.optionalFieldOf("twin").forGetter(IslandTheme::twin),
             // Optional "way down": a ladder shaft (or, rarely, a water column) punched through the island centre to a
             // landing far below, so you can reach mining level without bridging out. See LadderShaft / ShaftPlanner.
@@ -68,8 +68,8 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
             FizzleRule.CODEC.optionalFieldOf("fizzle").forGetter(IslandTheme::fizzle),
             // Two terrain-carving optionals folded into ONE codec slot so the group stays within DFU's 16-field limit
             // (the theme JSON keeps `caves` + `meteor` both top-level). caves = internal cave systems (Caves /
-            // CaveCarver, SKYHUGEPLAN Phase 2); meteor = an impact crater + sky-stone globe + Meteorite Core (Meteor /
-            // MeteorPlacer, METEORPLAN, AE2PLAN #18e).
+            // CaveCarver); meteor = an impact crater + sky-stone globe + Meteorite Core (Meteor /
+            // MeteorPlacer).
             Carve.CODEC.forGetter(t -> new Carve(t.caves(), t.meteor()))
     ).apply(i, IslandTheme::from));
 
@@ -88,7 +88,7 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
     /** The rare-structure table + its optional single per-seed gate ({@code rare_structure_chance}), combined into
      *  one {@link #CODEC} slot to keep the group within DFU's 16-field limit (both stay top-level in the JSON). When
      *  {@code chance} is present the generator uses the weighted-gate model; absent, the legacy per-entry model — so
-     *  an unmigrated theme (Nether/End) stays byte-identical. See {@code VARIETYSTRUCTUREPLAN.md} D1. */
+     *  an unmigrated theme (Nether/End) stays byte-identical. */
     private record Rares(List<RareStructure> structures, Optional<Float> chance) {
         static final MapCodec<Rares> CODEC = RecordCodecBuilder.mapCodec(c -> c.group(
                 RareStructure.CODEC.listOf().optionalFieldOf("rare_structures", List.of()).forGetter(Rares::structures),

@@ -18,20 +18,20 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 2</b> Applied Energistics 2 derelict of {@code VARIETYSTRUCTUREPLAN.md} §3 (B19) — a single-mod "rare"
+ * The <b>Band 2</b> Applied Energistics 2 derelict — a single-mod "rare"
  * surprise building that appears on an ordinary island only when <b>Applied Energistics 2</b> is installed: the
  * <b>Gutted AE2 Lab</b>. Like the Create/IE batches ({@link CreateRuinsTemplates} / {@link IeRuinsTemplates}), the modded
  * blocks are authored with the {@code modNames} side-map (a vanilla analog carries the property serialisation; the
  * emitted {@code .nbt} palette {@code Name} is swapped to the real {@code ae2:} id — see {@link StructureWriter}). Gated
  * {@code requires: ["ae2"]} so it is filtered before any RNG and its modded {@code .nbt} never parses without AE2.
  *
- * <p><b>D4 gate-safety — the sharpest in the catalog.</b> AE2's endgame is gated on <em>sky stone</em> (→ the ME
- * Controller) and the four <em>inscriber presses</em> (→ processors), both effectively meteorite-island-only (see
- * {@code PLANOFPLANS.md} / [[skyseed-ae2-curated-set]]). So this build places <b>NO</b> {@code sky_stone_*} block (harvestable
+ * <p><b>Gate-safety — the sharpest in the catalog.</b> AE2's endgame is gated on <em>sky stone</em> (→ the ME
+ * Controller) and the four <em>inscriber presses</em> (→ processors), both effectively meteorite-island-only.
+ * So this build places <b>NO</b> {@code sky_stone_*} block (harvestable
  * ⇒ sky stone ⇒ a Controller, breaking the gate), <b>NO</b> {@code ae2:controller}, and its loot carries <b>NO</b>
  * press/processor/sky-stone. It is built only from <em>certus-quartz / fluix</em> cubes (mid-game, renewable, not gating)
  * and shows an <em>empty</em> controller pit — the valuable core ripped out — the literal "all the interesting bits are
- * missing" D4 aesthetic. Loot = the inert-safe {@code skyseed:chests/ae2_scrap} vanilla table + {@code add_drop} GLMs
+ * missing" aesthetic. Loot = the inert-safe {@code skyseed:chests/ae2_scrap} vanilla table + {@code add_drop} GLMs
  * layering a token certus/fluix crystal.
  *
  * <p><b>Verified AE2 ids (appliedenergistics2 19.2.17).</b> Propertyless full cubes → a {@code STONE} analog:
@@ -53,7 +53,7 @@ public final class AeRuinsTemplates {
     }
 
     /**
-     * The <b>Gutted AE2 Lab</b> (B19) — a round networking lab stripped for parts, <em>not a box</em>: certus pillars and glass
+     * The <b>Gutted AE2 Lab</b> — a round networking lab stripped for parts, <em>not a box</em>: certus pillars and glass
      * on a dark plinth, under a glass dome with dark ribs and an antenna. The south-east corner has come down. In the middle
      * of the back stands the <em>empty cradle</em>: a scorched mount under a gantry, with four conduits that point at the
      * place where the ME Controller was. The racks along the wall are bare, a lamp still burns on the bench by the scrap
