@@ -42,9 +42,9 @@ script can't see that. A pull request with a map that doesn't match the code can
    A ruined portal also grows its other half in the other dimension, through `TwinPlacer`.
 
 **A new world** is empty: `data/skyseed/worldgen/world_preset/skyblock.json` uses the void of
-`data/skyseed/worldgen/noise_settings/` and `SkyseedVoidChunkGenerator`, but still has all biomes. **The names of those three files
-(`skyseed:void`, `skyseed:void_nether` and `skyseed:void_end`) can never change:** they are saved in every world. `WorldSetupEvents` places the `StartIsland`, and
-`PlayerEvents` puts new players on it and gives them the guide.
+`data/skyseed/worldgen/noise_settings/` and `SkyseedVoidChunkGenerator`, but still has all biomes. **The names of those three
+files (`skyseed:void`, `skyseed:void_nether` and `skyseed:void_end`) can never change:** they are saved in every world.
+`WorldSetupEvents` places the `StartIsland`, and `PlayerEvents` puts new players on it and gives them the guide.
 
 ## From code to a building
 
