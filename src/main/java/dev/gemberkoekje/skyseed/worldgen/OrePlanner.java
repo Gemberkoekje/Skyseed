@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Plants ore veins through an island's core columns (README → ore algorithm): each {@link OreEntry} rolls a number
+ * Plants ore veins through an island's core columns: each {@link OreEntry} rolls a number
  * of veins, each grown by a short random walk from a depth-appropriate seed block, replacing core blocks in place.
  */
 final class OrePlanner {

@@ -233,7 +233,7 @@ public final class SkyseedTests {
         reg(event, "lush_hangs_glow_lichen", REGION, SkyseedTests::lushHangsGlowLichen);
         reg(event, "aquatic_reef_has_coral", REGION, SkyseedTests::aquaticReefHasCoral);
 
-        // --- book/icon coverage + structure diversity (Phase 4, batch a) ---
+        // --- book/icon coverage + structure diversity ---
         reg(event, "every_craftable_seed_has_unique_icon", REGION, SkyseedTests::everyCraftableSeedHasUniqueIcon);
         reg(event, "explore_seed_resolves_biomes_to_dedicated_themes", REGION, SkyseedTests::exploreSeedResolvesBiomesToDedicatedThemes);
         reg(event, "nether_wild_resolves_biomes_to_dedicated_nether_themes", REGION, SkyseedTests::netherWildResolvesBiomesToDedicatedNetherThemes);
@@ -265,7 +265,7 @@ public final class SkyseedTests {
         reg(event, "mine_head_assembles", BIG_REGION, SkyseedTests::mineHeadAssembles);
         reg(event, "prospectors_camp_assembles", BIG_REGION, SkyseedTests::prospectorsCampAssembles);
         reg(event, "bandit_camp_assembles", BIG_REGION, SkyseedTests::banditCampAssembles);
-        // VARIETYSTRUCTUREPLAN Band 2 — Create-gated rare ruins (assert the vanilla shell; create: ids are AIR here):
+        // Create-gated rare ruins (assert the vanilla shell; create: ids are AIR here):
         reg(event, "windmill_assembles", BIG_REGION, SkyseedTests::windmillAssembles);
         reg(event, "watermill_assembles", BIG_REGION, SkyseedTests::watermillAssembles);
         reg(event, "watermill_water_runs", BIG_REGION, 200, SkyseedTests::watermillWaterRuns);
@@ -333,7 +333,7 @@ public final class SkyseedTests {
         reg(event, "mesa_mineshaft_is_dark_oak_with_gold", REGION, SkyseedTests::mesaMineshaftIsDarkOakWithGold);
         reg(event, "overworld_biome_themes_have_end_form", REGION, SkyseedTests::overworldBiomeThemesHaveEndForm);
         reg(event, "forest_and_lush_end_forms_split_by_biome", REGION, SkyseedTests::forestAndLushEndFormsSplitByBiome);
-        // batch d — recipe resolution (the End-chapter crafting chain; recipes now load via SKYRECIPEGENPLAN):
+        // batch d — recipe resolution (the End-chapter crafting chain):
         reg(event, "end_portal_edges_craft_from_shard_and_relics", REGION, SkyseedTests::endPortalEdgesCraftFromShardAndRelics);
         reg(event, "end_portal_seed_crafts_from_four_edges", REGION, SkyseedTests::endPortalSeedCraftsFromFourEdges);
         reg(event, "return_portal_seed_crafts_from_end_stone_and_pearls", REGION, SkyseedTests::returnPortalSeedCraftsFromEndStoneAndPearls);
@@ -445,7 +445,7 @@ public final class SkyseedTests {
     }
 
     static void rockyAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, the Rocky seed adapts (SKYNETHERPLAN): a netherrack body over a blackstone core
+        // Thrown in the Nether, the Rocky seed adapts: a netherrack body over a blackstone core
         // instead of overworld stone/cobblestone. Plan against the live the_nether level so planIsland reads
         // dimension = the_nether and the dimension-gated biome override wins.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
@@ -531,7 +531,7 @@ public final class SkyseedTests {
     }
 
     static void desertAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Desert adapts (SKYNETHERPLAN): a Soul Sand Valley — soul sand over soul soil and a
+        // Thrown in the Nether, Desert adapts: a Soul Sand Valley — soul sand over soul soil and a
         // basalt core — not the overworld sand island.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -553,7 +553,7 @@ public final class SkyseedTests {
     }
 
     static void badlandsAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Badlands adapts (SKYNETHERPLAN): a Basalt Deltas fragment — blackstone + basalt,
+        // Thrown in the Nether, Badlands adapts: a Basalt Deltas fragment — blackstone + basalt,
         // with the overworld terracotta strata dropped (the override clears fill_bands).
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -575,7 +575,7 @@ public final class SkyseedTests {
     }
 
     static void aquaticAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Aquatic adapts (SKYNETHERPLAN): a Lava Lagoon — the pond becomes a contained lava
+        // Thrown in the Nether, Aquatic adapts: a Lava Lagoon — the pond becomes a contained lava
         // basin on a basalt island, not the overworld water lake.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -597,7 +597,7 @@ public final class SkyseedTests {
     }
 
     static void ancientAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Ancient adapts (SKYNETHERPLAN): a haunted deep — a dark blackstone island over a
+        // Thrown in the Nether, Ancient adapts: a haunted deep — a dark blackstone island over a
         // basalt core, not the overworld moss/deepslate.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -619,7 +619,7 @@ public final class SkyseedTests {
     }
 
     static void mushroomAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Mushroom adapts (SKYNETHERPLAN): a calm mycelium pocket over netherrack (the
+        // Thrown in the Nether, Mushroom adapts: a calm mycelium pocket over netherrack (the
         // mooshroom food island), not the overworld dirt-and-stone island.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -641,7 +641,7 @@ public final class SkyseedTests {
     }
 
     static void forestAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Forest adapts (SKYNETHERPLAN): a fungal forest — crimson nylium over netherrack in a
+        // Thrown in the Nether, Forest adapts: a fungal forest — crimson nylium over netherrack in a
         // crimson_forest biome — not the overworld grass-and-trees island.
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -663,7 +663,7 @@ public final class SkyseedTests {
     }
 
     static void lushAdaptsInTheNether(GameTestHelper helper) {
-        // Thrown in the Nether, Lush adapts (SKYNETHERPLAN): a warped-nylium vine grotto over netherrack, with no
+        // Thrown in the Nether, Lush adapts: a warped-nylium vine grotto over netherrack, with no
         // pond (the override omits one, so the base water pond is dropped, not evaporated to a dry hole).
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no the_nether level on the server");
@@ -721,7 +721,7 @@ public final class SkyseedTests {
     }
 
     static void netherRockyIsNetherNativeAndFullSize(GameTestHelper helper) {
-        // The first Tier-2 Nether-NATIVE seed (SKYNETHERPLAN): unlike an overworld seed's tiny Nether foothold, this
+        // The first Tier-2 Nether-NATIVE seed: unlike an overworld seed's tiny Nether foothold, this
         // grows a FULL-SIZE mining island in the Nether (radius 6-9, like an overworld normal seed). Its BASE config
         // is the_nether only (the overworld form is just an easter-egg override — see netherRockySeedMakesTinyOverworldIsland).
         final IslandTheme nr = theme(helper.getLevel(), "nether_rocky");
@@ -755,7 +755,7 @@ public final class SkyseedTests {
     }
 
     static void netherRockySeedMakesTinyOverworldIsland(GameTestHelper helper) {
-        // Easter egg (SKYNETHERPLAN): thrown in the OVERWORLD a Nether Rocky seed does NOT fizzle — it grows a TINY
+        // Easter egg: thrown in the OVERWORLD a Nether Rocky seed does NOT fizzle — it grows a TINY
         // plain rocky island (sparse iron + gold), and deepslate if thrown low enough. "Yeah, I figured that'd happen."
         final ServerLevel overworld = helper.getLevel();
         final IslandTheme nr = theme(overworld, "nether_rocky");
@@ -790,7 +790,7 @@ public final class SkyseedTests {
     }
 
     static void netherLavaIsFullSizeInBothDimensions(GameTestHelper helper) {
-        // Tier-2 Lava (SKYNETHERPLAN): a full-size lava-lagoon island. Nether-native, but because the overworld has
+        // Tier-2 Lava: a full-size lava-lagoon island. Nether-native, but because the overworld has
         // no real lava island it ALSO grows full-size topside (a stone-bodied volcanic isle, NOT the tiny easter egg
         // nether_rocky makes). Base is the_nether-only; the overworld form is a full dimension override.
         final ServerLevel overworld = helper.getLevel();
@@ -846,7 +846,7 @@ public final class SkyseedTests {
     }
 
     static void netherForestIsCrimsonWarpedWithTinyOverworld(GameTestHelper helper) {
-        // Tier-2 Crimson/Warped (SKYNETHERPLAN): a full-size fungal forest. Crimson by default; warped nylium in a
+        // Tier-2 Crimson/Warped: a full-size fungal forest. Crimson by default; warped nylium in a
         // warped_forest biome (a same-dimension biome override). Thrown topside it shrugs into a TINY grass island.
         final ServerLevel overworld = helper.getLevel();
         final IslandTheme nf = theme(overworld, "nether_forest");
@@ -900,7 +900,7 @@ public final class SkyseedTests {
     }
 
     static void netherSoulIsFullSizeWithTinyDesertOverworld(GameTestHelper helper) {
-        // Tier-2 Soul (SKYNETHERPLAN): a full-size Soul Sand Valley — soul sand riddled with bone fossils. Thrown
+        // Tier-2 Soul: a full-size Soul Sand Valley — soul sand riddled with bone fossils. Thrown
         // topside it makes a TINY desert island instead. Nether-native base; the overworld form is a dimension override.
         final ServerLevel overworld = helper.getLevel();
         final IslandTheme ns = theme(overworld, "nether_soul");
@@ -949,7 +949,7 @@ public final class SkyseedTests {
     }
 
     static void netherBasaltIsFullSizeWithTinyBadlandsOverworld(GameTestHelper helper) {
-        // Tier-2 Basalt (SKYNETHERPLAN): a full-size Basalt Deltas — basalt over blackstone, gilded blackstone in the
+        // Tier-2 Basalt: a full-size Basalt Deltas — basalt over blackstone, gilded blackstone in the
         // core. Thrown topside it makes a TINY badlands island. Nether-native base; the overworld form is an override.
         final ServerLevel overworld = helper.getLevel();
         final IslandTheme nb = theme(overworld, "nether_basalt");
@@ -998,7 +998,7 @@ public final class SkyseedTests {
     }
 
     static void ruinedPortalHasNetherVariantAndTwins(GameTestHelper helper) {
-        // SKYNETHERPLAN (Ruined Portal twins): the ruined portal now grows in BOTH dimensions. Overworld = the
+        // Ruined Portal twins: the ruined portal now grows in BOTH dimensions. Overworld = the
         // treasure frame (goodies pool); Nether = a small netherrack island with the no-goodies _nether frame. It is
         // flagged a twin theme, and the 8:1 linked-coordinate maths is the vanilla portal map.
         final ServerLevel overworld = helper.getLevel();
@@ -1019,7 +1019,7 @@ public final class SkyseedTests {
         helper.assertTrue(ow.jigsaws().stream().anyMatch(j -> j.pool().path().equals("ruined_portal/portal")),
                 "the overworld ruined portal should use the goodies pool ruined_portal/portal");
         helper.assertTrue(ow.twinTheme().isPresent(), "the overworld ruined portal plan should carry a twin theme");
-        // PORTALTWINPLAN option B: the portal jigsaw is pinned to a fixed rotation so the frame across the divide faces
+        // The portal jigsaw is pinned to a fixed rotation so the frame across the divide faces
         // the SAME axis and the two link (an ordinary structure jigsaw keeps vanilla's random rotation — empty here).
         helper.assertTrue(ow.jigsaws().stream().allMatch(j -> j.rotation().isPresent()),
                 "the overworld ruined portal jigsaw should carry a forced rotation (twin-axis match)");
@@ -1055,7 +1055,7 @@ public final class SkyseedTests {
     }
 
     static void ruinedPortalFrameSeatsOnCentre(GameTestHelper helper) {
-        // PORTALTWINPLAN option B: Jigsaw.placeSinglePiece stamps the Ruined-Portal frame at an EXPLICIT rotation and
+        // Jigsaw.placeSinglePiece stamps the Ruined-Portal frame at an EXPLICIT rotation and
         // seats the opening over the island centre (origin) — that centring is what makes the centre-based 8:1 twin
         // maths land a cross-dimension frame block-exact in XZ. For EVERY rotation the bottom bar must sit AT origin and
         // the opening column must be air one block up (the opening is directly above the anchor, which seats at origin,
@@ -1091,7 +1091,7 @@ public final class SkyseedTests {
     }
 
     static void largeNetherSeedsAreFullSizeNetherNative(GameTestHelper helper) {
-        // The Large variants of the 5 Tier-2 Nether-native seeds (SKYNETHERPLAN): same biome content, much bigger
+        // The Large variants of the 5 Tier-2 Nether-native seeds: same biome content, much bigger
         // (radius 11-17). Each is the_nether-only and grows a LARGE island carrying its surface block.
         final ServerLevel overworld = helper.getLevel();
         final ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
@@ -1135,7 +1135,7 @@ public final class SkyseedTests {
     }
 
     static void blazeRoomRollsOnLargeNetherSeeds(GameTestHelper helper) {
-        // The surprise blaze spawner room (SKYNETHERPLAN): a 5% rare_structures roll on each of the 5 Large Nether
+        // The surprise blaze spawner room: a 5% rare_structures roll on each of the 5 Large Nether
         // seeds.
         final ServerLevel overworld = helper.getLevel();
         for (String t : new String[] { "nether_rocky_large", "nether_lava_large", "nether_forest_large",
@@ -1189,7 +1189,7 @@ public final class SkyseedTests {
     }
 
     static void debugStreetsSeedIsADeepJigsawSpike(GameTestHelper helper) {
-        // SKYJIGSAWPLAN Phase 0 spike: a throwaway creative seed whose jigsaw recurses (depth 6) through a
+        // A spike: a throwaway creative seed whose jigsaw recurses (depth 6) through a
         // self-connecting street pool, so the network branches, twists and — on a real island — runs out over the
         // void. The over-void sprawl and its reach are an in-world smoke test (throw the seed); here we just guard
         // the wiring — a deep jigsaw into the start pool, carried as a jigsaw site on the plan.
@@ -1211,7 +1211,7 @@ public final class SkyseedTests {
     }
 
     static void pathSurfacerResolvesMarkersIntoPathsAndBridges(GameTestHelper helper) {
-        // SKYJIGSAWPLAN §3a: a connective piece leaves a PURPLE_WOOL marker one block above each path tile;
+        // A connective piece leaves a PURPLE_WOOL marker one block above each path tile;
         // PathSurfacer turns a marker over ground into a dirt path and a marker over void into a self-railing
         // wooden bridge, then clears the markers. Hand-build a strip: ground for x=5..7, open void for x=8..9.
         final ServerLevel level = helper.getLevel();
@@ -1281,7 +1281,7 @@ public final class SkyseedTests {
     }
 
     static void pathSurfacerStiltsDescendThroughWater(GameTestHelper helper) {
-        // BWGSWAMPVILLAGEPLAN #73: a stilted bayou lot floor over WATER hangs wooden legs down THROUGH the water to the
+        // A stilted bayou lot floor over WATER hangs wooden legs down THROUGH the water to the
         // bed — unlike supportFloatingFloors/supportTrestles, which stop at the first non-air block (the water surface).
         final ServerLevel level = helper.getLevel();
         final BlockPos base = helper.absolutePos(new BlockPos(2, 0, 2));
@@ -1325,7 +1325,7 @@ public final class SkyseedTests {
     }
 
     static void pathSurfacerBoardwalksOverWater(GameTestHelper helper) {
-        // BWGSWAMPVILLAGEPLAN #73: resolveStilted lays a plank boardwalk on posts and rails ONLY the open-water edges —
+        // resolveStilted lays a plank boardwalk on posts and rails ONLY the open-water edges —
         // never a lane tile (kept walkable) and never a solid block (a house floor/plaza the walkway meets), so it can
         // neither overwrite a house nor fence a road shut. 2×2 marker patch over water on a mud bed; a "house floor"
         // abuts the −X edge and must be left untouched (no beam over it, no rail into it), while an open edge IS railed.
@@ -1475,7 +1475,7 @@ public final class SkyseedTests {
     }
 
     static void tradePostIsAStreetVillage(GameTestHelper helper) {
-        // SKYJIGSAWPLAN Phase 1: the Trade Post is now a street village — a square radiating a depth-4 street
+        // The Trade Post is now a street village — a square radiating a depth-4 street
         // network with shops + fields hung off lot connectors, surfaced by PathSurfacer (dirt paths on the island,
         // self-railing bridges over the void). Guard the wiring; the village's look is an in-world smoke test. The
         // streets/lots pools are validated by the datapack load (a bad element reference fails the run).
@@ -1798,7 +1798,7 @@ public final class SkyseedTests {
     }
 
     static void bwgAllVillageBandsWiredOnTradePost(GameTestHelper helper) {
-        // First-party BWG village compat (BWGVILLAGEPLAN): the trade_post theme gains a band for each of BWG's 6 village
+        // First-party BWG village compat: the trade_post theme gains a band for each of BWG's 6 village
         // styles, each wired to its own village_<style> pool, PREPENDED ahead of the base vanilla catch-alls. Inert
         // without BWG. Regression guard for the style↔biome map + a stale staged datapack copy.
         final IslandTheme resolved = Themes.resolve(helper.getLevel().registryAccess(), Id.of("skyseed:trade_post"));
@@ -1863,7 +1863,7 @@ public final class SkyseedTests {
     }
 
     static void bwgHamletAndCenterBandsWired(GameTestHelper helper) {
-        // BWGVILLAGEPLAN Phase 3: the Hamlet + Village-Center tiers gain the same 6 BWG style bands as the trade post,
+        // The Hamlet + Village-Center tiers gain the same 6 BWG style bands as the trade post,
         // each wired to that style's hamlet_start (hamlet) / start_dense (village_center) pool. Inert without BWG.
         final var reg = helper.getLevel().registryAccess();
         final IslandTheme hamlet = Themes.resolve(reg, Id.of("skyseed:hamlet"));
@@ -1925,7 +1925,7 @@ public final class SkyseedTests {
     }
 
     static void bwgVillageDecorVariety(GameTestHelper helper) {
-        // BWGVILLAGEPLAN Phase 4: the enriched fillers pool registers the new Phase-4 decorations. Checked on the pool
+        // The enriched fillers pool registers the newer decorations. Checked on the pool
         // CONTENTS (deterministic) — asserting a specific decoration lands in an assembled village is too noisy (origin
         // varies per run). getShuffledTemplates expands each element by its weight.
         final var reg = helper.getLevel().registryAccess();
@@ -1933,7 +1933,7 @@ public final class SkyseedTests {
         final var fillers = Lookup.templatePool(reg, Ids.mod("village_skyris/fillers")).value().getShuffledTemplates(rng);
         for (final String piece : new String[]{"house_porch", "house_long", "grove", "animal_pen", "market_stall"}) {
             helper.assertTrue(fillers.stream().anyMatch(e -> e.toString().contains("village_skyris/" + piece)),
-                    "the skyris fillers pool must include the new Phase-4 decoration " + piece);
+                    "the skyris fillers pool must include the decoration " + piece);
         }
         helper.succeed();
     }
@@ -2004,7 +2004,7 @@ public final class SkyseedTests {
     }
 
     static void netherFortressIsNetherNativeWithFortressJigsaw(GameTestHelper helper) {
-        // Nether-native fortress island (SKYNETHERPLAN): a netherrack island that assembles the fortress jigsaw — a keep
+        // Nether-native fortress island: a netherrack island that assembles the fortress jigsaw — a keep
         // with a caged blaze spawner, self-connecting arcaded bridge spans out over the void, wart-garden ends. The
         // structure itself is placed later by the generation job, so the plan carries it as a jigsaw site.
         final ServerLevel overworld = helper.getLevel();
@@ -2191,7 +2191,7 @@ public final class SkyseedTests {
     }
 
     static void dimensionGateGrowsOrFizzlesByImplementation(GameTestHelper helper) {
-        // The adapt-or-fizzle matrix (SKYNETHERPLAN): a seed grows only in dimensions it implements — its base
+        // The adapt-or-fizzle matrix: a seed grows only in dimensions it implements — its base
         // `dimensions` or a dimension-keyed override — and fizzles elsewhere rather than growing the foreign base.
         final ServerLevel level = helper.getLevel();
         final Holder<Biome> biome = biome(level, Biomes.PLAINS);
@@ -2269,7 +2269,7 @@ public final class SkyseedTests {
             helper.succeed();
             return;
         }
-        // SKYMODONOMICONPLAN Phase 2: the real generated skyseed:guide Modonomicon book loads, is COMPLETE (one entry
+        // The real generated skyseed:guide Modonomicon book loads, is COMPLETE (one entry
         // per seed/part, matching the Patchouli edition so both backends stay first-class), and an absent id resolves
         // to EMPTY (the fall-through guarantee). The book is derived from the golden Patchouli content by generateGuide.
         helper.assertTrue(!ModonomiconCompat.bookStack(SkyseedGuide.BOOK_ID).isEmpty(),
@@ -2297,7 +2297,7 @@ public final class SkyseedTests {
     }
 
     static void biomeOverrideReplacesBodyFields(GameTestHelper helper) {
-        // planIsland's per-field resolution, OVERRIDE-WINS branch (the merge that Finding 2 collapses into a helper):
+        // planIsland's per-field resolution, OVERRIDE-WINS branch (the merge that has a helper of its own):
         // a matching biome override replaces the base palette's surface/fill/core and the snow chance, while a
         // non-matching biome keeps the base. (The no-leak NEUTRAL branch is covered by dimensionOverrideNeverInherits-
         // Overworld; the BASE branch by everyThemePlansWithoutError and the plains tests.)
@@ -2558,7 +2558,7 @@ public final class SkyseedTests {
     }
 
     static void crashResumeStateRoundTrips(GameTestHelper helper) {
-        // 5.2/5.3 schema (CRASHRESUMEPLAN): the new forced-chunk + pending-island records must survive a Codec
+        // Schema: the forced-chunk + pending-island records must survive a Codec
         // encode/decode intact — mirrors the 1.21.1 save/load round-trip so the two on-disk schemas stay identical.
         final SkyseedWorldData d = new SkyseedWorldData();
         d.addForcedChunk("minecraft:the_nether", 3, -7);
@@ -2577,7 +2577,7 @@ public final class SkyseedTests {
 
     static void resumedJobGrowsFullIsland(GameTestHelper helper) {
         // A descriptor-backed GenerationJob resumed from progress 0 grows the full island and clears its pending record
-        // on completion — the 5.2 persist/remove lifecycle end-to-end. (Real mid-crash resume is the in-game sign-off.)
+        // on completion — the persist/remove lifecycle end-to-end. (Real mid-crash resume is the in-game sign-off.)
         final ServerLevel level = helper.getLevel();
         final BlockPos center = helper.absolutePos(new BlockPos(8, 8, 8));
         final IslandPlan plan = IslandGenerator.planIsland(level, center, theme(level, "forest"),
@@ -2709,7 +2709,7 @@ public final class SkyseedTests {
     }
 
     static void resumeReplanIsDeterministic(GameTestHelper helper) {
-        // Crash-resume (5.2, CRASHRESUMEPLAN) re-plans the island from scratch on restart, and the saved progress
+        // Crash-resume re-plans the island from scratch on restart, and the saved progress
         // indices (blockIndex/treeIndex/scatterIndex) are offsets into the RE-PLANNED lists. So planIsland must be a
         // pure function of its inputs — a hidden non-determinism (HashSet iteration order, an unseeded RandomSource)
         // would misalign the indices and corrupt a resumed island. Guard it: planning the same inputs twice must yield
@@ -3153,7 +3153,7 @@ public final class SkyseedTests {
                 "explore_large over desert should grow desert_large");
         helper.assertTrue("skyseed:huge_desert".equals(dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes.resolveHuge(d).value()),
                 "huge_explore over desert should grow huge_desert");
-        // WILDSEEDPLAN: the Wild seed shares the adaptive biome->theme resolution but never forces a build, and its base
+        // The Wild seed shares the adaptive biome->theme resolution but never forces a build, and its base
         // fallback is Forest (a plain wooded island), not the build-forcing explore.json.
         helper.assertTrue("skyseed:desert".equals(dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes.resolveFor(
                 dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes.WILD, d).value()), "wild over desert should grow desert");
@@ -3172,7 +3172,7 @@ public final class SkyseedTests {
     }
 
     static void netherWildResolvesBiomesToDedicatedNetherThemes(GameTestHelper helper) {
-        // SKYNETHERENDBIOMEPLAN §9b: the Nether Wild seed resolves the germination Nether biome to that biome's
+        // The Nether Wild seed resolves the germination Nether biome to that biome's
         // dedicated nether_* seed (crimson/warped→nether_forest, soul→nether_soul, deltas→nether_basalt), with the
         // wastes / any unmapped biome falling to nether_rocky. Large tier → the _large theme. Never forces a build.
         assertNetherWild(helper, "minecraft:crimson_forest", "skyseed:nether_forest");
@@ -3208,7 +3208,7 @@ public final class SkyseedTests {
     }
 
     static void netherSeedsPickUpBiomeKits(GameTestHelper helper) {
-        // SKYNETHERENDBIOMEPLAN model A: a dedicated nether_* seed thrown in a DIFFERENT Nether biome keeps its own
+        // A dedicated nether_* seed thrown in a DIFFERENT Nether biome keeps its own
         // body (identity) but takes on that biome's surface flavor + a hand-built stem tree. Nether Rocky (a bare
         // netherrack mining rock) in a crimson_forest → still netherrack, now dusted crimson nylium with a huge
         // crimson fungus (skyseed:crimson_tree). Plan against the live the_nether level so the dimension override wins.
@@ -3598,7 +3598,7 @@ public final class SkyseedTests {
     }
 
     static void toolShedAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the common Tool Shed: assemble its single-piece pool and confirm the derelict
+        // The common Tool Shed: assemble its single-piece pool and confirm the derelict
         // kit landed (oak-log corner posts, the loot chest, a cobweb, the glass-pane window). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3626,7 +3626,7 @@ public final class SkyseedTests {
     }
 
     static void cairnAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Roadside Shrine/Cairn: assemble its pool and confirm the shrine kit landed
+        // The Roadside Shrine/Cairn: assemble its pool and confirm the shrine kit landed
         // (stone-brick columns, the wall-post altar, its lantern, the offering chest). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3652,7 +3652,7 @@ public final class SkyseedTests {
     }
 
     static void graveyardAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Graveyard Corner: assemble its pool and confirm the boneyard landed
+        // The Graveyard Corner: assemble its pool and confirm the boneyard landed
         // (headstone wall posts, the broken fence rail, a wither rose, the coffin chest). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3678,7 +3678,7 @@ public final class SkyseedTests {
     }
 
     static void collapsedCabinAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Collapsed Cabin: assemble its pool and confirm the frame + the collapse
+        // The Collapsed Cabin: assemble its pool and confirm the frame + the collapse
         // landed (spruce-log posts, the cobblestone chimney, the snowy-village chest, snow blown in). Loads dev .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3704,7 +3704,7 @@ public final class SkyseedTests {
     }
 
     static void fossilDigAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Fossil Dig: assemble its pool and confirm the site landed (bone fossil,
+        // The Fossil Dig: assemble its pool and confirm the site landed (bone fossil,
         // brushable suspicious sand, the scaffold dig-frame, the tools chest), and that the badlands' one is the same site in
         // red sand. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
@@ -3735,7 +3735,7 @@ public final class SkyseedTests {
     }
 
     static void overgrownWellAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Overgrown Well: assemble its pool and confirm the well landed (a walled
+        // The Overgrown Well: assemble its pool and confirm the well landed (a walled
         // cobble curb, its contained water pool, the chain winch, the traveller's chest). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3761,7 +3761,7 @@ public final class SkyseedTests {
     }
 
     static void fishingCampAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Beached Fishing Camp: assemble its pool and confirm the camp landed (the
+        // The Beached Fishing Camp: assemble its pool and confirm the camp landed (the
         // rowboat gunwale stairs, the fisher's chest, the dead campfire, a bale of dried kelp). Loads dev .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3787,7 +3787,7 @@ public final class SkyseedTests {
     }
 
     static void ruinedFarmsteadAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Ruined Farmstead: assemble its pool and confirm the plot landed (the broken
+        // The Ruined Farmstead: assemble its pool and confirm the plot landed (the broken
         // fence pen, the carved-pumpkin scarecrow, a hay bale, the stores chest). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3813,7 +3813,7 @@ public final class SkyseedTests {
     }
 
     static void huntersBlindAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Hunter's Blind: assemble its pool and confirm the raised stand landed (the
+        // The Hunter's Blind: assemble its pool and confirm the raised stand landed (the
         // log legs, the access ladder, the fletcher's chest, the ground campfire). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3839,7 +3839,7 @@ public final class SkyseedTests {
     }
 
     static void mineHeadAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Collapsed Mine Head: assemble its pool and confirm the adit landed (the
+        // The Collapsed Mine Head: assemble its pool and confirm the adit landed (the
         // log frame, the dark deepslate opening, the rail stub, the coal-ore spoil). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3865,7 +3865,7 @@ public final class SkyseedTests {
     }
 
     static void prospectorsCampAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Prospector's Camp: assemble its pool and confirm the camp landed (the wool
+        // The Prospector's Camp: assemble its pool and confirm the camp landed (the wool
         // bedroll, the cold campfire, the coal-ore spoil, the tools chest). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3891,7 +3891,7 @@ public final class SkyseedTests {
     }
 
     static void banditCampAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 1 — the Bandit Camp: assemble its pool and confirm the hideout landed (a wool
+        // The Bandit Camp: assemble its pool and confirm the hideout landed (a wool
         // bedroll/banner, the cold campfire, the bone-block carcass, the spoils chest). Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3917,7 +3917,7 @@ public final class SkyseedTests {
     }
 
     static void windmillAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Create Broken Windmill. Assemble on the vanilla gametest classpath (no
+        // The Create Broken Windmill. Assemble on the vanilla gametest classpath (no
         // Create): the create: machinery (casing/shaft/cogwheel) resolves to AIR, so we assert the VANILLA shell — the
         // stone-brick tower, its cap, the fence arms of the sails (the anti-box silhouette), the scrap chest, a cobweb.
         final ServerLevel level = helper.getLevel();
@@ -3947,7 +3947,7 @@ public final class SkyseedTests {
     }
 
     static void watermillAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Create Derelict Watermill. Without Create the wheel, shaft, press and casing
+        // The Create Derelict Watermill. Without Create the wheel, shaft, press and casing
         // are AIR; assert the vanilla shell: the stone walls, the plank gables, the steep roof, the scrap chest.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -3998,7 +3998,7 @@ public final class SkyseedTests {
     }
 
     static void trainShedAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Create Abandoned Train Shed. Without Create the shaft bogies + brass/copper
+        // The Create Abandoned Train Shed. Without Create the shaft bogies + brass/copper
         // casing cars are AIR; assert the vanilla shell — the rail stub, the gravel yard, the open-sided timber shed's
         // log posts, the scrap chest.
         final ServerLevel level = helper.getLevel();
@@ -4025,7 +4025,7 @@ public final class SkyseedTests {
     }
 
     static void drillRigAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Create Rusted Drill Rig. Without Create the drill/gearbox/shaft/casing are
+        // The Create Rusted Drill Rig. Without Create the drill/gearbox/shaft/casing are
         // AIR; assert the vanilla shell — the scaffold derrick, the ruptured fluid works' cauldron, the spoil gravel,
         // the scrap chest.
         final ServerLevel level = helper.getLevel();
@@ -4052,7 +4052,7 @@ public final class SkyseedTests {
     }
 
     static void createRareGateIsInertWithoutMod(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 (A3) — the requires-mod gate: a rare structure requiring an absent mod is filtered
+        // The requires-mod gate: a rare structure requiring an absent mod is filtered
         // out (requiresPresent() == false) BEFORE any RNG, so it consumes no roll (inert-without-the-mod / determinism
         // parity). Create is not on the gametest classpath, so a requires:["create"] build must report NOT present,
         // while a no-requires build is always eligible.
@@ -4068,7 +4068,7 @@ public final class SkyseedTests {
     }
 
     static void ieFactoryAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Immersive Engineering Dilapidated Factory. Without IE the concrete/sheetmetal/
+        // The Immersive Engineering Dilapidated Factory. Without IE the concrete/sheetmetal/
         // treated-wood/crate/machinery blocks are AIR, so we assert the vanilla parts — the copper of the
         // sawtooth roof, the rubble, the lantern, a cobweb, and the scrap chest.
         final ServerLevel level = helper.getLevel();
@@ -4098,7 +4098,7 @@ public final class SkyseedTests {
     }
 
     static void powerlineAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Immersive Engineering Fallen Powerline. Without IE the mast/arms/connectors/
+        // The Immersive Engineering Fallen Powerline. Without IE the mast/arms/connectors/
         // transformer are AIR, so we assert the vanilla shell — the cobble footings/rubble, the warning lantern, a
         // cobweb, and the wire-scrap chest.
         final ServerLevel level = helper.getLevel();
@@ -4125,10 +4125,10 @@ public final class SkyseedTests {
     }
 
     static void ae2LabAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Gutted AE2 Lab. Without AE2 the certus/fluix quartz blocks resolve to AIR, so
+        // The Gutted AE2 Lab. Without AE2 the certus/fluix quartz blocks resolve to AIR, so
         // the test asserts the vanilla parts: the dark plinth and dome ribs, the rubble, the scrap chest, the scorched mount
         // of the empty cradle and the end-rod conduits. With AE2 ({@code -PwithAe2}) it also looks for the glass dome, and that
-        // nothing the player has to earn (D4) stands here. Loads dev .nbt.
+        // nothing the player has to earn stands here. Loads dev .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
         final var pool = Lookup.templatePool(level.registryAccess(), Ids.mod("ae2_lab/lab"));
@@ -4154,13 +4154,13 @@ public final class SkyseedTests {
         helper.assertTrue(ribs >= 20, "AE2 lab must have its plinth, door frame and dome ribs (got " + ribs + " blocks)");
         helper.assertTrue(glass >= 30 || !ModList.get().isLoaded("ae2"), "AE2 lab must have its glass dome (got " + glass + " blocks)");
         helper.assertTrue(chest, "AE2 lab must place its scrap chest");
-        helper.assertTrue(pit, "AE2 lab must have its scorched-deepslate mount in the empty cradle (D4: no controller placed)");
+        helper.assertTrue(pit, "AE2 lab must have its scorched-deepslate mount in the empty cradle (no controller placed)");
         helper.assertTrue(conduit, "AE2 lab must have its conduits and antenna");
         helper.succeed();
     }
 
     static void wizardHutAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Iron's Spells Small Wizard's Hut (all-vanilla; the mage comes from the theme
+        // The Iron's Spells Small Wizard's Hut (all-vanilla; the mage comes from the theme
         // mobs pack). Assert the arcane kit + the pointed witch-hat spire: a bookshelf, the brewing stand, the chest, and
         // the spruce-stair roof. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4187,7 +4187,7 @@ public final class SkyseedTests {
     }
 
     static void wizardTowerAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Iron's Spells Wizard's Tower. Assert the stone shaft, the multi-storey ladder,
+        // The Iron's Spells Wizard's Tower. Assert the stone shaft, the multi-storey ladder,
         // a bookshelf study, and the chest. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -4213,7 +4213,7 @@ public final class SkyseedTests {
     }
 
     static void cursedObeliskAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Iron's Spells Cursed Obelisk. Assert the dark spire + the cursed altar: a
+        // The Iron's Spells Cursed Obelisk. Assert the dark spire + the cursed altar: a
         // deepslate block, the soul lantern, a wither rose, and the grave-goods chest. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -4239,7 +4239,7 @@ public final class SkyseedTests {
     }
 
     static void inferiumPlotAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Mystical Agriculture Abandoned Inferium Plot. The farmland/crops/accelerator
+        // The Mystical Agriculture Abandoned Inferium Plot. The farmland/crops/accelerator
         // are mod blocks (air without Mystical Agriculture), so assert the deliberate vanilla shell: the scarecrow's
         // carved-pumpkin head, the broken oak-fence perimeter, the water-cauldron trough, and the scrap chest. Loads .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4266,7 +4266,7 @@ public final class SkyseedTests {
     }
 
     static void cookHomesteadAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 2 — the Farmer's Delight Overgrown Cook's Homestead. The kitchen fittings + crops are
+        // The Farmer's Delight Overgrown Cook's Homestead. The kitchen fittings + crops are
         // mod blocks (air without Farmer's Delight), so assert the deliberate vanilla shell: a corner oak-log post, the
         // cobblestone hearth-chimney, the cold campfire hearth, and the scrap chest. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4293,7 +4293,7 @@ public final class SkyseedTests {
     }
 
     static void ruinedChapelAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 3 (B25) — the vanilla Ruined Chapel epic. Assert the ruin's signature features: the
+        // The vanilla Ruined Chapel epic. Assert the ruin's signature features: the
         // stone-brick shell, the bell-cote bell, the soul-lantern over the altar, and the reliquary chest. Loads .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -4319,7 +4319,7 @@ public final class SkyseedTests {
     }
 
     static void magitechWorkshopAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 3 (B26) — the Create + Iron's Spells Magitech Workshop. The Create machinery is mod
+        // The Create + Iron's Spells Magitech Workshop. The Create machinery is mod
         // blocks (air without Create) and Iron's contributes no blocks, so assert the vanilla arcane shell: the enchanting
         // table, a bookshelf, the amethyst focus, and the scrap chest. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4346,7 +4346,7 @@ public final class SkyseedTests {
     }
 
     static void essenceFarmAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 3 (B27) — the Create + Mystical Agriculture Automated Essence Farm. The Create
+        // The Create + Mystical Agriculture Automated Essence Farm. The Create
         // machinery + the MA farmland/crops are mod blocks (air without their mods), so assert the vanilla shell:
         // the oak-log beam of the harvester, the fence rails of the pergola, the lantern, and the control chest. Loads .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4373,7 +4373,7 @@ public final class SkyseedTests {
     }
 
     static void feToMeSubstationAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 3 (B28) — the Immersive Engineering + AE2 FE→ME Substation. The IE + AE2 machinery is
+        // The Immersive Engineering + AE2 FE→ME Substation. The IE + AE2 machinery is
         // mod blocks (air without their mods), so assert the vanilla shell: the scorched floor under the core with
         // the empty controller socket (deepslate), the END_ROD antennas, the chest, and the lantern. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4400,7 +4400,7 @@ public final class SkyseedTests {
     }
 
     static void alchemistsDistilleryAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 3 (B29) — the Immersive Engineering + Iron's Spells Alchemist's Distillery. The IE
+        // The Immersive Engineering + Iron's Spells Alchemist's Distillery. The IE
         // machinery is mod blocks (air without IE) and Iron's contributes no blocks, so assert the vanilla arcane still:
         // the weathered-copper neck of the still, the brewing stand, the amethyst focus, and the chest. Loads .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4427,7 +4427,7 @@ public final class SkyseedTests {
     }
 
     static void skyFreightDepotAssembles(GameTestHelper helper) {
-        // VARIETYSTRUCTUREPLAN Band 3 (B30) — the Create + Immersive Engineering Sky-Freight Depot. The Create train + IE
+        // The Create + Immersive Engineering Sky-Freight Depot. The Create train + IE
         // conveyors/crates are mod blocks (air without their mods), so assert the vanilla depot shell: the gravel bed of the
         // siding, the mast of the crane, the lanterns and the freight-scrap chest. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
@@ -4538,7 +4538,7 @@ public final class SkyseedTests {
     }
 
     static void dragonTrophyMonumentHasEmptyEggPedestal(GameTestHelper helper) {
-        // Phase 6 capstone: the Dragon Trophy grows a monument — a purpur-capped pedestal + four dragon heads — but
+        // The End's capstone: the Dragon Trophy grows a monument — a purpur-capped pedestal + four dragon heads — but
         // NO dragon egg (the egg is unique; the player sets their own). Every head must look
         // at the pedestal: a head's rotation runs clockwise from north, half a turn off a sign's, which is easy to flip.
         final ServerLevel level = helper.getLevel();
@@ -5668,7 +5668,7 @@ public final class SkyseedTests {
     }
 
     static void grandOceanMonumentPlaces(GameTestHelper helper) {
-        // SKYHUGEPLAN: the bigger (19x19) Ocean Monument — the rare 5% bonus on the Huge Aquatic seed. Verify it
+        // The bigger (19x19) Ocean Monument — the rare 5% bonus on the Huge Aquatic seed. Verify it
         // assembles: a big prismarine temple, the eight blocks of gold, two buried-treasure chests, a sponge.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -5748,7 +5748,7 @@ public final class SkyseedTests {
     }
 
     static void ancientCityPlaces(GameTestHelper helper) {
-        // SKYHUGEPLAN: the Ancient City — the rare 6% bonus on the Huge Ancient seed. Verify it assembles: a deepslate
+        // The Ancient City — the rare 6% bonus on the Huge Ancient seed. Verify it assembles: a deepslate
         // plaza, three ancient_city loot chests, a can-summon sculk shrieker, the blue soul fire, and a sculk catalyst.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -5865,12 +5865,12 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** SIGNOFFPLAN B3 — the {@code canAbsorb} superset-merge + Part-2 band order on the Rocky tiers. The mod-override
+    /** The {@code canAbsorb} superset-merge + band order on the Rocky tiers. The mod-override
      *  snowy bands (Quark / IE / AE2) list only the vanilla snowy biomes; the base snowy band also folds in
      *  {@code biomeswevegone:howling_peaks}. Each override must MERGE into that superset base band — keeping the base
      *  ores AND gaining the mod ores — not prepend an ore-only shadow band that replaces the base ores (the bug where
      *  frozen-biome Rocky islands lost iron/coal and grew only mod ores). And the deepslate {@code max_y:8} band must
-     *  precede the snowy band, so a low throw grows deepslate regardless of biome (Part 2). Inert-safe: the mod ores are
+     *  precede the snowy band, so a low throw grows deepslate regardless of biome. Inert-safe: the mod ores are
      *  in the resolved list whether or not the mod is present. */
     static void rockySnowyBandsMergeModOresAndDeepslateWins(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -5894,10 +5894,10 @@ public final class SkyseedTests {
                 helper.assertTrue(bandCarriesOre(snowy, ore),
                         id + ": the snowy band must carry the merged mod ore " + ore);
             }
-            // Part 2: the deepslate max_y:8 band precedes the snowy band (low throw = deepslate, any biome).
+            // The deepslate max_y:8 band precedes the snowy band (low throw = deepslate, any biome).
             final int deepIdx = indexOfBand(bands, b -> b.maxY().equals(java.util.Optional.of(8)) && b.biomes().isEmpty());
             helper.assertTrue(deepIdx >= 0 && deepIdx < snowyIdx,
-                    id + ": the deepslate max_y:8 band must precede the snowy band (SIGNOFFPLAN Part 2)");
+                    id + ": the deepslate max_y:8 band must precede the snowy band");
         }
         helper.succeed();
     }
@@ -5945,7 +5945,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** First-party Quark compat (QUARKISLANDPLAN #71, Phase 1): rocky's resolved ores gain Quark stone types + a corundum geode (inert without Quark). */
+    /** First-party Quark compat: rocky's resolved ores gain Quark stone types + a corundum geode (inert without Quark). */
     static void quarkStonesCompatTargetsRocky(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final IslandTheme baseRocky = theme(level, "rocky");
@@ -5960,7 +5960,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** First-party Quark compat (QUARKISLANDPLAN #71, Phase 1): ancient's resolved ores gain jasper/shale + a corundum geode (inert without Quark). */
+    /** First-party Quark compat: ancient's resolved ores gain jasper/shale + a corundum geode (inert without Quark). */
     static void quarkStonesCompatTargetsAncient(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final IslandTheme baseAncient = theme(level, "ancient");
@@ -5975,7 +5975,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** First-party Quark compat (QUARKISLANDPLAN #71 fix): the Quark veins must reach the Y-BANDED ore lists, not just
+    /** First-party Quark compat: the Quark veins must reach the Y-BANDED ore lists, not just
      *  the top-level (a matched band replaces the ore list), so without a same-selector band patch the stones only
      *  appear at rocky Y 8-70 / ancient Y 20-96. Assert the deep bands carry them. */
     static void quarkStonesReachYBands(GameTestHelper helper) {
@@ -5998,7 +5998,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** AE2 compat (AE2PLAN #18d): the certus deposit (ae2:quartz_block) reaches top-level + the deep band of every
+    /** AE2 compat: the certus deposit (ae2:quartz_block) reaches top-level + the deep band of every
      *  rocky + ancient tier. Mirror of the 1.21.1 node's appliedEnergisticsCertusReachesMiningTiers. */
     static void appliedEnergisticsCertusReachesMiningTiers(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -6021,7 +6021,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** AE2 endgame island (AE2PLAN #18a, METEORPLAN #18e): the meteorite theme resolves on every tier and carries a
+    /** AE2 endgame island: the meteorite theme resolves on every tier and carries a
      *  `meteor` config; the crater's obsidian appears in the base-tier plan even without AE2 (globe/cube skip). Mirror
      *  of the 1.21.1 meteorIslandFormsCrater. */
     static void meteorIslandFormsCrater(GameTestHelper helper) {
@@ -6066,7 +6066,7 @@ public final class SkyseedTests {
         return -1;
     }
 
-    /** First-party Quark compat (QUARKISLANDPLAN #71, Phase 2): the blossom bands MERGE into the matching biome band of
+    /** First-party Quark compat: the blossom bands MERGE into the matching biome band of
      *  every forest tier (append a variant) rather than prepending a shadow band — all 5 blossom biomes × 3 tiers. */
     static void quarkBlossomBandsMergeOntoForestTiers(GameTestHelper helper) {
         final java.util.List<java.util.List<String>> selectors = java.util.List.of(
@@ -6089,7 +6089,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** First-party Quark compat (QUARKISLANDPLAN #71, Phase 1): myalite reaches the End form of the rocky & ancient
+    /** First-party Quark compat: myalite reaches the End form of the rocky & ancient
      *  islands — the {@code dimension: the_end} patch selector-merges into the base End band. */
     static void quarkMyaliteReachesEndForm(GameTestHelper helper) {
         for (final String tier : java.util.List.of("rocky", "ancient")) {
@@ -6224,7 +6224,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** STRUCTURELONGTAILPLAN #26 — the aspen-manor override: the woodland-mansion seed's resolved biome_overrides gain a
+    /** The aspen-manor override: the woodland-mansion seed's resolved biome_overrides gain a
      *  biomeswevegone:aspen_boreal band whose jigsaw builds skyseed:aspen_manor/start (BWG's own manor, both designs).
      *  Inert without BWG (the band never matches). */
     static void aspenManorOverrideTargetsWoodlandMansion(GameTestHelper helper) {
@@ -6240,7 +6240,7 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** STRUCTURELONGTAILPLAN #27 — the bog-trial override: the trial-chamber seed's resolved biome_overrides gain a
+    /** The bog-trial override: the trial-chamber seed's resolved biome_overrides gain a
      *  biomeswevegone:pale_bog band whose jigsaw builds BWG's own biomeswevegone:bog_trial, seated at sink 1 (the
      *  throw-test tune). Inert without BWG. */
     static void bogTrialOverrideTargetsTrialChamber(GameTestHelper helper) {
@@ -6431,7 +6431,7 @@ public final class SkyseedTests {
     }
 
     static void sprawlingDungeonAssembles(GameTestHelper helper) {
-        // SKYDUNGEONPLAN Part A: the dungeon_complex jigsaw must sprawl past its start hub — i.e. the doorway connectors
+        // The dungeon_complex jigsaw must sprawl past its start hub — i.e. the doorway connectors
         // align so corridors/rooms actually attach. Which rooms land depends on the seed and the position, so sample a few
         // layouts and assert the best one laid real masonry beyond the 9×9 hub. Room content is verified by direct placement.
         final ServerLevel level = helper.getLevel();
@@ -6539,7 +6539,7 @@ public final class SkyseedTests {
     }
 
     static void abandonedMineshaftAssembles(GameTestHelper helper) {
-        // SKYDUNGEONPLAN Part B: the mineshaft jigsaw must sprawl past its start hub. Sample a few seeds and assert the
+        // The mineshaft jigsaw must sprawl past its start hub. Sample a few seeds and assert the
         // BEST sprawled — an oak-plank floor well beyond its 5×5 hub, with the support-arch fences.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));
@@ -6587,7 +6587,7 @@ public final class SkyseedTests {
     }
 
     static void mineshaftTrestlesSupportOverVoid(GameTestHelper helper) {
-        // SKYDUNGEONPLAN Part C: a mineshaft floor left over the void grows oak-fence trestle legs. Lay a floating
+        // A mineshaft floor left over the void grows oak-fence trestle legs. Lay a floating
         // oak-plank deck over air and run supportTrestles; legs should hang below it.
         final ServerLevel level = helper.getLevel();
         final BlockPos base = helper.absolutePos(new BlockPos(24, 12, 24));
@@ -6610,7 +6610,7 @@ public final class SkyseedTests {
     }
 
     static void mesaMineshaftIsDarkOakWithGold(GameTestHelper helper) {
-        // SKYDUNGEONPLAN Phase 4: the mesa variant reuses the mineshaft geometry in dark-oak with sprinkled gold.
+        // The mesa variant reuses the mineshaft geometry in dark-oak with sprinkled gold.
         // Place a mesa room and assert dark-oak + gold, and NO oak.
         final BlockPos o = place(helper, "skyseed:mineshaft_mesa/room");
         helper.assertTrue(contains(helper, o, 6, 4, 6, Blocks.DARK_OAK_PLANKS), "the mesa mineshaft should be dark-oak");
@@ -6674,7 +6674,7 @@ public final class SkyseedTests {
     // ===== recipe-resolution tests (26.1.2: level.recipeAccess().getRecipeFor(...); assemble(input) lost the Provider arg) =====
 
     static void endPortalEdgesCraftFromShardAndRelics(GameTestHelper helper) {
-        // Phase-1 (End chapter) collect-a-thon: each of the four portal edges is a shapeless craft of one Portal Frame
+        // The End chapter's collect-a-thon: each of the four portal edges is a shapeless craft of one Portal Frame
         // Shard + two structure relics. Resolving the recipe also proves every ingredient id is a registered item.
         final ServerLevel level = helper.getLevel();
         final String[][] edges = {
@@ -6696,7 +6696,7 @@ public final class SkyseedTests {
     }
 
     static void endPortalSeedCraftsFromFourEdges(GameTestHelper helper) {
-        // Phase-1 payoff: the four portal edges set in a cross forge the End Portal Seed (which grows the portal chamber).
+        // The payoff: the four portal edges set in a cross forge the End Portal Seed (which grows the portal chamber).
         final ServerLevel level = helper.getLevel();
         final net.minecraft.world.item.ItemStack none = net.minecraft.world.item.ItemStack.EMPTY;
         final java.util.function.Function<String, net.minecraft.world.item.ItemStack> part =
@@ -6733,7 +6733,7 @@ public final class SkyseedTests {
     }
 
     static void chorusForestSeedCraftsFromChorusAndEndStone(GameTestHelper helper) {
-        // Phase 3 (End-native content): the Chorus Forest seed crafts from chorus fruit ringing end stone — both
+        // End-native content: the Chorus Forest seed crafts from chorus fruit ringing end stone — both
         // End-obtainable, so you grow a renewable chorus/purpur farm.
         final ServerLevel level = helper.getLevel();
         final net.minecraft.world.item.ItemStack c = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHORUS_FRUIT);
@@ -6750,7 +6750,7 @@ public final class SkyseedTests {
     }
 
     static void endCitySeedCraftsFromShulkerShellAndPurpur(GameTestHelper helper) {
-        // Phase 3 flagship: the End City Seed crafts from purpur framing shulker shells around end stone — all
+        // The End's flagship: the End City Seed crafts from purpur framing shulker shells around end stone — all
         // End-obtainable, so your own city is renewable.
         final ServerLevel level = helper.getLevel();
         final net.minecraft.world.item.ItemStack p = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PURPUR_BLOCK);
@@ -6768,7 +6768,7 @@ public final class SkyseedTests {
     }
 
     static void dragonTrophySeedCraftsFromDragonBreath(GameTestHelper helper) {
-        // Phase 6 capstone: the Dragon Trophy seed crafts from dragon's breath ringed in obsidian and end stone —
+        // The End's capstone: the Dragon Trophy seed crafts from dragon's breath ringed in obsidian and end stone —
         // post-dragon by construction, so the trophy is earned, not handed out.
         final ServerLevel level = helper.getLevel();
         final net.minecraft.world.item.ItemStack e = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.END_STONE);
@@ -6788,7 +6788,7 @@ public final class SkyseedTests {
     // ===== End-City gating / huge-seed / theme-catalogue tests =====
 
     static void endCityGatesToHighlandsAndMidlands(GameTestHelper helper) {
-        // Phase 5 — End-biome gating: the End City grows only in its native biomes (end_highlands / end_midlands) and
+        // End-biome gating: the End City grows only in its native biomes (end_highlands / end_midlands) and
         // fizzles — with a hint — elsewhere in the End (central the_end, barrens, small islands).
         final ServerLevel level = helper.getLevel();
         final IslandTheme city = theme(level, "end_city");
@@ -6808,7 +6808,7 @@ public final class SkyseedTests {
     }
 
     static void hugeForestSeedCraftsFromGate(GameTestHelper helper) {
-        // SKYHUGEPLAN Phase 1: a huge seed's middle row is ender pearl / <theme>_large seed / blaze powder (the End +
+        // A huge seed's middle row is ender pearl / <theme>_large seed / blaze powder (the End +
         // Nether farm gate), wrapped in the theme's bulk block. Huge Forest = dirt around that gate.
         final ServerLevel level = helper.getLevel();
         final net.minecraft.world.item.ItemStack t = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT);
@@ -6841,7 +6841,7 @@ public final class SkyseedTests {
     }
 
     static void hugeIslandsAreSignificantlyBiggerThanLarge(GameTestHelper helper) {
-        // SKYHUGEPLAN Phase 1: a huge island must dwarf its *_large counterpart, and plan without error.
+        // A huge island must dwarf its *_large counterpart, and plan without error.
         final ServerLevel level = helper.getLevel();
         final BlockPos c = helper.absolutePos(new BlockPos(8, 8, 8));
         final var b = level.getBiome(c);
@@ -6855,7 +6855,7 @@ public final class SkyseedTests {
     }
 
     static void hugeIslandsCarveDecoratedCaves(GameTestHelper helper) {
-        // SKYHUGEPLAN Phase 2: huge land islands carve an internal cave system, dressed from the underside palette (or
+        // Huge land islands carve an internal cave system, dressed from the underside palette (or
         // a default of dripstone + glow lichen). huge_forest has no other source, so any in its plan came from the caves.
         final ServerLevel level = helper.getLevel();
         final BlockPos c = helper.absolutePos(new BlockPos(8, 8, 8));
@@ -6887,7 +6887,7 @@ public final class SkyseedTests {
     }
 
     static void farmAnimalsDefaultToBiomeVariant(GameTestHelper helper) {
-        // REFACTORPLAN 2d-4: the 1.21.5 cow/pig/chicken biome-temperature variant defaults through Skyseed's spawn path
+        // The 1.21.5 cow/pig/chicken biome-temperature variant defaults through Skyseed's spawn path
         // for free — GenerationJob spawns via Entities.create + EventHooks.finalizeMobSpawn, and Cow.finalizeSpawn picks
         // the variant from the spawn biome (VariantUtils.selectVariantToSpawn(SpawnContext)). Lock it robustly: set a cow
         // to the WRONG variant first, then run that same finalize, and confirm it's reset to the biome-selected one — so
@@ -6913,7 +6913,7 @@ public final class SkyseedTests {
     }
 
     static void newMobsResolveOnThemes(GameTestHelper helper) {
-        // REFACTORPLAN 2d-3: the 1.21.5 mob placements resolve on 26.1.2 (skipped inert on 1.21.1 — unknown ids there).
+        // The 1.21.5 mob placements resolve on 26.1.2 (skipped inert on 1.21.1 — unknown ids there).
         // planMobs rolls chance ONCE per island, so sample enough seeds. Land placements (planMobs -> p.mobs()):
         // village_center -> copper_golem, desert -> parched. The EntityType comes from the same registry as the
         // planner's, so reference equality on p.mobs().type() holds. (The aquatic nautilus/zombie_nautilus are water_mobs
@@ -6954,7 +6954,7 @@ public final class SkyseedTests {
     }
 
     static void voidWorldgenSetupLoadsAndIsVoid(GameTestHelper helper) {
-        // REFACTORPLAN §2.2(b): re-verify the skyblock void worldgen still drives the baked dimension generator on
+        // The skyblock void worldgen must still drive the baked dimension generator on
         // 26.1.2. The void/void_nether/void_end noise_settings + the skyblock world_preset must still PARSE (their codec
         // shapes survived beyond the preliminary_surface_level fix — a shifted field would fail the datapack load), and
         // the void settings must be structurally VOID (default_block = air) so the skyblock overworld/nether/end
@@ -6997,7 +6997,7 @@ public final class SkyseedTests {
     }
 
     static void newVegetationResolvesOnThemes(GameTestHelper helper) {
-        // REFACTORPLAN 2d-2: the 1.21.5 flora resolves on 26.1.2 (skipped inert on 1.21.1 — they're unknown ids there).
+        // The 1.21.5 flora resolves on 26.1.2 (skipped inert on 1.21.1 — they're unknown ids there).
         // Plan each theme over a biome that selects the edited variant and confirm a signature new plant lands: desert
         // (base 'standard' variant) -> short_dry_grass; a forest biome (#is_forest variant) -> leaf_litter; meadow
         // (base 'wildflower' variant) -> wildflowers. Ground decoration is expanded into p.blocks().
@@ -7028,7 +7028,7 @@ public final class SkyseedTests {
         // A Forest / Large Forest / Huge Forest seed over a pale_garden biome grows the FULL pale variant — pale moss +
         // pale oak WITH a creaking heart (the pale_oak_creaking feature embeds a creaking heart → a Creaking wakes at
         // night). Pale Garden is a biome override on all three forest seeds (not a dedicated seed). This is also the
-        // resolve-side proof of the §2.4 cross-version data strategy: these ids exist on 26.1.2 so they build, whereas
+        // resolve-side proof of the cross-version data strategy: these ids exist on 26.1.2 so they build, whereas
         // on 1.21.1 they're unknown and the tolerant resolvers skip them (the same theme JSONs load inert there).
         final ServerLevel level = helper.getLevel();
         final BlockPos c = helper.absolutePos(new BlockPos(8, 8, 8));
@@ -7201,7 +7201,7 @@ public final class SkyseedTests {
     }
 
     static void endPortalDropsSeedIntoStructureLoot(GameTestHelper helper) {
-        // Phase-1 collect-a-thon: a global loot modifier (AddDropModifier) seeds the Portal Frame Shard into dungeon
+        // The collect-a-thon: a global loot modifier (AddDropModifier) seeds the Portal Frame Shard into dungeon
         // loot and each relic into its structure's loot table. Roll the targeted tables across fixed seeds and confirm
         // the modifier's item appears — proving the GLM is registered, loaded, and gated to the right table.
         final ServerLevel level = helper.getLevel();

@@ -6,12 +6,12 @@
     { "block": "minecraft:coal_ore", "chance": 0.85, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
     { "block": "minecraft:iron_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" }
   ],
-  "_comment_rare": "VARIETYSTRUCTUREPLAN Phase 1 — weighted-gate model (5% gate) + the common Graveyard Corner (w6, ungated) alongside the biome-gated trail ruins (taiga) and the epic Evoker Cell (dark_forest, w1). Mirrored on forest_large.",
+  "_comment_rare": "Weighted-gate model (5% gate) + the common Graveyard Corner (w6, ungated) alongside the biome-gated trail ruins (taiga) and the epic Evoker Cell (dark_forest, w1). Mirrored on forest_large.",
   "rare_structure_chance": 0.05,
   "rare_structures": [
-    { "weight": 3, "requires": ["farmersdelight"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
+    { "weight": 3, "requires": ["farmersdelight"], "_comment": "Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
       "jigsaw": { "pool": "skyseed:cook_homestead/homestead", "target": "minecraft:bottom", "depth": 1, "pad": 5 } },
-    { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Small Wizard's Hut (inert without Iron's Spells).",
+    { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "Small Wizard's Hut (inert without Iron's Spells).",
       "jigsaw": { "pool": "skyseed:wizard_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:cultist", "adults": 1 } ] } ] },
     { "weight": 6,
@@ -36,7 +36,7 @@
     { "weight": 1, "name": "oak", "decoration": {
       "trees": [ { "feature": "minecraft:oak", "tries": 4, "spacing": 3 }, { "feature": "minecraft:fallen_oak_tree", "tries": 1, "spacing": 5 } ],
       "ground": [ { "block": "minecraft:short_grass", "chance": 0.30 }, { "block": "minecraft:poppy", "chance": 0.03 }, { "block": "minecraft:dandelion", "chance": 0.03 }, { "block": "minecraft:azalea", "chance": 0.03 },
-        { "_comment": "1.21.5 forest-floor flora (26.1.2) — unknown on 1.21.1, skipped there (REFACTORPLAN 2d-2)",
+        { "_comment": "1.21.5 forest-floor flora (26.1.2) — unknown on 1.21.1, skipped there",
           "block": "minecraft:leaf_litter", "chance": 0.12 }, { "block": "minecraft:bush", "chance": 0.06 },
         { "block": "minecraft:firefly_bush", "chance": 0.03 }, { "block": "minecraft:wildflowers", "chance": 0.04 } ] } }
   ],
@@ -137,7 +137,7 @@
       "ground": [ { "block": "minecraft:bamboo", "chance": 0.40 }, { "block": "minecraft:short_grass", "chance": 0.15 }, { "block": "minecraft:fern", "chance": 0.08 } ],
       "mobs": [ { "entity": "minecraft:parrot", "chance": 0.05, "count": { "min": 1, "max": 1 } } ] } } ] },
 
-    { "_comment": "Sparse Jungle (BIOMECOVERAGEPLAN F3) — vanilla sparse_jungle reads far more open than dense jungle: scattered jungle trees mixed with oak over lots of grass/fern + the odd melon, not a closed canopy. Must precede the #is_jungle catch-all so it wins; BWG jungles stay on the dense catch-all.",
+    { "_comment": "Sparse Jungle — vanilla sparse_jungle reads far more open than dense jungle: scattered jungle trees mixed with oak over lots of grass/fern + the odd melon, not a closed canopy. Must precede the #is_jungle catch-all so it wins; BWG jungles stay on the dense catch-all.",
       "biomes": [ "minecraft:sparse_jungle" ], "variants": [ { "weight": 1, "name": "sparse_jungle", "decoration": {
       "trees": [ { "feature": "minecraft:jungle_tree", "tries": 2, "spacing": 4 }, { "feature": "minecraft:oak", "tries": 2, "spacing": 3 }, { "feature": "minecraft:jungle_bush", "tries": 2, "spacing": 2 } ],
       "ground": [ { "block": "minecraft:short_grass", "chance": 0.45 }, { "block": "minecraft:fern", "chance": 0.15 }, { "block": "minecraft:bamboo", "chance": 0.02 }, { "block": "minecraft:melon", "chance": 0.02 } ],

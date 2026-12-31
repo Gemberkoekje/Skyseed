@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.function.BiPredicate;
 
 /**
- * The <b>Dragon Monument</b> (SKYENDPLAN Phase 6 — the capstone trophy). What the Dragon Trophy Seed grows: an
+ * The <b>Dragon Monument</b> (the capstone trophy). What the Dragon Trophy Seed grows: an
  * eight-sided dais of worn end-stone brick, steps all the way up, with a central purpur-capped pedestal for the
  * <b>dragon egg</b> (left empty — the player sets their one earned egg on it). Four obsidian obelisks stand round it like
  * claws, each hung with purple banners and crowned by a <b>dragon head</b> that faces inward toward the egg. A set-piece

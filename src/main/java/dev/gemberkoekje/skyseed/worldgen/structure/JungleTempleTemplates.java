@@ -26,7 +26,7 @@ import java.util.Map;
  * ({@code minecraft:chests/jungle_temple_dispenser}) hide inside, rigged to a tripwire — the hooks/string are
  * baked as wool markers and swapped to real tripwire by {@link Traps} after assembly (fragile blocks pop on
  * the jigsaw path); trip it and the dispenser fires. The string lies in front of a cross wall with one low gate, and the chests
- * stand behind that wall: out of reach from before the string, and too low to jump over it. See {@code PLANOFPLANS.md}.
+ * stand behind that wall: out of reach from before the string, and too low to jump over it.
  */
 public final class JungleTempleTemplates {
     private JungleTempleTemplates() {}

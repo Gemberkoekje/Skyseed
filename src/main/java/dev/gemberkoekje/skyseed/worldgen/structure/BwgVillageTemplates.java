@@ -24,7 +24,7 @@ import java.util.Map;
  * BWG-styled village piece sets — Skyseed's own jigsaw village (the {@link TradePostTemplates} mechanics: a solid
  * {@code square} start, a marker-deck {@code streets} pool rendered by {@link PathSurfacer}, {@code lot}s that hang the
  * shops/houses, the {@code shop_} cap, bed→villager spawning) rebuilt in the block palettes of Oh The Biomes We've
- * Gone's six village styles (BWGVILLAGEPLAN). The buildings are <em>inspired by</em> BWG's villages, not copies.
+ * Gone's six village styles. The buildings are <em>inspired by</em> BWG's villages, not copies.
  *
  * <p><b>Hermetic BWG blocks (no BWG on the classpath).</b> A {@link Mat} is a vanilla <b>analog</b> {@link BlockState}
  * (used for the shape math, adjacency and property serialisation — BWG blocks subclass the vanilla

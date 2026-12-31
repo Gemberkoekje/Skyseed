@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Band 2</b> Farmer's Delight derelict of {@code VARIETYSTRUCTUREPLAN.md} §3 (B24), and the <b>last</b> single-mod
+ * The <b>Band 2</b> Farmer's Delight derelict, and the <b>last</b> single-mod
  * Band 2 build — a "rare" surprise building that appears on an ordinary island only when <b>Farmer's Delight</b> is
  * installed: the <b>Overgrown Cook's Homestead</b>, an abandoned kitchen cottage with a garden gone to weeds. Gated
  * {@code requires: ["farmersdelight"]} so it is filtered before any RNG and its modded {@code .nbt} never parses without
@@ -33,7 +33,7 @@ import java.util.Map;
  * the assertable gametest anchor is the deliberate <b>vanilla shell</b>: the oak-log posts, the cobblestone hearth-chimney
  * jutting broken above the caved roof, the cold campfire hearth, the crafting table and the scrap chest.
  *
- * <p><b>D4 gate-safety (§5).</b> Farmer's Delight is a cooking/quality-of-life mod with <em>no progression gate</em>, so
+ * <p><b>Gate-safety.</b> Farmer's Delight is a cooking/quality-of-life mod with <em>no progression gate</em>, so
  * there is nothing to leak — the loot is pure flavour: raw produce, seeds, canvas and rope (a "rotting harvest"), layered
  * via inert {@code add_drop} GLMs, never a rich cooked meal (those need the mod's own cookware anyway).
  *
@@ -55,7 +55,7 @@ public final class FarmersRuinsTemplates {
     }
 
     /**
-     * The <b>Overgrown Cook's Homestead</b> (B24) — a kitchen cottage abandoned to the weeds, <em>not a box</em>: a
+     * The <b>Overgrown Cook's Homestead</b> — a kitchen cottage abandoned to the weeds, <em>not a box</em>: a
      * 5×5 log-and-cobble cabin under a dark, mossy roof whose southeast corner came down, with a broken chimney over a
      * cold hearth. Inside, the Farmer's Delight kitchen (stove + cooking pot, a skillet on the hearth, cabinets with a
      * cutting board, the scrap chest); outside, a brook that springs up under the rice, runs round the corner and under
@@ -160,7 +160,7 @@ public final class FarmersRuinsTemplates {
         put(m, hangingLantern(), 0, 3, 0);
         put(m, Blocks.HANGING_ROOTS.defaultBlockState(), -1, 3, 0);
         put(m, Blocks.COBWEB.defaultBlockState(), 1, 3, -1, -1, 4, 1);
-        // The scrap chest on the interior floor — air above so it opens ([[skyseed-structure-chest-openable]]).
+        // The scrap chest on the interior floor — air above so it opens.
         m.put(new BlockPos(1, 1, 1), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
         bes.put(new BlockPos(1, 1, 1), StructureParts.lootChest(SCRAP));
         for (int x = -1; x <= 1; x++) {

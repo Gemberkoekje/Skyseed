@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>End Portal temple</b> (SKYENDPLAN Phase 1) — what the End Portal Seed grows. Deliberately <i>not</i> a box: a
+ * The <b>End Portal temple</b> — what the End Portal Seed grows. Deliberately <i>not</i> a box: a
  * stepped blackstone plinth carries an open polished-diorite peristyle (quartz columns, four arched dark-oak-lintelled
  * entrances) around the vanilla <b>12-frame End portal ring</b> on a gilded dais; four blackstone corner spires with
  * end-rod tips frame a glowing quartz <b>cupola</b> that funnels light straight down onto the portal. Gilded-blackstone

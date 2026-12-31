@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * THROWAWAY spike pieces (SKYJIGSAWPLAN Phase 0/1): a self-connecting "street" pool that proves the jigsaw
+ * THROWAWAY spike pieces: a self-connecting "street" pool that proves the jigsaw
  * sprawls AND drives the path/bridge marker surfacing. A solid {@code plaza} start piece carries four outward
  * connectors; the {@code streets} pool ({@code straight}/{@code corner}/{@code cross}/{@code end} + a weighted
  * empty terminator) chains off them at depth 6. The street pieces bake NO floor — each lays a

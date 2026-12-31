@@ -34,7 +34,7 @@ import java.util.stream.Stream;
  * facade method below resolves it with {@code Ids.parse(...)} and never names the Minecraft id type itself — the only
  * method that does is the one raw {@code templatePool} overload at the bottom (reached by gametests via
  * {@code Ids.mod(...)}), behind a {@code //?} directive for the 26.1.2 {@code ResourceLocation}→{@code Identifier}
- * rename. Behaviour-preserving. See {@code REFACTORPLAN.md} §2.6.
+ * rename. Behaviour-preserving.
  */
 public final class Lookup {
 

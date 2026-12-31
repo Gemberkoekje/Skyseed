@@ -12,7 +12,7 @@ plugins {
     id 'dev.kikugie.stonecutter' version '0.9.8'
 }
 
-// Stonecutter version matrix (see REFACTORPLAN.md "Stage 2 in detail"). Each node's MC/NeoForge/Java/etc. are pulled
+// Stonecutter version matrix (see docs/developing.md). Each node's MC/NeoForge/Java/etc. are pulled
 // per-node in build.gradle from the version-keyed root gradle.properties (by project.name = the version string).
 stonecutter {
     create(rootProject) {

@@ -46,7 +46,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Computes an island (README → Generation algorithm) from an {@link IslandTheme}, with the theme's base config overlaid
+ * Computes an island (the steps are in {@code MAP.md}) from an {@link IslandTheme}, with the theme's base config overlaid
  * by the first matching {@link BiomeOverride} for the biome the seed landed in. Near-pure: returns an
  * {@link IslandPlan} without writing the world (a {@link GenerationJob} drains it over ticks).
  *
@@ -64,7 +64,7 @@ public final class IslandGenerator {
     /** Blocks of headroom cleared above a structure pad, so an assembled building isn't clipped by island terrain. */
     private static final int PAD_CLEAR_HEIGHT = 10;
     /** The fixed rotation forced on a Ruined-Portal frame so both sides of a cross-dimension pair share an axis and
-     *  link (PORTALTWINPLAN option B). Any single value works — the point is that source and twin agree. */
+     *  link. Any single value works — the point is that source and twin agree. */
     private static final Rotation PORTAL_ROTATION = Rotation.NONE;
     /** Fallback shape for a dimension override that omits one — small, so it never inherits the overworld silhouette. */
     static final Shape NEUTRAL_SHAPE = new Shape(new IntRange(3, 3), 0.2f, Underside.TEARDROP,
@@ -222,7 +222,7 @@ public final class IslandGenerator {
         // ("facing the wrong way"). The opening already sits over the island-centre anchor (the jigsaw seats the
         // `minecraft:bottom` anchor at the centre), so the centre-based 8:1 link maths lands both openings block-exact
         // in XZ; only the axis needed pinning. A fixed rotation stays matched even if a twin is nudged off the link
-        // spot. Both sides are twin-flagged, so both pick up the identical rotation (PORTALTWINPLAN option B).
+        // spot. Both sides are twin-flagged, so both pick up the identical rotation.
         final List<IslandPlan.JigsawSite> placedJigsaws = twinTheme.isPresent()
                 ? jigsaws.stream().map(j -> j.withRotation(PORTAL_ROTATION)).toList()
                 : jigsaws;
@@ -364,7 +364,7 @@ public final class IslandGenerator {
     }
 
     /**
-     * Roll for a rare structure that germinates in place of the usual island. Two models (VARIETYSTRUCTUREPLAN D1): a
+     * Roll for a rare structure that germinates in place of the usual island. Two models: a
      * theme that declares a {@code rare_structure_chance} uses {@link #rollWeighted} (one per-seed gate, then a weighted
      * pick); one that doesn't uses {@link #rollLegacy} (the first whose own chance hits — kept byte-identical for the
      * unmigrated Nether/End themes). Gated to the theme's home dimension unless the structure names its own. The player's
@@ -415,7 +415,7 @@ public final class IslandGenerator {
     }
 
     /**
-     * Weighted-gate model (VARIETYSTRUCTUREPLAN D1/A2): one per-seed roll against {@link #buildingChance} and the
+     * Weighted-gate model: one per-seed roll against {@link #buildingChance} and the
      * player's setting, then a pick among the eligible candidates weighted by {@code weight} and by how long ago each of them
      * came ({@link BuildingMemory#weights}). To hold the
      * inert-without-the-mod / determinism-parity invariant, the gate float is drawn whenever the theme <em>declares</em>
@@ -669,8 +669,7 @@ public final class IslandGenerator {
                     : jc.capCount();
             // JigsawPlacement lands the start piece's anchor block at origin.y - 1, so it starts one above the pad to seat the
             // floor flush on it; `sink` buries it further. A stilted (bayou) build seats stilt_height blocks ABOVE the pad, so
-            // its floors clear the swamp water and PathSurfacer.supportStilts can hang the legs down to the bed
-            // (BWGSWAMPVILLAGEPLAN #73).
+            // its floors clear the swamp water and PathSurfacer.supportStilts can hang the legs down to the bed.
             final BlockPos middle = center.above(topDome);
             final IslandPlan.JigsawSite inTheMiddle = new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(),
                     jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
@@ -695,7 +694,7 @@ public final class IslandGenerator {
             // drop the island's surface decoration: the village is LIFTED, so a tree/plant rooted on the surface below
             // would grow straight up into a house (killing its villager). Clear every surface column on the island so no
             // trees/ground cover/ambient mobs are planned under the elevated village (the pond banks are already placed).
-            // Everything else levels a pad (BWGSWAMPVILLAGEPLAN #73).
+            // Everything else levels a pad.
             if (jc.stiltHeight() > 0) {
                 final int clear2 = (baseRadius + 2) * (baseRadius + 2);
                 buffers.surfaceList().removeIf(pp -> {
@@ -872,7 +871,7 @@ public final class IslandGenerator {
      * Whether {@code theme} can grow an island in dimension {@code dim} at {@code biome}/{@code y}: true if the base
      * config is declared for {@code dim}, or a dimension-keyed override for {@code dim} matches here. False means the
      * seed must <em>fizzle</em> — it has no implementation for this dimension and must not fall back to the foreign
-     * base form (e.g. an overworld seed thrown in the Nether). See PLANOFPLANS.md and {@code IslandSeedEntity}.
+     * base form (e.g. an overworld seed thrown in the Nether). See {@code IslandSeedEntity}.
      */
     public static boolean formValidFor(IslandTheme theme, Holder<Biome> biome, int y, String dim) {
         if (theme.fizzlesIn(biome)) {
@@ -888,7 +887,7 @@ public final class IslandGenerator {
      * In the Nether, prefer a {@code <pool>_nether} variant of a theme's jigsaw pool if one is registered — so e.g.
      * the Ruined Portal places its no-goodies Nether frame ({@code skyseed:ruined_portal/portal_nether}) instead of
      * the Overworld treasure version. A general convention: any structure can ship a Nether variant by providing the
-     * suffixed template pool. See PLANOFPLANS.md (Ruined Portal twins).
+     * suffixed template pool.
      */
     private static JigsawConfig dimensionVariant(ServerLevel level, JigsawConfig jc) {
         if (level.dimension() != Level.NETHER) {

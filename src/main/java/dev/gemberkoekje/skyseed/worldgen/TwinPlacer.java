@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Grows a cross-dimension twin island at the vanilla 8:1 portal-linked coordinate, so a Ruined Portal seed pairs an
- * overworld frame with a Nether one that links with no extra code (SKYNETHERPLAN → Ruined Portal twins). Pulled out of
+ * overworld frame with a Nether one that links with no extra code. Pulled out of
  * {@link dev.gemberkoekje.skyseed.entity.IslandSeedEntity} so the thrown seed keeps a single responsibility.
  */
 public final class TwinPlacer {
@@ -128,7 +128,7 @@ public final class TwinPlacer {
         return null;
     }
 
-    /** A planned twin and the centre it grows at (kept so a crash can re-plan the identical twin — 5.2). */
+    /** A planned twin and the centre it grows at (kept so a crash can re-plan the identical twin). */
     public record Twin(IslandPlan plan, BlockPos center) {}
 
     /** The spots to try for the twin: {@code linked} itself, then ever further above and below it, down to {@code lowest}

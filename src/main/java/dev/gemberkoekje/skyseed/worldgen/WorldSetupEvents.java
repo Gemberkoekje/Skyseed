@@ -23,7 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** Places the curated starting island once, when a brand-new world is first created (README → World & progression setup). */
+/** Places the curated starting island once, when a brand-new world is first created. */
 @EventBusSubscriber(modid = Skyseed.MODID)
 public final class WorldSetupEvents {
     private static final BlockPos FALLBACK_CENTER = new BlockPos(8, 100, 8);
@@ -107,8 +107,7 @@ public final class WorldSetupEvents {
 
     /**
      * Raids don't work on tiny floating islands (illagers path into the void), so they're disabled when a
-     * Skyseed world is made — villager islands still trade, breed and spawn iron golems as normal
-     * (SKYVILLAGESPLAN → Raids).
+     * Skyseed world is made — villager islands still trade, breed and spawn iron golems as normal.
      */
     private static void disableRaids(MinecraftServer server, ServerLevel overworld) {
         // 26.1.2 made game rules a registry: gameRules.set(rule, value, server), and the rule keys lost their RULE_

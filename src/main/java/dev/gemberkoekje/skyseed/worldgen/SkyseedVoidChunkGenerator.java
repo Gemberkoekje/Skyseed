@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  * reads the biome a seed lands in — see {@code IslandGenerator}), and that is exactly what TerraBlender biome mods
  * (BYG/BWG/Terralith…) hook to inject biomes. Their biome <i>features</i> then decorate at the void floor (~y=-64),
  * and "Generate Structures" would scatter villages across the void. Suppressing both at the generator makes the void
- * immune to any biome/structure mod while leaving the biome source intact for theming. See {@code plannednotes.md}.
+ * immune to any biome/structure mod while leaving the biome source intact for theming.
  *
  * <ul>
  *   <li><b>Overworld / Nether</b> — {@code skip_decoration: true}: no biome features (Skyseed content is

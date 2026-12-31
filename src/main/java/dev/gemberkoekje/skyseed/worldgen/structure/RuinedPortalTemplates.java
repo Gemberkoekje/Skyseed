@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * A ruined Nether portal: a broken obsidian frame on a paved step, held by what is left of a stone arch, in ground the
  * Nether has leaked into. The loot chest uses the vanilla {@code minecraft:chests/ruined_portal} table; the real reward
- * is the crying obsidian, otherwise unobtainable in skyblock. See {@code PLANOFPLANS.md}.
+ * is the crying obsidian, otherwise unobtainable in skyblock.
  *
  * <p>The Nether side is the same ruin in blackstone, without the chest and the gold. Two things must hold on both sides:
  * the frame is a real portal shape with only its top right corner missing, and the anchor is the block under the frame's

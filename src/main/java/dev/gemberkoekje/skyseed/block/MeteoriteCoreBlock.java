@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
- * The core buried at the centre of a dedicated meteorite island's sky-stone globe (METEORPLAN Phase 3) — the AE2
+ * The core buried at the centre of a dedicated meteorite island's sky-stone globe — the AE2
  * inscriber-press source. Replaces AE2's property-less Mysterious Cube so the drop can <b>scale with the meteor
  * tier</b>: a single block can't tier its own loot, so this one carries a {@link #TIER} blockstate (0/1/2) that its
  * loot table branches on — 1 random press (small) / 2 distinct (medium) / all 4 (huge). Placed only inside the

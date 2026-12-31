@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 2 (D3/D4) — the Farmer's Delight Overgrown Cook's Homestead's scrap chest. Vanilla larder scrap only, so it loads inert without Farmer's Delight yet is a real reward (D3); raw FD produce, seeds, canvas + rope (a rotting harvest) are layered on via the inert-safe skyseed:cook_homestead_produce / cook_homestead_rope add_drop GLMs. Farmer's Delight has no progression gate (§5), so there is nothing to leak — just flavour scrap, no rich cooked meals (those need the mod's cookware anyway).",
+  "_comment": "The Farmer's Delight Overgrown Cook's Homestead's scrap chest. Vanilla larder scrap only, so it loads inert without Farmer's Delight yet is a real reward; raw FD produce, seeds, canvas + rope (a rotting harvest) are layered on via the inert-safe skyseed:cook_homestead_produce / cook_homestead_rope add_drop GLMs. Farmer's Delight has no progression gate, so there is nothing to leak — just flavour scrap, no rich cooked meals (those need the mod's cookware anyway).",
   "type": "minecraft:chest",
   "pools": [
     {

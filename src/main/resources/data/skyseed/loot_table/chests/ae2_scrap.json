@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 2 (D3/D4) — the Gutted AE2 Lab's chest. Vanilla quartz/tech scrap only, so it loads inert without AE2 yet is a real reward (D3); a token certus/fluix crystal is layered on via the inert-safe skyseed:ae2_scrap / ae2_fluix add_drop GLMs. Never sky stone, an inscriber press, a processor, or a Controller — the meteorite-island gate (D4/§5; AE2PLAN: leaking these hands the endgame away).",
+  "_comment": "The Gutted AE2 Lab's chest. Vanilla quartz/tech scrap only, so it loads inert without AE2 yet is a real reward; a token certus/fluix crystal is layered on via the inert-safe skyseed:ae2_scrap / ae2_fluix add_drop GLMs. Never sky stone, an inscriber press, a processor, or a Controller — the meteorite-island gate (leaking these hands the endgame away).",
   "type": "minecraft:chest",
   "pools": [
     {

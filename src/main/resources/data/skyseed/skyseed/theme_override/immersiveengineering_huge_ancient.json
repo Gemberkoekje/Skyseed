@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party Immersive Engineering compat (IEPLAN #34) — deepslate bauxite/aluminum, silver, uranium on the HUGE ancient island. BASE-density counts — OrePlanner scales veins to this HUGE island's core volume at runtime. Inert without IE. Bands merge into huge_ancient's max_y:20 / min_y:96 bands, per quark_ancient.json. Mirror to immersiveengineering_ancient.json + immersiveengineering_ancient_large.json.",
+  "_comment": "First-party Immersive Engineering compat — deepslate bauxite/aluminum, silver, uranium on the HUGE ancient island. BASE-density counts — OrePlanner scales veins to this HUGE island's core volume at runtime. Inert without IE. Bands merge into huge_ancient's max_y:20 / min_y:96 bands, per quark_ancient.json. Mirror to immersiveengineering_ancient.json + immersiveengineering_ancient_large.json.",
   "target": "skyseed:huge_ancient",
   "ores": [
     { "block": "immersiveengineering:deepslate_ore_aluminum", "chance": 0.70, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },

@@ -37,7 +37,7 @@ import java.util.Map;
  * descends — so it must sit down here, not spawn at the surface like a theme mob-pack would), flanked by two animated
  * {@code cursed_armor_stand} honour guards. The mod's necromancer + cultists guard the surface mouth via the theme
  * {@code mobs} pack. All inert-safe: unknown ids simply don't spawn, the crypt still builds. All blocks are vanilla →
- * ships in the base mod. Centred by its central anchor. See {@code PLANOFPLANS.md}.
+ * ships in the base mod. Centred by its central anchor.
  *
  * <p><b>Bone, candles and soul fire</b> break up the grey: skulls look out of niches along both upper halls, bone caps
  * the pillars, the king has a throne of bone between two soul fires, and above ground bone ribs arch over the ruin. Soul

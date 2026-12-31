@@ -1,4 +1,4 @@
-// AE2PLAN #18 gate integrity — Mystical Agriculture ships essence recipes that craft AE2's meteorite-only items from
+// Gate integrity — Mystical Agriculture ships essence recipes that craft AE2's meteorite-only items from
 // Certus Quartz Essence (data/mysticalagriculture/recipe/essence/appliedenergistics2/*). Two of those bypass the
 // whole endgame gate and are removed here:
 //   - the four inscriber PRESSES (calculation/engineering/logic/silicon) — presses come only from the meteor island's

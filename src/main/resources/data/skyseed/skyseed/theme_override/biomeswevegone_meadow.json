@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party Oh The Biomes We've Gone MILLABLE-FLOWERS compat on the MEADOW family (feeds the create-otbwg-compat milling recipes — Step 3 of BWGPLAN, backlog #9). Throw a Meadow seed over a BWG floral grassland → a flower-field island whose ground cover is that biome's signature flowers, which are Create-millable into dyes/petals. Every flower block is a REAL BWG 2.6.0 block AND a create-otbwg-compat-1.0 milling INPUT (verified against both jars, 2026-07-01): the block resolves via Lookup.hasBlock, so an unknown id is silently skipped — inert without BWG (byte-identical generation) and safe if BWG's flora ids ever drift. Bands are PREPENDED (ThemeOverride.mergeBands) so they win the first-match over the base #is_meadow/#is_plains catch-alls (BWG floral biomes sit under those via #biomeswevegone tags). Ground flora is per-column (no tree tries), so the base/large/huge tier files share identical bands — a bigger island just grows proportionally more flowers.",
+  "_comment": "First-party Oh The Biomes We've Gone MILLABLE-FLOWERS compat on the MEADOW family (feeds the create-otbwg-compat milling recipes). Throw a Meadow seed over a BWG floral grassland → a flower-field island whose ground cover is that biome's signature flowers, which are Create-millable into dyes/petals. Every flower block is a REAL BWG 2.6.0 block AND a create-otbwg-compat-1.0 milling INPUT (verified against both jars, 2026-07-01): the block resolves via Lookup.hasBlock, so an unknown id is silently skipped — inert without BWG (byte-identical generation) and safe if BWG's flora ids ever drift. Bands are PREPENDED (ThemeOverride.mergeBands) so they win the first-match over the base #is_meadow/#is_plains catch-alls (BWG floral biomes sit under those via #biomeswevegone tags). Ground flora is per-column (no tree tries), so the base/large/huge tier files share identical bands — a bigger island just grows proportionally more flowers.",
   "target": "skyseed:meadow",
   "biome_overrides": [
     { "biomes": ["biomeswevegone:allium_shrubland"],
@@ -61,7 +61,7 @@
           { "block": "biomeswevegone:blue_sage", "chance": 0.04 },
           { "block": "minecraft:dead_bush", "chance": 0.03 }, { "block": "minecraft:short_grass", "chance": 0.12 } ] } } ] },
     { "biomes": ["biomeswevegone:pumpkin_valley"],
-      "_verify": "verified vs BWG 2.6.0: pumpkin_valley scatters minecraft:patch_pumpkin + BWG large/medium/small_pumpkin features — rendered here (BIOMECOVERAGEPLAN F4) as a pumpkin-patch meadow. Vanilla blocks; inert without BWG since the band only matches the BWG biome.",
+      "_verify": "verified vs BWG 2.6.0: pumpkin_valley scatters minecraft:patch_pumpkin + BWG large/medium/small_pumpkin features — rendered here as a pumpkin-patch meadow. Vanilla blocks; inert without BWG since the band only matches the BWG biome.",
       "variants": [ { "weight": 1, "name": "pumpkin_patch", "decoration": {
         "ground": [
           { "block": "minecraft:pumpkin", "chance": 0.05 },

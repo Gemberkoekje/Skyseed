@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Stamps an impact meteor onto an island's top-centre (METEORPLAN, AE2PLAN #18e): a paraboloid <b>crater</b> carved
+ * Stamps an impact meteor onto an island's top-centre: a paraboloid <b>crater</b> carved
  * into the surface and skinned with obsidian + scorched glass / magma / basalt, a sky-stone <b>globe</b> seated in it
  * (top exposed), and a <b>Meteorite Core</b> buried at the globe's centre (the press source). Mutates the shared
  * block map + surface list in place, like {@link CaveCarver}, and is run before decoration so nothing grows in the

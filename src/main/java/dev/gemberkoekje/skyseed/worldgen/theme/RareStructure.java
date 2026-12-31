@@ -17,7 +17,7 @@ import java.util.Optional;
  * one, if the theme has none) and its {@code mobs} replace the theme's animal packs. At most one rare structure
  * is chosen per island.
  *
- * <p><b>Two selection models</b> (VARIETYSTRUCTUREPLAN D1): a theme that declares a {@code rare_structure_chance}
+ * <p><b>Two selection models</b>: a theme that declares a {@code rare_structure_chance}
  * uses the <b>weighted-gate</b> model — one per-seed gate roll, then a pick among the eligible candidates weighted
  * by {@code weight} (so "common vs rare" is a weight, and the per-seed spawn rate is a flat gate no matter how many
  * fit). A theme with no {@code rare_structure_chance} uses the <b>legacy</b> per-entry model — the first whose own
@@ -30,8 +30,7 @@ import java.util.Optional;
  * {@code requires} (empty = none) gates on mod presence: a structure whose required mod(s) are absent is filtered
  * out before any RNG (inert-without-the-mod), so a Create/AE2 build can be listed on a plain terrain theme yet stay
  * byte-identical without its mod. {@code explorable} (default true) — set false on a rewardless filler build to bar
- * it from the Explore seed's guaranteed pick (D3) while it still shows as an ordinary 5% surprise. See
- * {@code VARIETYSTRUCTUREPLAN.md}.
+ * it from the Explore seed's guaranteed pick while it still shows as an ordinary surprise.
  */
 public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<AnimalPack> mobs,
                             boolean suppressPond, List<String> biomes, Optional<Id> twin, Optional<String> dimension,
@@ -54,10 +53,10 @@ public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<
             // seed can carry an overworld easter egg (the Trading Post growing the abandoned cottage thrown topside).
             // Unset, it follows the theme's home dimension. See rollsIn.
             Codec.STRING.optionalFieldOf("dimension").forGetter(RareStructure::dimension),
-            // Mod-presence gate (VARIETYSTRUCTUREPLAN A3): every id here must be loaded or the structure is skipped
+            // Mod-presence gate: every id here must be loaded or the structure is skipped
             // before any RNG, so a modded build listed on a vanilla theme stays inert + byte-identical without the mod.
             Codec.STRING.listOf().optionalFieldOf("requires", List.of()).forGetter(RareStructure::requires),
-            // Explore-seed reward floor (VARIETYSTRUCTUREPLAN D3): false = rewardless filler, barred from the Explore
+            // Explore-seed reward floor: false = rewardless filler, barred from the Explore
             // seed's guaranteed pick but still eligible for the ordinary per-seed roll.
             Codec.BOOL.optionalFieldOf("explorable", true).forGetter(RareStructure::explorable)
     ).apply(i, RareStructure::new));

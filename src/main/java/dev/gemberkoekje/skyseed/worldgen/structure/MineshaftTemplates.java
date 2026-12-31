@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Abandoned Mineshaft (SKYDUNGEONPLAN Part B/Phase 4) — a recursing jigsaw modeled piece-for-piece on the vanilla
+ * The Abandoned Mineshaft — a recursing jigsaw modeled piece-for-piece on the vanilla
  * mineshaft: 3-wide carved tunnels with a plank floor, a centre rail line, fence-post-and-plank support arches,
  * scattered cobwebs and the occasional cave-spider nest or chest minecart. Pieces <em>carve</em> (they bake the floor +
  * arches + rails + air interior but NOT the side walls or ceiling), so a sunk run reads as a tunnel through the rock and

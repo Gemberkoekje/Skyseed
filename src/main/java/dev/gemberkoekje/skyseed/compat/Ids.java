@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code net.minecraft.resources.ResourceLocation} → {@code net.minecraft.resources.Identifier} in 26.1.2 — a pure
  * rename: same package, same factory methods ({@code fromNamespaceAndPath}/{@code withDefaultNamespace}/
  * {@code tryParse}). So every id the mod builds goes through here and the per-version swap lives in this file (and in
- * {@link Lookup} / {@link Jigsaw}), never in the algorithm. See {@code REFACTORPLAN.md} §2.6.
+ * {@link Lookup} / {@link Jigsaw}), never in the algorithm.
  */
 public final class Ids {
 

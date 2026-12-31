@@ -74,7 +74,7 @@ public final class IslandGrowth {
             }
         }
         if (unfinished > 0) {
-            // Observability (engineering-debt #67): the safety cap fired before an island finished. A real (descriptor-
+            // Observability: the safety cap fired before an island finished. A real (descriptor-
             // backed) island is NOT lost — its last-saved progress persists (onServerStopping clears only the in-memory
             // JOBS + force-ref-counts, not the pending-island records), so CrashRecovery resumes it on the next load;
             // the content is deferred, not dropped. If this ever shows up, MAX_DRAIN_TICKS is too low for some island,

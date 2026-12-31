@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party Farmer's Delight WILD-RICE compat on the LARGE AQUATIC tier (FARMERSDELIGHTPLAN #16) — mirror of farmersdelight_aquatic.json. Verbatim copies of aquatic_large.json's freshwater / #is_river / swamp ponds with wild_rice appended to plants; band bands carry only {biomes, pond} so the merge swaps just the pond. Re-sync if a base pond changes. Inert without FD (Lookup.hasBlock gate).",
+  "_comment": "First-party Farmer's Delight WILD-RICE compat on the LARGE AQUATIC tier — mirror of farmersdelight_aquatic.json. Verbatim copies of aquatic_large.json's freshwater / #is_river / swamp ponds with wild_rice appended to plants; band bands carry only {biomes, pond} so the merge swaps just the pond. Re-sync if a base pond changes. Inert without FD (Lookup.hasBlock gate).",
   "target": "skyseed:aquatic_large",
   "pond": {
     "block": "minecraft:water", "radius": 6, "depth": 5, "slope": true,

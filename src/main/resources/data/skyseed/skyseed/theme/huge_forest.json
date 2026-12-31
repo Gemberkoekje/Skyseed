@@ -1,5 +1,5 @@
 {
-  "_comment": "Huge Forest (SKYHUGEPLAN Phase 1 — single huge island): a sprawling oak/birch forest landmass far larger than forest_large. radius ~24-30, a gentle dome, and max_under_depth capping the teardrop into a thick plateau (the body the Phase-2 caves will hollow). A central lake; scaled ores. Overworld.",
+  "_comment": "Huge Forest (a single huge island): a sprawling oak/birch forest landmass far larger than forest_large. radius ~24-30, a gentle dome, and max_under_depth capping the teardrop into a thick plateau (the body the caves hollow). A central lake; scaled ores. Overworld.",
   "dimensions": [
     "minecraft:overworld"
   ],
@@ -776,7 +776,7 @@
       ]
     },
     {
-      "_comment": "Sparse Jungle (BIOMECOVERAGEPLAN F3) — open sparse_jungle look: scattered jungle trees mixed with oak over grass/fern + the odd melon, scaled to the huge island. Precedes the #is_jungle catch-all.",
+      "_comment": "Sparse Jungle — open sparse_jungle look: scattered jungle trees mixed with oak over grass/fern + the odd melon, scaled to the huge island. Precedes the #is_jungle catch-all.",
       "biomes": [ "minecraft:sparse_jungle" ],
       "variants": [ { "weight": 1, "name": "sparse_jungle", "decoration": {
         "trees": [ { "feature": "minecraft:jungle_tree", "tries": 40, "spacing": 3 }, { "feature": "minecraft:oak", "tries": 40, "spacing": 3 }, { "feature": "minecraft:jungle_bush", "tries": 20, "spacing": 2 } ],
@@ -1142,17 +1142,17 @@
       "max": 5
     }
   },
-  "_comment_rare": "The big buildings weigh 8 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). VARIETYSTRUCTUREPLAN D5 — flat 5% gate (was ~9%); per-entry chances → weights (round chance×100).",
+  "_comment_rare": "The big buildings weigh 8 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). Flat 5% gate (was ~9%); per-entry chances → weights (round chance×100).",
   "rare_structure_chance": 0.05,
   "rare_structures": [
-    { "weight": 6, "_comment": "VARIETYSTRUCTUREPLAN Phase-4 tuning — mirror the base-tier small commons onto the huge tier (it was rare-heavy at ~33% common; this rebalances toward 50/35/15 and dilutes the woodland-mansion flagship further).",
+    { "weight": 6, "_comment": "Tuning — mirror the base-tier small commons onto the huge tier (it was rare-heavy at ~33% common; this rebalances toward 50/35/15 and dilutes the woodland-mansion flagship further).",
       "jigsaw": { "pool": "skyseed:hunters_blind/blind", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
     { "weight": 6, "jigsaw": { "pool": "skyseed:graveyard/plot", "target": "minecraft:bottom", "depth": 1, "pad": 7 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 } ] } ] },
-    { "weight": 3, "requires": ["farmersdelight"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
+    { "weight": 3, "requires": ["farmersdelight"], "_comment": "Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
       "jigsaw": { "pool": "skyseed:cook_homestead/homestead", "target": "minecraft:bottom", "depth": 1, "pad": 5 } },
-    { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "VARIETYSTRUCTUREPLAN Band 2 — Small Wizard's Hut (inert without Iron's Spells).",
+    { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "Small Wizard's Hut (inert without Iron's Spells).",
       "jigsaw": { "pool": "skyseed:wizard_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:cultist", "adults": 1 } ] } ] },
     { "_comment": "Iron's Spells (experimental, HUGE-gated) — 1:1 reuse of the mod's Evoker Fort (surface fort + towers). Owner playtest: fits, just wanted it centred a touch better — now auto-centred on the island (blank-target re-centre in Jigsaw). An archevoker + mage-hunter guards hold it (mod structure carries no spawns on our jigsaw copies). INERT without Iron's Spells (rollRare hasTemplatePool guard).",

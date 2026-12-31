@@ -18,8 +18,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A fully computed island, ready to be placed into the world over several ticks (README → Generation algorithm tick-budget
- * guard). Produced by {@link IslandGenerator#planIsland} without touching the world, so it can be
+ * A fully computed island, ready to be placed into the world over several ticks.
+ * Produced by {@link IslandGenerator#planIsland} without touching the world, so it can be
  * overlap-checked and then drained by a {@link GenerationJob}.
  *
  * @param blocks ordered block placements (bottom-up, for a tidy "grows in" animation)
@@ -110,11 +110,11 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
      * A jigsaw structure to assemble at {@code origin} (the anchor tile) once the terrain is down.
      * {@code pad} is the half-width searched afterwards for beds (one villager spawns per bed);
      * {@code ironGolems} golems are spawned at the centre once assembled; {@code reach} is the half-extent the
-     * post-assembly connection-link and (when {@code > 0}) path/bridge surfacing passes scan (SKYJIGSAWPLAN §3a).
+     * post-assembly connection-link and (when {@code > 0}) path/bridge surfacing passes scan.
      * {@code centerpiece}, when present, is a block stamped at the centre (the origin) as a capstone.
      * {@code rotation}, when present, forces the start piece to that rotation instead of vanilla's random one — used
-     * only for the Ruined-Portal frame so its cross-dimension twin faces the same axis and the two frames link
-     * (PORTALTWINPLAN option B). Empty everywhere else = vanilla's per-position random rotation, unchanged.
+     * only for the Ruined-Portal frame so its cross-dimension twin faces the same axis and the two frames link.
+     * Empty everywhere else = vanilla's per-position random rotation, unchanged.
      * {@code pillars} and {@code layout} are those of the theme's {@code JigsawConfig}.
      */
     public record JigsawSite(Id pool, Id target,
@@ -129,7 +129,7 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
                     centerpiece, trestles, stiltHeight, traps, rotation, pillars, layout);
         }
 
-        /** A copy with the start-piece {@code rotation} forced — see the {@code rotation} field (PORTALTWINPLAN). */
+        /** A copy with the start-piece {@code rotation} forced — see the {@code rotation} field. */
         public JigsawSite withRotation(Rotation r) {
             return new JigsawSite(pool, target, depth, pad, ironGolems, origin, reach, capPrefix, capCount, capFiller,
                     centerpiece, trestles, stiltHeight, traps, Optional.of(r), pillars, layout);

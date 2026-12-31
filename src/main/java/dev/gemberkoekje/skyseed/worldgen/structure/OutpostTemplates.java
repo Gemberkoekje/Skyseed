@@ -25,7 +25,7 @@ import java.util.function.BiFunction;
  * to the corner ladder; the middle floor is an <b>enclosed</b> room with the pillager spawner + a
  * {@code chests/pillager_outpost} chest, so spawned pillagers can't fall off the island; the top is an open lookout
  * with a gallery all round under a pitched roof. The camp has two tents, a signal fire, a shooting range and the
- * illagers' flag. Laid out round its anchor at (0, 0), the door to the south. See {@code PLANOFPLANS.md}.
+ * illagers' flag. Laid out round its anchor at (0, 0), the door to the south.
  */
 public final class OutpostTemplates {
     private OutpostTemplates() {}
@@ -111,7 +111,7 @@ public final class OutpostTemplates {
 
         // A supply chest in a base corner, beside the golem cage. The End-chapter outpost relic is gated to this
         // pillager-outpost table, so a second chest (with the watch-room one) gives the relic two rolls per outpost —
-        // a lone chest left it tied for the rarest relic to find (see PLANOFPLANS.md). The stores stand to the right of the
+        // a lone chest left it tied for the rarest relic to find. The stores stand to the right of the
         // door: the way round the cage is one block wide, and the left half of it leads to the ladder.
         chest(m, bes, new BlockPos(2, 1, 2), Direction.WEST);
         put(m, standingBarrel(), 2, 1, 1);

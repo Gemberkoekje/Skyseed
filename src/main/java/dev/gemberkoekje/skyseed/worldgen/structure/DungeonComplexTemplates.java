@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The Sprawling Dungeon (SKYDUNGEONPLAN Part A) — a recursing jigsaw of small cobblestone rooms + corridors, dressed
+ * The Sprawling Dungeon — a recursing jigsaw of small cobblestone rooms + corridors, dressed
  * like the vanilla monster dungeon (cobble, mossed by the {@code hamlet_weathering} pool processor, mob spawners,
  * {@code chests/simple_dungeon}), with the better masonry of its first builders where it counts: brick round every doorway,
  * brick paths through the floors, a cornice in the rooms. It is connected like a vanilla stronghold (a hub, straight/corner/cross corridors, and

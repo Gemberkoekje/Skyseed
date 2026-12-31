@@ -17,7 +17,7 @@ import java.util.Optional;
  * {@code sink} how many blocks below the levelled surface to seat the structure (0 = flush on the pad; 1 buries
  * it one block under the island's own surface, so e.g. a temple roof hides under the sand and only its hole
  * shows), and {@code reach} the horizontal half-extent the post-assembly passes scan around the origin — the
- * connection-link pass and, when {@code reach > 0}, the path/bridge marker surfacing (SKYJIGSAWPLAN §3a). It is
+ * connection-link pass and, when {@code reach > 0}, the path/bridge marker surfacing. It is
  * the size of the assembled structure, so a deep, sprawling jigsaw (a village, a fortress) must declare a reach
  * wide enough to cover where its pieces land; {@code 0} (the default) means a solid structure that lays no path
  * markers and links within the normal radius. Finally {@code capPrefix} / {@code capCount} bound a family of
@@ -38,7 +38,6 @@ import java.util.Optional;
  * fortress on their broken pillars: they get no dirt below them, a pillar that has ground under it goes on down to that
  * ground, and there are no path markers in it to surface. {@code layout} is what the way the pieces are put together has to
  * be like, see {@link Jigsaw.Layout}.
- * See {@code PLANOFPLANS.md}.
  */
 public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolems,
                            int sink, int reach, String capPrefix, int capCount, int capMin, String capFiller,
@@ -60,7 +59,7 @@ public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolem
             Jigsaw.Layout.CODEC.optionalFieldOf("layout", Jigsaw.Layout.ANY).forGetter(JigsawConfig::layout),
             // When > 0, the structure is a STILTED bayou build: it seats this many blocks above the pad and its
             // over-water/void floors + street lanes get wooden stilt legs + plank bridges down to the bed (a swamp
-            // village over the water). See PathSurfacer.supportStilts + the over-water branch in resolve. (BWGSWAMPVILLAGEPLAN #73)
+            // village over the water). See PathSurfacer.supportStilts + the over-water branch in resolve.
             Codec.INT.optionalFieldOf("stilt_height", 0).forGetter(JigsawConfig::stiltHeight),
             // When true, {@code sink} <em>sets the structure into the ground</em> instead of burying it: the levelled pad
             // drops to the sunk floor level, so a reused mod structure with an OPEN interior (a walled courtyard) seats

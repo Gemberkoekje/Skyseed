@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 2 (D3/D4) — the Mystical Agriculture Abandoned Inferium Plot's tool-chest. Vanilla farm scrap only, so it loads inert without Mystical Agriculture yet is a real reward (D3); a little tier-1 Inferium Essence + a Prosperity Shard (the two mineable base materials) are layered on via the inert-safe skyseed:inferium_plot_essence / inferium_plot_shard add_drop GLMs. Never a seed, a higher-tier essence, a prosperity block or an infusion component — those stay behind the mod's own tier climb (D4/§5).",
+  "_comment": "The Mystical Agriculture Abandoned Inferium Plot's tool-chest. Vanilla farm scrap only, so it loads inert without Mystical Agriculture yet is a real reward; a little tier-1 Inferium Essence + a Prosperity Shard (the two mineable base materials) are layered on via the inert-safe skyseed:inferium_plot_essence / inferium_plot_shard add_drop GLMs. Never a seed, a higher-tier essence, a prosperity block or an infusion component — those stay behind the mod's own tier climb.",
   "type": "minecraft:chest",
   "pools": [
     {

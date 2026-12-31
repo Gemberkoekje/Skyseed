@@ -30,7 +30,6 @@ import java.util.Map;
  *   <li>{@code dungeon/lair} — the same box with a walled stair down to a door, under a cellar mouth with an arch,
  *       for the dedicated Dungeon island.</li>
  * </ul>
- * See {@code PLANOFPLANS.md}.
  */
 public final class DungeonTemplates {
     private DungeonTemplates() {}

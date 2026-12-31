@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * Mod items. Each island theme is its own Skyseed item ({@code <theme>_skyseed}), registered from
  * {@link #SEED_THEMES} — distinct items so they show up individually in JEI/REI and so add-on mods can
  * register their own. The thrown seed's island is fixed by {@link IslandSeedItem#theme()}. All seeds
- * share the {@code skyseed:skyseeds} item tag (used by the guide recipe). See README → The Skyseed item.
+ * share the {@code skyseed:skyseeds} item tag (used by the guide recipe).
  */
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Skyseed.MODID);
@@ -51,7 +51,7 @@ public final class ModItems {
             "huge_forest", "huge_aquatic", "huge_rocky", "huge_desert", "huge_mushroom", "huge_frozen",
             "huge_meadow", "huge_badlands", "huge_ancient", "huge_lush",
             "ladder_small", "ladder_large",
-            // The Nether Wild Skyseed (SKYNETHERENDBIOMEPLAN §9b) — the adaptive Nether starter, leading the Nether
+            // The Nether Wild Skyseed — the adaptive Nether starter, leading the Nether
             // group like Wild leads the overworld one. Carries the skyseed:wild_nether / wild_nether_large sentinel
             // (ExploreThemes), resolved to the local Nether biome's dedicated nether_* seed at germination; no huge
             // tier, no forced build (~5% roll on the resolved theme). Registered normally (recipe/tag/guide/advancements).
@@ -67,7 +67,7 @@ public final class ModItems {
 
     /**
      * Theme ids registered as seed items. The Meteorite Skyseed family is a Skyseed↔AE2 <b>compat</b> feature
-     * (METEORPLAN Phase 2) — appended only when AE2 is installed ({@link Ae2Compat#LOADED}), so without AE2 the seed
+     * — appended only when AE2 is installed ({@link Ae2Compat#LOADED}), so without AE2 the seed
      * items simply don't exist (not craftable, not in the creative tab, skipped by the seed-coverage gametest). The
      * meteorite <em>theme</em> JSON still ships (harmless dead data; {@code MeteorPlacer} skips its AE2 blocks).
      */
@@ -80,7 +80,7 @@ public final class ModItems {
     public static final Map<String, DeferredItem<IslandSeedItem>> SEEDS = new LinkedHashMap<>();
 
     /**
-     * End-chapter crafting components (the Phase-1 collect-a-thon, see PLANOFPLANS.md): the Portal Frame Shard, the
+     * End-chapter crafting components (a collect-a-thon): the Portal Frame Shard, the
      * eight structure relics, and the four portal edges. Plain items (not seeds) that combine — shard + 2 relics → an
      * edge, four edges → the End Portal Seed. No {@code skyseeds} tag (they aren't seeds).
      */

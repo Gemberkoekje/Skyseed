@@ -1,5 +1,5 @@
 {
-  "_comment": "First-party Oh The Biomes We've Gone village compat (BWGVILLAGEPLAN): a Trade Post grown over a BWG village biome assembles that biome's BWG-styled village instead of the vanilla plains one. Each band swaps the jigsaw to a per-style pool set (skyseed:village_<style>, authored by BwgVillageTemplates in BWG's own block palette) and dresses the island surround with that biome's BWG trees + flora. Bands are PREPENDED by ThemeOverride.Patch.mergeBands so they win the first-match over the base overrides. Inert without BWG: the biomeswevegone: biome ids never match (band skipped) and the village .nbt (which carry biomeswevegone: block names) are only ever loaded when a village actually assembles over the biome. All 6 BWG village styles; style↔biome map from the jar's has_structure/village_* tags.",
+  "_comment": "First-party Oh The Biomes We've Gone village compat: a Trade Post grown over a BWG village biome assembles that biome's BWG-styled village instead of the vanilla plains one. Each band swaps the jigsaw to a per-style pool set (skyseed:village_<style>, authored by BwgVillageTemplates in BWG's own block palette) and dresses the island surround with that biome's BWG trees + flora. Bands are PREPENDED by ThemeOverride.Patch.mergeBands so they win the first-match over the base overrides. Inert without BWG: the biomeswevegone: biome ids never match (band skipped) and the village .nbt (which carry biomeswevegone: block names) are only ever loaded when a village actually assembles over the biome. All 6 BWG village styles; style↔biome map from the jar's has_structure/village_* tags.",
   "target": "skyseed:trade_post",
   "biome_overrides": [
     { "_comment": "Skyris — an elegant elevated masonry town over the skyris vale.",
@@ -71,7 +71,7 @@
           ] } }
       ] },
     { "_comment": "Swamp — a stilted bayou village over cypress swamplands / wetlands; willow & cypress, mushrooms.",
-      "_comment_bayou": "BWGSWAMPVILLAGEPLAN #73 — a broad shallow swamp (the #64 pond lever, extent raised so water dominates) with the village lifted onto willow/cypress stilts + plank boardwalks (jigsaw stilt_height + PathSurfacer.supportStilts/resolveStilted). stilt_height is the in-game knob for floor clearance over the water.",
+      "_comment_bayou": "A broad shallow swamp (the #64 pond lever, extent raised so water dominates) with the village lifted onto willow/cypress stilts + plank boardwalks (jigsaw stilt_height + PathSurfacer.supportStilts/resolveStilted). stilt_height is the in-game knob for floor clearance over the water.",
       "biomes": ["biomeswevegone:cypress_swamplands", "biomeswevegone:cypress_wetlands"],
       "surface": "minecraft:mud",
       "pond": { "block": "minecraft:water", "radius": 24, "depth": 2, "slope": true, "extent": 0.9, "contained": true,

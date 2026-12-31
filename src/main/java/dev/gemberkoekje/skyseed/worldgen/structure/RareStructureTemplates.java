@@ -45,7 +45,7 @@ public final class RareStructureTemplates {
         writeIfAbsent(base.resolve("evoker_cell/cell.nbt"), evokerCell());
         writeIfAbsent(base.resolve("vault_cell/cell.nbt"), vaultCell());
         writeIfAbsent(base.resolve("impaled_boat/wreck.nbt"), impaledBoat());
-        writeIfAbsent(base.resolve("ruined_chapel/chapel.nbt"), ruinedChapel()); // VARIETYSTRUCTUREPLAN Band 3 (B25)
+        writeIfAbsent(base.resolve("ruined_chapel/chapel.nbt"), ruinedChapel());
     }
 
     /**
@@ -57,7 +57,7 @@ public final class RareStructureTemplates {
      * A soul-lantern burns on the sternpost, over an underwater-ruin chest in the hold. Self-contained — it brings its own
      * ice + water, so it reads as a frozen wreck on a cold Aquatic isle or a Frozen one alike, regardless of the theme's own
      * pond. All vanilla blocks, so it ships in the base mod. Iron's exploration loot reaches the chest through the
-     * {@code underwater_ruin_big} global loot modifier. See {@code IRONSPELLSPLAN.md}. Laid out round its anchor at (0, 0),
+     * {@code underwater_ruin_big} global loot modifier. Laid out round its anchor at (0, 0),
      * the bow to the west.
      */
     private static Built impaledBoat() {
@@ -558,7 +558,7 @@ public final class RareStructureTemplates {
     }
 
     /**
-     * The <b>Ruined Chapel</b> (VARIETYSTRUCTUREPLAN Band 3, B25) — a vanilla <em>epic</em> showpiece so a mod-light pack
+     * The <b>Ruined Chapel</b> — a vanilla <em>epic</em> showpiece so a mod-light pack
      * still occasionally gets a "wow" build, and the shared reward-bearing {@code explorable} floor for the thin themes
      * (Lush/Mushroom). A small gothic chapel fallen to ruin, <em>not a box</em>: a tall gabled front with a portal, a round
      * window and a <b>bell</b> in its cote; buttressed side walls with pointed windows; and the pointed arches that carried
@@ -578,7 +578,7 @@ public final class RareStructureTemplates {
         chapelInside(m);
         chapelYard(m);
 
-        // The reliquary chest before the altar: air above it, so it opens ([[skyseed-structure-chest-openable]]).
+        // The reliquary chest before the altar: air above it, so it opens.
         m.put(new BlockPos(0, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
         bes.put(new BlockPos(0, 1, 2), StructureParts.lootChest("skyseed:chests/ruined_chapel"));
         StructureParts.anchor(m, bes, BlockPos.ZERO, "minecraft:polished_andesite");

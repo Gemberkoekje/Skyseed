@@ -35,7 +35,7 @@ import java.util.Set;
  * Version-volatile jigsaw assembly, isolated behind a stable signature.
  *
  * <p>{@code JigsawPlacement.generateJigsaw}'s parameter list changes occasionally between versions; routing the one
- * call site through here keeps that churn out of {@code GenerationJob}. See {@code REFACTORPLAN.md}.
+ * call site through here keeps that churn out of {@code GenerationJob}.
  */
 public final class Jigsaw {
 
@@ -133,7 +133,7 @@ public final class Jigsaw {
      * exactly as {@link JigsawPlacement#addPieces} would: the pool's named {@code minecraft:bottom} anchor lands at
      * {@code origin} in XZ (for any rotation), then a vertical shift seats its ground level. Vanilla always rolls a
      * <em>random</em> start rotation with no override hook, so this is how the Ruined-Portal frame is pinned to the same
-     * rotation as its cross-dimension twin (PORTALTWINPLAN option B). It assumes a single-element, child-less pool (the
+     * rotation as its cross-dimension twin. It assumes a single-element, child-less pool (the
      * {@code ruined_portal/portal*} pools are exactly that), so it skips the recursive child assembly + cap logic
      * {@link #placeCapped} runs — the whole frame is one rigid template.
      */

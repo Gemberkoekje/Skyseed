@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Pass 1 of generation (README → solid island): samples the radius/dome, gives the rim an irregular edge from a few
+ * Pass 1 of generation: samples the radius/dome, gives the rim an irregular edge from a few
  * angular harmonics, and fills a domed, layered body (surface / fill / core, or banded strata) into {@code blockMap}.
  * Populates the core/surface/bottom column lists the later planners work from and returns the shape values
  * ({@code baseRadius}, {@code topDome}) and core Y-range the orchestrator still needs.

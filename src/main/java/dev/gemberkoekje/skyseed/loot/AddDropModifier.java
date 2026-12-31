@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 
 /**
  * A global loot modifier that adds {@code item} to a rolled loot table's drops with probability {@code chance}.
- * The End-chapter collect-a-thon (SKYENDPLAN Phase 1) uses it to seed the Portal Frame Shard + the structure relics
+ * The End-chapter collect-a-thon uses it to seed the Portal Frame Shard + the structure relics
  * into the vanilla structure loot tables, gated to one table each by a {@code neoforge:loot_table_id} condition in the
  * data file — so a re-grown structure island is a re-rollable source ("rare but farmable").
  *

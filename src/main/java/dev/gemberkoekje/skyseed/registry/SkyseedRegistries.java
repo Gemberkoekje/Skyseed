@@ -10,8 +10,8 @@ import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 
 /**
  * Custom datapack registries. {@link #THEME} holds {@link IslandTheme}s loaded from
- * {@code data/<namespace>/skyseed/theme/*.json}. Server-side only (generation is server-side — see README → Design decisions),
- * so no network codec is supplied.
+ * {@code data/<namespace>/skyseed/theme/*.json}. Server-side only (generation is server-side),
+ * so no network codec is supplied. {@code docs/theme-files.md} explains the fields.
  */
 public final class SkyseedRegistries {
     public static final ResourceKey<Registry<IslandTheme>> THEME =

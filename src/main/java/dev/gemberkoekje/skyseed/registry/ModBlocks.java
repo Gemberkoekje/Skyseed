@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Mod blocks. The mod is otherwise worldgen-only, so this holds just the {@link MeteoriteCoreBlock} — the tiered press
- * source at a meteorite island's centre (METEORPLAN Phase 3). The 2-arg {@code registerBlock(name, factory)} is shared
+ * source at a meteorite island's centre. The 2-arg {@code registerBlock(name, factory)} is shared
  * by both nodes (21.1 / 26.1), so the block properties are applied inside the factory — no Stonecutter split. No
  * BlockItem: the core is placed by generation and mined for its presses, never held as an item.
  */

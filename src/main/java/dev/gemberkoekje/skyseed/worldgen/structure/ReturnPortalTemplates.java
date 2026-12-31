@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The <b>Return Portal shrine</b> (SKYENDPLAN — the way home): what the End-only Return Portal Seed grows. A worn
+ * The <b>Return Portal shrine</b> (the way home): what the End-only Return Portal Seed grows. A worn
  * end-stone platform with steps on all four sides carries an obsidian-framed <b>End exit portal</b> — a 3×3 of
  * {@code end_portal} blocks which, in the End, drop the player back to the overworld (the same block the dragon's exit
  * fountain uses). Four obsidian spires of different height stand on its corners, like the towers round the dragon's

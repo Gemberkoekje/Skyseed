@@ -1,5 +1,5 @@
 {
-  "_comment": "VARIETYSTRUCTUREPLAN Band 3 (B29, D3/D4) — the Alchemist's Distillery's essence-scrap chest (Immersive Engineering + Iron's Spells). Vanilla brewing/alchemy scrap only, so it loads inert with neither mod; an IE iron plate + an Iron's Arcane Essence are layered on via the inert-safe skyseed:distillery_plate / distillery_essence add_drop GLMs. D4 compounding gate: IE tops out at plate_iron (a husk still, no working multiblock); Iron's is arcane_essence (the common crafting mat), never a spellbook / named scroll / Upgrade Orb.",
+  "_comment": "The Alchemist's Distillery's essence-scrap chest (Immersive Engineering + Iron's Spells). Vanilla brewing/alchemy scrap only, so it loads inert with neither mod; an IE iron plate + an Iron's Arcane Essence are layered on via the inert-safe skyseed:distillery_plate / distillery_essence add_drop GLMs. Compounding gate: IE tops out at plate_iron (a husk still, no working multiblock); Iron's is arcane_essence (the common crafting mat), never a spellbook / named scroll / Upgrade Orb.",
   "type": "minecraft:chest",
   "pools": [
     {
