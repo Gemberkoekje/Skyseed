@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_forest"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/forest.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_forest"
+    },
+    {
       "type": "patchouli:text",
       "text": "A Forest Skyseed always grows a forest — grass and trees — and takes its cues from the biome it lands in: the local tree species, a pond in watery places, sandy ground on beaches and in deserts. Radius 7–10, flat-ish domed top, rocky underside. Coal is common in its core; iron a little rarer.",
       "advancement": "skyseed:craft_forest"

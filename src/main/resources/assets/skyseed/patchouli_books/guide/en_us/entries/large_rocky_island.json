@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_rocky_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/rocky_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_rocky_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A true mountain — a tall, peaked Rocky island that rises well above its rim, far larger and richer than the standard isle.",
       "advancement": "skyseed:craft_rocky_large"

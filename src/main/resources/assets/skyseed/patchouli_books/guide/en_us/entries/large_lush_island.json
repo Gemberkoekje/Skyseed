@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_lush_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/lush_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_lush_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A grand cave garden — a bigger, pricier Lush island built around a deep central pool.",
       "advancement": "skyseed:craft_lush_large"

@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_ancient_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/ancient_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_ancient_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A massive slab of the deep — moss over tuff and deepslate, with a far larger core than the standard Ancient isle and proportionally more to mine.",
       "advancement": "skyseed:craft_ancient_large"

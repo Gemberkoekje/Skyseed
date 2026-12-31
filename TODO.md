@@ -8,6 +8,8 @@ because the changelogs have it then._
 
 ## Next
 
+**The new icons go on CurseForge by hand:** `icon.png`, `Modpack-growyourownworld/icon.png` and `modpack-vanilla/icon.png`.
+
 **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
 
 - A new world of Grow Your Own World: nothing at the bottom of the void.

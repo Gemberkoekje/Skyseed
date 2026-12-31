@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_huge_frozen"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/huge_frozen.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_huge_frozen"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)What you get$()$(br)A huge glacier to build on and an ore-rich body to mine, with an internal $(item)cave system$() — sometimes sealed (mine in), sometimes opened by a $(o)sinkhole$() or a daylit $(o)gash$().",
       "advancement": "skyseed:craft_huge_frozen"

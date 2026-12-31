@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_forest_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_forest_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_forest_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "A vast $(bold)fungal forest$() thick with huge fungi and Hoglins — crimson by default, $(bold)warped$() (teal, with Endermen) in a warped biome.",
       "advancement": "skyseed:craft_nether_forest_large"

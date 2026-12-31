@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_rocky"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/rocky.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_rocky"
+    },
+    {
       "type": "patchouli:text",
       "text": "A bare stone isle with a cobblestone band — no trees, little grass. Built for mining.",
       "advancement": "skyseed:craft_rocky"

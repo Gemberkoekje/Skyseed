@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_poultry"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/poultry.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_poultry"
+    },
+    {
       "type": "patchouli:text",
       "text": "A little roofed coop — chickens jump fences, so this one is walled in. A small flock of $(bold)chickens$() comes with it, plus a composter for the seeds-and-eggs loop.",
       "advancement": "skyseed:craft_poultry"

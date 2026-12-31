@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_end_portal"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/end_portal.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_end_portal"
+    },
+    {
       "type": "patchouli:text",
       "text": "Plant it and a $(o)stronghold portal chamber$() grows on a small stone island: a stone-brick room, lit and aged, built around the vanilla $(item)12-frame End portal$(). The frames start $(bold)empty$() — the chamber is the frame, not the key.",
       "advancement": "skyseed:craft_end_portal"

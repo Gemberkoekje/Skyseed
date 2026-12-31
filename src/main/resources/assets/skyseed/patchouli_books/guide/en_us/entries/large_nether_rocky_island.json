@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_rocky_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_rocky_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_rocky_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "The Nether Rocky island writ large — a broad deep-mining isle of netherrack over blackstone, with far more $(item)nether quartz$(), $(item)nether gold$(), $(item)gilded blackstone$() and $(item)ancient debris$() (richest near the lava sea).",
       "advancement": "skyseed:craft_nether_rocky_large"

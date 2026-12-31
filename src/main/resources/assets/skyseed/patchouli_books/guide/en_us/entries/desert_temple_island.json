@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_desert_temple"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/desert_temple.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_desert_temple"
+    },
+    {
       "type": "patchouli:text",
       "text": "A sealed sandstone chamber with four treasure chests — and a hidden 3×3 cache of $(item)TNT$() buried in the floor beneath them. Break in from above and loot the chests; mine the TNT out from the side if you want it.",
       "advancement": "skyseed:craft_desert_temple"

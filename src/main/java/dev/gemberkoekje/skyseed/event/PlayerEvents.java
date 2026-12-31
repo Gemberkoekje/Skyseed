@@ -5,6 +5,7 @@ import dev.gemberkoekje.skyseed.SkyseedCommonConfig;
 import dev.gemberkoekje.skyseed.command.SkyseedCommands;
 import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
 import dev.gemberkoekje.skyseed.compat.Players;
+import dev.gemberkoekje.skyseed.growing.GrownIslands;
 import dev.gemberkoekje.skyseed.item.SkyseedGuide;
 import dev.gemberkoekje.skyseed.worldgen.SkyseedWorldData;
 import net.minecraft.ChatFormatting;
@@ -50,6 +51,7 @@ public final class PlayerEvents {
         if (server == null) {
             return;
         }
+        GrownIslands.thrownBefore(player);
         if (ModList.get().isLoaded("modonomicon")) {
             ModonomiconCompat.onLogin(player);
         }

@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_trial_chamber"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/trial_chamber.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_trial_chamber"
+    },
+    {
       "type": "patchouli:text",
       "text": "A grand $(o)trial chamber$() sunk deep into a rocky island, built from $(item)tuff$() and $(item)copper$(). Take the stair under the gatehouse, or climb down where the ground caved in. Either way you come out high on the gallery of a great hall, with a $(item)breeze$() waiting on the floor far below and rooms full of $(item)trial spawners$() all around.",
       "advancement": "skyseed:craft_trial_chamber"

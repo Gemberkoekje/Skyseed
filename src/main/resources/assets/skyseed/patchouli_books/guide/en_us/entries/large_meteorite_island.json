@@ -17,6 +17,13 @@
       "advancement": "skyseed:gathered_meteorite_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/meteorite_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_meteorite_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "$(bold)A bigger impact$()$(br)A larger island with a proportionally bigger crater and $(item)sky-stone globe$() — more sky stone from a single throw. The $(item)Meteorite Core$() at its centre yields $(bold)two different presses$() — one large meteor gets you halfway to the set.",
       "advancement": "skyseed:craft_meteorite_large"

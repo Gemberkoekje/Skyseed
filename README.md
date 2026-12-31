@@ -25,6 +25,7 @@ Players find everything about the game itself on the [project page](description.
 | How to change an island or add one with a datapack | [docs/theme-files.md](docs/theme-files.md) |
 | How to build, test and publish, add another mod or another Minecraft version | [docs/developing.md](docs/developing.md) |
 | How to see an island or building without opening the game | [island-check/README.md](island-check/README.md) |
+| How the icons and logos are drawn | [tools/icons/README.md](tools/icons/README.md) |
 | What is next | [TODO.md](TODO.md) |
 | The large plans, and decisions and rules that go for all of them | [PLANOFPLANS.md](PLANOFPLANS.md) |
 | What changed in each version | [1.21.1](CHANGELOG_1.21.1.md) and [26.1.2](CHANGELOG_26.1.md) |

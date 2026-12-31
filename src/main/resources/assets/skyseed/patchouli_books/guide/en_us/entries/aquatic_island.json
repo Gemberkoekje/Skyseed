@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_aquatic"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/aquatic.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_aquatic"
+    },
+    {
       "type": "patchouli:text",
       "text": "Half land, half water. An irregular pool sits in its centre — never a perfect circle — fed with whatever grows in the water it lands over. Thrown over a $(item)river$() it instead cuts a winding channel clean across the island.",
       "advancement": "skyseed:craft_aquatic"

@@ -2,6 +2,7 @@ package dev.gemberkoekje.skyseed.network;
 
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.entity.IslandSeedEntity;
+import dev.gemberkoekje.skyseed.growing.GrowingNow;
 import dev.gemberkoekje.skyseed.item.DebugSeedItem;
 import dev.gemberkoekje.skyseed.item.IslandSeedItem;
 import dev.gemberkoekje.skyseed.where.WhereReceived;
@@ -18,8 +19,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** Registers and handles the packets a Skyseed sends when it is thrown, or told what to grow (the debug seed). The
- *  server is authoritative: it spawns the seed. */
+/** Registers and handles the packets a Skyseed sends when it is thrown, or told what to grow (the debug seed), and those
+ *  about the islands that grow. The server is authoritative: it spawns the seed. */
 public final class SkyseedNetwork {
     private SkyseedNetwork() {}
 
@@ -31,6 +32,8 @@ public final class SkyseedNetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(ThrowSeedPayload.TYPE, ThrowSeedPayload.STREAM_CODEC, SkyseedNetwork::handleThrow);
         registrar.playToServer(ChooseDebugSeedPayload.TYPE, ChooseDebugSeedPayload.STREAM_CODEC, SkyseedNetwork::handleChoose);
+        registrar.playToClient(IslandGrowingPayload.TYPE, IslandGrowingPayload.STREAM_CODEC,
+                (pkt, ctx) -> ctx.enqueueWork(() -> GrowingNow.receive(pkt)));
         // A player without JEI has no use for this, so their game doesn't ask for it, and the server doesn't send it.
         if (Lookup.isServer() || Lookup.modLoaded("jei")) {
             registrar.optional().playToClient(WhereItGrowsPayload.TYPE, WhereItGrowsPayload.STREAM_CODEC,

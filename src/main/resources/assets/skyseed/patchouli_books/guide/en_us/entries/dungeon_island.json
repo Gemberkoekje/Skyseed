@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_dungeon"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/dungeon.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_dungeon"
+    },
+    {
       "type": "patchouli:text",
       "text": "A sealed, mossy cobblestone cube with a $(item)mob spawner$() humming in the dark and a loot chest on either wall. Break in, clear it out, and grab the chests before the spawns overwhelm you.",
       "advancement": "skyseed:craft_dungeon"

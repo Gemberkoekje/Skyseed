@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_forest_large"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/forest_large.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_forest_large"
+    },
+    {
       "type": "patchouli:text",
       "text": "The Forest Island writ large — radius 13–17, a deeper core, more coal and iron to match its size. Like the small one it always grows a forest and takes cues from the biome: the local tree species, a pond in watery biomes, sandy ground on beaches and in deserts.$(br2)Crafted from any logs — any tree — so harvest a tree first.",
       "advancement": "skyseed:craft_forest_large"

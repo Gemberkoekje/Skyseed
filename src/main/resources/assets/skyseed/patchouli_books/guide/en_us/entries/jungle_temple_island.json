@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_jungle_temple"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/jungle_temple.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_jungle_temple"
+    },
+    {
       "type": "patchouli:text",
       "text": "A mossy cobblestone temple with two loot chests behind a wall, and an arrow $(item)dispenser$() that guards them. Watch where you step.",
       "advancement": "skyseed:craft_jungle_temple"

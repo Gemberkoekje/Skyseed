@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_woodland_mansion"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/woodland_mansion.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_woodland_mansion"
+    },
+    {
       "type": "patchouli:text",
       "text": "A grand $(o)dark-oak manor$() two storeys tall, raised on a large grassy island ringed with dark oaks. A red-carpet hall, a staircase up to the loot rooms and library, glass windows, and a tall gabled roof — the headline overworld build.",
       "advancement": "skyseed:craft_woodland_mansion"

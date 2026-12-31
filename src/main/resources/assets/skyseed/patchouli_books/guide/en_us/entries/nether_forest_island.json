@@ -16,6 +16,13 @@
       "advancement": "skyseed:gathered_nether_forest"
     },
     {
+      "type": "patchouli:image",
+      "images": ["skyseed:textures/guide/nether_forest.png"],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_nether_forest"
+    },
+    {
       "type": "patchouli:text",
       "text": "Tier-2 of the fungal forest: a $(bold)full-size$() island thick with $(bold)huge fungi$(). By default it grows $(item)Crimson$() — crimson nylium, towering crimson fungi, weeping vines and shroomlight, with a pack of $(item)Hoglins$() and Piglins rooting about.",
       "advancement": "skyseed:craft_nether_forest"

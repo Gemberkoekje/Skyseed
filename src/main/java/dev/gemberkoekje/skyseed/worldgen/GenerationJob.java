@@ -8,6 +8,11 @@ import dev.gemberkoekje.skyseed.compat.Jigsaw;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.compat.SleepingBags;
+import dev.gemberkoekje.skyseed.growing.GrownIslands;
+import dev.gemberkoekje.skyseed.growing.GrowthLook;
+import dev.gemberkoekje.skyseed.growing.GrowthNews;
+import dev.gemberkoekje.skyseed.growing.GrowthStage;
+import dev.gemberkoekje.skyseed.network.IslandGrowingPayload;
 import dev.gemberkoekje.skyseed.worldgen.find.FindGuests;
 import dev.gemberkoekje.skyseed.worldgen.find.FindSigns;
 import dev.gemberkoekje.skyseed.worldgen.find.PlacedFind;
@@ -59,6 +64,8 @@ import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
@@ -79,8 +86,10 @@ import java.util.Set;
  * once the solid blocks have landed; mobs are spawned last, once the whole island exists.
  */
 public final class GenerationJob {
-    /** What an island places in a tick at the normal growing speed ({@link SkyseedCommonConfig#growingSpeed}). */
-    private static final int BLOCKS_PER_TICK = 512;
+    /** In how many ticks the ground of an island grows at the normal growing speed ({@link SkyseedCommonConfig#growingSpeed}). */
+    private static final int GROUND_TICKS = 40;
+    /** The most it places in a tick at that speed, so the ground of the very largest islands takes longer. */
+    private static final int MOST_BLOCKS_PER_TICK = 512;
     private static final int TREES_PER_TICK = 2;
     // Box (around a jigsaw origin) the connection-relink pass scans — generous enough for our biggest templates.
     private static final int LINK_RADIUS = 16;
@@ -113,6 +122,8 @@ public final class GenerationJob {
 
     private final ServerLevel level;
     private final IslandPlan plan;
+    /** The plan's blocks, in the order they are placed (see {@link #waterLast}). */
+    private final List<IslandPlan.BlockPlacement> ground;
     /** Crash-resume descriptor (5.2): the re-plan inputs + progress to persist; null for gametests (and twins keep it). */
     private final PendingIsland descriptor;
     private SkyseedWorldData worldData;   // lazily fetched (the overworld's) when a descriptor is present
@@ -126,6 +137,8 @@ public final class GenerationJob {
     private int finalizeStep = 0;
     /** Whether this job has force-loaded its region (released again on completion). */
     private boolean chunksForced = false;
+    /** The last stage that players nearby were told of, or null. */
+    private GrowthStage told;
     /** How many errors this island has run into so far (see {@link #reportError}). */
     private int errors = 0;
     /** Where the structures go, and which blocks the island has planned. Worked out when first needed. */
@@ -148,7 +161,29 @@ public final class GenerationJob {
     public GenerationJob(ServerLevel level, IslandPlan plan, PendingIsland descriptor) {
         this.level = level;
         this.plan = plan;
+        this.ground = waterLast(plan.blocks());
         this.descriptor = descriptor;
+    }
+
+    /**
+     * The blocks from the bottom up as they were, but in every layer the water and lava come last. They start to flow a few
+     * ticks after they are placed, so by then the ground around them has to be there.
+     */
+    private static List<IslandPlan.BlockPlacement> waterLast(List<IslandPlan.BlockPlacement> blocks) {
+        final List<IslandPlan.BlockPlacement> out = new ArrayList<>(blocks.size());
+        final List<IslandPlan.BlockPlacement> wet = new ArrayList<>();
+        int y = Integer.MIN_VALUE;
+        for (final IslandPlan.BlockPlacement bp : blocks) {
+            if (bp.pos().getY() != y) {
+                out.addAll(wet);
+                wet.clear();
+                y = bp.pos().getY();
+            }
+            final boolean flows = bp.state() != null && !bp.state().getFluidState().isEmpty(); // a broken block is skipped later on
+            (flows ? wet : out).add(bp);
+        }
+        out.addAll(wet);
+        return out;
     }
 
     /** Rebuild a job for a re-planned island, fast-forwarded to the progress the last world-save captured (CrashRecovery). */
@@ -187,6 +222,12 @@ public final class GenerationJob {
             done = progress() == before;
             if (done && chunksForced) {
                 setRegionForced(false);
+            }
+        }
+        if (done) {
+            tell(GrowthStage.DONE);
+            if (descriptor != null) {
+                GrownIslands.seen(level, Id.of(descriptor.themeId()), descriptor.center());
             }
         }
         if (descriptor != null) {
@@ -263,6 +304,9 @@ public final class GenerationJob {
     }
 
     private boolean tickInternal() {
+        if (blockIndex < ground.size()) {
+            tell(GrowthStage.GROUND);
+        }
         if (!chunksForced) {
             // Keep the island's chunks loaded for the whole (multi-tick) grow. Critical for a twin grown in a
             // player-less dimension, where nothing else tickets the region: a chunk written on an early tick could
@@ -270,12 +314,11 @@ public final class GenerationJob {
             setRegionForced(true);
             chunksForced = true;
         }
-        final int blockCount = plan.blocks().size();
+        final int blockCount = ground.size();
         final double speed = SkyseedCommonConfig.growingSpeed();
-        final int blocksPerTick = Math.max(1, (int) (BLOCKS_PER_TICK * speed));
-        int budget = blocksPerTick;
+        int budget = groundPerTick(blockCount, speed);
         while (budget-- > 0 && blockIndex < blockCount) {
-            IslandPlan.BlockPlacement bp = plan.blocks().get(blockIndex++);
+            IslandPlan.BlockPlacement bp = ground.get(blockIndex++);
             if (plan.scatterPositions().contains(bp.pos())) {
                 continue; // ground cover — deferred until after the trees so it can't block them
             }
@@ -290,6 +333,9 @@ public final class GenerationJob {
         }
         if (blockIndex < blockCount) {
             return false;
+        }
+        if (tell(GrowthStage.WAITING)) {
+            return false; // one tick of rest: what comes next can keep the server busy, and players should see all of the ground first
         }
 
         final int treeCount = plan.trees().size();
@@ -316,14 +362,15 @@ public final class GenerationJob {
         }
 
         // Ground cover, placed now (after the trees) onto the bare terrain, skipping any spot a tree has taken — so
-        // ground cover never makes a tree fail. Same blocks() list, re-scanned for the deferred scatter positions.
+        // ground cover never makes a tree fail. Same list, re-scanned for the deferred scatter positions.
         if (scatterIndex < blockCount) {
-            int scatterBudget = blocksPerTick;
-            while (scatterBudget-- > 0 && scatterIndex < blockCount) {
-                IslandPlan.BlockPlacement bp = plan.blocks().get(scatterIndex++);
+            int scatterBudget = Math.max(1, (int) (MOST_BLOCKS_PER_TICK * speed));
+            while (scatterBudget > 0 && scatterIndex < blockCount) {
+                IslandPlan.BlockPlacement bp = ground.get(scatterIndex++);
                 if (!plan.scatterPositions().contains(bp.pos())) {
-                    continue; // terrain, already placed
+                    continue; // terrain, already placed; passing over it costs next to nothing, so it doesn't count
                 }
+                scatterBudget--;
                 // Not where it can't stay, such as a cactus right against a building's raised ground: it would pop off.
                 if (level.getBlockState(bp.pos()).isAir() && bp.state().canSurvive(level, bp.pos())) {
                     level.setBlock(bp.pos(), bp.state(), Block.UPDATE_CLIENTS);
@@ -346,6 +393,7 @@ public final class GenerationJob {
                 return false;
             }
             case 1 -> {
+                tell(GrowthStage.DONE); // by now players see the building
                 attempt("spawning its mobs", this::spawnMobs);
                 attempt("spawning its animals", this::spawnEnclosureAnimals);
                 attempt("bringing who belongs to its finds", () -> plan.finds().forEach(find -> FindGuests.arrive(level, find)));
@@ -364,6 +412,30 @@ public final class GenerationJob {
                 return true;
             }
         }
+    }
+
+    /**
+     * How many blocks of the ground are placed in a tick: an island takes about two seconds at speed 1, so that one can see it
+     * grow, and a huge one up to five. The speed the player has set makes that shorter or longer.
+     */
+    public static int groundPerTick(int blocks, double speed) {
+        return Math.max(1, (int) Math.ceil(Math.min(MOST_BLOCKS_PER_TICK, blocks / (double) GROUND_TICKS) * speed));
+    }
+
+    /** Tell the players nearby about a stage they don't know of yet. Says whether there was somebody to tell. */
+    private boolean tell(GrowthStage next) {
+        if (descriptor == null || told == next || plan.blocks().isEmpty()) {
+            return false;
+        }
+        told = next;
+        final BlockPos center = descriptor.center();
+        final List<BoundingBox> built = next == GrowthStage.DONE
+                ? buildings.stream().flatMap(b -> b.pieces().stream()).map(PoolElementStructurePiece::getBoundingBox).toList() : List.of();
+        final BoundingBox where = BoundingBox.encapsulatingBoxes(built)
+                .or(() -> BoundingBox.encapsulatingPositions(ground.stream().map(IslandPlan.BlockPlacement::pos).toList())).orElseThrow();
+        GrowthNews.tell(level, new IslandGrowingPayload(center, new BlockPos(where.minX(), where.minY(), where.minZ()),
+                new BlockPos(where.maxX(), where.maxY(), where.maxZ()), GrowthLook.of(Id.of(descriptor.themeId())), next));
+        return true;
     }
 
     /**
