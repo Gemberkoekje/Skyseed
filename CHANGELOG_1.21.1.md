@@ -1,7 +1,7 @@
 # Changelog — Minecraft 1.21.1 build
 
 Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built for multiple Minecraft versions (see
-`REFACTORPLAN.md`); the **26.1.2** build has its own [CHANGELOG_26.1.md](CHANGELOG_26.1.md). Both builds share the
+[docs/developing.md](docs/developing.md)); the **26.1.2** build has its own [CHANGELOG_26.1.md](CHANGELOG_26.1.md). Both builds share the
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
@@ -632,7 +632,7 @@ shipped structures face (see *Fixed*). Three buildings are rebuilt as well, the 
 
 ## [0.230.0] - 2026-07-07
 
-Pre-modpack-release polish from the throw-test pass ([SIGNOFFPLAN.md](SIGNOFFPLAN.md)): the crude-oil and Quark-shale
+Pre-modpack-release polish from the throw-test pass ([SIGNOFFPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/SIGNOFFPLAN.md)): the crude-oil and Quark-shale
 tunes, and removal of the portal-twin diagnostic probes. First-party compat data only — inert without the mods, so the
 golden master is unchanged and both nodes stay green.
 
@@ -654,7 +654,7 @@ golden master is unchanged and both nodes stay green.
 
 ## [0.229.0] - 2026-07-06
 
-First in-game throw-test pass against the sign-off queue (tracked in [SIGNOFFPLAN.md](SIGNOFFPLAN.md)) turned up a cluster
+First in-game throw-test pass against the sign-off queue (tracked in [SIGNOFFPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/SIGNOFFPLAN.md)) turned up a cluster
 of worldgen bugs — several long-latent, one a regression. Fixes below; both nodes green (1.21.1 **219** gametests, 26.1.2
 **221**), golden master byte-identical.
 
@@ -696,7 +696,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.228.0] - 2026-07-05
 
 ### Added
-- **Prairie House — BWG's prairie farmhouse, resurrected as a hamlet variant (→ [STRUCTURELONGTAILPLAN.md](STRUCTURELONGTAILPLAN.md) Phase D, #49).**
+- **Prairie House — BWG's prairie farmhouse, resurrected as a hamlet variant (→ [STRUCTURELONGTAILPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/STRUCTURELONGTAILPLAN.md) Phase D, #49).**
   Throw the **Hamlet seed over a BWG `prairie`** biome and it grows one of BWG's own prairie farmhouses — the intact
   **prairie house** or its **abandoned** ruin variant, 50/50 — in place of a hamlet. A shape override enlarges the small
   hamlet island to host the 15×16 building. Delivered as a second biome-keyed `theme_override` on the hamlet seed
@@ -709,7 +709,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.227.0] - 2026-07-05
 
 ### Added
-- **Three new Trial Chamber pieces — the warren winds wider (→ [STRUCTURELONGTAILPLAN.md](STRUCTURELONGTAILPLAN.md) Phase C, #33).**
+- **Three new Trial Chamber pieces — the warren winds wider (→ [STRUCTURELONGTAILPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/STRUCTURELONGTAILPLAN.md) Phase C, #33).**
   The corridor-warren jigsaw gains: a **4-way crossing** (passages now *cross*, so the warren can loop into a grid
   instead of only branching into a tree — with a chiseled-copper cross inlaid in its floor); an **alcove corridor** (a
   straight passage that also drops a trial chamber off a framed side alcove, so rooms can open off a hall, not only off
@@ -723,7 +723,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.226.0] - 2026-07-05
 
 ### Added
-- **Aspen Manor + Bog Trial — BWG's two special structures, resurrected as biome variants of existing seeds (→ [STRUCTURELONGTAILPLAN.md](STRUCTURELONGTAILPLAN.md), #26/#27).**
+- **Aspen Manor + Bog Trial — BWG's two special structures, resurrected as biome variants of existing seeds (→ [STRUCTURELONGTAILPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/STRUCTURELONGTAILPLAN.md), #26/#27).**
   Throw the **Woodland-Mansion seed over a BWG `aspen_boreal`** biome and it grows BWG's own **Aspen Manor** (both of the
   mod's two manor designs, 50/50) in place of the vanilla dark-oak mansion — keeping the mansion seed's evoker → Totem-of-
   Undying garrison and swapping the decoration to BWG aspen trees. Throw the **Trial-Chamber seed over a BWG `pale_bog`**
@@ -746,7 +746,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.225.0] - 2026-07-05
 
 ### Fixed
-- **Ruined-Portal twins now line up across the divide (→ [PORTALTWINPLAN.md](Modpack-growyourownworld/PORTALTWINPLAN.md), option B).**
+- **Ruined-Portal twins now line up across the divide (→ [PORTALTWINPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/PORTALTWINPLAN.md), option B).**
   A Ruined-Portal island grows a linked twin at the vanilla 8:1 coordinate in the paired dimension, but the two frames got
   **independent, position-seeded rotations** — so repairing + lighting one side dropped you *beside* the twin facing the
   wrong way. The frame is now stamped at a **fixed rotation** on both sides (both plans carry the theme's `twin` flag, so
@@ -767,7 +767,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.224.0] - 2026-07-05
 
 ### Added
-- **Per-biome Nether seed adaptation + a Nether Wild seed (→ [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md)).**
+- **Per-biome Nether seed adaptation + a Nether Wild seed (→ [SKYNETHERENDBIOMEPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/SKYNETHERENDBIOMEPLAN.md)).**
   The five dedicated Nether seed families (`nether_forest`/`soul`/`basalt`/`lava`/`rocky`, base + `_large`) now take on
   the **local Nether biome's flavor** — model A: the seed keeps its own body / ores / lava (identity), and the biome it
   germinates in adds a surface dusting, ground + underside growth, a stem tree and mobs. Thrown in a `crimson_forest` a
@@ -791,7 +791,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.223.0] - 2026-07-05
 
 ### Added
-- **Biome coverage pass — every overworld biome now grows a fitting island (→ [BIOMECOVERAGEPLAN.md](Modpack-growyourownworld/BIOMECOVERAGEPLAN.md)).**
+- **Biome coverage pass — every overworld biome now grows a fitting island (→ [BIOMECOVERAGEPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/BIOMECOVERAGEPLAN.md)).**
   An audit of every overworld biome (vanilla + Oh The Biomes We've Gone + Quark) against Skyseed's two-layer biome→look
   resolution — the `ExploreThemes` biome→theme map (what the adaptive Explore/Wild seed grows) plus each theme's
   `biome_overrides` bands — found a systemic gap: the snowy/desert bands key off explicit vanilla ids (there is no vanilla
@@ -821,7 +821,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.222.0] - 2026-07-05
 
 ### Changed
-- **Structure Variety Phase 4 — the weight-tuning pass (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Phase 4 — the weight-tuning pass (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §8), the last item on PLANOFPLANS #68.** An analytical pass over every overworld theme's weighted rare table (the
   headless dev env can't playtest "to feel", but the distribution math can be verified):
   - **Flagship dilution confirmed — the whole plan's goal.** Every flagship germinates well under 2% per fitting seed:
@@ -844,7 +844,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.221.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 COMPLETE — the Sky-Freight Depot (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 COMPLETE — the Sky-Freight Depot (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B30), the last build in the B1–B30 catalog.** A `requires:["create","immersiveengineering"]` epic (w1, Rocky) that
   only germinates where **both** Create and Immersive Engineering are installed:
   - **Sky-Freight Depot** (Rocky, two zombies) — a freight yard where a Create train sits stalled at an IE loading dock.
@@ -866,7 +866,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.220.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the Alchemist's Distillery (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the Alchemist's Distillery (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B29).** A `requires:["immersiveengineering","irons_spellbooks"]` epic (w1, Badlands) that only germinates where **both**
   Immersive Engineering and Iron's Spells are installed:
   - **Alchemist's Distillery** (Badlands, a necromancer "dark alchemist") — an IE refinery repurposed as an arcane still,
@@ -891,7 +891,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.219.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the FE→ME Substation (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the FE→ME Substation (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B28), and the sharpest D4 case in the whole plan.** A `requires:["immersiveengineering","ae2"]` epic (w1, Rocky) that
   only germinates where **both** Immersive Engineering and AE2 are installed:
   - **FE→ME Substation** (Rocky, a creeper) — a derelict power-conversion station where IE high-voltage power once fed an
@@ -917,7 +917,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.218.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the Automated Essence Farm (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the Automated Essence Farm (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B27).** A `requires:["create","mysticalagriculture"]` epic (w1, Meadow) — a mechanised inferium field seized up
   mid-harvest, only germinating where **both** Create and Mystical Agriculture are installed:
   - **Automated Essence Farm** (Meadow, 1–2 zombies) — *not a box*: a derelict essence plot (rows of inferium farmland,
@@ -959,7 +959,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.216.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 — the Magitech Workshop (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 — the Magitech Workshop (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B26), the first multi-mod epic.** A `requires:["create","irons_spellbooks"]` epic (w1) that only germinates where
   **both** Create and Iron's Spells are installed:
   - **Magitech Workshop** (Rocky, two mages) — an arcane-forge workshop where a mage once married cogwork to spellcraft,
@@ -981,7 +981,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.215.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 3 begins — the Ruined Chapel (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 3 begins — the Ruined Chapel (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B25), plus the last theme migration.**
   - **Ruined Chapel** (a vanilla **epic**, w1) — an all-vanilla showpiece so a mod-light pack still occasionally gets a
     "wow" build, authored in `RareStructureTemplates`. A small stone-brick chapel fallen to ruin, *not a box*: a long nave
@@ -1001,11 +1001,11 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.214.0] - 2026-07-05
 
 ### Added
-- **Item-icon audit + full redraw pass (→ [ICONAUDITPLAN.md](ICONAUDITPLAN.md)).** Reviewed all 93 item textures and
+- **Item-icon audit + full redraw pass (→ [ICONAUDITPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/ICONAUDITPLAN.md)).** Reviewed all 93 item textures and
   rebuilt the outliers so every icon reads at 16×16 and stays inside the family's visual language (silhouette = size
   tier, colour = theme). New dedicated **Large Forest** art (`island_seed_forest_large`, its model repointed off the
   shared generic disc). 30 textures redrawn/tweaked + 1 new + 1 model repoint.
-- **Crash-safe island grows — persist/resume + force-load reconciliation (→ [CRASHRESUMEPLAN.md](CRASHRESUMEPLAN.md)).**
+- **Crash-safe island grows — persist/resume + force-load reconciliation (→ [CRASHRESUMEPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/CRASHRESUMEPLAN.md)).**
   In-progress island grows now survive a hard crash: a new `PendingIsland` descriptor (re-plan inputs + progress) is
   written at germination (`IslandSeedEntity`) and for twins (`TwinPlacer`), persisted every tick by `GenerationJob`, and
   re-enqueued at its saved progress on server start by the new `CrashRecovery` handler (`GenerationJob.resume`).
@@ -1035,7 +1035,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.213.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 COMPLETE — the Farmer's Delight batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 COMPLETE — the Farmer's Delight batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B24).** The last single-mod Band 2 build — a `requires`-gated rare surprise building that germinates on an ordinary
   island only when **Farmer's Delight** is installed:
   - **Overgrown Cook's Homestead** (Forest / Meadow, no mobs) — a kitchen cottage abandoned to the weeds: a 5×5 log-and-cobble
@@ -1061,7 +1061,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.212.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Mystical Agriculture batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Mystical Agriculture batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B23).** One more `requires`-gated rare surprise building that germinates on an ordinary island only when **Mystical
   Agriculture** is installed:
   - **Abandoned Inferium Plot** (Meadow / Hamlet, a wandering zombie) — an essence farm gone to seed: an irregular tilled
@@ -1086,7 +1086,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.211.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Iron's Spells & Spellbooks batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Iron's Spells & Spellbooks batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B20–B22).** Three more `requires`-gated rare surprise buildings that germinate on an ordinary island only when
   **Iron's Spells** is installed:
   - **Small Wizard's Hut** (Forest / Meadow, an apprentice mage) — a cobble-and-oak hut under a tall pointed witch-hat
@@ -1111,7 +1111,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.210.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Applied Energistics 2 batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Applied Energistics 2 batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B19).** One more `requires`-gated rare surprise building that germinates only when **Applied Energistics 2** is
   installed: the **Gutted AE2 Lab** (Rocky / Ancient, 1 zombie) — a certus-quartz/fluix networking room stripped for
   parts, walls breached and ceiling caved, conduit/cable stubs still strung under the ceiling and a snapped conduit
@@ -1134,7 +1134,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.209.0] - 2026-07-05
 
 ### Added
-- **Structure Variety Band 2 — the Immersive Engineering batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Immersive Engineering batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B17–B18).** Two more `requires`-gated rare surprise buildings that germinate only when **Immersive Engineering** is
   installed:
   - **Dilapidated IE Factory** (Rocky / Badlands, 2 zombies) — a concrete-slab hall on uneven part-collapsed concrete
@@ -1154,7 +1154,7 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.208.0] - 2026-07-04
 
 ### Added
-- **Structure Variety Band 2 — the Create batch (→ [VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
+- **Structure Variety Band 2 — the Create batch (→ [VARIETYSTRUCTUREPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md)
   §3 B13–B16).** Four single-mod "rare" surprise buildings that germinate on an ordinary overworld island **only when
   Create is installed** — the first `requires`-gated builds in the catalog:
   - **Broken Windmill** (Meadow / Hamlet), **Derelict Watermill** (Aquatic — brings its own walled water channel, so its
@@ -1178,9 +1178,9 @@ of worldgen bugs — several long-latent, one a regression. Fixes below; both no
 ## [0.207.0] - 2026-07-04
 
 ### Added
-- **Iron's Spells 'n Spellbooks exploration pillar (→ [IRONSPELLSPLAN.md](Modpack-growyourownworld/IRONSPELLSPLAN.md),
-  [IRONSTRUCTUREREBUILDPLAN.md](Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md),
-  [IRONSCONTENTGAPPLAN.md](Modpack-growyourownworld/IRONSCONTENTGAPPLAN.md)).** Iron's Spells + Artifacts + Relics land
+- **Iron's Spells 'n Spellbooks exploration pillar (→ [IRONSPELLSPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/IRONSPELLSPLAN.md),
+  [IRONSTRUCTUREREBUILDPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/fac5c97e58eb4b941110601a615f906d5564561a/Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md),
+  [IRONSCONTENTGAPPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/IRONSCONTENTGAPPLAN.md)).** Iron's Spells + Artifacts + Relics land
   as a magic/exploration pillar — everything inert-safe (tag/condition-gated), so nothing errors without the mods.
   - **"Explore" seed tiers (`explore` / `explore_large` / `huge_explore`).** New island-seed line with jar recipes,
     item models + textures, reveal/craft/gathered advancements, guide-book entries, an `explore` theme, and a
@@ -1214,7 +1214,7 @@ Both nodes green (175 / 177).
 ## [0.206.0] - 2026-07-04
 
 ### Added
-- **Applied Energistics 2 integration — the storage endgame (CONTENTPLAN #18 → [AE2PLAN.md](Modpack-growyourownworld/AE2PLAN.md)).**
+- **Applied Energistics 2 integration — the storage endgame (CONTENTPLAN #18 → [AE2PLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/AE2PLAN.md)).**
   AE2 lands as a deliberately rare, expensive endgame reward (it trivializes inventory management), gated behind a
   one-time bootstrap of **certus quartz** and **sky stone** — both normally meteorite-only, inert in the void.
   - **Meteorite island family (`meteorite` / `meteorite_large` / `huge_meteorite`, a Skyseed↔AE2 compat feature).** A
@@ -1261,7 +1261,7 @@ Both nodes green (175 / 177).
 ## [0.204.0] - 2026-07-03
 
 ### Added
-- **Farmer's Delight integration — the cosy cooking layer (CONTENTPLAN #16 → [FARMERSDELIGHTPLAN.md](Modpack-growyourownworld/FARMERSDELIGHTPLAN.md)).**
+- **Farmer's Delight integration — the cosy cooking layer (CONTENTPLAN #16 → [FARMERSDELIGHTPLAN.md](https://github.com/Gemberkoekje/Skyseed/blob/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f/Modpack-growyourownworld/FARMERSDELIGHTPLAN.md)).**
   Curated an 8-mod FD set into the "Grow your own world" pack (base **Farmer's Delight** + the three dimension delights
   **End's / My Nether's / Ocean's** + the zero-worldgen QoL/compat **Autochef's / Chef's / Chopper's / FD Extended**) and
   wired its wild content onto seed-grown islands so the farming/cooking loop bootstraps in the void — ~50 ecosystem

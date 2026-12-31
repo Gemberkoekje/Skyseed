@@ -1,51 +1,56 @@
 # Plan of plans
 
-Which plan holds what, what is still open in each, and the decisions and rules that go for all of them. **What to do next, and
-in which order, is in [TODO.md](TODO.md).** What has shipped is in the changelogs and in git.
+Which plan holds what, and the decisions and rules that go for all of them. **What to do next, and in which order, is in
+[TODO.md](TODO.md).** What has shipped is in the changelogs and in git.
 
-_Checked against the code and the modpack on 28 December 2026. Everything below is really open; finished work was taken out._
+## The plans
 
-## Open, per plan
-
-| Plan | Still open |
+| Plan | What it is about |
 |---|---|
-| [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) | The building overhaul for 0.232.0, and ideas for later versions |
-| [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, a building chance that grows. In batches; the plan has a table of what is done |
-| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in what is put together from pieces. In batches: the Trial Chamber, the Nether Fortress, the End City and the Bastion are done. The pictures for the Woodland Mansion, the Mineshaft and the hamlet wait for a yes |
-| [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | **#74** six grand structures in three batches. All six are built, each on two or more kinds of huge islands. Still open: the small ones on more kinds of islands |
-| [SKYNETHERENDBIOMEPLAN.md](SKYNETHERENDBIOMEPLAN.md) | End light pass: accents per End biome on the bare end stone islands. Postponed, not dropped |
-| [CONTENTPLAN.md](Modpack-growyourownworld/CONTENTPLAN.md) | **#31** Critters & Companions and **#32** Productive Bees: not in the pack. **#52** The Factory Must Grow and Extended Cogwheels: not in the pack, check for a build or drop them |
-| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book. The wrong quests are repaired and checked with every update; "Where do I find it?" in JEI is built; next are seven chapters and "Stuck?". Also **#43** Quark chapter (sketch ready), **#44** bee chapter (needs #32), **#47** decide what "BYG content" means |
-| [QUARKPLAN.md](Modpack-growyourownworld/QUARKPLAN.md) | The sketch for #43; Farmer's Cutting: Quark, if there is a build for 1.21.1 |
-| [QUARKISLANDPLAN.md](Modpack-growyourownworld/QUARKISLANDPLAN.md) | Optional: myalite on the large and huge End islands |
-| [IRONSTRUCTUREREBUILDPLAN.md](Modpack-growyourownworld/IRONSTRUCTUREREBUILDPLAN.md) | Decide: an extra large tier for Iron's own Citadel, or keep our Mage's Sanctum. Leaning to keep |
-| [BEAUTIFYPLAN.md](Modpack-growyourownworld/BEAUTIFYPLAN.md) | Optional: **#21** Distant Horizons. Dropped, but the recipes are kept: **#53** and **#54** resource packs |
-| [plannednotes.md](plannednotes.md) | **#70** something with a waystone mod: undecided, no code |
-| [REFACTORPLAN.md](REFACTORPLAN.md) | **#56** tests through the compat layer (low), **#59** another Minecraft version (when one is worth it), **#57** and **#58** only if they are ever needed |
+| [SURPRISEPLAN.md](SURPRISEPLAN.md) | Something new with every throw: small finds, island shapes, and the chance of a building |
+| [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md) | More variety in buildings that are put together from pieces |
+| [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) | Six large buildings on huge islands. All are built |
+| [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md) | What we learned from rebuilding every building, and ideas for later |
+| [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md) | The new quest book of Grow Your Own World |
 
-Also without a plan of its own: **#50** an island for Mystical Agriculture's Prosperity (optional; its ores grow already).
-
-Nothing open, kept to look things up: [TRIALCHAMBERPLAN.md](TRIALCHAMBERPLAN.md) (the Trial Chamber before its great hall),
-[SIGNOFFPLAN.md](SIGNOFFPLAN.md) (what has been checked in the game or by tests, and what
-only a person can judge), [MODPLACEMENTTESTPLAN.md](MODPLACEMENTTESTPLAN.md) (how the tests with other mods work),
-[VARIETYSTRUCTUREPLAN.md](Modpack-growyourownworld/VARIETYSTRUCTUREPLAN.md) (how a rare building is picked),
-[IEPLAN.md](Modpack-growyourownworld/IEPLAN.md) and [IRONSPELLSPLAN.md](Modpack-growyourownworld/IRONSPELLSPLAN.md).
-
-Finished and removed plans are in git: AE2, Farmer's Delight, biome coverage, crash resume, icon audit, Iron's content gap,
-Mystical Agriculture, portal twins, structure long tail, Wild seed and the first structure plan.
+A plan gets a file of its own when it is too large for a point in TODO.md. When it is finished, what is still useful goes to the document
+where people look for it, and the plan is deleted. **Finished plans are in git;** the last version of the fourteen small ones is
+[here](https://github.com/Gemberkoekje/Skyseed/tree/fac5c97e58eb4b941110601a615f906d5564561a), and that of the older ones
+[here](https://github.com/Gemberkoekje/Skyseed/tree/d97b70c16b22c1d8ae8e3b160f9a4e2369ecf28f).
 
 ## Decisions that still hold
+
+**The mod**
+
+- **NeoForge only.** Fabric would be a project of its own.
+- **Islands float.** They never grow onto each other; a seed moves aside, or comes back.
+- **A seed grows where it comes to rest,** after about two seconds. So how far and how high you throw decides what you get.
+- **The mod contains no other libraries.** That is why GitHub's security warnings about them can wait, and why Dependabot leaves mods
+  alone.
+
+**Islands**
 
 - **Biome content goes over the existing seeds.** A mod's biomes, woods and villages get a band on the seed that fits, in order of
   priority. A seed of its own is only for something that can't be grown otherwise and is worth farming.
 - **Other mods' own structures** are reached the same way, through a biome band on an existing seed.
-- **Immersive Engineering is the tech mod.** Mekanism is out, for its looks.
-- **Rare buildings:** one roll of 5% per throw on every size, then a pick by weight, aimed at 50% common, 35% rare and 15% epic.
-  Buildings with machines stay derelict and never hold an item that a mod uses as a gate. The 5% is the least: every different
-  building that can come adds 1.5%, up to 20%; see SURPRISEPLAN.
+- **Any mod with biomes or buildings is safe,** because `SkyseedVoidChunkGenerator` builds nothing in the empty worlds; the biomes only decide
+  what grows on our islands. What has the tag `skyseed:data_only` still runs: it places no blocks, but notes something down, such as the
+  mineral veins that an Excavator of Immersive Engineering needs.
 - **Island shapes:** four in ten islands are ordinary, and an island with a building always is. A shape gives as much ground, rock
   and ore as an ordinary island of its size.
-- **Iron's Spells:** its world generation stays off. Its buildings and loot come through throwing seeds.
+
+**Rare buildings**
+
+- One roll of 5% per throw on every size, then a pick by weight, aimed at 50% common, 35% rare and 15% epic. The 5% is the least: every
+  different building that can come adds 1.5%, up to 20%; see SURPRISEPLAN.
+- **Buildings with machines stay derelict** and never hold an item that a mod uses as a gate, such as the presses of Applied Energistics 2.
+- **An Explore seed never gives a building with nothing to win** (`explorable` in its entry).
+
+**The modpack**
+
+- **Immersive Engineering is the tech mod.** Mekanism is out, for its looks.
+- **Iron's Spells:** its world generation stays off. Its buildings and loot come through throwing seeds. The three that were too large
+  for an island were built anew.
 - **Quests:** an item task on a tag doesn't work with the smart filter. Use an advancement task.
 
 ## Rules for new work
@@ -55,10 +60,12 @@ Mystical Agriculture, portal twins, structure long tail, Wild seed and the first
   work there too; `ShapeRules` checks what can go wrong.
 - **Every height.** A height or biome band replaces a theme's whole ore list, so an override repeats its ores in each band.
   The gametest `oresOfOtherModsGrowAtEveryHeight` checks this.
-- **#19, #20** A new content mod gets its quest chapter and an island tier.
-- **#38** Decide per mod whether it gets ores on an island, or whether Mystical Agriculture's seeds are enough.
-- **#51** Keep an eye on the balance of Mystical Agriculture.
-- **#55** After an update of the shaders, refresh the shader named in `overrides/config/iris.properties`.
+- **Never rename `skyseed:void`, `skyseed:void_nether` or `skyseed:void_end`.** They are saved in every world.
+- **A new content mod** gets its quest chapter, islands that grow it, and tests with the real mod
+  ([how](docs/developing.md#testing-with-other-mods)). Decide per mod whether it gets ores on an island, or whether Mystical
+  Agriculture's seeds are enough.
+- **Keep an eye on the balance of Mystical Agriculture.**
+- **Settings of the modpack that have to stay** are in [its README](Modpack-growyourownworld/README.md#settings-that-have-to-stay).
 
 ## Known and accepted in the code
 
@@ -71,6 +78,3 @@ master.
 - `PondCarver` and `CaveCarver` walk through a `HashSet` while they use random numbers. This gives the same result on every run
   of one Minecraft version.
 - `Traps` uses coloured wool as a marker, so a building with traps can't have loose red, lime or yellow wool.
-
-The faults in buildings that the July 2026 review found (Citadel, Mineshaft, Woodland Mansion, Trade Post, Bastion) are fixed, and
-so is the plug of ground in a meteor crater without AE2.
