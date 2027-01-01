@@ -29,18 +29,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C404"
-					item: {
-						count: 1
-						id: "ae2:quartz_block"
-					}
+					item: { count: 1, id: "ae2:quartz_block" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C404"
-					item: {
-						count: 1
-						id: "ae2:certus_quartz_crystal"
-					}
+					item: { count: 1, id: "ae2:certus_quartz_crystal" }
 					type: "item"
 				}
 			]
@@ -65,18 +59,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C408"
-					item: {
-						count: 1
-						id: "ae2:charger"
-					}
+					item: { count: 1, id: "ae2:charger" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C408"
-					item: {
-						count: 1
-						id: "ae2:charged_certus_quartz_crystal"
-					}
+					item: { count: 1, id: "ae2:charged_certus_quartz_crystal" }
 					type: "item"
 				}
 			]
@@ -101,10 +89,7 @@
 			tasks: [{
 				count: 6L
 				id: "5C0000000000C409"
-				item: {
-					count: 1
-					id: "ae2:fluix_crystal"
-				}
+				item: { count: 1, id: "ae2:fluix_crystal" }
 				type: "item"
 			}]
 			x: 3.2d
@@ -128,18 +113,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C415"
-					item: {
-						count: 1
-						id: "ae2:damaged_budding_quartz"
-					}
+					item: { count: 1, id: "ae2:damaged_budding_quartz" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C415"
-					item: {
-						count: 1
-						id: "ae2:growth_accelerator"
-					}
+					item: { count: 1, id: "ae2:growth_accelerator" }
 					type: "item"
 				}
 				{
@@ -178,10 +157,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C405"
-					item: {
-						count: 1
-						id: "skyseed:meteorite_skyseed"
-					}
+					item: { count: 1, id: "skyseed:meteorite_skyseed" }
 					type: "item"
 				}
 				{
@@ -214,19 +190,13 @@
 			tasks: [
 				{
 					id: "5C0000000000C406"
-					item: {
-						count: 1
-						id: "ae2:sky_stone_block"
-					}
+					item: { count: 1, id: "ae2:sky_stone_block" }
 					type: "item"
 				}
 				{
 					count: 4L
 					id: "5C0000000002C406"
-					item: {
-						count: 1
-						id: "ae2:smooth_sky_stone_block"
-					}
+					item: { count: 1, id: "ae2:smooth_sky_stone_block" }
 					type: "item"
 				}
 			]
@@ -250,34 +220,22 @@
 			tasks: [
 				{
 					id: "5C0000000001C407"
-					item: {
-						count: 1
-						id: "ae2:logic_processor_press"
-					}
+					item: { count: 1, id: "ae2:logic_processor_press" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C407"
-					item: {
-						count: 1
-						id: "ae2:calculation_processor_press"
-					}
+					item: { count: 1, id: "ae2:calculation_processor_press" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C407"
-					item: {
-						count: 1
-						id: "ae2:engineering_processor_press"
-					}
+					item: { count: 1, id: "ae2:engineering_processor_press" }
 					type: "item"
 				}
 				{
 					id: "5C0000000004C407"
-					item: {
-						count: 1
-						id: "ae2:silicon_press"
-					}
+					item: { count: 1, id: "ae2:silicon_press" }
 					type: "item"
 				}
 			]
@@ -294,7 +252,6 @@
 			id: "5C0000000000B41C"
 			optional: true
 			preset: "info"
-			rewards: [ ]
 			tasks: [{
 				id: "5C0000000000C41C"
 				type: "checkmark"
@@ -320,27 +277,18 @@
 			tasks: [
 				{
 					id: "5C0000000000C419"
-					item: {
-						count: 1
-						id: "ae2:inscriber"
-					}
+					item: { count: 1, id: "ae2:inscriber" }
 					type: "item"
 				}
 				{
 					count: 3L
 					id: "5C0000000002C419"
-					item: {
-						count: 1
-						id: "ae2:silicon"
-					}
+					item: { count: 1, id: "ae2:silicon" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C419"
-					item: {
-						count: 1
-						id: "ae2:printed_silicon"
-					}
+					item: { count: 1, id: "ae2:printed_silicon" }
 					type: "item"
 				}
 			]
@@ -365,26 +313,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C410"
-					item: {
-						count: 1
-						id: "ae2:logic_processor"
-					}
+					item: { count: 1, id: "ae2:logic_processor" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C410"
-					item: {
-						count: 1
-						id: "ae2:calculation_processor"
-					}
+					item: { count: 1, id: "ae2:calculation_processor" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C410"
-					item: {
-						count: 1
-						id: "ae2:engineering_processor"
-					}
+					item: { count: 1, id: "ae2:engineering_processor" }
 					type: "item"
 				}
 			]
@@ -408,10 +347,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C411"
-				item: {
-					count: 1
-					id: "ae2:controller"
-				}
+				item: { count: 1, id: "ae2:controller" }
 				type: "item"
 			}]
 			x: 3.2d
@@ -435,10 +371,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C414"
-					item: {
-						count: 1
-						id: "ae2:energy_acceptor"
-					}
+					item: { count: 1, id: "ae2:energy_acceptor" }
 					type: "item"
 				}
 				{
@@ -472,10 +405,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C412"
-				item: {
-					count: 1
-					id: "ae2:drive"
-				}
+				item: { count: 1, id: "ae2:drive" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -499,18 +429,12 @@
 			tasks: [
 				{
 					id: "5C0000000000C413"
-					item: {
-						count: 1
-						id: "ae2:terminal"
-					}
+					item: { count: 1, id: "ae2:terminal" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C413"
-					item: {
-						count: 1
-						id: "ae2:crafting_terminal"
-					}
+					item: { count: 1, id: "ae2:crafting_terminal" }
 					type: "item"
 				}
 			]
@@ -535,27 +459,18 @@
 			tasks: [
 				{
 					id: "5C0000000000C41A"
-					item: {
-						count: 1
-						id: "ae2:pattern_encoding_terminal"
-					}
+					item: { count: 1, id: "ae2:pattern_encoding_terminal" }
 					type: "item"
 				}
 				{
 					count: 2L
 					id: "5C0000000002C41A"
-					item: {
-						count: 1
-						id: "ae2:blank_pattern"
-					}
+					item: { count: 1, id: "ae2:blank_pattern" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C41A"
-					item: {
-						count: 1
-						id: "ae2:crafting_pattern"
-					}
+					item: { count: 1, id: "ae2:crafting_pattern" }
 					type: "item"
 				}
 			]
@@ -580,26 +495,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C41B"
-					item: {
-						count: 1
-						id: "ae2:pattern_provider"
-					}
+					item: { count: 1, id: "ae2:pattern_provider" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C41B"
-					item: {
-						count: 1
-						id: "ae2:molecular_assembler"
-					}
+					item: { count: 1, id: "ae2:molecular_assembler" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C41B"
-					item: {
-						count: 1
-						id: "ae2:1k_crafting_storage"
-					}
+					item: { count: 1, id: "ae2:1k_crafting_storage" }
 					type: "item"
 				}
 				{

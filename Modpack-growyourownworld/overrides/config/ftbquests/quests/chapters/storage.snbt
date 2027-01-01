@@ -28,10 +28,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C402"
-				item: {
-					count: 1
-					id: "sophisticatedbackpacks:pickup_upgrade"
-				}
+				item: { count: 1, id: "sophisticatedbackpacks:pickup_upgrade" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -54,10 +51,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C403"
-				item: {
-					count: 1
-					id: "sophisticatedstorage:barrel"
-				}
+				item: { count: 1, id: "sophisticatedstorage:barrel" }
 				type: "item"
 			}]
 			x: 2.6d
@@ -80,10 +74,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CA05"
-				item: {
-					count: 1
-					id: "fluxnetworks:basic_flux_storage"
-				}
+				item: { count: 1, id: "fluxnetworks:basic_flux_storage" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -110,26 +101,17 @@
 			tasks: [
 				{
 					id: "5C0000000001C416"
-					item: {
-						count: 1
-						id: "ae2:wireless_access_point"
-					}
+					item: { count: 1, id: "ae2:wireless_access_point" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C416"
-					item: {
-						count: 1
-						id: "ae2:wireless_crafting_terminal"
-					}
+					item: { count: 1, id: "ae2:wireless_crafting_terminal" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C416"
-					item: {
-						count: 1
-						id: "ae2wtlib:wireless_universal_terminal"
-					}
+					item: { count: 1, id: "ae2wtlib:wireless_universal_terminal" }
 					type: "item"
 				}
 			]
@@ -159,26 +141,17 @@
 			tasks: [
 				{
 					id: "5C0000000001C418"
-					item: {
-						count: 1
-						id: "create:stock_link"
-					}
+					item: { count: 1, id: "create:stock_link" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C418"
-					item: {
-						count: 1
-						id: "create:stock_ticker"
-					}
+					item: { count: 1, id: "create:stock_ticker" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C418"
-					item: {
-						count: 1
-						id: "createstockbridge:ae_bridge"
-					}
+					item: { count: 1, id: "createstockbridge:ae_bridge" }
 					type: "item"
 				}
 			]

@@ -29,10 +29,7 @@
 			tasks: [
 				{
 					id: "5C0000000001C109"
-					item: {
-						count: 1
-						id: "minecraft:lava_bucket"
-					}
+					item: { count: 1, id: "minecraft:lava_bucket" }
 					type: "item"
 				}
 				{
@@ -63,18 +60,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C110"
-					item: {
-						count: 1
-						id: "minecraft:quartz"
-					}
+					item: { count: 1, id: "minecraft:quartz" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C110"
-					item: {
-						count: 1
-						id: "skyseed:nether_rocky_skyseed"
-					}
+					item: { count: 1, id: "skyseed:nether_rocky_skyseed" }
 					type: "item"
 				}
 				{
@@ -109,19 +100,13 @@
 				{
 					count: 9L
 					id: "5C0000000000C11A"
-					item: {
-						count: 1
-						id: "minecraft:magma_block"
-					}
+					item: { count: 1, id: "minecraft:magma_block" }
 					type: "item"
 				}
 				{
 					count: 36L
 					id: "5C0000000002C11A"
-					item: {
-						count: 1
-						id: "minecraft:nether_brick"
-					}
+					item: { count: 1, id: "minecraft:nether_brick" }
 					type: "item"
 				}
 			]
@@ -150,10 +135,7 @@
 				{
 					count: 27L
 					id: "5C0000000001C907"
-					item: {
-						count: 1
-						id: "immersiveengineering:blastbrick"
-					}
+					item: { count: 1, id: "immersiveengineering:blastbrick" }
 					type: "item"
 				}
 				{
@@ -183,10 +165,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C908"
-				item: {
-					count: 1
-					id: "immersiveengineering:ingot_steel"
-				}
+				item: { count: 1, id: "immersiveengineering:ingot_steel" }
 				type: "item"
 			}]
 			x: 7.2d
@@ -220,10 +199,7 @@
 				{
 					count: 2L
 					id: "5C0000000002C909"
-					item: {
-						count: 1
-						id: "immersiveengineering:dust_iron"
-					}
+					item: { count: 1, id: "immersiveengineering:dust_iron" }
 					type: "item"
 				}
 			]
@@ -248,18 +224,12 @@
 			tasks: [
 				{
 					id: "5C0000000000C11B"
-					item: {
-						count: 1
-						id: "minecraft:crimson_fungus"
-					}
+					item: { count: 1, id: "minecraft:crimson_fungus" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C11B"
-					item: {
-						count: 1
-						id: "minecraft:nether_wart_block"
-					}
+					item: { count: 1, id: "minecraft:nether_wart_block" }
 					type: "item"
 				}
 			]
@@ -284,10 +254,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C111"
-					item: {
-						count: 1
-						id: "skyseed:nether_fortress_skyseed"
-					}
+					item: { count: 1, id: "skyseed:nether_fortress_skyseed" }
 					type: "item"
 				}
 				{
@@ -336,18 +303,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C219"
-					item: {
-						count: 1
-						id: "create:empty_blaze_burner"
-					}
+					item: { count: 1, id: "create:empty_blaze_burner" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C219"
-					item: {
-						count: 1
-						id: "create:blaze_burner"
-					}
+					item: { count: 1, id: "create:blaze_burner" }
 					type: "item"
 				}
 				{
@@ -384,10 +345,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C11C"
-					item: {
-						count: 1
-						id: "skyseed:bastion_skyseed"
-					}
+					item: { count: 1, id: "skyseed:bastion_skyseed" }
 					type: "item"
 				}
 				{

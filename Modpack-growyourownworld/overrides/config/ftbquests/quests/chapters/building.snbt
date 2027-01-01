@@ -29,10 +29,7 @@
 			tasks: [
 				{
 					id: "5C0000000001C107"
-					item: {
-						count: 1
-						id: "skyseed:hamlet_skyseed"
-					}
+					item: { count: 1, id: "skyseed:hamlet_skyseed" }
 					type: "item"
 				}
 				{
@@ -46,10 +43,7 @@
 				}
 				{
 					id: "5C0000000000C107"
-					item: {
-						count: 1
-						id: "skyseed:village_center_skyseed"
-					}
+					item: { count: 1, id: "skyseed:village_center_skyseed" }
 					type: "item"
 				}
 			]
@@ -74,18 +68,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C218"
-					item: {
-						count: 1
-						id: "rechiseled:chisel"
-					}
+					item: { count: 1, id: "rechiseled:chisel" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C218"
-					item: {
-						count: 1
-						id: "createdeco:andesite_bars"
-					}
+					item: { count: 1, id: "createdeco:andesite_bars" }
 					type: "item"
 				}
 			]

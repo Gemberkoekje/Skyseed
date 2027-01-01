@@ -28,10 +28,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C601"
-				item: {
-					count: 1
-					id: "botanypots:terracotta_botany_pot"
-				}
+				item: { count: 1, id: "botanypots:terracotta_botany_pot" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -57,10 +54,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C602"
-				item: {
-					count: 1
-					id: "mysticalagriculture:prosperity_shard"
-				}
+				item: { count: 1, id: "mysticalagriculture:prosperity_shard" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -84,18 +78,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C603"
-					item: {
-						count: 1
-						id: "mysticalagriculture:inferium_farmland"
-					}
+					item: { count: 1, id: "mysticalagriculture:inferium_farmland" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C603"
-					item: {
-						count: 1
-						id: "mysticalagriculture:prosperity_seed_base"
-					}
+					item: { count: 1, id: "mysticalagriculture:prosperity_seed_base" }
 					type: "item"
 				}
 			]
@@ -119,10 +107,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C604"
-				item: {
-					count: 1
-					id: "mysticalagriculture:inferium_seeds"
-				}
+				item: { count: 1, id: "mysticalagriculture:inferium_seeds" }
 				type: "item"
 			}]
 			x: 5.7d
@@ -146,35 +131,23 @@
 			tasks: [
 				{
 					id: "5C0000000001C605"
-					item: {
-						count: 1
-						id: "mysticalagriculture:infusion_crystal"
-					}
+					item: { count: 1, id: "mysticalagriculture:infusion_crystal" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C605"
-					item: {
-						count: 1
-						id: "mysticalagriculture:infusion_altar"
-					}
+					item: { count: 1, id: "mysticalagriculture:infusion_altar" }
 					type: "item"
 				}
 				{
 					count: 8L
 					id: "5C0000000003C605"
-					item: {
-						count: 1
-						id: "mysticalagriculture:infusion_pedestal"
-					}
+					item: { count: 1, id: "mysticalagriculture:infusion_pedestal" }
 					type: "item"
 				}
 				{
 					id: "5C0000000004C605"
-					item: {
-						count: 1
-						id: "mysticalagriculture:dirt_seeds"
-					}
+					item: { count: 1, id: "mysticalagriculture:dirt_seeds" }
 					type: "item"
 				}
 			]
@@ -198,10 +171,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000001C606"
-				item: {
-					count: 1
-					id: "botanypots:terracotta_hopper_botany_pot"
-				}
+				item: { count: 1, id: "botanypots:terracotta_hopper_botany_pot" }
 				type: "item"
 			}]
 			x: 5.7d
@@ -255,18 +225,12 @@
 			tasks: [
 				{
 					id: "5C0000000000C608"
-					item: {
-						count: 1
-						id: "mysticalagriculture:soulium_dagger"
-					}
+					item: { count: 1, id: "mysticalagriculture:soulium_dagger" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C608"
-					item: {
-						count: 1
-						id: "mysticalagriculture:soul_jar"
-					}
+					item: { count: 1, id: "mysticalagriculture:soul_jar" }
 					type: "item"
 				}
 			]

@@ -43,10 +43,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C116"
-					item: {
-						count: 1
-						id: "skyseed:huge_wild_skyseed"
-					}
+					item: { count: 1, id: "skyseed:huge_wild_skyseed" }
 					type: "item"
 				}
 				{
@@ -79,10 +76,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C121"
-					item: {
-						count: 1
-						id: "skyseed:wither_arena_skyseed"
-					}
+					item: { count: 1, id: "skyseed:wither_arena_skyseed" }
 					type: "item"
 				}
 				{
@@ -97,18 +91,12 @@
 				{
 					count: 3L
 					id: "5C0000000003C121"
-					item: {
-						count: 1
-						id: "minecraft:wither_skeleton_skull"
-					}
+					item: { count: 1, id: "minecraft:wither_skeleton_skull" }
 					type: "item"
 				}
 				{
 					id: "5C0000000004C121"
-					item: {
-						count: 1
-						id: "minecraft:nether_star"
-					}
+					item: { count: 1, id: "minecraft:nether_star" }
 					type: "item"
 				}
 				{
@@ -143,10 +131,7 @@
 			tasks: [
 				{
 					id: "5C0000000001C910"
-					item: {
-						count: 1
-						id: "immersiveengineering:survey_tools"
-					}
+					item: { count: 1, id: "immersiveengineering:survey_tools" }
 					type: "item"
 				}
 				{
@@ -177,18 +162,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C609"
-					item: {
-						count: 1
-						id: "mysticalagriculture:master_infusion_crystal"
-					}
+					item: { count: 1, id: "mysticalagriculture:master_infusion_crystal" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C609"
-					item: {
-						count: 1
-						id: "mysticalagradditions:insanium_essence"
-					}
+					item: { count: 1, id: "mysticalagradditions:insanium_essence" }
 					type: "item"
 				}
 			]
@@ -213,34 +192,22 @@
 			tasks: [
 				{
 					id: "5C0000000001C417"
-					item: {
-						count: 1
-						id: "ae2:condenser"
-					}
+					item: { count: 1, id: "ae2:condenser" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C417"
-					item: {
-						count: 1
-						id: "ae2:singularity"
-					}
+					item: { count: 1, id: "ae2:singularity" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C417"
-					item: {
-						count: 1
-						id: "megacells:accumulation_processor_press"
-					}
+					item: { count: 1, id: "megacells:accumulation_processor_press" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C417"
-					item: {
-						count: 1
-						id: "megacells:item_storage_cell_1m"
-					}
+					item: { count: 1, id: "megacells:item_storage_cell_1m" }
 					type: "item"
 				}
 			]

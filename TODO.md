@@ -8,9 +8,9 @@ because the changelogs have it then._
 
 ## Next
 
-**Release 0.234.0.** The version number and both changelogs are ready. After the merge, push the tag `v0.234.0` and see whether both files are
-on CurseForge. Then comes Grow Your Own World 0.234.0 with the new quest book, following [modpack-tools/README.md](modpack-tools/README.md),
-and the texts of the CurseForge pages. Whether SkySeed Vanilla gets the new Skyseed too is a question for Arie.
+**Release 0.234.0.** Skyseed itself is on CurseForge. Next come Grow Your Own World 0.234.0 with the new quest book, and SkySeed Vanilla 0.234.0 with
+the new Skyseed. After the merge, push their tags, see whether the uploads worked, and put the new texts on the CurseForge pages
+([modpack-tools/README.md](modpack-tools/README.md)).
 
 Found in the test run of 0.234.0:
 
@@ -119,9 +119,9 @@ Found in the test run of 0.234.0:
    one road of seven chapters is there, and so are "Stuck?" and the eight workshops. What is left is the real test: somebody who doesn't
    know the pack plays it, and writes down every time they want to look something up.
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Everything is built: batches 0 to 6, 171 quests. It goes out together with the next Skyseed, because it needs its advancements
-     `first_island` and `first_huge_island`, its Soulstone, its Reggarfonite and the other blocks that grew nowhere. Until that Skyseed,
-     FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check of the modpack on GitHub is red.
+   - Everything is built: batches 0 to 6, 171 quests. It goes out with Grow Your Own World 0.234.0. It needs Skyseed 0.234.0, for the advancements
+     `first_island` and `first_huge_island`, the Soulstone, the Reggarfonite and the other blocks that grew nowhere. `sync` has run with
+     that version, so the check of the modpack on GitHub is green again.
 
 ## Small and optional
 

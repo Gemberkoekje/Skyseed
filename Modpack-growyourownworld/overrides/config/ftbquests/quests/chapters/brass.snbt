@@ -29,10 +29,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C205"
-					item: {
-						count: 1
-						id: "create:brass_ingot"
-					}
+					item: { count: 1, id: "create:brass_ingot" }
 					type: "item"
 				}
 				{
@@ -63,26 +60,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C21C"
-					item: {
-						count: 1
-						id: "create:rose_quartz"
-					}
+					item: { count: 1, id: "create:rose_quartz" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C21C"
-					item: {
-						count: 1
-						id: "create:polished_rose_quartz"
-					}
+					item: { count: 1, id: "create:polished_rose_quartz" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C21C"
-					item: {
-						count: 1
-						id: "create:electron_tube"
-					}
+					item: { count: 1, id: "create:electron_tube" }
 					type: "item"
 				}
 			]
@@ -108,10 +96,7 @@
 				{
 					count: 13L
 					id: "5C0000000000C21A"
-					item: {
-						count: 1
-						id: "create:mechanical_crafter"
-					}
+					item: { count: 1, id: "create:mechanical_crafter" }
 					type: "item"
 				}
 				{
@@ -145,27 +130,18 @@
 			tasks: [
 				{
 					id: "5C0000000001C206"
-					item: {
-						count: 1
-						id: "createaddition:rolling_mill"
-					}
+					item: { count: 1, id: "createaddition:rolling_mill" }
 					type: "item"
 				}
 				{
 					count: 4L
 					id: "5C0000000002C206"
-					item: {
-						count: 1
-						id: "createaddition:copper_spool"
-					}
+					item: { count: 1, id: "createaddition:copper_spool" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C206"
-					item: {
-						count: 1
-						id: "createaddition:alternator"
-					}
+					item: { count: 1, id: "createaddition:alternator" }
 					type: "item"
 				}
 			]
@@ -189,19 +165,13 @@
 			tasks: [
 				{
 					id: "5C0000000000C21D"
-					item: {
-						count: 1
-						id: "create:windmill_bearing"
-					}
+					item: { count: 1, id: "create:windmill_bearing" }
 					type: "item"
 				}
 				{
 					count: 32L
 					id: "5C0000000002C21D"
-					item: {
-						count: 1
-						id: "create:white_sail"
-					}
+					item: { count: 1, id: "create:white_sail" }
 					type: "item"
 				}
 				{
@@ -232,36 +202,24 @@
 				{
 					count: 8L
 					id: "5C0000000001C212"
-					item: {
-						count: 1
-						id: "fluxnetworks:flux_dust"
-					}
+					item: { count: 1, id: "fluxnetworks:flux_dust" }
 					type: "item"
 				}
 				{
 					count: 2L
 					id: "5C0000000002C212"
-					item: {
-						count: 1
-						id: "minecraft:ender_eye"
-					}
+					item: { count: 1, id: "minecraft:ender_eye" }
 					type: "item"
 				}
 				{
 					count: 4L
 					id: "5C0000000003C212"
-					item: {
-						count: 1
-						id: "fluxnetworks:flux_core"
-					}
+					item: { count: 1, id: "fluxnetworks:flux_core" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C212"
-					item: {
-						count: 1
-						id: "fluxnetworks:flux_plug"
-					}
+					item: { count: 1, id: "fluxnetworks:flux_plug" }
 					type: "item"
 				}
 			]
@@ -286,10 +244,7 @@
 			tasks: [
 				{
 					id: "5C0000000000CA04"
-					item: {
-						count: 1
-						id: "fluxnetworks:flux_point"
-					}
+					item: { count: 1, id: "fluxnetworks:flux_point" }
 					type: "item"
 				}
 				{
@@ -325,18 +280,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C209"
-					item: {
-						count: 1
-						id: "create:brass_hand"
-					}
+					item: { count: 1, id: "create:brass_hand" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C209"
-					item: {
-						count: 1
-						id: "create:deployer"
-					}
+					item: { count: 1, id: "create:deployer" }
 					type: "item"
 				}
 				{
@@ -367,18 +316,12 @@
 			tasks: [
 				{
 					id: "5C0000000000C21E"
-					item: {
-						count: 1
-						id: "create:golden_sheet"
-					}
+					item: { count: 1, id: "create:golden_sheet" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C21E"
-					item: {
-						count: 1
-						id: "create:precision_mechanism"
-					}
+					item: { count: 1, id: "create:precision_mechanism" }
 					type: "item"
 				}
 			]
@@ -405,10 +348,7 @@
 				{
 					count: 2L
 					id: "5C0000000000C204"
-					item: {
-						count: 1
-						id: "create:crushing_wheel"
-					}
+					item: { count: 1, id: "create:crushing_wheel" }
 					type: "item"
 				}
 				{
@@ -419,10 +359,7 @@
 				}
 				{
 					id: "5C0000000003C204"
-					item: {
-						count: 1
-						id: "create:powdered_obsidian"
-					}
+					item: { count: 1, id: "create:powdered_obsidian" }
 					type: "item"
 				}
 			]
@@ -463,18 +400,12 @@
 				}
 				{
 					id: "5C0000000003C213"
-					item: {
-						count: 1
-						id: "create:track_station"
-					}
+					item: { count: 1, id: "create:track_station" }
 					type: "item"
 				}
 				{
 					id: "5C0000000004C213"
-					item: {
-						count: 1
-						id: "create:controls"
-					}
+					item: { count: 1, id: "create:controls" }
 					type: "item"
 				}
 				{
@@ -508,10 +439,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CA02"
-				item: {
-					count: 1
-					id: "createaddition:modular_accumulator"
-				}
+				item: { count: 1, id: "createaddition:modular_accumulator" }
 				type: "item"
 			}]
 			x: 4.5d
@@ -535,10 +463,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C21F"
-				item: {
-					count: 1
-					id: "createaddition:electric_motor"
-				}
+				item: { count: 1, id: "createaddition:electric_motor" }
 				type: "item"
 			}]
 			x: 6.0d

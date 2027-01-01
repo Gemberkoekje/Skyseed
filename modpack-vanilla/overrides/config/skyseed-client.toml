@@ -1,3 +1,6 @@
 #Skyseed throw mode. true = Precise (direct placement along your look vector, the
 #default); false = Classic (charged physics arc). Toggle in-game with the throw-mode key.
 preciseThrowMode = true
+#Whether the screen for a new world starts with the Skyblock world type chosen, and structures off.
+#You can always choose another type. Turn this off in a modpack where Skyblock isn't the main thing.
+skyblockFirst = true
