@@ -22,7 +22,7 @@
   {"project": 60089, "id": 5637846, "kind": "mods", "name": "Mouse Tweaks", "author": "YaLTeR", "url": "https://www.curseforge.com/minecraft/mc-mods/mouse-tweaks", "file": "MouseTweaks-neoforge-mc1.21-2.26.1.jar", "mods": {"mousetweaks": "2.26.1"}, "deps": []},
   {"project": 306770, "id": 7730942, "kind": "mods", "name": "Patchouli", "author": "Vazkii", "url": "https://www.curseforge.com/minecraft/mc-mods/patchouli", "file": "Patchouli-1.21.1-93-NEOFORGE.jar", "mods": {"patchouli": "1.21.1-93-NEOFORGE"}, "deps": [["patchouli", "neoforge", "required", "[21.0.31-beta,)"], ["patchouli", "minecraft", "required", "[1.21.1,1.21.2)"]]},
   {"project": 858542, "id": 5831692, "kind": "mods", "name": "Searchables", "author": "Jaredlll08", "url": "https://www.curseforge.com/minecraft/mc-mods/searchables", "file": "Searchables-neoforge-1.21.1-1.0.2.jar", "mods": {"searchables": "1.0.2"}, "deps": [["searchables", "neoforge", "required", "[4,)"], ["searchables", "minecraft", "required", "[1.21.1]"]]},
-  {"project": 1583029, "id": 10751219, "kind": "mods", "name": "Skyseed", "author": "Gemberkoekman", "url": "https://www.curseforge.com/minecraft/mc-mods/skyseed", "file": "skyseed-1.21.1_0.233.0.jar", "mods": {"skyseed": "1.21.1_0.233.0"}, "deps": [["skyseed", "neoforge", "required", "[21.1.233,21.2)"], ["skyseed", "minecraft", "required", "[1.21.1]"], ["skyseed", "patchouli", "optional", "[1.21,)"], ["skyseed", "jei", "optional", "[19,)"], ["skyseed", "modonomicon", "optional", "[0,)"], ["skyseed", "biomeswevegone", "optional", "[0,)"], ["skyseed", "farmersdelight", "optional", "[0,)"], ["skyseed", "mynethersdelight", "optional", "[0,)"], ["skyseed", "quark", "optional", "[0,)"], ["skyseed", "immersiveengineering", "optional", "[0,)"], ["skyseed", "immersivepetroleum", "optional", "[0,)"], ["skyseed", "ae2", "optional", "[0,)"], ["skyseed", "mysticalagriculture", "optional", "[0,)"], ["skyseed", "create", "optional", "[0,)"], ["skyseed", "irons_spellbooks", "optional", "[0,)"], ["skyseed", "ends_delight", "optional", "[0,)"], ["skyseed", "artifacts", "optional", "[0,)"]]},
+  {"project": 1583029, "id": 10796819, "kind": "mods", "name": "Skyseed", "author": "Gemberkoekman", "url": "https://www.curseforge.com/minecraft/mc-mods/skyseed", "file": "skyseed-1.21.1_0.234.0.jar", "mods": {"skyseed": "1.21.1_0.234.0"}, "deps": [["skyseed", "neoforge", "required", "[21.1.233,21.2)"], ["skyseed", "minecraft", "required", "[1.21.1]"], ["skyseed", "patchouli", "optional", "[1.21,)"], ["skyseed", "jei", "optional", "[19,)"], ["skyseed", "modonomicon", "optional", "[0,)"], ["skyseed", "biomeswevegone", "optional", "[0,)"], ["skyseed", "farmersdelight", "optional", "[0,)"], ["skyseed", "mynethersdelight", "optional", "[0,)"], ["skyseed", "quark", "optional", "[0,)"], ["skyseed", "immersiveengineering", "optional", "[0,)"], ["skyseed", "immersivepetroleum", "optional", "[0,)"], ["skyseed", "ae2", "optional", "[0,)"], ["skyseed", "mysticalagriculture", "optional", "[0,)"], ["skyseed", "create", "optional", "[0,)"], ["skyseed", "irons_spellbooks", "optional", "[0,)"], ["skyseed", "ends_delight", "optional", "[0,)"], ["skyseed", "artifacts", "optional", "[0,)"]]},
   {"project": 431611, "id": 5579900, "kind": "mods", "name": "Vein Mining (Fabric/Forge/Quilt)", "author": "TheIllusiveC4", "url": "https://www.curseforge.com/minecraft/mc-mods/vein-mining", "file": "veinmining-neoforge-5.0.0-beta.2+1.21.jar", "mods": {"veinmining": "5.0.0-beta.2+1.21", "spectrelib": "0.17.2+1.21"}, "deps": [["veinmining", "neoforge", "required", "[21.0.143,)"], ["veinmining", "minecraft", "required", "[1.21, 1.22)"], ["spectrelib", "neoforge", "required", "[21.0.143,)"], ["spectrelib", "minecraft", "required", "[1.21, 1.22)"]]},
   {"project": 263420, "id": 9067173, "kind": "mods", "name": "Xaero's Minimap", "author": "xaero96", "url": "https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap", "file": "xaerominimap-neoforge-1.21.1-26.6.0.jar", "mods": {"xaerominimap": "26.6.0", "xaerolib": "1.7.3"}, "deps": [["xaerominimap", "neoforge", "required", "[21.0.110-beta,21.2.0)"], ["xaerominimap", "minecraft", "required", "1.21.1"], ["xaerominimap", "openpartiesandclaims", "optional", "[0.32.4,)"], ["xaerominimap", "xaeroworldmap", "optional", "[1.44.0,)"], ["xaerolib", "neoforge", "required", "[21.0.110-beta,)"], ["xaerolib", "minecraft", "required", "[1.21, 1.21.1]"]]},
   {"project": 317780, "id": 9067277, "kind": "mods", "name": "Xaero's World Map", "author": "xaero96", "url": "https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map", "file": "xaeroworldmap-neoforge-1.21.1-1.47.0.jar", "mods": {"xaeroworldmap": "1.47.0", "xaerolib": "1.7.3"}, "deps": [["xaeroworldmap", "neoforge", "required", "[21.0.110-beta, 21.2.0)"], ["xaeroworldmap", "minecraft", "required", "[1.21, 1.21.2)"], ["xaeroworldmap", "openpartiesandclaims", "optional", "[0.32.4,)"], ["xaeroworldmap", "xaerominimap", "optional", "[26.4.0,)"], ["xaeroworldmap", "xaerobetterpvp", "optional", "[26.4.0,)"], ["xaeroworldmap", "xaerolib", "required", "[1.0,)"], ["xaerolib", "neoforge", "required", "[21.0.110-beta,)"], ["xaerolib", "minecraft", "required", "[1.21, 1.21.1]"]]}
@@ -60,7 +60,7 @@
   "config/jei/jei-debug.ini": "39b7d63de65fbf76",
   "config/jei/jei-mod-id-format.ini": "4eb3a3eb280558bd",
   "config/jei/server/world/default/jei-server.ini": "729cd9f0817c7870",
-  "config/jeresources-common.toml": "6f411079b9ae2699",
+  "config/jeresources-common.toml": "af52f2accbde904e",
   "config/mezz_config/client/default/settings.ini": "1ea4410cacf1baa6",
   "config/modernfix-common.toml": "ee24e2b1bc100942",
   "config/modernfix-mixins.properties": "cec9e2eefcda1c82",
@@ -68,8 +68,8 @@
   "config/neoforge-common.toml": "0f6d56b78517db00",
   "config/neoforge-server.toml": "0f1415d7fef6d7f6",
   "config/patchouli-client.toml": "af6a2ac2c4009599",
-  "config/skyseed-client.toml": "b049bc7629268aa4",
-  "config/skyseed-common.toml": "e2a5ddf69dc4d2f5",
+  "config/skyseed-client.toml": "6d0d0283d5a09ca4",
+  "config/skyseed-common.toml": "55062c7b206f6d8e",
   "config/transition.json": "60420a41571a4658",
   "config/trender.json": "0a282f3623f7f944",
   "config/veinmining-client.toml": "0c50f16b6fcbb475",
@@ -90,6 +90,6 @@
   "config/xaero/world-map/profiles/default.cfg": "5422abf9c83fedef",
   "config/xaero/world-map/server_profiles/default.cfg": "d438aea41ca41e93",
   "config/xaerohud.txt": "cece60604b8de5e9",
-  "options.txt": "557edc4fe61c087d"
+  "options.txt": "fb9ad3c380e4887a"
  }
 }

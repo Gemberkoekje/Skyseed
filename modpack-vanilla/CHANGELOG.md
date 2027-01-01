@@ -4,6 +4,11 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [0.234.0]
+
+### Changed
+- Only Skyseed itself is new. The other mods and the settings are the same as in 0.233.0.
+
 ## [0.233.0]
 
 ### Fixed
