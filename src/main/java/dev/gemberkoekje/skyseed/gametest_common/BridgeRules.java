@@ -42,7 +42,7 @@ public final class BridgeRules {
         for (final String size : List.of("small", "large")) {
             final int length = theme(helper, size).bridge().orElseThrow().length();
             for (final int angle : ANGLES) {
-                final BlockPos center = WorldRules.farAway(helper, 40);
+                final BlockPos center = WorldRules.farAway(helper, 70);
                 final IslandPlan plan = plan(helper, size, "minecraft:plains", center, angle, angle, Course.WHOLE);
                 final Map<BlockPos, BlockState> blocks = blocks(plan);
                 final Map<Long, Integer> tops = new HashMap<>();
@@ -88,7 +88,7 @@ public final class BridgeRules {
     /** Sand over a desert, and no snow where it is warm. */
     public static void aBridgeIsMadeOfTheLandBelow(GameTestHelper helper) {
         final Set<String> wrong = new TreeSet<>();
-        final BlockPos center = WorldRules.farAway(helper, 40);
+        final BlockPos center = WorldRules.farAway(helper, 70);
         final Map<String, List<Object>> made = Map.of("minecraft:plains", List.of(Blocks.GRASS_BLOCK, Blocks.OAK_FENCE, false),
                 "minecraft:desert", List.of(Blocks.SAND, Blocks.OAK_FENCE, false), "minecraft:badlands", List.of(Blocks.RED_SAND, Blocks.OAK_FENCE, false),
                 "minecraft:snowy_plains", List.of(Blocks.GRASS_BLOCK, Blocks.SPRUCE_FENCE, true));
@@ -112,7 +112,7 @@ public final class BridgeRules {
     /** It ends where another island begins, and a throw with a wall right in front of it gives the seed back. */
     public static void aBridgeStopsAtAnIsland(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final BlockPos start = WorldRules.farAway(helper, 41);
+        final BlockPos start = WorldRules.farAway(helper, 71);
         for (final int angle : List.of(270, 300)) { // to the east, and a bit north of that
             final BlockPos from = start.offset(0, 0, angle);
             wall(level, from.offset(30, 0, 0), 8, 45);
@@ -135,7 +135,7 @@ public final class BridgeRules {
     /** Whoever throws it at the ground of their own island gets a bridge that starts at the edge, level with that ground. */
     public static void aBridgeStartsAtTheEdge(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final BlockPos home = WorldRules.farAway(helper, 42);
+        final BlockPos home = WorldRules.farAway(helper, 72);
         for (int x = -10; x <= 10; x++) {
             for (int z = -10; z <= 10; z++) {
                 for (int y = -3; y <= 0; y++) {
@@ -152,7 +152,7 @@ public final class BridgeRules {
 
     /** The way one looked is saved with an island that is still growing, and with a seed in the air. */
     public static void aBridgeSurvivesACrash(GameTestHelper helper) {
-        final BlockPos center = WorldRules.farAway(helper, 40);
+        final BlockPos center = WorldRules.farAway(helper, 70);
         final DebugForce force = DebugForce.NONE.withCourse(new Course(222f, 41));
         final var saved = DebugForce.CODEC.codec().encodeStart(JsonOps.INSTANCE, force).getOrThrow();
         final DebugForce back = DebugForce.CODEC.codec().parse(JsonOps.INSTANCE, saved).getOrThrow();
@@ -168,7 +168,7 @@ public final class BridgeRules {
     /** A real throw, until the last block of the path is there. */
     public static void aThrownBridgeGrows(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final BlockPos at = WorldRules.farAway(helper, 43);
+        final BlockPos at = WorldRules.farAway(helper, 73);
         final IslandSeedEntity seed = new IslandSeedEntity(ModEntities.ISLAND_SEED.get(), level);
         seed.setTheme(Id.of("skyseed:bridge_small"));
         seed.setHeading(-90f); // as the game says it for somebody who looks east

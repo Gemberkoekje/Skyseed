@@ -25,9 +25,10 @@ script can't see that. A pull request with a map that doesn't match the code can
    into the island that fits the biome. `Themes.resolve` reads that island's file and adds the `theme_override` files of other mods.
    `IslandGenerator.formValidFor` says whether it may grow in this dimension and biome.
 3. **Where.** `IslandSeedEntity.findClearSpot` looks for room with `IslandClearance` and `IslandPlacement`. No room or not allowed
-   means a fizzle: the player gets the seed back.
-4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. In this
-   order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out) and for water, the
+   means a fizzle: the player gets the seed back. A bridge doesn't move aside: `BridgeRoute` keeps it in the line of the throw, and it ends
+   where something is in the way.
+4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. A
+   bridge comes from `BridgePlanner`. Any other island in this order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out) and for water, the
    shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room
    (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
