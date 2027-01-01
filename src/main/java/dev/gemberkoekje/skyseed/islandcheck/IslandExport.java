@@ -110,6 +110,7 @@ public final class IslandExport {
     private static final class Island {
         private String name;
         private ServerLevel level;
+        private int reach = REACH;
         private BlockPos center;
         private BlockPos min;
         private BlockPos max;
@@ -199,8 +200,10 @@ public final class IslandExport {
         }
         final int cx = island.center.getX() >> 4;
         final int cz = island.center.getZ() >> 4;
-        for (int x = -5; x <= 5; x++) {
-            for (int z = -5; z <= 5; z++) {
+        island.reach = theme.bridge().map(bridge -> Math.max(REACH, bridge.length() + 8)).orElse(REACH); // a bridge runs away from there
+        final int chunks = (island.reach + 15) / 16;
+        for (int x = -chunks; x <= chunks; x++) {
+            for (int z = -chunks; z <= chunks; z++) {
                 island.level.setChunkForced(cx + x, cz + z, true);
             }
         }
@@ -279,8 +282,8 @@ public final class IslandExport {
     private static void measure(Island island) {
         final int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
                 Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
-        for (final BlockPos p : BlockPos.betweenClosed(island.center.offset(-REACH, -BELOW, -REACH),
-                island.center.offset(REACH, ABOVE, REACH))) {
+        for (final BlockPos p : BlockPos.betweenClosed(island.center.offset(-island.reach, -BELOW, -island.reach),
+                island.center.offset(island.reach, ABOVE, island.reach))) {
             if (!island.level.getBlockState(p).isAir()) {
                 b[0] = Math.min(b[0], p.getX());
                 b[1] = Math.min(b[1], p.getY());

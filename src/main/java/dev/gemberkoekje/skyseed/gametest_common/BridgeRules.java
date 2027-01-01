@@ -41,13 +41,15 @@ public final class BridgeRules {
         final Set<String> wrong = new TreeSet<>();
         for (final String size : List.of("small", "large")) {
             final int length = theme(helper, size).bridge().orElseThrow().length();
-            for (final int angle : ANGLES) {
+            final int rest = theme(helper, size).bridge().orElseThrow().rest();
+            for (int n = 0; n < 4 * ANGLES.size(); n++) {
+                final int angle = ANGLES.get(n % ANGLES.size());
                 final BlockPos center = WorldRules.farAway(helper, 70);
-                final IslandPlan plan = plan(helper, size, "minecraft:plains", center, angle, angle, Course.WHOLE);
+                final IslandPlan plan = plan(helper, size, "minecraft:plains", center, angle, n * 7919L, Course.WHOLE);
                 final Map<BlockPos, BlockState> blocks = blocks(plan);
                 final Map<Long, Integer> tops = new HashMap<>();
                 plan.ground().surface().forEach(top -> tops.put(BlockPos.asLong(top.getX(), 0, top.getZ()), top.getY()));
-                final String name = size + " at " + angle;
+                final String name = size + " " + n + " at " + angle;
                 final double east = -Math.sin(Math.toRadians(angle));
                 final double south = Math.cos(Math.toRadians(angle));
                 int before = center.getY();
@@ -62,7 +64,8 @@ public final class BridgeRules {
                         wrong.add(name + " has a step of " + (top - before) + " after " + along);
                     }
                     for (int up = 1; up <= 2; up++) {
-                        if (blocks.containsKey(column.atY(top + up))) {
+                        final BlockPos head = column.atY(top + up);
+                        if (blocks.containsKey(head) && !blocks.get(head).getCollisionShape(helper.getLevel(), head).isEmpty()) {
                             wrong.add(name + " is blocked after " + along);
                         }
                     }
@@ -77,8 +80,8 @@ public final class BridgeRules {
                     }
                 }
                 final long lanterns = plan.blocks().stream().filter(block -> block.state().is(Blocks.LANTERN)).count();
-                if (lanterns < length / 25) {
-                    wrong.add(name + " has only " + lanterns + " lanterns");
+                if (lanterns != length / rest) {
+                    wrong.add(name + " has " + lanterns + " lanterns instead of " + length / rest);
                 }
             }
         }

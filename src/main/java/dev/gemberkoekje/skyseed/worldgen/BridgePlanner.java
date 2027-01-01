@@ -64,8 +64,8 @@ final class BridgePlanner {
 
         for (int dx = Math.min(0, endX) - room; dx <= Math.max(0, endX) + room; dx++) {
             for (int dz = Math.min(0, endZ) - room; dz <= Math.max(0, endZ) + room; dz++) {
-                final double along = dx * course.east() + dz * course.south();
-                final double aside = dz * course.east() - dx * course.south();
+                final double along = course.along(dx, dz);
+                final double aside = course.aside(dx, dz);
                 if (along < -HEAD || along > length - 0.5 || !line.covers(along, aside)) {
                     continue;
                 }
@@ -86,12 +86,12 @@ final class BridgePlanner {
         final boolean treeFirst = random.nextBoolean();
         for (int n = 0; n < line.rests().size(); n++) {
             final double along = line.rests().get(n);
-            beside(columns, center, course, along, BESIDE).ifPresent(column -> {
+            beside(columns, center, course, line, along, 1).ifPresent(column -> {
                 blockMap.put(column.top().above(), post(column.stretch().cfg().dim(), column.stretch().cfg().snow() > 0).defaultBlockState());
                 blockMap.put(column.top().above(2), Blocks.LANTERN.defaultBlockState());
             });
             if (n % 2 == (treeFirst ? 0 : 1)) {
-                beside(columns, center, course, along, -BESIDE).ifPresent(column -> column.stretch().treeSpots().add(column.top()));
+                beside(columns, center, course, line, along, -1).ifPresent(column -> column.stretch().treeSpots().add(column.top()));
             }
         }
 
@@ -142,9 +142,17 @@ final class BridgePlanner {
         return Set.copyOf(out);
     }
 
-    private static Optional<Column> beside(Map<Long, Column> columns, BlockPos center, Course course, double along, double aside) {
-        return Optional.ofNullable(columns.get(key((int) Math.round(center.getX() + course.east() * along - course.south() * aside),
-                (int) Math.round(center.getZ() + course.south() * along + course.east() * aside))));
+    /** The ground next to the path, on the one side (1) or the other (-1). It bends along with the path, and always has a place. */
+    private static Optional<Column> beside(Map<Long, Column> columns, BlockPos center, Course course, Outline line, double along, int side) {
+        return columns.values().stream().filter(column -> {
+            final int dx = column.top().getX() - center.getX();
+            final int dz = column.top().getZ() - center.getZ();
+            return Math.abs(course.along(dx, dz) - along) < 1.5 && side * line.fromBend(course.along(dx, dz), course.aside(dx, dz)) > VERGE;
+        }).min(Comparator.comparingDouble(column -> {
+            final int dx = column.top().getX() - center.getX();
+            final int dz = column.top().getZ() - center.getZ();
+            return Math.abs(side * line.fromBend(course.along(dx, dz), course.aside(dx, dz)) - BESIDE) + 0.1 * Math.abs(course.along(dx, dz) - along);
+        }));
     }
 
     /** What the lantern stands on: something that belongs there. */
@@ -186,7 +194,12 @@ final class BridgePlanner {
 
         /** How far this is from the middle of the path, which bends a little. */
         double fromPath(double along, double aside) {
-            return Math.abs(aside - 0.45 * wave(along, 9, 0));
+            return Math.abs(fromBend(along, aside));
+        }
+
+        /** The same, but less than nothing on the other side. */
+        double fromBend(double along, double aside) {
+            return aside - 0.45 * wave(along, 9, 0);
         }
 
         private double half(double along) {

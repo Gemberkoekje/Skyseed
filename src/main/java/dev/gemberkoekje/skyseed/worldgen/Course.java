@@ -41,4 +41,14 @@ public record Course(float angle, int length) {
     double south() {
         return Math.cos(Math.toRadians(angle));
     }
+
+    /** How far along the course this is from where it starts. */
+    public double along(int dx, int dz) {
+        return dx * east() + dz * south();
+    }
+
+    /** How far beside the course this is: more than nothing on the one side, less on the other. */
+    public double aside(int dx, int dz) {
+        return dz * east() - dx * south();
+    }
 }
