@@ -1,11 +1,16 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import dev.gemberkoekje.skyseed.compat.ModonomiconCompat;
 import dev.gemberkoekje.skyseed.item.SkyseedGuide;
+import dev.gemberkoekje.skyseed.registry.ModItems;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -14,12 +19,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.LadderBlock;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -33,6 +47,7 @@ import java.util.stream.Collectors;
 public final class GuideRules {
     private static final String PAGES = "modonomicon/books/guide/entries";
     private static final Pattern NEEDED_MOD = Pattern.compile("\"mod_id\":\\s*\"([^\"]+)\"");
+    private static final Pattern SEED = Pattern.compile("\"skyseed:([a-z_]+_skyseed)\"");
 
     private GuideRules() {}
 
@@ -92,6 +107,48 @@ public final class GuideRules {
         try (BufferedReader reader = page.openAsReader()) {
             return NEEDED_MOD.matcher(reader.lines().collect(Collectors.joining())).results()
                     .allMatch(mod -> ModList.get().isLoaded(mod.group(1)));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** The recipe stays hidden until somebody has one of each. So the page has to say that, and name the smaller Skyseed if it takes one. */
+    public static void everyHiddenRecipeSaysHowToGetIt(GameTestHelper helper) {
+        final JsonObject names = read("/assets/skyseed/lang/en_us.json");
+        final Set<String> wrong = new TreeSet<>();
+        for (final String theme : ModItems.SEEDS.keySet()) {
+            final String page = theme.endsWith("_large") ? "large_" + theme.substring(0, theme.length() - "_large".length()) : theme;
+            final String text = read("/assets/skyseed/patchouli_books/guide/en_us/entries/" + page + "_island.json").getAsJsonArray("pages").get(0)
+                    .getAsJsonObject().get("text").getAsString().replace(names.get("item.skyseed." + theme + "_skyseed").getAsString(), "");
+            if (!text.contains("Want the recipe?")) {
+                wrong.add(page + " doesn't say how you get the recipe");
+            }
+            if (theme.contains("explore")) {
+                continue; // it names its four lands in words
+            }
+            SEED.matcher(read("/data/skyseed/advancement/gathered_" + theme + ".json").toString()).results()
+                    .map(seed -> names.get("item.skyseed." + seed.group(1)).getAsString()).filter(seed -> !text.contains(seed))
+                    .forEach(seed -> wrong.add(page + " doesn't say that you need a " + seed));
+        }
+        helper.assertTrue(wrong.isEmpty(), "in the guide: " + wrong);
+        helper.succeed();
+    }
+
+    /** With Quark every wood has a ladder of its own. */
+    public static void everyLadderMakesALadderSeed(GameTestHelper helper) {
+        final Set<Item> good = new HashSet<>();
+        BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Ids.mod("ladders"))).forEach(item -> good.add(item.value()));
+        final Set<String> missing = BuiltInRegistries.ITEM.stream()
+                .filter(item -> item instanceof BlockItem block && block.getBlock() instanceof LadderBlock && !good.contains(item))
+                .map(item -> BuiltInRegistries.ITEM.getKey(item).toString()).filter(name -> name.startsWith("minecraft:") || name.startsWith("quark:"))
+                .collect(Collectors.toCollection(TreeSet::new));
+        helper.assertTrue(good.contains(Items.LADDER) && missing.isEmpty(), "these ladders don't count: " + missing);
+        helper.succeed();
+    }
+
+    private static JsonObject read(String path) {
+        try (Reader file = new InputStreamReader(GuideRules.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(file).getAsJsonObject();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

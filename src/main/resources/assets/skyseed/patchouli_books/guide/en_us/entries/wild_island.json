@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Wild Skyseed$() — planks and dirt, both off your $(bold)starter island$(). The first seed you can make, and the one to reach for whenever you just want to see what's out there."
+      "text": "The $(item)Wild Skyseed$() — planks and dirt, both off your $(bold)starter island$(). The first seed you can make, and the one to reach for whenever you just want to see what's out there.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

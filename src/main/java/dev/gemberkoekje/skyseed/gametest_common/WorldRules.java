@@ -153,6 +153,8 @@ public final class WorldRules {
         TESTS.put("no_mod_builds_in_the_empty_world", WorldRules::noModBuildsInTheEmptyWorld);
         TESTS.put("the_nether_keeps_its_lava_sea", WorldRules::theNetherKeepsItsLavaSea);
         TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
+        TESTS.put("every_hidden_recipe_says_how_to_get_it", GuideRules::everyHiddenRecipeSaysHowToGetIt);
+        TESTS.put("every_ladder_makes_a_ladder_seed", GuideRules::everyLadderMakesALadderSeed);
         TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
         TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
         TESTS.put("the_menu_names_everything_apart", DebugMenuRules::theMenuNamesEverythingApart);

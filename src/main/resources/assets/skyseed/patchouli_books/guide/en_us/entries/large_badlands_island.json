@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Badlands Skyseed$() — red sand and terracotta. A towering, banded mesa rich in gold."
+      "text": "The $(item)Large Badlands Skyseed$() — a $(item)Badlands Skyseed$() packed in red sand and terracotta. A towering, banded mesa rich in gold.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

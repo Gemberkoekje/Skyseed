@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Ladder Skyseed$() — dirt, cobblestone and a $(item)ladder$(). A bigger island with the shaft punched a full 30 blocks down to mining level."
+      "text": "The $(item)Large Ladder Skyseed$() — a $(item)Small Ladder Skyseed$() with dirt, cobblestone and a $(item)ladder$(). A bigger island with the shaft punched a full 30 blocks down to mining level.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

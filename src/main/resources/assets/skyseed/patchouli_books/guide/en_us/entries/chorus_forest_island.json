@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Chorus Forest Skyseed$() — your own corner of the End highlands. Plant it for an end-stone island studded with $(item)chorus plants$() and veined with $(item)purpur$(), an $(item)enderman$() pack roaming it.$(br2)$(bold)Where to look$()$(br)The void End has no wild chorus — so throw a $(item)Forest$() or $(item)Lush$() seed here first: its end-stone island grows $(item)chorus$() to harvest. Ring that $(item)chorus fruit$() with $(item)end stone$() to craft this, and after that it's renewable — your own chorus never runs out."
+      "text": "The $(item)Chorus Forest Skyseed$() — your own corner of the End highlands. Plant it for an end-stone island studded with $(item)chorus plants$() and veined with $(item)purpur$(), an $(item)enderman$() pack roaming it.$(br2)$(bold)Where to look$()$(br)The void End has no wild chorus — so throw a $(item)Forest$() or $(item)Lush$() seed here first: its end-stone island grows $(item)chorus$() to harvest. Ring that $(item)chorus fruit$() with $(item)end stone$() to craft this, and after that it's renewable — your own chorus never runs out.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

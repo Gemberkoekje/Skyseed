@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Stuck in the End? The $(item)Return Portal Skyseed$() is the way home. Plant it on the End's end stone and a small obsidian-framed shrine grows around an $(o)exit portal$() — step in and it drops you back in the overworld, the same way beating the dragon would.$(br2)$(bold)Materials$()$(br)Only what the End already gives you: $(item)end stone$() (mine it) and $(item)ender pearls$() (from the endermen). No trip back to the Nether required."
+      "text": "Stuck in the End? The $(item)Return Portal Skyseed$() is the way home. Plant it on the End's end stone and a small obsidian-framed shrine grows around an $(o)exit portal$() — step in and it drops you back in the overworld, the same way beating the dragon would.$(br2)$(bold)Materials$()$(br)Only what the End already gives you: $(item)end stone$() (mine it) and $(item)ender pearls$() (from the endermen). No trip back to the Nether required.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

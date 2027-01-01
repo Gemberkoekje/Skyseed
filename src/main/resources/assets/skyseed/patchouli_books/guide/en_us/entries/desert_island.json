@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Desert Skyseed$() — sand and sandstone. Sand comes off a $(bold)beach or desert$() throw; craft it into sandstone."
+      "text": "The $(item)Desert Skyseed$() — sand and sandstone. Sand comes off a $(bold)beach or desert$() throw; craft it into sandstone.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

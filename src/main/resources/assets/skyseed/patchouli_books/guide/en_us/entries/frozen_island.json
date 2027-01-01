@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Frozen Skyseed$() — snow and ice. Gather them off a $(bold)snowy island$() — or a Rocky island's snow-capped peak (thrown high or over cold)."
+      "text": "The $(item)Frozen Skyseed$() — snow blocks and ice. Gather them off a $(bold)snowy island$() — or a Rocky island's snow-capped peak (thrown high or over cold).$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

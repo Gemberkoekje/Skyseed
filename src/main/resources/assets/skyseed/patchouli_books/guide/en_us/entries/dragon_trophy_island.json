@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "You beat the dragon. The $(item)Dragon Trophy Skyseed$() is where the $(item)dragon egg$() belongs — a grand $(o)monument$(): a stepped end-stone dais, a purpur-capped pedestal, and four obsidian obelisks crowned with $(item)dragon heads$() that watch over it.$(br2)$(bold)Where to look$()$(br)Bottle the $(item)dragon's breath$() from the fight (catch the lingering cloud in a glass bottle) — that, with $(item)end stone$() and $(item)obsidian$(), forges the seed. Plant it anywhere in the End, near your base."
+      "text": "You beat the dragon. The $(item)Dragon Trophy Skyseed$() is where the $(item)dragon egg$() belongs — a grand $(o)monument$(): a stepped end-stone dais, a purpur-capped pedestal, and four obsidian obelisks crowned with $(item)dragon heads$() that watch over it.$(br2)$(bold)Where to look$()$(br)Bottle the $(item)dragon's breath$() from the fight (catch the lingering cloud in a glass bottle) — that, with $(item)end stone$() and $(item)obsidian$(), forges the seed. Plant it anywhere in the End, near your base.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

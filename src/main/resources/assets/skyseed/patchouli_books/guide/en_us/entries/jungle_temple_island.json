@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Jungle Temple Skyseed$() — $(item)two mossy cobblestone$() over $(item)jungle planks$() and a $(item)tripwire hook$(). A dark room with two chests and a trap.$(br2)$(bold)Where to look$()$(br)Jungle wood grows on a $(item)Forest$() seed thrown into a $(bold)jungle$(); moss off an $(item)Ancient$() isle."
+      "text": "The $(item)Jungle Temple Skyseed$() — $(item)two mossy cobblestone$() over $(item)jungle planks$() and a $(item)tripwire hook$(). A dark room with two chests and a trap.$(br2)$(bold)Where to look$()$(br)Jungle wood grows on a $(item)Forest$() seed thrown into a $(bold)jungle$(); moss off an $(item)Ancient$() isle.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

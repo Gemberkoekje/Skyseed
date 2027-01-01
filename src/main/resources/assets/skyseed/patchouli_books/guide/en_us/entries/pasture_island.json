@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Pasture Skyseed$() — $(item)Wool$() and planks over two dirt. A fenced field of cows, sheep or pigs.$(br2)$(bold)Where to look$()$(br)That first wool or beef is off a sheep or cow — they wander onto grassy isles like $(item)Forest$() and $(item)Meadow$()."
+      "text": "The $(item)Pasture Skyseed$() — $(item)Wool$() and planks over two dirt. A fenced field of cows, sheep or pigs.$(br2)$(bold)Where to look$()$(br)That first wool or beef is off a sheep or cow — they wander onto grassy isles like $(item)Forest$() and $(item)Meadow$().$(br2)$(bold)Want the recipe?$() Have wool or raw beef, planks and dirt in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

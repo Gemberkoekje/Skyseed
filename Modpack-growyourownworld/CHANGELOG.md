@@ -6,6 +6,9 @@ changed mods below it from the second version on.
 
 ## [Unreleased]
 
+### Changed
+- **"Into the Deep" says how low to throw an Ancient Skyseed.** From the height where you start it has no redstone at all.
+
 ### Fixed
 - **A Large or Huge island counts too.** A quest that asks you to grow a Rocky, Desert, Aquatic, Ancient, Ladder, Meteorite, Nether Rocky or
   Dungeon island only took the small one. Did you grow a larger one before? Then the step ticks by itself.

@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Village Center Skyseed$() — $(item)2 Trade Post Skyseeds$(), an $(item)anvil$(), dirt and timber. The grand village: a bigger Trade Post spread across a cluster of small islands, an anvil set at its heart and an iron golem on guard.$(br2)$(bold)Where to look$()$(br)Build up two Trade Posts first, then fold them into a Village Center — the emeralds are already in those."
+      "text": "The $(item)Village Center Skyseed$() — $(item)2 Trade Post Skyseeds$(), an $(item)anvil$(), dirt and planks. The grand village: a bigger Trade Post spread across a cluster of small islands, an anvil set at its heart and an iron golem on guard.$(br2)$(bold)Where to look$()$(br)Build up two Trade Posts first, then fold them into a Village Center — the emeralds are already in those.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

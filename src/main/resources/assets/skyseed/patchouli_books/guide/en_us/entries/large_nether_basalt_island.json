@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Nether Basalt Skyseed$() — a $(item)Nether Basalt Skyseed$() centred in basalt + gilded blackstone. A vast Basalt Deltas.$(br2)$(bold)Where to look$()$(br)Basalt and gilded blackstone from any $(item)Nether Basalt$() isle."
+      "text": "The $(item)Large Nether Basalt Skyseed$() — a $(item)Nether Basalt Skyseed$() centred in basalt + gilded blackstone. A vast Basalt Deltas.$(br2)$(bold)Where to look$()$(br)Basalt and gilded blackstone from any $(item)Nether Basalt$() isle.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

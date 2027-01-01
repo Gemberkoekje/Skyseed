@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Ancient Skyseed$() — deepslate from a deep Rocky throw. A huge slab of the deep — diamonds and geodes."
+      "text": "The $(item)Large Ancient Skyseed$() — an $(item)Ancient Skyseed$() packed in deepslate and cobbled deepslate, both from a deep Rocky throw. A huge slab of the deep — diamonds and geodes.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",
@@ -34,7 +34,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Throw deep$()$(br)Germinated low it skews toward diamond and emerald; the deep-dark variant brings sculk. Lantern up before it gets loud.",
+      "text": "$(bold)Throw it low!$()$(br)The height it grows at decides what is inside:$(br)$(li)$(bold)20 or lower:$() four in five have $(item)redstone$(), three in ten have $(item)diamond$(), and lapis and emerald come more often.$(li)$(bold)21 to 95:$() half of them have redstone, and one in seven has diamond.$(li)$(bold)96 or higher:$() mostly coal and iron. No redstone, no lapis, and hardly ever a diamond.$(br2)Your starter island is much too high for it. Climb down a few $(item)Ladder islands$() before you throw.",
+      "advancement": "skyseed:craft_ancient_large"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Mind the dark$()$(br)The deep-dark variant brings sculk. Lantern up before it gets loud.",
       "advancement": "skyseed:craft_ancient_large"
     }
   ]

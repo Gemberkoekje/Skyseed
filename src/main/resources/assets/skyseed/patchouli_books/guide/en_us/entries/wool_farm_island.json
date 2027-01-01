@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Wool Farm Skyseed$() — $(item)two Wool$() over an iron ingot and dirt. A flock in every colour.$(br2)$(bold)Where to look$()$(br)Wool off any sheep; the iron from a $(item)Rocky$() core."
+      "text": "The $(item)Wool Farm Skyseed$() — $(item)two Wool$() over an iron ingot and dirt. A flock in every colour.$(br2)$(bold)Where to look$()$(br)Wool off any sheep; the iron from a $(item)Rocky$() core.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

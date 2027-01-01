@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)End Portal Skyseed$() — the long way round to the End. It comes together from $(o)four portal edges$(), and each edge is forged from a $(item)Portal Frame Shard$() and two $(o)structure relics$().$(br2)$(bold)Where to look$()$(br)Shards turn up in $(item)dungeon$() chests. The eight relics are rare chest drops from across the mod — the $(item)Mansion$(), $(item)Monument$(), both temples, the $(item)Trial Chamber$(), the $(item)Outpost$(), the $(item)Fortress$() and the $(item)Bastion$(). Re-grow a structure to re-roll its loot."
+      "text": "The $(item)End Portal Skyseed$() — the long way round to the End. It comes together from $(o)four portal edges$(), and each edge is forged from a $(item)Portal Frame Shard$() and two $(o)structure relics$().$(br2)$(bold)Where to look$()$(br)Shards turn up in $(item)dungeon$() chests. The eight relics are rare chest drops from across the mod — the $(item)Mansion$(), $(item)Monument$(), both temples, the $(item)Trial Chamber$(), the $(item)Outpost$(), the $(item)Fortress$() and the $(item)Bastion$(). Re-grow a structure to re-roll its loot.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

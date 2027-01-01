@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Frozen Skyseed$() — snow and packed ice. Snowy or icy by biome, with a frozen lake over frozen ones."
+      "text": "The $(item)Large Frozen Skyseed$() — a $(item)Frozen Skyseed$() packed in snow blocks and any ice. Snowy or icy by biome, with a frozen lake over frozen ones.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

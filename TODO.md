@@ -12,26 +12,7 @@ because the changelogs have it then._
 
 All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
 
-1. **The two Ladder seeds only take an ordinary ladder.** With Quark every kind of wood has a ladder of its own, and a birch one doesn't count. Let
-   the recipes `ladder_small_skyseed` and `ladder_large_skyseed` take a tag of our own with the ordinary ladder and, if they are there, those of
-   other mods (`#c:ladders` and `#quark:ladders`, not required). The advancements `reveal_ladder_small`, `gathered_ladder_small` and
-   `gathered_ladder_large` ask for the ordinary one too. No other seed has this problem. Until then: seven sticks and no plank make an
-   ordinary ladder.
-2. **The guide doesn't say how you get a recipe.** On 80 pages it is hidden at first, and the page only names what you need. It appears when you have one
-   of each in your inventory at the same time (`gathered_<island>`). Only the welcome page says something about it ("when you hold the makings"). Put it on
-   every one of them: "Want the recipe? Have one of each in your inventory at the same time, and it appears in this book." The Pasture and the
-   Meteorite have a rule of their own, so they get their own sentence. Look whether it still fits on the long pages, such as the End City. Found by Arie.
-   - Then the page has to name everything, and some don't. **Eleven Large pages leave out the small Skyseed:** Ancient, Aquatic, Badlands, Desert, Forest,
-     Frozen, Ladder, Lush, Meadow, Mushroom and Rocky. With only stone and cobblestone the recipe of the Large Rocky never comes.
-   - Also missing: everything on the Large Nether Wild page (netherrack, nether wart and a Nether Wild Skyseed), dirt (Large Mushroom), kelp (Large
-     Wild, which says "water"), cobblestone (Trade Post) and end stone (End City).
-   - Add a test: every page with a hidden recipe names all that its `gathered_` asks for, and has the sentence.
-3. **The texts about the Ancient Skyseed don't say how much its height matters.** Its theme has three bands, and no text gives a number:
-   20 or lower (redstone 80%, diamond 30%), 21 to 95 (redstone 55%, diamond 14%) and 96 or higher (coal and iron, diamond 6%, no redstone or
-   lapis at all). The start island is at 100, so who throws it from there gets the poorest one. The quest "Into the Deep" only says that it has
-   diamonds and redstone. In the Almanac it is in half a sentence on the third text page. Say it in both, with the numbers, also for the Large and
-   the Huge one.
-4. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
+1. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
    Immersive Petroleum. The changelog calls its pockets "walled", but `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the
    outside of the core, and then it runs out. Rocky islands have oil 40 to 55% of the time, Ancient ones 15% when thrown low. The source stays, so
    nobody loses oil. Close the pockets with rock all around, and look at the lava veins (`theme/Lava.java`) too: they are placed the same way.
@@ -175,5 +156,8 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-Since 0.234.0, and not released yet:
+Since 0.234.0, and not released yet. The tests still have to run: usual and random islands on both versions, and 1.21.1 with the other mods.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
+- **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
+- **The guide says on all 80 pages how you get the recipe,** and names everything you need. Look in the game whether the long pages, such as the End City, are still easy to read.
+- **The guide and the quest "Into the Deep" say how low to throw an Ancient Skyseed,** with the numbers.

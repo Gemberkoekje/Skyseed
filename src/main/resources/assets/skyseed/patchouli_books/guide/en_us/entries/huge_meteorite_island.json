@@ -8,7 +8,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Huge Meteorite Skyseed$() — a vast overworld island with a huge meteor crater, its body honeycombed with $(item)caves$().$(br2)$(bold)The cost$()$(br)End-game, like all huge seeds: a $(item)Large Meteorite Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in blackstone."
+      "text": "The $(item)Huge Meteorite Skyseed$() — a vast overworld island with a huge meteor crater, its body honeycombed with $(item)caves$().$(br2)$(bold)The cost$()$(br)End-game, like all huge seeds: a $(item)Large Meteorite Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in blackstone.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

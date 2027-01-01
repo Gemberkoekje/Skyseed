@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Forest Skyseed$() — any logs and dirt. Fell a $(item)forest$() first; bigger and pricier."
+      "text": "The $(item)Large Forest Skyseed$() — a $(item)Forest Skyseed$() packed in dirt and any logs. Fell a $(item)forest$() first; bigger and pricier.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

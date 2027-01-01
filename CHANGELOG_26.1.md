@@ -4,6 +4,19 @@ Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built f
 [docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
 
+## [Unreleased]
+
+### Changed
+- **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
+  you so.
+- **The guide says how low to throw an Ancient Skyseed.** At 20 or lower four in five have redstone and three in ten have diamonds. At 96 or higher there
+  is no redstone at all.
+
+### Fixed
+- **Every kind of ladder makes a Ladder Skyseed,** also the birch ones and the other woods of Quark. Only the ordinary ladder counted.
+- **The guide names everything you need.** Eleven Large pages left out the small Skyseed, so their recipe never came. The pages of the Large
+  Nether Wild, Large Wild, Large Mushroom, Trade Post and End City missed something too.
+
 ## [0.234.0] - 2027-01-01
 
 ### In short

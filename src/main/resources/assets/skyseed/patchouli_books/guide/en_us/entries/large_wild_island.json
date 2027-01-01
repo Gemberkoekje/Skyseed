@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Wild Skyseed$() — a Wild Skyseed packed round with a jumble of $(bold)wood, sand, water and dirt$(), because it could grow into anything. A $(bold)large$() island of whatever biome it lands over."
+      "text": "The $(item)Large Wild Skyseed$() — a Wild Skyseed packed round with a jumble of $(bold)planks, sand, kelp and dirt$(), because it could grow into anything. A $(bold)large$() island of whatever biome it lands over.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",
