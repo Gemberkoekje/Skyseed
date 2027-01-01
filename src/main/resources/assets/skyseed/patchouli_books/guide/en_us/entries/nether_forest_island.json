@@ -24,12 +24,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Tier-2 of the fungal forest: a $(bold)full-size$() island thick with $(bold)huge fungi$(). By default it grows $(item)Crimson$() — crimson nylium, towering crimson fungi, weeping vines and shroomlight, with a pack of $(item)Hoglins$() and Piglins rooting about.",
+      "text": "Tier-2 of the fungal forest: a $(bold)full-size$() island thick with $(bold)huge fungi$(). By default it grows $(item)Crimson$() — crimson nylium, towering crimson fungi, weeping vines and shroomlight, with Piglins rooting about. $(item)Hoglins$() only live on the Large one.",
       "advancement": "skyseed:craft_nether_forest"
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Warped instead$()$(br)Throw it in a $(item)Warped Forest$() biome and the whole isle turns teal — warped nylium, huge warped fungi, nether sprouts, and $(item)Endermen$() in place of the hoglins. Same seed, two forests.",
+      "text": "$(bold)Warped instead$()$(br)Throw it in a $(item)Warped Forest$() biome and the whole isle turns teal — warped nylium, huge warped fungi, nether sprouts, and $(item)Endermen$() in place of the piglins. Same seed, two forests.",
       "advancement": "skyseed:craft_nether_forest"
     },
     {

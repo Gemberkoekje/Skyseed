@@ -219,6 +219,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **TerrainBuffers** — The blocks and columns that the steps of the plan pass on to each other.
 - **TreeBlocks** — Which blocks the game's own trees and plants are made of. → CustomTrees
 - **TwinPlacer** — Grows the other half of a ruined portal in the other dimension, so that the two link. → DebugForce, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland
+- **WildHoglins** — Over a Crimson Forest the game brings hoglins by itself; here they only come where there is as much ground as on a Large island. → SkyseedVoidChunkGenerator
 - **WorldSetupEvents** — Places the start island when a world is made. → SkyseedWorldData, StartIsland
 
 ### `worldgen/find/` — Something small to find on every island
@@ -466,6 +467,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **ForestFindRules** — Tests the forest finds: the way into the hut, the leaves, the mushrooms, the fox, the axe and the sign.
 - **GrowingRules** — How long an island grows, what flies around it, and that its picture in the guide opens.
 - **GuideRules** — The guide as Modonomicon sees it.
+- **HoglinRules** — No hoglins on tiny and normal islands: none comes with the island, and none by itself.
 - **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
 - **JigsawBuilding** — What the tests ask of every building that is put together from pieces: no gaps between the blocks in its files, a whole layout, the room it asks for, and a walk over islands that really grew.
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, signs can be read, and they stand well on their island.

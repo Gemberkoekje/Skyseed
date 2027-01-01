@@ -10,6 +10,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **A new island that runs away from you: the Bridge.** Look where you want to go, throw, and walk there. There is a Small and a Large one.
 - **The guide says how you get every recipe.**
 - **More of what you find counts:** every kind of ladder, every flower, terracotta of any colour, every egg.
+- **Less danger on normal Nether islands.** Hoglins only live on larger ones now.
 
 ### Added
 - **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
@@ -19,6 +20,8 @@ the version-number sequence, so a version can appear in one changelog and not th
 ### Changed
 - **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
   you so.
+- **No hoglins on tiny and normal Nether islands.** They don't come with the island any more, and over a Crimson Forest they only turn up by themselves where there
+  is as much ground as on a Large island. Hoglins you already have stay.
 - **The guide says how low to throw an Ancient Skyseed.** At 20 or lower four in five have redstone and three in ten have diamonds. At 96 or higher there
   is no redstone at all.
 
