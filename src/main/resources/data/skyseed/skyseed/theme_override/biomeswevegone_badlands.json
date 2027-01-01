@@ -1,0 +1,26 @@
+{
+  "_comment": "First-party Oh The Biomes We've Gone compat for its badlands: a Badlands seed grown there has that biome's rock and cactuses. Shared by badlands, badlands_large and huge_badlands; only the target and the number of trees differ. Does nothing without the mod, as no biome fits then.",
+  "target": "skyseed:badlands",
+  "biome_overrides": [
+    { "biomes": ["biomeswevegone:red_rock_valley", "biomeswevegone:red_rock_peaks"],
+      "core": "biomeswevegone:red_rock",
+      "fill_bands": ["biomeswevegone:red_rock", "minecraft:orange_terracotta", "biomeswevegone:red_rock", "minecraft:red_terracotta"],
+      "surface_scatter": [
+        { "block": "biomeswevegone:red_rock", "chance": 0.2 }, { "block": "biomeswevegone:cracked_red_sand", "chance": 0.15 },
+        { "block": "biomeswevegone:red_quicksand", "chance": 0.02 } ],
+      "variants": [ { "weight": 1, "name": "red_rock", "decoration": {
+        "ground": [
+          { "block": "biomeswevegone:golden_spined_cactus", "chance": 0.03 }, { "block": "biomeswevegone:mini_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:prickly_pear_cactus", "chance": 0.03 }, { "block": "biomeswevegone:barrel_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:shrub", "chance": 0.03 }, { "block": "minecraft:dead_bush", "chance": 0.05 } ] } } ] },
+    { "biomes": ["biomeswevegone:rugged_badlands"],
+      "surface": "minecraft:sand",
+      "surface_scatter": [ { "block": "biomeswevegone:cracked_sand", "chance": 0.2 }, { "block": "biomeswevegone:quicksand", "chance": 0.02 } ],
+      "variants": [ { "weight": 1, "name": "rugged", "decoration": {
+        "trees": [ { "feature": "biomeswevegone:palo_verde_trees", "tries": 2, "spacing": 5 } ],
+        "ground": [
+          { "block": "biomeswevegone:golden_spined_cactus", "chance": 0.03 }, { "block": "biomeswevegone:mini_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:prickly_pear_cactus", "chance": 0.03 }, { "block": "biomeswevegone:barrel_cactus", "chance": 0.03 },
+          { "block": "minecraft:dead_bush", "chance": 0.05 } ] } } ] }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "_comment": "First-party Oh The Biomes We've Gone compat for the frozen biomes: a Frozen seed grown there has that biome's ground, ice and winter flowers. Most of them grow on dirt and not on snow, so the ground is grass or peat here. Shared by frozen, frozen_large and huge_frozen; only the target and the number of trees differ. Does nothing without the mod, as no biome fits then.",
+  "target": "skyseed:huge_frozen",
+  "biome_overrides": [
+    { "biomes": ["biomeswevegone:eroded_borealis"],
+      "surface": "minecraft:grass_block",
+      "fill": "minecraft:dirt",
+      "surface_scatter": [
+        { "block": "biomeswevegone:packed_borealis_ice", "chance": 0.15 }, { "block": "biomeswevegone:borealis_ice", "chance": 0.1 },
+        { "block": "biomeswevegone:peat", "chance": 0.1 } ],
+      "variants": [ { "weight": 1, "name": "borealis", "decoration": {
+        "trees": [ { "feature": "biomeswevegone:frosted_fir_trees", "tries": 40, "spacing": 3 } ],
+        "ground": [
+          { "block": "biomeswevegone:frosted_grass", "chance": 0.12 }, { "block": "biomeswevegone:short_frosted_grass", "chance": 0.12 },
+          { "block": "biomeswevegone:snowdrops", "chance": 0.05 }, { "block": "biomeswevegone:frosted_fairy_slipper", "chance": 0.05 },
+          { "block": "biomeswevegone:winter_cyclamen", "chance": 0.04 }, { "block": "biomeswevegone:winter_scilla", "chance": 0.04 },
+          { "block": "biomeswevegone:winter_succulent", "chance": 0.03 } ] } } ] },
+    { "biomes": ["biomeswevegone:shattered_glacier"],
+      "surface": "biomeswevegone:peat",
+      "fill": "biomeswevegone:packed_black_ice",
+      "surface_scatter": [
+        { "block": "biomeswevegone:black_ice", "chance": 0.15 }, { "block": "biomeswevegone:packed_black_ice", "chance": 0.2 },
+        { "block": "minecraft:snow_block", "chance": 0.2 } ],
+      "variants": [ { "weight": 1, "name": "black_glacier", "decoration": {
+        "ground": [
+          { "block": "biomeswevegone:frosted_grass", "chance": 0.12 }, { "block": "biomeswevegone:short_frosted_grass", "chance": 0.12 },
+          { "block": "biomeswevegone:snowdrops", "chance": 0.05 }, { "block": "biomeswevegone:winter_rose", "chance": 0.06 },
+          { "block": "biomeswevegone:winter_cyclamen", "chance": 0.05 }, { "block": "biomeswevegone:winter_scilla", "chance": 0.05 },
+          { "block": "biomeswevegone:frosted_fairy_slipper", "chance": 0.04 } ] } } ] },
+    { "biomes": ["biomeswevegone:howling_peaks"],
+      "surface": "minecraft:grass_block",
+      "fill": "minecraft:dirt",
+      "snow": 0.3,
+      "surface_scatter": [ { "block": "biomeswevegone:peat", "chance": 0.15 }, { "block": "minecraft:podzol", "chance": 0.1 } ],
+      "variants": [ { "weight": 1, "name": "howling_peaks", "decoration": {
+        "trees": [ { "feature": "minecraft:spruce", "tries": 50, "spacing": 3 } ],
+        "ground": [
+          { "block": "biomeswevegone:snowdrops", "chance": 0.06 }, { "block": "biomeswevegone:crocus", "chance": 0.05 },
+          { "block": "biomeswevegone:winter_cyclamen", "chance": 0.05 }, { "block": "minecraft:short_grass", "chance": 0.1 } ] } } ] }
+  ]
+}

@@ -1,41 +1,52 @@
 {
-  "_comment": "First-party Quark compat — Quark stone types (limestone + jasper) + a rare deep blue-corundum geode through the rocky mining island, plus myalite on the End form. Extras only, no dedicated seed. Inert without Quark (unknown ores are skipped before any RNG, so generation is byte-identical). The overworld biome_override bands below re-add the Quark veins into rocky's deepslate (max_y:8), high (min_y:70 / min_y:130) and snowy Y-bands — those bands otherwise REPLACE the top-level ore list (IslandGenerator.eff), so without this the stones only appeared at Y 8-70. Selectors match rocky.json's bands exactly so they MERGE (append) rather than shadow (BiomeOverride.sameSelectorAs). Same pattern as create_rocky.json's deepslate-zinc patch.",
+  "_comment": "First-party Quark compat: limestone and jasper, and now and then a vein of corundum deep inside. Its nine colours depend on how high you throw the seed: the dark ones deep down, blue and green in the middle, and the light ones high up. White and red need a peak or a snowy biome, and myalite, dusky myalite and myalite crystal in the End. The bands of the theme for heights and biomes replace its list of ores, so everything is repeated in each of them. Counts are for a small island; OrePlanner makes more of it on a larger one. Does nothing without Quark.",
   "target": "skyseed:rocky",
   "ores": [
     { "block": "quark:limestone", "chance": 0.95, "count": { "min": 4, "max": 7 }, "vein_size": { "min": 8, "max": 14 }, "depth": "core" },
     { "block": "quark:jasper", "chance": 0.55, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
-    { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+    { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+    { "block": "quark:green_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
   ],
   "biome_overrides": [
-    { "_comment": "End form: myalite veins the end-stone island. Off the overworld home dim the base ores don't apply (useBase=false), so the End band must set its own ores; empty-biomes + dimension the_end selector-merges into rocky's base End band (which supplies the shape).",
+    { "_comment": "In the End: what Quark makes its spiral spires of.",
       "dimension": "minecraft:the_end",
       "ores": [
-        { "block": "quark:myalite", "chance": 0.60, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+        { "block": "quark:myalite", "chance": 0.60, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "quark:dusky_myalite", "chance": 0.50, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "quark:myalite_crystal", "chance": 0.35, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 2, "max": 3 }, "depth": "core" }
       ] },
-    { "_comment": "Merge the Quark veins into the snowy-biome band (else it replaces the ore list → no stones on snowy rocky islands).",
-      "biomes": [ "minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:ice_spikes", "minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:grove", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean" ],
+    { "_comment": "Deep.",
+      "max_y": 8,
       "ores": [
         { "block": "quark:limestone", "chance": 0.95, "count": { "min": 4, "max": 7 }, "vein_size": { "min": 8, "max": 14 }, "depth": "core" },
         { "block": "quark:jasper", "chance": 0.55, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
-        { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+        { "block": "quark:black_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:indigo_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:violet_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
       ] },
-    { "_comment": "…into the high snow-peak band (min_y 130).", "min_y": 130,
+    { "_comment": "Snowy biomes.",
+      "biomes": ["minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:ice_spikes", "minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:grove", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"],
       "ores": [
         { "block": "quark:limestone", "chance": 0.95, "count": { "min": 4, "max": 7 }, "vein_size": { "min": 8, "max": 14 }, "depth": "core" },
         { "block": "quark:jasper", "chance": 0.55, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
-        { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+        { "block": "quark:white_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:red_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
       ] },
-    { "_comment": "…into the deepslate band (max_y 8), as create_rocky does for zinc.", "max_y": 8,
+    { "_comment": "On a peak.",
+      "min_y": 130,
       "ores": [
         { "block": "quark:limestone", "chance": 0.95, "count": { "min": 4, "max": 7 }, "vein_size": { "min": 8, "max": 14 }, "depth": "core" },
         { "block": "quark:jasper", "chance": 0.55, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
-        { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+        { "block": "quark:white_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:red_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
       ] },
-    { "_comment": "…into the high band (min_y 70).", "min_y": 70,
+    { "_comment": "High.",
+      "min_y": 70,
       "ores": [
         { "block": "quark:limestone", "chance": 0.95, "count": { "min": 4, "max": 7 }, "vein_size": { "min": 8, "max": 14 }, "depth": "core" },
         { "block": "quark:jasper", "chance": 0.55, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
-        { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+        { "block": "quark:yellow_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:orange_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
       ] }
   ]
 }

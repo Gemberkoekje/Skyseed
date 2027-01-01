@@ -1,0 +1,18 @@
+{
+  "__comment": "For the quest Grow Something Grand.",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "#minecraft:saplings"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

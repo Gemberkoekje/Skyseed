@@ -30,6 +30,7 @@ building._
 | 5 | Woodland Mansion | pictures made, waits for a yes |
 | 6 | Mineshaft | pictures made, waits for a yes |
 | 7 | Hamlet | pictures made, waits for a yes |
+| extra | The guard room, a seventh end for the Nether Fortress | built |
 
 Less urgent: the dungeon complex, and the villages and trading posts, which have only 3 kinds of street.
 
@@ -80,19 +81,33 @@ It is on its own seed, and a smaller one is on Huge Badlands. Classes: `TrialCha
 
 ### The Nether Fortress
 
-On its own seed, with a blaze room on the Large Nether islands. Class: `NetherFortressTemplates`.
+On its own seed, with a blaze room on the Large Nether islands. Classes: `NetherFortressTemplates`, and `NetherFortressGuardroom` for the
+guard room.
 
 | Piece | How many | Kinds |
 |---|---|---|
 | Main building, on the island | 1 | castle (`keep`, the old one), great tower, long hall, high bridge |
 | Bridges, out over the void | 1 or more per gate | plain, worn, with a chest, crossing, stair, half broken, gate tower, covered way, bend, round square |
-| Ends | one per bridge | canopy (`end`, the old one), snapped, watchtower, lava well, glasshouse, chapel |
+| Ends | one per bridge | canopy (`end`, the old one), snapped, watchtower, lava well, glasshouse, chapel, guard room |
 | Blaze room, on Large Nether islands | 1 | the old one, throne, half a tower, kiln |
 
 - A bridge is 5 wide and docks at height 8 of its piece. The room below is for its pillars.
 - The first piece of every bridge comes from the pool `first`, which has no ends. After it come `spans`, where some are ends. At
   depth 3 the fallback `ends` closes it.
-- What is in it, on average: one blaze spawner, 2.3 chests and 7 nether wart.
+- What is in it, on average: one blaze spawner, 2.3 chests and 6.5 nether wart. With a guard room also a spawner for Wither Skeletons.
+- **The guard room** (`end_guardroom`) is on one fortress in four: 394 of 1500. It is a skull of 12 by 9 and 21 high, with a dark room of
+  7 by 7 in it.
+  - **Three skulls for the Wither** took 170 islands, or 80 with Looting III. Now you need 4 islands to find a guard room, and then 120
+    kills, or 55 with Looting III. The spawner gives 3 to 6 Wither Skeletons a minute, so that is 20 to 40 minutes, or 9 to 18. This makes
+    the Wither much easier, on purpose.
+  - **They only come at light 7 or less,** so the lamps in its eyes shine outward. A lamp on the bridge before it does shine in through the
+    gate, but not too much: 5 at most in the places where they stand, on 60 islands.
+  - **The gate is 2 high** and a Wither Skeleton is 2.4, so it can't get out. From the gate you can always hit one and it never hits you.
+    With a gate of 3 they come out over the bridge, but any player could make it 2 again with one block.
+  - **It isn't safe in the gate.** Blazes that see you shoot you in the back, and every blow pushes you further in, to the Wither Skeletons.
+    So there is no soul sand and no netherrack in the room: a fireball would light it for ever, and then fewer of them come.
+  - **The room is 7 by 7** because a spawner puts nearly everything within 3 blocks. It doesn't look at the ground, so outside the walls they
+    would fall into the void.
 - It reaches 25 blocks from the middle on average and 32 at most. It takes 4 tries on average and 41 at most in 1600 fortresses.
 
 ### The End City
@@ -206,5 +221,12 @@ On its own seed, with a small ruin on the Large Nether islands. Classes: `Bastio
   of four minutes, so it can walk through many more grown buildings than usual.
 - The game has a folder `end_city` as well. A test that looks for pieces by name has to look for `skyseed:end_city/`.
 - `versions/1.21.1` keeps copies of lists that were deleted, and a test then passes on leftovers. Delete them there too.
+- **Sometimes a bastion covers its whole island,** about once in 30 runs of its test. The ground beside it is then a closed corner of a few
+  blocks, and a player comes in over the void. So `JigsawBuilding.growAndWalk` starts at an opening beside the void if the ground leads
+  nowhere. On most islands of a test the ground has to lead in, or else a building with all its gates closed would pass. An example is
+  `-PtestStart=114749`.
+- **Known and very rare:** `you_can_walk_through_a_bastion` can say "no way out from 2 places". It is a nook at the corner of `yard_stable`,
+  beside its gate. You can drop into it from the roof of the stable. With the wall of `core_foundry` on one side and the void on the other
+  you can't jump out again. Found once, among 6000 planned bastions of which only the fullest were grown, and not in 30 runs of the test.
 - A record's codec holds 16 fields and `JigsawConfig` has more. How a building stands on its island (`sink`, `encase`, `trestles`, `pillars`)
   shares one slot; in the JSON they are ordinary fields.

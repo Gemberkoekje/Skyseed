@@ -16,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.MushroomBlock;
@@ -199,17 +200,21 @@ final class DecorationPlanner {
                             .setValue(BlockStateProperties.DRIPSTONE_THICKNESS, th));
                 }
             }
-            case "cave_vines", "cave_vines_plant" -> {
-                final int len = roomBelow(blockMap, bottom, 1 + random.nextInt(4)); // 1-4 trailing vine, berries lit
-                for (int i = 0; i < len; i++) {
-                    final boolean tip = i == len - 1;
-                    blockMap.put(bottom.below(i + 1), (tip ? Blocks.CAVE_VINES : Blocks.CAVE_VINES_PLANT)
-                            .defaultBlockState().setValue(BlockStateProperties.BERRIES, Boolean.TRUE));
-                }
-            }
+            case "cave_vines", "cave_vines_plant" -> hangVine(blockMap, bottom, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT, random);
+            // The same kind of vine with other berries, of Biomes We've Gone.
+            case "ironwood_glow_cherries" -> hangVine(blockMap, bottom, Lookup.block(id),
+                    Lookup.block(Id.of(id.value() + "_plant")), random);
             // Glow lichen is a multiface block: set its UP face so it clings to the island's underside and glows.
             case "glow_lichen" -> blockMap.put(first, Blocks.GLOW_LICHEN.defaultBlockState().setValue(BlockStateProperties.UP, true));
             default -> blockMap.put(first, Lookup.blockState(id));
+        }
+    }
+
+    /** A vine of 1 to 4 blocks with lit berries: {@code tip} at the end, {@code stem} above it. */
+    private static void hangVine(Map<BlockPos, BlockState> blockMap, BlockPos bottom, Block tip, Block stem, RandomSource random) {
+        final int len = roomBelow(blockMap, bottom, 1 + random.nextInt(4));
+        for (int i = 1; i <= len; i++) {
+            blockMap.put(bottom.below(i), (i == len ? tip : stem).defaultBlockState().setValue(BlockStateProperties.BERRIES, Boolean.TRUE));
         }
     }
 
@@ -288,8 +293,9 @@ final class DecorationPlanner {
         return there.is(planned.getBlock()) || isCaveVine(planned) && isCaveVine(there);
     }
 
+    /** Also the vine of another mod with berries of its own. */
     private static boolean isCaveVine(BlockState state) {
-        return state.is(Blocks.CAVE_VINES) || state.is(Blocks.CAVE_VINES_PLANT);
+        return state.getBlock() instanceof CaveVines;
     }
 
     /** Whether this is something {@link #hangUnder} hangs from the block above it. */

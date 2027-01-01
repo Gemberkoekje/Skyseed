@@ -29,6 +29,16 @@
           { "block": "biomeswevegone:guzmania", "chance": 0.05 }, { "block": "biomeswevegone:incan_lily", "chance": 0.04 },
           { "block": "biomeswevegone:lazarus_bellflower", "chance": 0.04 }, { "block": "biomeswevegone:richea", "chance": 0.04 },
           { "block": "biomeswevegone:delphinium", "chance": 0.04 }, { "block": "biomeswevegone:protea_flower", "chance": 0.04 },
-          { "block": "minecraft:moss_carpet", "chance": 0.12 }, { "block": "minecraft:fern", "chance": 0.06 } ] } } ] }
+          { "block": "minecraft:moss_carpet", "chance": 0.12 }, { "block": "minecraft:fern", "chance": 0.06 } ] } } ] },
+    { "biomes": ["biomeswevegone:jacaranda_jungle"],
+      "surface": "biomeswevegone:lush_grass_block",
+      "fill": "biomeswevegone:lush_dirt",
+      "variants": [ { "weight": 1, "name": "jacaranda_bloom", "decoration": {
+        "trees": [ { "feature": "biomeswevegone:jacaranda_trees", "tries": 20, "spacing": 4 } ],
+        "ground": [
+          { "block": "biomeswevegone:cyan_pitcher_plant", "chance": 0.04 }, { "block": "biomeswevegone:magenta_pitcher_plant", "chance": 0.04 },
+          { "block": "biomeswevegone:flowering_jacaranda_bush", "chance": 0.03 },
+          { "block": "biomeswevegone:flowering_indigo_jacaranda_bush", "chance": 0.03 }, { "block": "biomeswevegone:leaf_pile", "chance": 0.08 },
+          { "block": "minecraft:moss_carpet", "chance": 0.1 }, { "block": "minecraft:fern", "chance": 0.08 } ] } } ] }
   ]
 }

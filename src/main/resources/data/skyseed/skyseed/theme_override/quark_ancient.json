@@ -1,28 +1,38 @@
 {
-  "_comment": "First-party Quark compat — jasper + shale + a rare deep blue-corundum geode on the deepslate-bodied ancient mining island, plus myalite on the End form. Extras only, no dedicated seed. Inert without Quark. Shale is near-black inside the dark deepslate core, so it read as 'not found' in-game — bumped to chance 0.80 + vein_size 6-10 (chunkier, more reliable veins) so it reads; count stays base-density (OrePlanner scales veins to the core volume, so do not pre-inflate). The overworld biome_override bands re-add the Quark veins into ancient's deep (max_y:20) and high (min_y:96) Y-bands, which otherwise REPLACE the top-level ore list — without them the stones only appeared at Y 20-96. Selectors match ancient.json exactly so they MERGE (append).",
+  "_comment": "First-party Quark compat: jasper and shale, and now and then a vein of corundum deep inside. Its nine colours depend on how high you throw the seed: the dark ones deep down, blue and green in the middle, and the light ones high up, and myalite, dusky myalite and myalite crystal in the End. The bands of the theme for heights and biomes replace its list of ores, so everything is repeated in each of them. Counts are for a small island; OrePlanner makes more of it on a larger one. Does nothing without Quark.",
   "target": "skyseed:ancient",
   "ores": [
     { "block": "quark:jasper", "chance": 0.70, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
     { "block": "quark:shale", "chance": 0.80, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 6, "max": 10 }, "depth": "core" },
-    { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+    { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+    { "block": "quark:green_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
   ],
   "biome_overrides": [
-    { "_comment": "End form: myalite veins the end-stone island (see quark_rocky.json). Empty-biomes + dimension the_end selector-merges into ancient's base End band.",
+    { "_comment": "In the End: what Quark makes its spiral spires of.",
       "dimension": "minecraft:the_end",
       "ores": [
-        { "block": "quark:myalite", "chance": 0.60, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" }
+        { "block": "quark:myalite", "chance": 0.60, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "quark:dusky_myalite", "chance": 0.50, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "quark:myalite_crystal", "chance": 0.35, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 2, "max": 3 }, "depth": "core" }
       ] },
-    { "_comment": "Merge the Quark veins into the deep band (max_y 20) — else it replaces the ore list.", "max_y": 20,
+    { "_comment": "Deep.",
+      "max_y": 20,
       "ores": [
         { "block": "quark:jasper", "chance": 0.70, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
         { "block": "quark:shale", "chance": 0.80, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 6, "max": 10 }, "depth": "core" },
-        { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+        { "block": "quark:black_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:indigo_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:violet_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
       ] },
-    { "_comment": "…into the high band (min_y 96).", "min_y": 96,
+    { "_comment": "High.",
+      "min_y": 96,
       "ores": [
         { "block": "quark:jasper", "chance": 0.70, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
         { "block": "quark:shale", "chance": 0.80, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 6, "max": 10 }, "depth": "core" },
-        { "block": "quark:blue_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
+        { "block": "quark:yellow_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:orange_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:white_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" },
+        { "block": "quark:red_corundum", "chance": 0.22, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 3, "max": 5 }, "depth": "deep_core" }
       ] }
   ]
 }

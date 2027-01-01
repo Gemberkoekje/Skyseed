@@ -4,7 +4,19 @@ Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built f
 [docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
 
-## [Unreleased]
+## [0.234.0] - 2027-01-01
+
+### In short
+- **Watch your island grow.** Small ones also take about two seconds now, with petals, snow or embers flying around them.
+- **Pictures of the islands in the guide.** You see each one once you have thrown that Skyseed.
+- **A guard room with Wither Skeletons** in one Nether Fortress in four.
+- **New icons for nearly every item,** in the colours you know.
+- **Less searching:** the Bastion Relic takes two or three Bastions instead of about eighteen, and every second Chorus Forest has a
+  shulker.
+- **The game no longer stands still for seconds** when an island gets a large building.
+- **The Nether has its sea of lava back,** in every part that is new to you.
+
+Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Skyseed has its own picture in the list of mods.** It shows the Forest Skyseed with a seedling growing out of it.
@@ -15,19 +27,40 @@ the version-number sequence, so a version can appear in one changelog and not th
   the game's own setting for particles.
 - **The core of a meteorite has a look of its own.** It is dark rock with glowing cracks, and the higher its tier, the more cracks.
 - **A quest book can see that you grew an island.** For people who make a modpack: the advancement `skyseed:first_island` is there after
-  the first island, whichever it is, and `skyseed:grown_<island>` after one of that kind.
+  the first island, whichever it is, `skyseed:first_huge_island` after the first huge one, and `skyseed:grown_<island>` after one of
+  that kind.
+- **A guard room in the Nether Fortress.** One fortress in four has a great skull of bone at the end of a bridge, with a spawner for Wither
+  Skeletons and a chest behind it. They don't fit through the gate, so fight them from the doorstep, but mind the Blazes behind you. Until
+  now a fortress had one or two of them and no more came, so the three skulls for the Wither took about 170 islands. Fortresses that you
+  already have stay as they are.
+- **Soulstone in the Nether Soul islands,** with Mystical Agriculture. The Soul Jar is made of it, and without a jar nobody could make a seed that
+  grows what a mob drops. It grew nowhere, because the mod only puts it in an ordinary Nether.
 
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones
   take up to five, as before. The setting `growingSpeed` still makes that faster or slower.
 - **New icons for nearly every item,** all in one style: the Skyseeds in every size, the relics, and the edges of the End Portal. The
   colours stayed, so you still find them in your chests.
+- **The Bastion Relic is no longer nearly impossible to find.** Every chest in a Bastion can have it now, one time in four. Before, it only
+  lay in the treasure room, and most Bastions have none. That took about eighteen Bastions, and now two or three.
+- **Every second Chorus Forest has a shulker,** instead of one in five. You need two shells for your first End City.
 
 ### Fixed
+- **The Nether has its sea of lava back.** In 0.233.0 the void started to clear away the rock of Biomes We've Gone, and it took the lava along,
+  also without that mod. Parts of the Nether that you saw for the first time with 0.233.0 stay empty. New parts have lava again, up to
+  height 31.
 - **Islands with a large building don't stand still for seconds any more.** After the ground was there, the game went through every
   block once more to look for plants, and for a Trial Chamber that took almost five seconds in which nothing happened.
 - **The guide is right about crying obsidian and sky stone.** It said that you only find them on the islands of the Ruined Portal and
   the Meteorite, but a few other islands have some too.
+- **The guide is right about the Evoker and the Wither Arena.** It said that about 1 in 20 Forest islands in a dark forest has an Evoker. It is
+  more like 1 in 67, but 1 in 5 with an Explore Skyseed. And it said that the Wither can't break its arena. It can, when you hit it.
+- **The guide warns you about the Desert Temple.** It told you to come in from above. But the hole in the roof is right above a pressure plate
+  with TNT under it.
+- **Your things stay with you when you die on a deep island.** With Quark, everybody who died below height 50 was taken for somebody who fell
+  into the void. So the Totem of Holding went up to the height of your first island, some ninety blocks above the island you died on. Now it
+  only comes up when you really fell.
+- **No branch grows through the head of an armour stand any more,** when a tree stands right beside it.
 
 ## [0.233.0] - 2026-12-30
 

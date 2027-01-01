@@ -4,7 +4,10 @@
   "curseforgeProject": 1601299,
   "tagPrefix": "growyourownworld-v",
   "recommendedRam": 8192,
-  "mustStay": { "config/skyseed-client.toml": "preciseThrowMode = true" },
+  "mustStay": {
+    "config/skyseed-client.toml": "preciseThrowMode = true",
+    "config/iaie-common.toml": "disableSolidFuel = false"
+  },
   "flagship": {
     "name": "Skyseed",
     "project": 1583029,
@@ -15,38 +18,30 @@
   "madeCompatible": [
     { "mod": "iris", "with": "embeddium", "by": "monocle" }
   ],
-  "questsLater": {
-    "same": [
-      "5C0000000000B414 Power the Network (one quest in batch 4)",
-      "5C0000000000BA07 One Grid, Every Machine (one quest in batch 4)",
-      "5C0000000000B915 Burn for Power (one quest in batch 6)",
-      "5C0000000000BA06 Heavy Generation (one quest in batch 6)"
-    ],
-    "help": [
-      "5C0000000000B204 Double Your Ore (batch 4)",
-      "5C0000000000B206 Power Up (batch 4)",
-      "5C0000000000B209 Hands-Free (batch 4)",
-      "5C0000000000B212 Wireless Watts (batch 4)",
-      "5C0000000000BA02 Buffer It (batch 4)",
-      "5C0000000000BA04 Across the Void (batch 4)",
-      "5C0000000000B411 The ME Controller (batch 4)",
-      "5C0000000000B412 Never Sort a Chest Again (batch 4)",
-      "5C0000000000B414 Power the Network (batch 4)",
-      "5C0000000000BA07 One Grid, Every Machine (batch 4)",
-      "5C0000000000B415 Grow Your Own Certus (batch 4)",
-      "5C0000000000B216 Take Flight (batch 5)",
-      "5C0000000000B910 The Excavator (batch 5)",
-      "5C0000000000B211 Bigger Motors (batch 6)",
-      "5C0000000000B214 Enchanted Industry (batch 6)",
-      "5C0000000000B606 Hands-Free Harvest (batch 6)",
-      "5C0000000000B605 Climb the Tiers (batch 6)",
-      "5C0000000000B911 Fluid Pump (batch 6)",
-      "5C0000000000B913 Refine It (batch 6)",
-      "5C0000000000B915 Burn for Power (batch 6)",
-      "5C0000000000BA03 Local Wiring (batch 6)",
-      "5C0000000000BA05 The Flux Bank (batch 6)",
-      "5C0000000000BA06 Heavy Generation (batch 6)",
-      "5C0000000000B418 Create Meets AE (batch 6)"
-    ]
+  "leftOut": {
+    "create": {
+      "refined_radiance_casing": "a leftover in Create: nothing makes it, nor the chromatic compound its metal comes from",
+      "shadow_steel_casing": "a leftover in Create: nothing makes it, nor the chromatic compound its metal comes from"
+    },
+    "immersiveengineering": {
+      "ore_silver": "the same ore in deepslate grows on Ancient",
+      "ore_uranium": "the same ore in deepslate grows on Ancient"
+    },
+    "mysticalagradditions": {
+      "awakened_draconium_crux": "needs Draconic Evolution",
+      "gaia_spirit_crux": "needs Botania",
+      "neutronium_crux": "needs Avaritia",
+      "nitro_crystal_crux": "needs Powah"
+    },
+    "quark": {
+      "glow_lichen_growth": "belongs to Glimmering Weald, which is off",
+      "glow_shroom": "belongs to Glimmering Weald, which is off",
+      "glow_shroom_block": "belongs to Glimmering Weald, which is off",
+      "glow_shroom_ring": "belongs to Glimmering Weald, which is off",
+      "glow_shroom_stem": "belongs to Glimmering Weald, which is off"
+    },
+    "silentgear": {
+      "gear_smithing_table": "the mod has no recipe for it"
+    }
   }
 }

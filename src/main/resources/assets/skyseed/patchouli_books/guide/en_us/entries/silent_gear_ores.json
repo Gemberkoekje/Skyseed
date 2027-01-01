@@ -1,0 +1,17 @@
+{
+  "name": "Ores for Silent Gear",
+  "category": "skyseed:basics",
+  "icon": "silentgear:bort",
+  "sortnum": 8,
+  "flag": "mod:silentgear",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(o)Silent Gear$() makes its best tools of three things of its own. Each comes from another world.$(br)$(li)$(item)Bort$(): in $(item)Rocky$() and $(item)Ancient$() islands. Low ones have the most.$(li)$(item)Crimson Iron$(): in $(item)Nether Rocky$() islands, nearly always$(li)$(item)Azure Silver$(): in a $(item)Rocky$() or $(item)Ancient$() seed thrown $(bold)in the End$()$(br2)Bort and Crimson Iron need an iron pickaxe or better."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Flax and fluff$()$(br)$(item)Wild Flax$() and $(item)Wild Fluffy Plants$() stand on some $(item)Meadow$() islands. Break them for seeds. Sow those on farmland: flax gives fiber for the mod's own string, and the fluffy plant gives puffs, which make string and wool."
+    }
+  ]
+}

@@ -165,7 +165,7 @@ public final class PiglinTradingPostTemplates {
     private static void stock(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
         for (final int x : new int[]{-4, 4}) {
             put(m, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), x, 1, 3);
-            bes.put(new BlockPos(x, 1, 3), lootChest("minecraft:chests/bastion_other"));
+            bes.put(new BlockPos(x, 1, 3), lootChest("skyseed:chests/piglin_trading_post"));
         }
         put(m, standingBarrel(), -3, 1, 3, -1, 1, 3, 3, 1, 3);
         put(m, Blocks.BARREL.defaultBlockState(), 0, 1, 3); // its lid to the room

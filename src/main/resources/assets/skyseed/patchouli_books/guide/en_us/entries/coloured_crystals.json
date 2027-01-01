@@ -1,0 +1,25 @@
+{
+  "name": "Coloured Crystals",
+  "category": "skyseed:basics",
+  "icon": "quark:blue_corundum",
+  "sortnum": 7,
+  "flag": "mod:quark",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Corundum$() from $(o)Quark$() is a crystal that gives light, in nine colours. It sits deep inside $(item)Rocky$() and $(item)Ancient$() islands. Which colour you get depends on $(bold)how high$() the island grows, so aim your throw."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)A Rocky island$()$(br)$(li)$(bold)Deep$(), below 8: black, indigo, violet$(li)$(bold)Mid-air$(): blue, green$(li)$(bold)High$(), from 70: yellow, orange$(li)$(bold)Very high$(), from 130, or over snow: white, red$(br2)$(bold)An Ancient island$()$(br)$(li)$(bold)Deep$(), below 20: black, indigo, violet$(li)$(bold)Mid-air$(): blue, green$(li)$(bold)High$(), from 96: all four others$(br2)About one island in five has a certain colour."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)One block is enough$()$(br)Corundum grows. Put it down below height 24 with air above it, and a new block comes on top, sometimes with clusters on its sides. It stops when the pillar is four blocks tall. Corundum that you wax doesn't grow."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)More stones and plants$()$(br)$(li)$(item)Permafrost$(): in the core of $(item)Frozen$() islands$(li)$(item)Myalite$(), also the dusky kind and its crystal: in the core of a $(item)Rocky$() or $(item)Ancient$() seed thrown $(bold)in the End$()$(li)$(item)Chorus Weeds$() and $(item)Chorus Twist$(): on some $(item)Chorus Forests$()"
+    }
+  ]
+}

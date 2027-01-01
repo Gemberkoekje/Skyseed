@@ -1,0 +1,457 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	disable_toast: true
+	filename: "stuck"
+	group: "5C0000000000E006"
+	icon: {
+		id: "minecraft:compass"
+	}
+	id: "5C0000000000A018"
+	images: [
+		{
+			height: 0.91d
+			image: "gyow:textures/quests/islands.png"
+			rotation: 0.0d
+			width: 1.64d
+			x: -1.92d
+			y: 0.0d
+		}
+		{
+			height: 0.91d
+			image: "gyow:textures/quests/find.png"
+			rotation: 0.0d
+			width: 2.14d
+			x: -2.17d
+			y: 1.5d
+		}
+		{
+			height: 0.41d
+			image: "gyow:textures/quests/create.png"
+			rotation: 0.0d
+			width: 1.59d
+			x: -1.9d
+			y: 3.0d
+		}
+		{
+			height: 0.41d
+			image: "gyow:textures/quests/power.png"
+			rotation: 0.0d
+			width: 1.41d
+			x: -1.81d
+			y: 4.5d
+		}
+		{
+			height: 0.91d
+			image: "gyow:textures/quests/ae.png"
+			rotation: 0.0d
+			width: 2.59d
+			x: -2.4d
+			y: 6.0d
+		}
+		{
+			height: 0.91d
+			image: "gyow:textures/quests/nether_end.png"
+			rotation: 0.0d
+			width: 2.77d
+			x: -2.49d
+			y: 7.5d
+		}
+		{
+			height: 0.91d
+			image: "gyow:textures/quests/farming.png"
+			rotation: 0.0d
+			width: 3.41d
+			x: -2.81d
+			y: 9.0d
+		}
+	]
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			disable_toast: true
+			icon: {
+				id: "skyseed:forest_skyseed"
+			}
+			id: "5C0000000000BC01"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "minecraft:raw_iron"
+			}
+			id: "5C0000000000BC02"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 0.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "skyseed:rocky_skyseed"
+			}
+			id: "5C0000000000BC03"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "quark:soul_bead"
+			}
+			id: "5C0000000000BC04"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 4.5d
+			y: 0.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "minecraft:compass"
+			}
+			id: "5C0000000000BC05"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 1.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "minecraft:slime_ball"
+			}
+			id: "5C0000000000BC06"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 1.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:cogwheel"
+			}
+			id: "5C0000000000BC11"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:mechanical_press"
+			}
+			id: "5C0000000000BC12"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:mechanical_mixer"
+			}
+			id: "5C0000000000BC13"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 3.0d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:brass_ingot"
+			}
+			id: "5C0000000000BC14"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 4.5d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:mechanical_crafter"
+			}
+			id: "5C0000000000BC15"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:crushing_wheel"
+			}
+			id: "5C0000000000BC16"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 7.5d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:windmill_bearing"
+			}
+			id: "5C0000000000BC17"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 9.0d
+			y: 3.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "immersiveengineering:hammer"
+			}
+			id: "5C0000000000BC21"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 4.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "immersiveengineering:windmill"
+			}
+			id: "5C0000000000BC22"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 4.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "immersiveengineering:connector_lv"
+			}
+			id: "5C0000000000BC23"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 3.0d
+			y: 4.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "fluxnetworks:flux_plug"
+			}
+			id: "5C0000000000BC24"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 4.5d
+			y: 4.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "createaddition:modular_accumulator"
+			}
+			id: "5C0000000000BC25"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 6.0d
+			y: 4.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "createaddition:connector"
+			}
+			id: "5C0000000000BC26"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 7.5d
+			y: 4.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "ae2:charger"
+			}
+			id: "5C0000000000BC31"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 6.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "ae2:controller"
+			}
+			id: "5C0000000000BC32"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 6.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "ae2:logic_processor_press"
+			}
+			id: "5C0000000000BC33"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 3.0d
+			y: 6.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "ae2:pattern_provider"
+			}
+			id: "5C0000000000BC34"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 4.5d
+			y: 6.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create:empty_blaze_burner"
+			}
+			id: "5C0000000000BC41"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 7.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "skyseed:desert_relic"
+			}
+			id: "5C0000000000BC42"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 7.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "minecraft:end_stone"
+			}
+			id: "5C0000000000BC43"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 3.0d
+			y: 7.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "skyseed:end_city_skyseed"
+			}
+			id: "5C0000000000BC44"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 4.5d
+			y: 7.5d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "mysticalagriculture:infusion_altar"
+			}
+			id: "5C0000000000BC51"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 0.0d
+			y: 9.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "botanypots:terracotta_hopper_botany_pot"
+			}
+			id: "5C0000000000BC52"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 1.5d
+			y: 9.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "immersive_aircraft:airship"
+			}
+			id: "5C0000000000BC53"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 3.0d
+			y: 9.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "minecraft:enchanting_table"
+			}
+			id: "5C0000000000BC55"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 4.5d
+			y: 9.0d
+		}
+		{
+			disable_toast: true
+			icon: {
+				id: "create_jetpack:jetpack"
+			}
+			id: "5C0000000000BC54"
+			preset: "info"
+			rewards: [ ]
+			tasks: [ ]
+			x: 6.0d
+			y: 9.0d
+		}
+	]
+}

@@ -409,7 +409,9 @@ final class PondCarver {
     private static void plantInPond(Map<BlockPos, BlockState> blockMap, int wx, int wz, int waterY, int bottomY, Id id) {
         final BlockPos floor = new BlockPos(wx, bottomY, wz); // lowest water block, resting on the island body
         switch (id.path()) {
-            case "lily_pad" -> blockMap.put(new BlockPos(wx, waterY + 1, wz), Blocks.LILY_PAD.defaultBlockState());
+            // The last three are of Biomes We've Gone; they float too.
+            case "lily_pad", "tiny_lily_pads", "flowering_tiny_lily_pads", "water_silk" ->
+                    blockMap.put(new BlockPos(wx, waterY + 1, wz), Lookup.blockState(id));
             case "kelp", "kelp_plant" -> {
                 for (int y = bottomY; y <= waterY; y++) {
                     blockMap.put(new BlockPos(wx, y, wz), (y == waterY ? Blocks.KELP : Blocks.KELP_PLANT).defaultBlockState());

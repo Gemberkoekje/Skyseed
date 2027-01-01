@@ -2,9 +2,9 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "create"
-	group: "5C0000000000E002"
+	group: "5C0000000000E007"
 	icon: {
-		id: "create:mechanical_arm"
+		id: "create:cogwheel"
 	}
 	id: "5C0000000000A003"
 	images: [ ]
@@ -12,127 +12,110 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["5C0000000000B21A"]
-			id: "5C0000000000B204"
+			dependencies: ["5C0000000000B202"]
+			icon: {
+				id: "create_aquatic_ambitions:prismarine_alloy"
+			}
+			id: "5C0000000000B217"
 			rewards: [{
 				count: 8
-				id: "5C0000000000D204"
+				id: "5C0000000000D217"
 				item: {
 					count: 1
-					id: "minecraft:iron_ingot"
+					id: "minecraft:prismarine_shard"
 				}
 				type: "item"
 			}]
 			tasks: [{
-				id: "5C0000000000C204"
-				item: { count: 1, id: "create:crushing_wheel" }
-				type: "item"
-			}]
-			x: 9.0d
-			y: -1.5d
-		}
-		{
-			dependencies: ["5C0000000000B219"]
-			id: "5C0000000000B205"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D205"
+				id: "5C0000000000C217"
 				item: {
 					count: 1
-					id: "create:brass_ingot"
+					id: "create_aquatic_ambitions:prismarine_alloy"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C205"
-				item: { count: 1, id: "create:brass_ingot" }
-				type: "item"
-			}]
-			x: 7.5d
+			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B205"]
-			id: "5C0000000000B21A"
+			dependencies: ["5C0000000000B203"]
+			icon: {
+				id: "mechanical_botany:mechanical_insolator"
+			}
+			id: "5C0000000000B220"
 			rewards: [{
-				count: 4
-				id: "5C0000000000D21A"
+				count: 8
+				id: "5C0000000000D220"
 				item: {
 					count: 1
-					id: "create:electron_tube"
+					id: "minecraft:sugar_cane"
 				}
 				type: "item"
 			}]
 			tasks: [{
-				id: "5C0000000000C21A"
-				item: { count: 1, id: "create:mechanical_crafter" }
-				type: "item"
-			}]
-			x: 9.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B21A"]
-			id: "5C0000000000B209"
-			rewards: [{
-				exclude_from_claim_all: true
-				id: "5C0000000000D209"
-				table_id: 6629298651489390594L
-				type: "random"
-			}]
-			tasks: [{
-				id: "5C0000000000C209"
-				item: { count: 1, id: "create:deployer" }
-				type: "item"
-			}]
-			x: 10.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B209"]
-			id: "5C0000000000B214"
-			rewards: [{
-				count: 16
-				id: "5C0000000000D214"
+				id: "5C0000000000C220"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "mechanical_botany:mechanical_insolator"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C214"
-				item: { count: 1, id: "create_enchantment_industry:blaze_enchanter" }
-				type: "item"
-			}]
-			x: 12.0d
+			x: 2.6d
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B21A"]
-			id: "5C0000000000B206"
+			dependencies: ["5C0000000000B206"]
+			icon: {
+				id: "createaddition:connector"
+			}
+			id: "5C0000000000BA03"
 			rewards: [{
-				count: 12
-				id: "5C0000000000D206"
+				count: 2
+				id: "5C0000000000DA03"
 				item: {
 					count: 1
-					id: "minecraft:copper_ingot"
+					id: "createaddition:copper_spool"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C206"
-				item: { count: 1, id: "createaddition:electric_motor" }
-				type: "item"
-			}]
-			x: 9.0d
-			y: 1.5d
+			tasks: [
+				{
+					id: "5C0000000001CA03"
+					item: {
+						count: 1
+						id: "createaddition:rolling_mill"
+					}
+					type: "item"
+				}
+				{
+					count: 2L
+					id: "5C0000000000CA03"
+					item: {
+						count: 1
+						id: "createaddition:connector"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000003CA03"
+					item: {
+						count: 1
+						id: "createaddition:copper_spool"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 1.7d
 		}
 		{
 			dependencies: [
-				"5C0000000000B206"
+				"5C0000000000B21F"
 				"5C0000000000B204"
 			]
+			icon: {
+				id: "create_better_motors:basic_motor"
+			}
 			id: "5C0000000000B211"
 			rewards: [{
 				count: 8
@@ -143,124 +126,62 @@
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C211"
-				item: { count: 1, id: "create_better_motors:basic_motor" }
-				type: "item"
-			}]
-			x: 10.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B206"]
-			id: "5C0000000000B212"
-			rewards: [{
-				count: 2
-				id: "5C0000000000D212"
-				item: {
-					count: 1
-					id: "minecraft:diamond"
+			tasks: [
+				{
+					id: "5C0000000001C211"
+					item: {
+						count: 1
+						id: "create_better_motors:starter_motor"
+					}
+					type: "item"
 				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C212"
-				item: { count: 1, id: "fluxnetworks:flux_plug" }
-				type: "item"
-			}]
-			x: 9.0d
-			y: 3.0d
-		}
-		{
-			dependencies: [
-				"5C0000000000B204"
-				"5C0000000000B209"
+				{
+					id: "5C0000000000C211"
+					item: {
+						count: 1
+						id: "create_better_motors:basic_motor"
+					}
+					type: "item"
+				}
 			]
-			id: "5C0000000000B213"
+			x: 2.6d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000B209"]
+			icon: {
+				id: "create_enchantment_industry:blaze_enchanter"
+			}
+			id: "5C0000000000B214"
 			rewards: [{
-				count: 12
-				id: "5C0000000000D213"
+				count: 32
+				id: "5C0000000000D214"
 				item: {
 					count: 1
-					id: "minecraft:iron_ingot"
+					id: "create:experience_nugget"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				advancement: "create:train"
-				criterion: ""
-				icon: {
-					id: "create:track_station"
+			tasks: [
+				{
+					id: "5C0000000001C214"
+					item: {
+						count: 1
+						id: "create_dragons_plus:blaze_upgrade_smithing_template"
+					}
+					type: "item"
 				}
-				id: "5C0000000000C213"
-				type: "advancement"
-			}]
-			x: 10.5d
-			y: -1.5d
-		}
-		{
-			dependencies: [
-				"5C0000000000B21A"
-				"5C0000000000B113"
-				"5C0000000000B209"
+				{
+					id: "5C0000000000C214"
+					item: {
+						count: 1
+						id: "create_enchantment_industry:blaze_enchanter"
+					}
+					type: "item"
+				}
 			]
-			id: "5C0000000000B216"
-			rewards: [{
-				count: 8
-				id: "5C0000000000D216"
-				item: {
-					count: 1
-					id: "create:andesite_alloy"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C216"
-				item: { count: 1, id: "create_jetpack:jetpack" }
-				type: "item"
-			}]
-			x: 7.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B202"]
-			id: "5C0000000000B217"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D217"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C217"
-				item: { count: 1, id: "create_aquatic_ambitions:prismarine_alloy" }
-				type: "item"
-			}]
-			x: 6.0d
-			y: -1.5d
-		}
-		{
-			dependencies: ["5C0000000000B202"]
-			id: "5C0000000000B218"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D218"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C218"
-				item: { count: 1, id: "createdeco:andesite_bars" }
-				type: "item"
-			}]
-			x: 6.0d
-			y: 1.5d
+			x: 5.2d
+			y: 1.7d
 		}
 	]
 }

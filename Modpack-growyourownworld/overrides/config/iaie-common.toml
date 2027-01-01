@@ -1,7 +1,7 @@
 #Immersive Aircraft x Immersive Engineering Configuration
 [general]
 	#If true, solid fuels (such as coal and logs) are disabled in aircraft. Only IE barrels with biodiesel can be used as fuel.
-	disableSolidFuel = true
+	disableSolidFuel = false
 	#Working ticks per 1 mb of liquid fuel consumed. A greater value means fuel can burn for longer time.
 	# Default: 20
 	# Range: > 1

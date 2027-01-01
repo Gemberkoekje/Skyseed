@@ -1,0 +1,35 @@
+{
+  "_comment": "First-party Oh The Biomes We've Gone compat for its deserts: a Desert seed grown there has that desert's sand and cactuses. Quicksand is only one block deep, so nobody drowns in it. Shared by desert, desert_large and huge_desert; only the target and the number of trees differ. Does nothing without the mod, as no biome fits then.",
+  "target": "skyseed:desert_large",
+  "biome_overrides": [
+    { "biomes": ["biomeswevegone:atacama_outback"],
+      "surface": "minecraft:red_sand",
+      "fill": "minecraft:red_sandstone",
+      "core": "minecraft:smooth_red_sandstone",
+      "surface_scatter": [
+        { "block": "biomeswevegone:cracked_red_sand", "chance": 0.2 }, { "block": "biomeswevegone:red_quicksand", "chance": 0.03 } ],
+      "variants": [ { "weight": 1, "name": "atacama", "decoration": {
+        "ground": [
+          { "block": "biomeswevegone:golden_spined_cactus", "chance": 0.03 }, { "block": "biomeswevegone:mini_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:prickly_pear_cactus", "chance": 0.03 }, { "block": "biomeswevegone:barrel_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:flowering_barrel_cactus", "chance": 0.02 }, { "block": "biomeswevegone:shrub", "chance": 0.03 },
+          { "block": "minecraft:dead_bush", "chance": 0.05 } ] } } ] },
+    { "biomes": ["biomeswevegone:mojave_desert"],
+      "surface_scatter": [
+        { "block": "biomeswevegone:cracked_sand", "chance": 0.2 }, { "block": "biomeswevegone:sandy_dirt", "chance": 0.1 },
+        { "block": "biomeswevegone:quicksand", "chance": 0.03 } ],
+      "variants": [ { "weight": 1, "name": "mojave", "decoration": {
+        "trees": [ { "feature": "biomeswevegone:yucca_trees", "tries": 8, "spacing": 4 } ],
+        "ground": [
+          { "block": "biomeswevegone:golden_spined_cactus", "chance": 0.03 }, { "block": "biomeswevegone:mini_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:prickly_pear_cactus", "chance": 0.03 }, { "block": "minecraft:dead_bush", "chance": 0.06 } ] } } ] },
+    { "biomes": ["biomeswevegone:windswept_desert"],
+      "surface": "biomeswevegone:windswept_sand",
+      "fill": "biomeswevegone:windswept_sandstone",
+      "core": "biomeswevegone:windswept_sandstone",
+      "variants": [ { "weight": 1, "name": "windswept", "decoration": {
+        "ground": [
+          { "block": "biomeswevegone:golden_spined_cactus", "chance": 0.03 }, { "block": "biomeswevegone:mini_cactus", "chance": 0.03 },
+          { "block": "biomeswevegone:prickly_pear_cactus", "chance": 0.03 }, { "block": "minecraft:dead_bush", "chance": 0.06 } ] } } ] }
+  ]
+}

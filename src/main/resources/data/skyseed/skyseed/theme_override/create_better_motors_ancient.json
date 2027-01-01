@@ -1,0 +1,15 @@
+{
+  "_comment": "First-party Create: Better Motors compat: reggarfonite ore on the (deepslate-bodied) ancient island. The mod only has a deepslate kind, and only puts it in the world itself, which a void world never does; without this a motor takes some 270 crushed tuff. A little: about three raw for one motor. Inert without Better Motors.",
+  "target": "skyseed:ancient",
+  "ores": [
+    { "block": "create_better_motors:deepslate_reggarfonite_ore", "chance": 0.50, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" }
+  ],
+  "biome_overrides": [
+    { "_comment": "The deep and high bands replace the ore list, so the ore is repeated in both.", "max_y": 20, "ores": [
+      { "block": "create_better_motors:deepslate_reggarfonite_ore", "chance": 0.50, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" }
+    ] },
+    { "min_y": 96, "ores": [
+      { "block": "create_better_motors:deepslate_reggarfonite_ore", "chance": 0.50, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" }
+    ] }
+  ]
+}

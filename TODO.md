@@ -3,17 +3,39 @@
 What is left for Skyseed and its modpacks, most urgent first. This is the list to follow. [PLANOFPLANS.md](PLANOFPLANS.md)
 says which plan holds the details, and has the decisions and rules that go for all of them.
 
-_Last checked against `main` on 31 December 2026. Finished something? Move it to "Done" below. After a release that list starts again,
+_Last checked against `main` on 1 January 2027. Finished something? Move it to "Done" below. After a release that list starts again,
 because the changelogs have it then._
 
 ## Next
 
+**Release 0.234.0.** The version number and both changelogs are ready. After the merge, push the tag `v0.234.0` and see whether both files are
+on CurseForge. Then comes Grow Your Own World 0.234.0 with the new quest book, following [modpack-tools/README.md](modpack-tools/README.md),
+and the texts of the CurseForge pages. Whether SkySeed Vanilla gets the new Skyseed too is a question for Arie.
+
+Found in the test run of 0.234.0:
+
+- Whoever starts a world gets "Quest completed!" 33 times, for every question in "Stuck?". Repaired, and right in a new world.
+- Growing your first island ticked nothing, because all of The Climb waited for the box "Begin" in "Welcome to the Void". That step ticks by
+  itself now, and it is right in a new world.
+- "Your First Seed" only took a Wild Skyseed. It takes a Forest one too now, and that is right in a new world.
+- **The lava sea of the Nether is gone in every part of a world that is new since 0.233.0.** The step in `SkyseedVoidChunkGenerator` that clears away
+  the rock of Biomes We've Gone, cleared the lava too. Found in the saved worlds: all older ones have lava up to height 31, the newest had none. Repaired, with a test
+  (`the_nether_keeps_its_lava_sea`), and the lava is there in a new world.
+- Of the corundum only the dark colours showed up. Nothing is wrong: every colour has a chance of 22% at its own height, in the lowest part of
+  the island's core, where you don't see it from outside. The saved world had a white vein too. The debug seed can't choose the heights from
+  9 to 69, so for blue and green you have to throw from there.
+- Seen and right: yucca, cracked sand, black ice and peat of Biomes We've Gone, myalite and azure silver in the End, and a Biplane that flies
+  on coal. The guide's three new pages, and in the quest book the links to guides, to the films of Create and
+  to the Almanac. That one opens without the book in your inventory too, which is fine.
+- Nothing lies at the bottom of the void in the Overworld and the End, read from the saved world. In the End only the ten pillars of the
+  dragon reach down to it, as they do in the ordinary game.
+
 **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
 
-- A new world of Grow Your Own World: nothing at the bottom of the void.
 - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
 - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
 - Most of the finds, and a server with two players.
+- The other new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)).
 
 ## Later
 
@@ -73,6 +95,8 @@ because the changelogs have it then._
      | `small_end_islands` | bare and smaller |
      | all of them | a few endermen |
 
+   - **A landing strip island** (Arie's idea, from flying the Biplane): a long, flat island to take off from and land on. The Biplane needs a
+     run-up, and most islands are too small or too hilly for that.
    - **The Quark and bee quests,** see "Older open items" in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md). The bees need a mod that isn't
      in the pack yet.
    - The large versions of the six epic structures are there, each on two or more kinds of huge islands. What is left of
@@ -91,11 +115,13 @@ because the changelogs have it then._
    - Best after the better buildings and the variety in pieces. Otherwise buildings that are about to change get done twice.
 7. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
    wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
-   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. What
-   is left is one road of seven chapters, quests with steps that tick themselves, and a chapter "Stuck?".
+   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. The
+   one road of seven chapters is there, and so are "Stuck?" and the eight workshops. What is left is the real test: somebody who doesn't
+   know the pack plays it, and writes down every time they want to look something up.
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Chapters 1 to 3 are built. They go out together with the next Skyseed, because they need its advancement `first_island`.
-   - Next are chapters 4 and 5: brass, and one storage network.
+   - Everything is built: batches 0 to 6, 171 quests. It goes out together with the next Skyseed, because it needs its advancements
+     `first_island` and `first_huge_island`, its Soulstone, its Reggarfonite and the other blocks that grew nowhere. Until that Skyseed,
+     FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check of the modpack on GitHub is red.
 
 ## Small and optional
 
@@ -106,8 +132,6 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **Before 1.0:** remove the commands `/emptynether` and `/emptyend` (`SkyseedCommands`), and the message in `PlayerEvents` that offers them. They
   are for worlds from before version 0.35, and need a part of Minecraft that is still an experiment.
 - **Prosperity** (#50): an island of its own for that ore of Mystical Agriculture. It grows on other islands already.
-- **Myalite** on the large and huge End islands: `quark_rocky_large`, `quark_huge_rocky`, `quark_ancient_large` and `quark_huge_ancient` don't have it
-  yet.
 - **More structures of the game:** a Stronghold, and buried treasure or a shipwreck on Aquatic.
 - **Waystones** (#70): something with a waystone mod. Undecided, and no code yet.
 - **The real Citadel of Iron's Spells** on an extra large island, or keep our own Mage's Sanctum? Leaning to keep ours.
@@ -131,6 +155,9 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 Since 0.233.0:
 
+- **Every block of a mod has an island now,** or a reason why not: [the whole list](docs/blocks-of-other-mods.md). The check of the modpack finds
+  such blocks by itself, also what a mod places in code and what only lies in its own buildings. It is in the next Skyseed, like the quest
+  book. A quest may ask for the ores of Silent Gear now.
 - The new icons of the mod and both modpacks are on CurseForge.
 - The documentation is tidied. The README is short, [docs/](docs/developing.md) has the files of an island and how to build, test and publish,
   the large plans are sorted by subject, and fourteen small finished plans are gone. What was still open in them is in this list.

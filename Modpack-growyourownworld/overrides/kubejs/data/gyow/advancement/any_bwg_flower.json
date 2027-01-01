@@ -1,0 +1,15 @@
+{
+  "__comment": "For the quest Mill the Blooms, for the same reason.",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#gyow:wild_flowers"
+          }
+        ]
+      }
+    }
+  }
+}

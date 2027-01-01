@@ -145,12 +145,11 @@ final class BastionRules {
         final ServerLevel level = helper.getLevel();
         final Set<String> pieces = all(level, false);
         pieces.remove(LEDGE);
-        final Set<String> wrong = new TreeSet<>();
         final List<IslandPlan> islands = BASTION.islandsWith(helper, "bastion", 3, pieces, 1);
+        final Set<String> wrong = BASTION.growAndWalk(helper, islands, Set.of(LEDGE));
         int pillars = 0;
         int lava = 0;
         for (final IslandPlan plan : islands) {
-            wrong.addAll(BASTION.growAndWalk(helper, plan, Set.of(LEDGE)));
             pillars += BASTION.lookUnderneath(level, plan, Blocks.POLISHED_BASALT, wrong);
             lava += lookAtTheLava(level, plan, wrong);
         }
@@ -162,11 +161,9 @@ final class BastionRules {
     /** The same walk through each of the ruins that are left of a bastion on the Large Nether islands. */
     private static void youCanWalkThroughASmallBastionRuin(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final Set<String> wrong = new TreeSet<>();
-        for (final IslandPlan plan : BASTION.islandsWith(helper, "nether_rocky_large", 4, all(level, true), RUIN_ISLANDS)) {
-            wrong.addAll(BASTION.growAndWalk(helper, plan, Set.of()));
-            lookAtTheLava(level, plan, wrong);
-        }
+        final List<IslandPlan> islands = BASTION.islandsWith(helper, "nether_rocky_large", 4, all(level, true), RUIN_ISLANDS);
+        final Set<String> wrong = BASTION.growAndWalk(helper, islands, Set.of());
+        islands.forEach(plan -> lookAtTheLava(level, plan, wrong));
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " wrong: " + wrong.stream().limit(6).toList());
         helper.succeed();
     }

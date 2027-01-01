@@ -1,0 +1,191 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "building"
+	group: "5C0000000000E007"
+	icon: {
+		id: "createdeco:andesite_bars"
+	}
+	id: "5C0000000000A00B"
+	images: [ ]
+	order_index: 7
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["5C0000000000B103"]
+			icon: {
+				id: "skyseed:village_center_skyseed"
+			}
+			id: "5C0000000000B107"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D107"
+				item: {
+					count: 1
+					id: "minecraft:emerald"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C107"
+					item: {
+						count: 1
+						id: "skyseed:hamlet_skyseed"
+					}
+					type: "item"
+				}
+				{
+					advancement: "skyseed:grown_hamlet"
+					criterion: ""
+					icon: {
+						id: "skyseed:hamlet_skyseed"
+					}
+					id: "5C0000000002C107"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000000C107"
+					item: {
+						count: 1
+						id: "skyseed:village_center_skyseed"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B202"]
+			icon: {
+				id: "rechiseled:chisel"
+			}
+			id: "5C0000000000B218"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D218"
+				item: {
+					count: 1
+					id: "create:andesite_alloy"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001C218"
+					item: {
+						count: 1
+						id: "rechiseled:chisel"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C218"
+					item: {
+						count: 1
+						id: "createdeco:andesite_bars"
+					}
+					type: "item"
+				}
+			]
+			x: 2.6d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B103"]
+			icon: {
+				id: "biomeswevegone:jacaranda_planks"
+			}
+			id: "5C0000000000B701"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D701"
+				item: {
+					count: 1
+					id: "minecraft:bone_meal"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "skyseed:reveal_exotic_woods"
+				criterion: ""
+				icon: {
+					id: "biomeswevegone:jacaranda_planks"
+				}
+				id: "5C0000000000C701"
+				type: "advancement"
+			}]
+			x: 0.0d
+			y: 1.7d
+		}
+		{
+			dependencies: [
+				"5C0000000000B701"
+				"5C0000000000B203"
+			]
+			icon: {
+				id: "create:millstone"
+			}
+			id: "5C0000000000B702"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D702"
+				item: {
+					count: 1
+					id: "minecraft:white_dye"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					advancement: "gyow:any_bwg_flower"
+					criterion: ""
+					icon: {
+						id: "biomeswevegone:allium_flower_bush"
+					}
+					id: "5C0000000001C702"
+					type: "advancement"
+				}
+				{
+					advancement: "create:millstone"
+					criterion: ""
+					icon: {
+						id: "create:millstone"
+					}
+					id: "5C0000000002C702"
+					type: "advancement"
+				}
+			]
+			x: 2.6d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000B701"]
+			icon: {
+				id: "minecraft:cherry_sapling"
+			}
+			id: "5C0000000000B703"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D703"
+				item: {
+					count: 1
+					id: "minecraft:bone_meal"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "gyow:planted_sapling"
+				criterion: ""
+				icon: {
+					id: "minecraft:cherry_sapling"
+				}
+				id: "5C0000000001C703"
+				type: "advancement"
+			}]
+			x: 5.2d
+			y: 1.7d
+		}
+	]
+}

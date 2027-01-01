@@ -51,6 +51,7 @@ public final class GrowingRules {
         tests.put("every_island_has_a_picture", GrowingRules::everyIslandHasAPicture);
         tests.put("a_picture_opens_when_its_island_has_grown", GrowingRules::aPictureOpensWhenItsIslandHasGrown);
         tests.put("any_island_counts_as_the_first", GrowingRules::anyIslandCountsAsTheFirst);
+        tests.put("any_huge_island_counts_as_the_first_huge_one", GrowingRules::anyHugeIslandCountsAsTheFirstHugeOne);
         return tests;
     }
 
@@ -201,6 +202,24 @@ public final class GrowingRules {
         before.awardStat(Stats.ITEM_USED.get(ModItems.SEEDS.get("forest").get()));
         GrownIslands.thrownBefore(before);
         helper.assertTrue(hasDone(before, "first_island"), "somebody who threw a seed before this was kept should get it too");
+        level.getServer().getPlayerList().remove(near);
+        level.getServer().getPlayerList().remove(before);
+        helper.succeed();
+    }
+
+    /** A Huge Wild island has no picture, so no {@code grown_} of its own, and still the quest book has to see it. */
+    public static void anyHugeIslandCountsAsTheFirstHugeOne(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final ServerPlayer near = GuideRules.join(level, new GameProfile(UUID.randomUUID(), "first-huge-near"));
+        final ServerPlayer before = GuideRules.join(level, new GameProfile(UUID.randomUUID(), "first-huge-old"));
+        final ServerLevel around = (ServerLevel) near.level();
+        GrownIslands.seen(around, Id.of("skyseed:forest_large"), near.blockPosition().offset(60, 0, 0));
+        helper.assertTrue(!hasDone(near, "first_huge_island"), "a large island is not a huge one");
+        GrownIslands.seen(around, Id.of("skyseed:huge_wild"), near.blockPosition().offset(60, 0, 0));
+        helper.assertTrue(hasDone(near, "first_huge_island"), "a Huge Wild island is a huge one");
+        before.awardStat(Stats.ITEM_USED.get(ModItems.SEEDS.get("huge_forest").get()));
+        GrownIslands.thrownBefore(before);
+        helper.assertTrue(hasDone(before, "first_huge_island"), "somebody who threw a huge seed before this was kept should get it too");
         level.getServer().getPlayerList().remove(near);
         level.getServer().getPlayerList().remove(before);
         helper.succeed();

@@ -6,6 +6,7 @@
     { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:nether_fortress/end_watchtower", "processors": "minecraft:empty", "projection": "rigid" } },
     { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:nether_fortress/end_lava_well", "processors": "minecraft:empty", "projection": "rigid" } },
     { "weight": 1, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:nether_fortress/end_garden", "processors": "minecraft:empty", "projection": "rigid" } },
-    { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:nether_fortress/end_chapel", "processors": "minecraft:empty", "projection": "rigid" } }
+    { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:nether_fortress/end_chapel", "processors": "minecraft:empty", "projection": "rigid" } },
+    { "weight": 2, "element": { "element_type": "minecraft:single_pool_element", "location": "skyseed:nether_fortress/end_guardroom", "processors": "minecraft:empty", "projection": "rigid" } }
   ]
 }

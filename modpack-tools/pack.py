@@ -304,7 +304,7 @@ def check_quests(pack, profile, read=None):
     neoforge, vanilla = jars.read_jars(profile.game_jars(), profile.minecraft)
     chapters, lang, problems = questcheck.load_quests(pack.overrides / 'config/ftbquests/quests')
     data = questcheck.PackData(pack.overrides, [*read, neoforge], vanilla)
-    more, blocked, summary = questcheck.check(chapters, lang, data)
+    more, blocked, summary = questcheck.check(chapters, lang, data, pack.settings.get('nowhereYet'), pack.settings.get('leftOut'))
     problems += more
     print(f'\nquest check: {summary}')
     if chapters:
@@ -329,7 +329,8 @@ def quest_inputs(pack, lock):
     sha = hashlib.sha256()
     for name in ('questcheck.py', 'questneeds.py', 'jars.py', 'snbt.py'):
         sha.update(content(Path(__file__).with_name(name)))
-    sha.update(json.dumps(pack.settings.get('questsLater', {})).encode())
+    for setting in ('questsLater', 'nowhereYet', 'leftOut'):
+        sha.update(json.dumps(pack.settings.get(setting, {})).encode())
     sha.update(repr((lock['minecraft'], lock['loader'], sorted(f['id'] for f in lock['files']))).encode())
     for path in tracked(pack):
         if path.startswith(('config/ftbquests/quests/', 'kubejs/')):
@@ -376,7 +377,8 @@ def check(pack):
         except ValueError as e:
             errors.append(f'overrides/{path} can\'t be read: {e}')
     for path, line in pack.settings.get('mustStay', {}).items():
-        if line not in (content(pack.overrides / path) or b'').decode('utf-8-sig', 'replace').splitlines():
+        text = (content(pack.overrides / path) or b'').decode('utf-8-sig', 'replace')
+        if line not in map(str.strip, text.splitlines()):   # a setting under a [heading] is indented
             errors.append(f'overrides/{path} must say "{line}" (mustStay in pack.json); '
                           'change it in the profile too, or the next sync brings the old value back')
     errors += look_problems(pack, files)

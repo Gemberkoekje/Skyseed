@@ -2,11 +2,13 @@
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 import jars
 import questcheck
 import questneeds
+import snbt
 
 HELP = ' §eNot working?§r Turn it on.'
 
@@ -25,7 +27,8 @@ class NeedsTest(unittest.TestCase):
             'rod': crafted('toys:rod', 'minecraft:blaze_rod'),
             'robot': crafted('toys:robot', 'toys:plate', 'toys:rod')}
         self.grows, self.multiblocks, self.advancements = {'theme/rocky': ['toys:ore', 'minecraft:iron_ore']}, {}, {}
-        self.quests, self.lang, self.tags = {}, {}, {}
+        self.quests, self.lang, self.tags, self.guide = {}, {}, {}, []
+        self.features, self.loot, self.names, self.items, self.world = {}, {}, [], [], set()
         self.quest('ore', 'toys:ore', 'Mine it on a Rocky island.')
         self.quest('press', 'create:mechanical_press', 'It presses ore.' + HELP, 'ore')
         self.quest('nether', 'minecraft:quartz', 'Go to the Nether.')
@@ -43,8 +46,13 @@ class NeedsTest(unittest.TestCase):
         files += [('toys', 'multiblock', name, blocks) for name, blocks in self.multiblocks.items()]
         files += [('c', 'tags', 'item/' + name, {'values': ids}) for name, ids in self.tags.items()]
         files += [('skyseed', 'skyseed', name, {'blocks': ids}) for name, ids in self.grows.items()]
+        files += [('toys', 'guide', page, None) for page in self.guide]
+        files += [('toys', 'feature', name, content) for name, content in self.features.items()] + [('toys', 'names', '', self.names)]
+        files += [('toys', 'items', '', self.items)]
+        files += [(block.split(':')[0], 'loot_table', 'blocks/' + block.split(':')[1], {'entries': [{'type': 'minecraft:item', 'name': i} for i in ids]})
+                  for block, ids in self.loot.items()]
         with tempfile.TemporaryDirectory() as empty:
-            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', {'toys': '1'}, data=files)], jars.Jar('minecraft.jar'))
+            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', {'toys': '1'}, data=files, world=self.world)], jars.Jar('minecraft.jar'))
 
     def problems(self, later=None):
         return questneeds.check({'start': {'quests': list(self.quests.values())}}, self.lang, self.data(), later=later)[0]
@@ -63,6 +71,12 @@ class NeedsTest(unittest.TestCase):
         self.assertNotIn('minecraft:blaze_rod', self.needs('toys:robot'))
         self.recipes['rod']['ingredients'].append({'item': 'minecraft:stick'})
         self.assertIn('minecraft:stick', self.needs('toys:robot'))
+
+    def test_a_recipe_that_waits_for_a_tag_counts_when_the_tag_has_something(self):
+        self.recipes['rod']['neoforge:conditions'] = [{'type': 'neoforge:not', 'value': {'type': 'neoforge:tag_empty', 'tag': 'c:ingots/tin'}}]
+        self.assertNotIn('toys:rod', questcheck.Obtainable(self.data()))
+        self.tags = {'ingots/tin': ['minecraft:iron_ingot']}
+        self.assertIn('toys:rod', questcheck.Obtainable(self.data()))
 
     def test_a_choice_of_ingredients_is_no_need(self):
         self.recipes['rod']['ingredients'] = [[{'item': 'minecraft:blaze_rod'}, {'item': 'minecraft:stick'}]]
@@ -159,6 +173,111 @@ class NeedsTest(unittest.TestCase):
         self.lang['quest.ore.quest_desc'] = []
         self.assertEqual(self.problems(), ['quest "Ore" has no text'])
 
+    def test_a_coloured_word_is_something_you_can_get(self):
+        self.names = [('soul jar', 'item', 'toys:jar'), ('jar rack', 'block', 'toys:rack'), ('oil', 'block', 'toys:oil'),
+                      ('big oven', 'block', 'toys:big_oven'), ('plate', 'item', 'toys:plate')]
+        self.loot = {'toys:rack': ['toys:rack'], 'toys:oil': ['minecraft:air'], 'toys:big_oven': ['toys:big_oven']}
+        self.multiblocks['multiblocks/bigoven'] = ['toys:plate']
+        for words, wrong in (('Soul Jars', True), ('Jar Rack', True), ('Oil', False), ('Big Oven', False), ('Plates', False), ('Look out', False)):
+            for line in (f'Take §e{words}§r.', json.dumps(['Take ', {'text': words, 'color': 'yellow'}, '.'])):
+                self.lang['quest.ore.quest_desc'] = [line]
+                self.assertEqual(self.problems(), [f'quest "Ore" talks about {words}, and nobody can get that'] if wrong else [])
+        self.lang['quest.ore.quest_desc'] = ['Take a soul jar.']
+        self.assertEqual(self.problems(), [])
+
+    def test_a_block_that_only_an_ordinary_world_has(self):
+        why = lambda known=None, left_out=None: questcheck.nowhere_problems(data := self.data(), questcheck.Obtainable(data), known, left_out)
+        nobody = lambda block: (f'nobody can get toys:{block}: its mod only puts it in an ordinary world, and none of our islands has it. '
+                                'Give it an island, or list it under nowhereYet or leftOut in pack.json')
+        self.features = {'vein': {'config': {'targets': [{'state': {'Name': 'toys:rare_ore'}}, {'state': {'Name': 'toys:ore'}}]}},
+                         'bush': {'config': {'to_place': {'type': 'simple', 'state': {'Name': 'toys:twig'}}}}}
+        self.loot = {'toys:rare_ore': ['toys:rare'], 'toys:ore': ['toys:ore']}        # a twig gives nothing
+        self.assertEqual(why(), [])             # this mod changes no world
+        self.world = {'toys'}
+        self.assertEqual(why(), [nobody('rare_ore')])
+        self.assertEqual(why({'toys': ['rare_ore']}), [])
+        self.assertEqual(why(None, {'toys': {'rare_ore': 'switched off'}}), [])
+        self.recipes['rare'] = crafted('toys:rare', 'toys:ore')
+        self.assertEqual(why({'toys': ['rare_ore']}), ['pack.json: nowhereYet still lists toys:rare_ore, which is fine now'])
+        self.assertEqual(why(None, {'toys': {'rare_ore': 'rare'}}), ['pack.json: leftOut still lists toys:rare_ore, which is fine now'])
+        self.loot['toys:rare_ore'].append('toys:rare_ore')      # with silk touch you would get the block itself, and nobody can
+        self.assertEqual(why(), [nobody('rare_ore')])
+        self.loot['toys:rare_ore'].pop()
+        del self.recipes['rare']
+        self.features['patch'] = {'feature': 'toys:vein'}
+        self.grows['theme/rocky'].append('toys:patch')      # an island that has the whole patch has what is in it
+        self.assertEqual(why(), [])
+        self.assertIn('toys:rare', questneeds.Needs(self.data()).grown())
+
+    def test_a_block_that_a_mod_places_in_code(self):
+        def why():
+            data = self.data()
+            return [p.split(':')[1] for p in questcheck.nowhere_problems(data, questcheck.Obtainable(data), None)]
+        self.world = {'toys'}
+        names = ('moss', 'creative_moss', 'stripped_moss', 'carved_moss', 'moss_farmland', 'moss_slab', 'stem')
+        self.loot = {f'toys:{i}': [f'toys:{i}'] for i in names}
+        self.items = [i for i in names if i != 'stem']      # nobody can hold a stem
+        self.recipes['moss_slab'] = crafted('toys:moss_slab', 'toys:moss')
+        self.assertEqual(why(), ['moss'])       # the slab comes along with the moss
+        self.recipes['more_moss'] = crafted('toys:moss', 'toys:moss', 'minecraft:water_bucket')
+        self.assertEqual(why(), ['moss'])       # a recipe that needs the moss itself is no way to get the first
+        self.grows['theme/rocky'].append('toys:moss')
+        self.assertEqual(why(), [])
+
+    def test_a_mod_that_changes_the_world(self):
+        def world(**files):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'mod.jar'
+                with zipfile.ZipFile(path, 'w') as z:
+                    z.writestr('META-INF/neoforge.mods.toml', '[[mods]]\nmodId="toys"\nversion="1"\n')
+                    z.writestr('assets/toys/models/item/moss.json', '{}')
+                    for name, content in files.items():
+                        z.writestr(name.replace('__', '/').replace('_json', '.json').replace('_class', '.class'), content)
+                jar = jars.read_jar(path, '1.21.1')
+            self.assertIn(('toys', 'items', '', ['moss']), jar.data)
+            return jar.world
+        self.assertEqual(world(), set())
+        self.assertEqual(world(data__toys__structure__gametest__room_nbt=b''), set())
+        self.assertEqual(world(data__toys__structure__house_nbt=b''), {'toys'})
+        self.assertEqual(world(data__toys__worldgen__placed_feature__vein_json='{}'), {'toys'})
+        self.assertEqual(world(Toys_class=b'net/minecraft/world/level/Level'), set())
+        self.assertEqual(world(Toys_class=b'..net/minecraft/world/level/levelgen/feature/Feature..'), {'toys'})
+
+    def test_a_question_has_no_steps(self):
+        check = lambda: questcheck.structure_problems({'start': {'id': 'start', 'quests': list(self.quests.values())}}, self.lang)
+        self.quests['ore']['tasks'] = []
+        self.assertEqual(check(), ['quest ore has no tasks'])       # "Press" waits for it
+        self.quests['press']['dependencies'] = []
+        self.assertIn('add disable_toast', *check())
+        self.quests['ore']['disable_toast'] = True
+        self.assertEqual(check(), [])
+        self.quests['ore']['rewards'] = [{'id': 'r', 'type': 'item', 'item': {'id': 'toys:plate'}}]
+        self.assertEqual(check(), ['quest ore has no tasks'])
+
+    def test_a_chapter_with_only_questions(self):
+        page = {'id': 'ore', 'tasks': [], 'disable_toast': True}
+        chapter = {'id': 'start', 'quests': [page]}
+        check = lambda: questcheck.structure_problems({'start': chapter}, {'quest.ore.title': 'Where is the ore?'})
+        self.assertEqual(check(), ['chapter start has only quests without tasks; add disable_toast: true'])
+        chapter['disable_toast'] = True
+        self.assertEqual(check(), [])
+
+    def test_two_waystones(self):
+        count = {'id': 'count', 'type': 'stat', 'stat': 'waystones:waystone_activated', 'value': 2}
+        why = lambda: questcheck.task_problem(count, data := self.data(), questcheck.Obtainable(data))
+        self.assertEqual(why(), 'waystones:waystone can\'t be obtained')
+        self.recipes['waystone'] = crafted('waystones:waystone', 'minecraft:stone')
+        self.assertEqual(why(), '')
+
+    def test_oil_comes_out_of_a_squeezer(self):
+        self.recipes['oil'] = {'type': 'immersiveengineering:squeezer', 'fluid': {'id': 'toys:oil', 'amount': 80}, 'input': {'item': 'toys:ore'}}
+        self.recipes['drink'] = {'type': 'toys:pour', 'fluid': {'id': 'toys:oil'}, 'result': {'id': 'toys:drink'}}
+        self.assertIn('+immersiveengineering:multiblocks/squeezer', questneeds.STATIONS['immersiveengineering:squeezer'])
+        obtainable = questcheck.Obtainable(self.data())
+        self.assertTrue('toys:oil' in obtainable and 'toys:drink' in obtainable)
+        del self.recipes['oil']
+        self.assertNotIn('toys:drink', questcheck.Obtainable(self.data()))
+
     # ---------- links ----------
     def link(self, action, value, words='Look'):
         click = {'text': words, 'clickEvent': {'action': action, 'value': value}}
@@ -180,6 +299,15 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.link('open_url', page + 'bastion_island'),
                          ['a link goes to bastion_island in the Almanac, which is locked at first'])
 
+    def test_a_link_to_the_guide_of_another_mod_opens_a_page(self):
+        page = 'docs:guideme,ae2:guide,'
+        self.assertEqual(self.link('open_url', page + 'nothing here'), [f'a link has no page: {page}nothing here'])
+        self.guide = ['charger.md']
+        self.assertEqual(self.link('open_url', page + 'toys:charger.md'), [])
+        self.assertEqual(self.problems(), [])
+        self.link('open_url', page + 'toys:gone.md')
+        self.assertEqual(self.problems(), ['quest "Ore": a link goes to toys:gone.md, and no guide in the pack has that page'])
+
     def test_a_broken_line_with_links_is_found(self):
         self.lang['quest.ore.quest_desc'] = ['["", {"text": "Look"]']
         found = questcheck.structure_problems({'start': {'id': 'c', 'quests': [{'id': 'ore'}]}}, self.lang)
@@ -191,8 +319,19 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.problems(), [])
         self.link('open_url', 'recipe:id=toys:plate' + island)
         self.assertEqual(self.problems(), ['quest "Ore": a link asks where toys:plate grows, and it grows nowhere'])
+        self.link('open_url', 'recipe:id=minecraft:amethyst_shard' + island)
+        self.assertEqual(len(self.problems()), 1)
+        self.grows['theme/rocky'].append('minecraft:budding_amethyst')
+        self.assertEqual(self.problems(), [])
         self.link('open_url', 'recipe:id=toys:gone&type=item')
         self.assertEqual(self.problems(), ['quest "Ore": a link shows toys:gone, which can\'t be obtained'])
+
+    def test_jei_does_not_show_the_machines_of_ae2(self):
+        self.recipes['chip'] = crafted('toys:chip', 'toys:ore', kind='ae2:inscriber')
+        self.link('open_url', 'recipe:id=toys:chip&type=item')
+        self.assertEqual(self.problems(), ['quest "Ore": JEI shows no recipe for toys:chip without the mod AE2 JEI Integration'])
+        self.recipes['chip by hand'] = crafted('toys:chip', 'toys:ore')
+        self.assertEqual(self.problems(), [])
 
     def test_only_the_words_of_a_link_count_as_told(self):
         self.lang['quest.robot.quest_desc'] = [json.dumps(['A plate and a ', {'text': 'rod', 'clickEvent': {
@@ -214,6 +353,49 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.problems({'help': ['press Press (batch 3)', 'gone Gone (batch 3)']}), [
             'pack.json: questsLater.help still lists gone, which is fine now',
             'pack.json: questsLater.help still lists "Press", which is fine now'])
+
+    def test_a_recipe_inside_another_one_counts(self):
+        self.recipes['map'] = {'type': 'immersiveengineering:no_container_item', 'baseRecipe': crafted('toys:map', 'toys:plate')}
+        self.assertEqual(self.needs('toys:map') - self.needs('toys:plate'), {'toys:map'})
+
+    def goal(self, how_many, *after):
+        self.quests['goal'] = snbt.loads('{ id: "goal", dependencies: %s, min_required_dependencies: %d, tasks: [{ id: "tgoal", '
+                                         'type: "stat", stat: "minecraft:play_time", value: 1 }] }' % (json.dumps(after), how_many))
+        self.lang |= {'quest.goal.title': 'Goal', 'quest.goal.quest_desc': ['Any of them.']}
+
+    def test_after_some_of_the_quests_only_what_they_share_is_done(self):
+        self.quest('plate', 'toys:plate', 'Press it.', 'press')
+        self.goal(1, 'plate', 'nether')
+        self.quest('late', 'toys:robot', 'A plate and a rod.', 'goal')
+        del self.quests['robot'], self.lang['quest.robot.title'], self.lang['quest.robot.quest_desc']
+        self.assertEqual(self.problems(), [
+            'quest "Late" needs mechanical press, so quest "Press" has to come before it',
+            'quest "Late" needs blaze rod, ore, the Nether, but neither it nor a quest before it says so'])
+        self.quests['goal']['min_required_dependencies'] = '2'
+        self.assertEqual(self.problems(), ['quest "Late" needs blaze rod, but neither it nor a quest before it says so'])
+
+    def test_a_goal_can_leave_out_a_quest_that_nobody_can_finish(self):
+        check = lambda: questcheck.check({'start': {'id': 'start', 'quests': list(self.quests.values())}}, self.lang, self.data())[0]
+        self.quests, self.lang = {}, {}
+        self.quest('ore', 'toys:ore', 'Mine it.')
+        self.quest('nether', 'minecraft:quartz', 'Go to the Nether.')
+        self.quest('never', 'toys:unknown', 'It is not there.')
+        self.goal(2, 'ore', 'nether', 'never')
+        never = 'quest "Never" can\'t be finished: toys:unknown can\'t be obtained'
+        self.assertEqual(check(), [never])
+        self.quests['goal']['min_required_dependencies'] = '3'
+        self.assertEqual(check(), [never, 'quest "Goal" can\'t be finished: comes after quest "Never"'])
+        self.quests['goal']['min_required_dependencies'] = '4'
+        self.assertIn('quest goal waits for more quests than it has lines to', check())
+        self.quests['goal']['tasks'][0]['stat'] = 'minecraft:jump'
+        self.assertIn('quest "Goal" can\'t be finished: the checker does not know the task type stat', check())
+
+    def test_a_loose_and_needs_a_backslash(self):
+        self.lang['quest.ore.title'] = 'Ore & Dust'
+        check = lambda: questcheck.structure_problems({'start': {'id': 'start', 'quests': list(self.quests.values())}}, self.lang)
+        self.assertIn('quest.ore.title: write \\& for a loose &, or the game shows an error instead of the text', check())
+        self.lang['quest.ore.title'] = 'Ore \\& Dust'
+        self.assertEqual(check(), [])
 
     # ---------- the list for people ----------
     def test_says_what_changed(self):

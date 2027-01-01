@@ -12,6 +12,14 @@ from itertools import repeat
 
 # Data folders the quest check needs.
 DATA_KINDS = ('recipe', 'tags', 'loot_table', 'advancement', 'skyseed', 'loot_modifiers')
+# Where mods keep the pages of the guide that GuideME shows in the game.
+GUIDE_FOLDERS = ('ae2guide',)
+# What a mod puts in a world while Minecraft makes it: trees, flowers, veins of ore.
+FEATURE_FOLDERS = ('configured_feature', 'placed_feature')
+# A mod changes the world when it has such a file or a building of its own, or when its code uses one of these parts of the game.
+WORLD_FILES = re.compile(r'data/([^/]+)/(?:worldgen/(?:configured|placed)_feature/|structure/(?!gametest/|multiblocks/)).+')
+WORLD_CLASSES = re.compile(rb'net/minecraft/world/level/levelgen/(feature/|SurfaceRules)')
+ITEM_MODEL = re.compile(r'assets/([^/]+)/models/item/(.+)\.json')
 
 # FML also accepts mods made for the previous version where Mojang shipped a hotfix (its VersionSupportMatrix).
 ALSO_ACCEPTED = {'1.21.1': {'minecraft': '1.21', 'neoforge': '21.0.9999'}}
@@ -27,6 +35,7 @@ class Jar:
     mods: dict = field(default_factory=dict)    # mod id -> version
     deps: list = field(default_factory=list)    # [owner, mod id, type, version range]
     data: list = field(default_factory=list)    # (namespace, kind, path, content)
+    world: set = field(default_factory=set)     # the mods that put something in a world while Minecraft makes it
 
 
 def read_jar(path, minecraft):
@@ -45,6 +54,7 @@ def read_jars(paths, minecraft):
 
 def _walk(z, jar, minecraft, nested=False):
     names = set(z.namelist())
+    mods = {}
     if 'META-INF/neoforge.mods.toml' in names:
         manifest = z.read('META-INF/MANIFEST.MF').decode('utf-8', 'replace') if 'META-INF/MANIFEST.MF' in names else ''
         mods, deps = _metadata(z.read('META-INF/neoforge.mods.toml').decode('utf-8', 'replace'), manifest)
@@ -52,11 +62,17 @@ def _walk(z, jar, minecraft, nested=False):
             return      # a "universal" jar holds a build per Minecraft version; only the matching one loads
         jar.mods.update(mods)
         jar.deps += deps
+    jar.world.update(mods.keys() & {m[1] for m in map(WORLD_FILES.fullmatch, names) if m})
+    models = [m for m in map(ITEM_MODEL.fullmatch, names) if m]
+    jar.data += [(mod, 'items', '', sorted(m[2] for m in models if m[1] == mod)) for mod in {m[1] for m in models}]
     for name in z.namelist():
         parts = name.split('/')
         if name.endswith('.jar'):
             with zipfile.ZipFile(io.BytesIO(z.read(name))) as inner:
                 _walk(inner, jar, minecraft, nested=True)
+        elif name.endswith('.class'):
+            if mods.keys() - jar.world and WORLD_CLASSES.search(z.read(name)):
+                jar.world.update(mods)
         elif name.startswith('data/skyseed/structure/') and name.endswith('.nbt'):
             raw = z.read(name)
             raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
@@ -64,12 +80,29 @@ def _walk(z, jar, minecraft, nested=False):
             jar.data.append(('skyseed', 'nbt', name, ids))
         elif len(parts) == 5 and parts[2:4] == ['structure', 'multiblocks'] and name.endswith('.nbt'):
             jar.data.append((parts[1], 'multiblock', 'multiblocks/' + parts[4][:-4], _blocks(z.read(name))))
+        elif parts[0] == 'assets' and len(parts) > 3 and parts[2] in GUIDE_FOLDERS and name.endswith('.md'):
+            jar.data.append((parts[1], 'guide', '/'.join(parts[3:]), None))
+        elif parts[0] == 'assets' and parts[2:] == ['lang', 'en_us.json']:
+            jar.data.append((parts[1], 'names', '', _names(_json(z, name) or {})))
+        elif parts[0] == 'data' and len(parts) > 4 and parts[2] == 'worldgen' and parts[3] in FEATURE_FOLDERS and name.endswith('.json'):
+            jar.data.append((parts[1], 'feature', '/'.join(parts[4:])[:-5], _json(z, name)))
         elif parts[0] == 'data' and len(parts) > 3 and parts[2] in DATA_KINDS and name.endswith('.json'):
-            try:
-                content = json.loads(z.read(name).decode('utf-8-sig'))
-            except ValueError:
-                continue    # the game skips a broken file too
-            jar.data.append((parts[1], parts[2], '/'.join(parts[3:])[:-5], content))
+            content = _json(z, name)
+            if content is not None:     # the game skips a broken file too
+                jar.data.append((parts[1], parts[2], '/'.join(parts[3:])[:-5], content))
+
+
+def _json(z, name):
+    try:
+        return json.loads(z.read(name).decode('utf-8-sig'))
+    except ValueError:
+        return None
+
+
+def _names(lang):
+    """[(the English name, "item" or "block", its id)] of a language file."""
+    found = [(re.fullmatch(r'(item|block)\.([a-z0-9_-]+)\.([a-z0-9_/-]+)', key), name) for key, name in lang.items()]
+    return [(name.lower(), m[1], f'{m[2]}:{m[3]}') for m, name in found if m and isinstance(name, str)]
 
 
 def _blocks(raw):

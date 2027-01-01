@@ -76,7 +76,7 @@ files (`skyseed:void`, `skyseed:void_nether` and `skyseed:void_end`) can never c
 | Extra drops in the game's own loot | `data/skyseed/loot_modifiers/`, and list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json` (needed on 1.21.1). Made by `AddDropModifier` |
 | Recipes | `recipes/`, written in the form of 26.1.2. `build.gradle` makes the 1.21.1 form from it |
 | The guide book | `assets/skyseed/patchouli_books/guide/`. `build.gradle` makes the Modonomicon edition from it; `SkyseedGuide` picks the book that fits the installed mods |
-| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name, and `grown_` for its picture. `first_island` is there after any island, for quest books |
+| When a page of the guide opens | `data/skyseed/advancement/`: `craft_`, `gathered_` and `reveal_` with the island's name, and `grown_` for its picture. `first_island` is there after any island and `first_huge_island` after any huge one, for quest books |
 | The pictures in the guide | `assets/skyseed/textures/guide/`, drawn by `island-check/guide_pictures.py` from islands that really grew |
 | How fast islands grow | `GenerationJob.groundPerTick`. The setting `growingSpeed` multiplies it |
 | What flies around a growing island | `GrowthLook` for which island gets what, `GrowingIslands` for how it looks |
@@ -139,7 +139,7 @@ check most of it. Draw its icon in `tools/icons/`.
 | `island-check/` | Grows real islands on a test server and makes a report and pictures |
 | `Modpack-growyourownworld/`, `modpack-vanilla/` | The two modpacks: mod lists, settings, quests |
 | `modpack-tools/` | Checks, builds and updates the modpacks |
-| `docs/` | The files of an island field by field, and how to build, test and publish |
+| `docs/` | The files of an island field by field, which blocks of other mods grow where, and how to build, test and publish |
 | `images/` | Pictures for the project pages and the plans |
 | `gradle/`, `.github/` | The build tool, and what GitHub does by itself |
 
@@ -209,7 +209,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Scatter** — A block that is mixed into the surface, with its chance.
 - **ShaftPlanner** — The ladder down through a Ladder island. → DebugForce, LadderShaft
 - **ShapeBuilder** — The ground: outline, dome, layers and the drop-shaped underside, or the columns of a shape filled with the same layers. → IslandShape, Pond, PondCarver, RimNoise, Scatter, Shape, ShapedGround, TerrainBuffers
-- **SkyseedVoidChunkGenerator** — Keeps the empty worlds empty: no natural buildings anywhere, and no plants in the overworld and Nether.
+- **SkyseedVoidChunkGenerator** — Keeps the empty worlds empty: no natural buildings anywhere, and no plants or blocks of other mods in the overworld and Nether. The Nether keeps its sea of lava.
 - **SkyseedWorldData** — What is saved per world: the start island, which players had the guide, islands that are still growing, and which finds and rare buildings came when. → BuildingMemory, DebugForce, FindMemory, FindSite, PendingIsland
 - **StartIsland** — The first island of a world, built block by block so that nobody can get stuck.
 - **TerrainBuffers** — The blocks and columns that the steps of the plan pass on to each other.
@@ -319,9 +319,10 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **NetherFortressBlazeRooms** — What is left of a fortress on the Large Nether islands: a throne, half a tower and a kiln. → NetherFortressKeeps, NetherFortressStyle
 - **NetherFortressBridges** — The ten kinds of bridge of the Nether fortress, with what is left of their pillars. → NetherFortressStyle
 - **NetherFortressEnds** — What is at the end of a fortress bridge: six things, from a chapel to a lava well. → NetherFortressBridges, NetherFortressStyle
+- **NetherFortressGuardroom** — The seventh end of a fortress bridge: a skull of bone with a spawner for Wither Skeletons, and a gate too low for them. → NetherFortressBridges, NetherFortressStyle
 - **NetherFortressKeeps** — The great tower, the long hall and the high bridge: main buildings of the Nether fortress. → NetherFortressStyle
 - **NetherFortressStyle** — What all pieces of the Nether fortress share: old brick, broken pillars, lamps, thrones and connectors. → PieceDraft
-- **NetherFortressTemplates** — The Nether fortress: writes the files of all its pieces, and holds the oldest main building and blaze room. → NetherFortressBlazeRooms, NetherFortressBridges, NetherFortressEnds, NetherFortressKeeps, NetherFortressStyle
+- **NetherFortressTemplates** — The Nether fortress: writes the files of all its pieces, and holds the oldest main building and blaze room. → NetherFortressBlazeRooms, NetherFortressBridges, NetherFortressEnds, NetherFortressGuardroom, NetherFortressKeeps, NetherFortressStyle
 - **OceanMonumentTemplates** — The ocean monument, in two sizes.
 - **OutpostTemplates** — The pillager outpost and its camp. → StructureWriter
 - **PastimeFindTemplates** — The finds of what somebody was doing for fun: a picnic, a telescope, a board game, a music corner and a job half done. → FindTemplates
@@ -361,7 +362,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 - **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → GrownIslands, ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
 - **StuckTools** — An axe that sticks in the wood falls out when the wood goes. → Entities
-- **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
+- **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. Who dies on an island finds it there. → Entities, SkyseedWorldData
 - **WaitingAnimals** — Tells the animals of a find to wait, and one that can't be tamed to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
 
 ### `registry/` — Makes our things known to the game
@@ -464,7 +465,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, signs can be read, and they stand well on their island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **MeadowFindRules** — Tests the meadow finds: the way into a maze and up its lookout, the chicken, the field, the bees, the sheep and the cart.
-- **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, and you can walk everywhere and out again.
+- **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, you can walk everywhere and out again, and Wither Skeletons come in the guard room and stay there.
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **QuietFindRules** — Those finds on grown islands: what lies under the moss, the missing stones of a wall, who sits on the seesaw, and a ladder one can climb down and up again.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
@@ -472,8 +473,9 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.
 - **TestPlaces** — Gives every test its own fixed place in the world, so each run grows the same islands; `-PtestStart=random` grows others.
+- **TotemRules** — Where your things are after you died: on a deep island they stay with you, after a fall they come up in their shrine.
 - **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
-- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back.
+- **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back. Or a mob's box, to see where it can get to. It also knows the openings beside the void.
 - **WhereRules** — What JEI says about where things grow is what really grows, and it fits on the page.
 - **WorldRules** — What an island may do to the world around it, and rules that go for every island and building.
 
@@ -506,7 +508,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `growing/` — What players see and remember of an island that grows
 
 - **GrowingNow** — The islands that are growing near this player, as far as the player's game knows. → GrowthStage, IslandGrowingPayload
-- **GrownIslands** — Remembers which islands a player has seen grow, in the `grown_` advancements, and `first_island` for any of them. The guide shows a picture only after that, and quests wait for it. → GrowthNews, ModItems
+- **GrownIslands** — Remembers which islands a player has seen grow, in the `grown_` advancements, and `first_island` for any of them and `first_huge_island` for any huge one. The guide shows a picture only after that, and quests wait for it. → GrowthNews, ModItems
 - **GrowthLook** — What flies around an island while it grows, by the words in its name.
 - **GrowthNews** — Sends news of a growing island to the players near enough to see it. → IslandGrowingPayload
 - **GrowthStage** — How far an island is: ground, waiting for its buildings, done.

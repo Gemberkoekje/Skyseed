@@ -150,9 +150,9 @@ final class EndCityRules {
      */
     private static void youCanWalkThroughAnEndCity(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final Set<String> wrong = new TreeSet<>();
-        for (final IslandPlan plan : CITY.islandsWith(helper, "end_city", 2, CITY.all(level), 2)) {
-            wrong.addAll(CITY.growAndWalk(helper, plan, Set.of("balcony_ledge")));
+        final List<IslandPlan> islands = CITY.islandsWith(helper, "end_city", 2, CITY.all(level), 2);
+        final Set<String> wrong = CITY.growAndWalk(helper, islands, Set.of("balcony_ledge"));
+        for (final IslandPlan plan : islands) {
             final Set<BlockPos> wool = new HashSet<>();
             final List<BoundingBox> boxes = Footprint.of(level, plan).pieces();
             for (final BoundingBox b : boxes) {

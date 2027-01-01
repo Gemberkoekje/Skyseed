@@ -8,33 +8,49 @@
       "_verify": "verified: biome cypress_swamplands + configured feature cypress_trees",
       "surface": "minecraft:mud",
       "pond": { "block": "minecraft:water", "radius": 9, "depth": 2, "slope": true, "extent": 0.62,
-        "plants": [ { "block": "minecraft:lily_pad", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.12 } ],
-        "bank": [ { "block": "minecraft:sugar_cane", "chance": 0.60 } ] },
-      "mobs": [ { "entity": "minecraft:frog", "chance": 0.20, "count": { "min": 1, "max": 3 } } ],
+        "plants": [
+          { "block": "minecraft:lily_pad", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.12 },
+          { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 },
+          { "block": "biomeswevegone:water_silk", "chance": 0.06 } ],
+        "bank": [ { "block": "minecraft:sugar_cane", "chance": 0.6 } ] },
+      "mobs": [ { "entity": "minecraft:frog", "chance": 0.2, "count": { "min": 1, "max": 3 } } ],
       "variants": [ { "weight": 1, "name": "cypress", "decoration": {
         "trees": [ { "feature": "biomeswevegone:cypress_trees", "tries": 10, "spacing": 2 } ],
-        "ground": [ { "block": "minecraft:short_grass", "chance": 0.10 } ] } } ] },
+        "ground": [
+          { "block": "minecraft:short_grass", "chance": 0.1 }, { "block": "biomeswevegone:peach_leather_flower", "chance": 0.04 },
+          { "block": "biomeswevegone:violet_leather_flower", "chance": 0.04 } ] } } ] },
 
     { "biomes": ["biomeswevegone:bayou"],
       "_verify": "verified: willow wood grows in biome bayou; feature bayou_trees (willow_tree random_selector — no biomeswevegone:willow_trees exists)",
-      "surface": "minecraft:grass_block", "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.20 } ],
+      "surface": "minecraft:grass_block",
+      "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.2 } ],
       "pond": { "block": "minecraft:water", "radius": 9, "depth": 2, "slope": true, "extent": 0.62,
-        "plants": [ { "block": "minecraft:lily_pad", "chance": 0.18 }, { "block": "minecraft:seagrass", "chance": 0.10 } ],
+        "plants": [
+          { "block": "minecraft:lily_pad", "chance": 0.18 }, { "block": "minecraft:seagrass", "chance": 0.1 },
+          { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 },
+          { "block": "biomeswevegone:water_silk", "chance": 0.06 } ],
         "bank": [ { "block": "minecraft:sugar_cane", "chance": 0.65 } ] },
-      "mobs": [ { "entity": "minecraft:frog", "chance": 0.20, "count": { "min": 1, "max": 3 } } ],
+      "mobs": [ { "entity": "minecraft:frog", "chance": 0.2, "count": { "min": 1, "max": 3 } } ],
       "variants": [ { "weight": 1, "name": "willow", "decoration": {
         "trees": [ { "feature": "biomeswevegone:bayou_trees", "tries": 10, "spacing": 2 } ],
-        "ground": [ { "block": "minecraft:blue_orchid", "chance": 0.04 }, { "block": "minecraft:short_grass", "chance": 0.12 } ] } } ] },
+        "ground": [
+          { "block": "minecraft:blue_orchid", "chance": 0.04 }, { "block": "minecraft:short_grass", "chance": 0.12 },
+          { "block": "biomeswevegone:peach_leather_flower", "chance": 0.04 }, { "block": "biomeswevegone:violet_leather_flower", "chance": 0.04 } ] } } ] },
 
     { "biomes": ["biomeswevegone:white_mangrove_marshes"],
       "_verify": "verified: biome white_mangrove_marshes (NOT pale_bog) + configured feature white_mangrove_trees",
       "surface": "minecraft:mud",
       "pond": { "block": "minecraft:water", "radius": 9, "depth": 2, "slope": true, "extent": 0.62,
-        "plants": [ { "block": "minecraft:seagrass", "chance": 0.14 }, { "block": "minecraft:lily_pad", "chance": 0.08 } ],
+        "plants": [
+          { "block": "minecraft:seagrass", "chance": 0.14 }, { "block": "minecraft:lily_pad", "chance": 0.08 },
+          { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 },
+          { "block": "biomeswevegone:water_silk", "chance": 0.06 } ],
         "bank": [ { "block": "minecraft:sugar_cane", "chance": 0.55 } ] },
       "variants": [ { "weight": 1, "name": "white_mangrove", "decoration": {
         "trees": [ { "feature": "biomeswevegone:white_mangrove_trees", "tries": 10, "spacing": 2 } ],
-        "ground": [ { "block": "minecraft:short_grass", "chance": 0.08 } ] } } ] },
+        "ground": [
+          { "block": "minecraft:short_grass", "chance": 0.08 }, { "block": "biomeswevegone:peach_leather_flower", "chance": 0.04 },
+          { "block": "biomeswevegone:violet_leather_flower", "chance": 0.04 } ] } } ] },
 
     { "biomes": ["biomeswevegone:rainbow_beach"],
       "_verify": "verified: configured feature palm_trees; biome rainbow_beach by design (palm is BWG-injected into vanilla beach, no BWG palm biome)",
@@ -45,6 +61,16 @@
         "water_mobs": [ { "entity": "minecraft:tropical_fish", "chance": 0.30, "count": { "min": 1, "max": 3 } } ] },
       "variants": [ { "weight": 1, "name": "palm", "decoration": {
         "trees": [ { "feature": "biomeswevegone:palm_trees", "tries": 8, "spacing": 3 } ],
-        "ground": [ { "block": "minecraft:short_grass", "chance": 0.06 } ] } } ] }
+        "ground": [ { "block": "minecraft:short_grass", "chance": 0.06 } ] } } ] },
+    { "biomes": ["biomeswevegone:dacite_shore"],
+      "surface": "biomeswevegone:white_sand",
+      "fill": "biomeswevegone:white_sand",
+      "core": "biomeswevegone:white_dacite",
+      "surface_scatter": [ { "block": "biomeswevegone:white_dacite_cobblestone", "chance": 0.25 } ],
+      "pond": { "block": "minecraft:water", "radius": 9, "depth": 2, "slope": true, "extent": 0.62,
+        "plants": [ { "block": "minecraft:seagrass", "chance": 0.12 }, { "block": "minecraft:kelp", "chance": 0.08 } ],
+        "bank": [ { "block": "minecraft:sugar_cane", "chance": 0.3 } ] },
+      "variants": [ { "weight": 1, "name": "dacite_shore", "decoration": {
+        "ground": [ { "block": "biomeswevegone:beach_grass", "chance": 0.1 } ] } } ] }
   ]
 }

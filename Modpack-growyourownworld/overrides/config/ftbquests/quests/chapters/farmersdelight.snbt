@@ -2,17 +2,20 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "farmersdelight"
-	group: "5C0000000000E003"
+	group: "5C0000000000E007"
 	icon: {
 		id: "farmersdelight:cooking_pot"
 	}
 	id: "5C0000000000A008"
 	images: [ ]
-	order_index: 1
+	order_index: 4
 	quest_links: [ ]
 	quests: [
 		{
 			dependencies: ["5C0000000000B103"]
+			icon: {
+				id: "farmersdelight:onion"
+			}
 			id: "5C0000000000B801"
 			rewards: [{
 				count: 4
@@ -25,54 +28,20 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C801"
-				item: { count: 1, id: "farmersdelight:onion" }
+				item: {
+					count: 1
+					id: "farmersdelight:onion"
+				}
 				type: "item"
 			}]
 			x: 0.0d
-			y: 0.0d
+			y: 0.85d
 		}
 		{
 			dependencies: ["5C0000000000B801"]
-			id: "5C0000000000B802"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D802"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C802"
-				item: { count: 1, id: "farmersdelight:cooking_pot" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B802"]
-			id: "5C0000000000B803"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D803"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C803"
-				item: { count: 1, id: "farmersdelight:skillet" }
-				type: "item"
-			}]
-			x: 3.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B802"]
+			icon: {
+				id: "farmersdelight:cutting_board"
+			}
 			id: "5C0000000000B804"
 			rewards: [{
 				id: "5C0000000000D804"
@@ -82,36 +51,144 @@
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C804"
-				item: { count: 1, id: "farmersdelight:cutting_board" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B803"]
-			id: "5C0000000000B805"
-			rewards: [{
-				count: 12
-				id: "5C0000000000D805"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
+			tasks: [
+				{
+					id: "5C0000000000C804"
+					item: {
+						count: 1
+						id: "farmersdelight:cutting_board"
+					}
+					type: "item"
 				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C805"
-				item: { count: 1, id: "farmersdelight:vegetable_soup" }
-				type: "item"
-			}]
-			x: 4.5d
+				{
+					advancement: "farmersdelight:main/use_cutting_board"
+					criterion: ""
+					icon: {
+						id: "farmersdelight:iron_knife"
+					}
+					id: "5C0000000002C804"
+					type: "advancement"
+				}
+			]
+			x: 1.9d
 			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B801"]
+			icon: {
+				id: "farmersdelight:cooking_pot"
+			}
+			id: "5C0000000000B802"
+			rewards: [{
+				count: 16
+				id: "5C0000000000D802"
+				item: {
+					count: 1
+					id: "minecraft:bowl"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C802"
+					item: {
+						count: 1
+						id: "farmersdelight:cooking_pot"
+					}
+					type: "item"
+				}
+				{
+					advancement: "farmersdelight:main/place_cooking_pot"
+					criterion: ""
+					icon: {
+						id: "minecraft:campfire"
+					}
+					id: "5C0000000002C802"
+					type: "advancement"
+				}
+			]
+			x: 1.9d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000B802"]
+			icon: {
+				id: "farmersdelight:skillet"
+			}
+			id: "5C0000000000B803"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D803"
+				item: {
+					count: 1
+					id: "minecraft:beef"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C803"
+					item: {
+						count: 1
+						id: "farmersdelight:skillet"
+					}
+					type: "item"
+				}
+				{
+					advancement: "farmersdelight:main/use_skillet"
+					criterion: ""
+					icon: {
+						id: "minecraft:cooked_beef"
+					}
+					id: "5C0000000002C803"
+					type: "advancement"
+				}
+			]
+			x: 3.8d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B802"]
+			icon: {
+				id: "farmersdelight:vegetable_soup"
+			}
+			id: "5C0000000000B805"
+			rewards: [{
+				count: 4
+				id: "5C0000000000D805"
+				item: {
+					count: 1
+					id: "farmersdelight:rich_soil"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000000C805"
+					item: {
+						count: 1
+						id: "farmersdelight:vegetable_soup"
+					}
+					type: "item"
+				}
+				{
+					advancement: "farmersdelight:main/eat_nourishing_food"
+					criterion: ""
+					icon: {
+						id: "farmersdelight:beef_stew"
+					}
+					id: "5C0000000002C805"
+					type: "advancement"
+				}
+			]
+			x: 3.8d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000B801"]
+			icon: {
+				id: "farmersdelight:rice"
+			}
 			id: "5C0000000000B806"
 			rewards: [{
 				count: 8
@@ -124,57 +201,71 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C806"
-				item: { count: 1, id: "farmersdelight:rice" }
+				item: {
+					count: 1
+					id: "farmersdelight:rice"
+				}
 				type: "item"
 			}]
 			x: 0.0d
-			y: 1.5d
+			y: 3.4d
 		}
 		{
 			dependencies: [
 				"5C0000000000B806"
 				"5C0000000000B110"
 			]
+			icon: {
+				id: "mynethersdelight:powder_cannon"
+			}
 			id: "5C0000000000B807"
 			rewards: [{
 				count: 8
 				id: "5C0000000000D807"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:porkchop"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000C807"
-				item: { count: 1, id: "mynethersdelight:powder_cannon" }
+				item: {
+					count: 1
+					id: "mynethersdelight:powder_cannon"
+				}
 				type: "item"
 			}]
-			x: 0.0d
-			y: 3.0d
+			x: 1.9d
+			y: 3.4d
 		}
 		{
 			dependencies: [
 				"5C0000000000B806"
 				"5C0000000000B113"
 			]
+			icon: {
+				id: "ends_delight:chorus_succulent"
+			}
 			id: "5C0000000000B808"
 			rewards: [{
-				count: 16
 				id: "5C0000000000D808"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:shulker_shell"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000C808"
-				item: { count: 1, id: "ends_delight:chorus_succulent" }
+				item: {
+					count: 1
+					id: "ends_delight:chorus_succulent"
+				}
 				type: "item"
 			}]
-			x: 1.5d
-			y: 3.0d
+			x: 3.8d
+			y: 3.4d
 		}
 	]
 }

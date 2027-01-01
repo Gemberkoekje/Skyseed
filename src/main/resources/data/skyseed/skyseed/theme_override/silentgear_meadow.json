@@ -1,0 +1,11 @@
+{
+  "_comment": "First-party Silent Gear compat: a meadow with wild flax (fibre for string) and wild fluffy plants. Their seeds come from nowhere else. The condition keeps this variant away without the mod, so that it doesn't take its share for nothing. Shared by meadow, meadow_large and huge_meadow; only the target differs.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "silentgear" } ],
+  "target": "skyseed:meadow",
+  "variants": [
+    { "weight": 4, "name": "wild_fibres", "decoration": {
+      "ground": [
+        { "block": "silentgear:wild_flax_plant", "chance": 0.06 }, { "block": "silentgear:wild_fluffy_plant", "chance": 0.06 },
+        { "block": "minecraft:short_grass", "chance": 0.20 }, { "block": "minecraft:poppy", "chance": 0.03 } ] } }
+  ]
+}

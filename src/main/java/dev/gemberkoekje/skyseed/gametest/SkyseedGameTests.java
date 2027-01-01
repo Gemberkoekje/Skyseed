@@ -918,13 +918,18 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
-    /** The shipped first-party Mystical Agriculture compat datapack: nether_soul's resolved ores gain MA soulium (inert without MA). */
+    /** The shipped first-party Mystical Agriculture compat datapack: nether_soul's resolved ores gain MA soulium and soulstone (inert without MA). */
     @GameTest(template = REGION)
     public static void mysticalAgricultureCompatTargetsNetherSoul(GameTestHelper helper) {
-        final IslandTheme resolved = Themes.resolve(helper.getLevel().registryAccess(), Id.of("skyseed:nether_soul"));
-        helper.assertTrue(resolved != null, "nether_soul must resolve");
-        helper.assertTrue(resolved.ores().stream().anyMatch(o -> o.block().value().equals("mysticalagriculture:soulium_ore")),
-                "nether_soul's resolved ores should include mysticalagriculture:soulium_ore");
+        for (final String size : new String[]{"skyseed:nether_soul", "skyseed:nether_soul_large"}) {
+            final IslandTheme resolved = Themes.resolve(helper.getLevel().registryAccess(), Id.of(size));
+            helper.assertTrue(resolved != null, size + " must resolve");
+            // The soulstone was forgotten for half a year: nobody could make a Soul Jar.
+            for (final String block : new String[]{"mysticalagriculture:soulium_ore", "mysticalagriculture:soulstone"}) {
+                helper.assertTrue(resolved.ores().stream().anyMatch(o -> o.block().value().equals(block)),
+                        size + "'s resolved ores should include " + block);
+            }
+        }
         helper.succeed();
     }
 
@@ -4879,7 +4884,11 @@ public final class SkyseedGameTests {
         final ServerLevel level = helper.getLevel();
         final String[][] cases = {
                 {"minecraft:chests/simple_dungeon", "portal_frame_shard"},
-                {"minecraft:chests/woodland_mansion", "mansion_relic"}};
+                {"minecraft:chests/woodland_mansion", "mansion_relic"},
+                {"minecraft:chests/bastion_treasure", "bastion_relic"},
+                {"minecraft:chests/bastion_other", "bastion_relic"},
+                // The Piglin Trading Post has the loot of a bastion, but its seed is far too cheap for a relic.
+                {"skyseed:chests/piglin_trading_post", null}};
         for (final String[] c : cases) {
             final var table = level.getServer().reloadableRegistries().getLootTable(
                     net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
@@ -4889,12 +4898,18 @@ public final class SkyseedGameTests {
                             net.minecraft.world.phys.Vec3.ZERO)
                     .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
             boolean found = false;
-            for (long seed = 1; seed <= 80 && !found; seed++) {
+            boolean relic = false;
+            int items = 0;
+            for (long seed = 1; seed <= 80; seed++) {
                 for (final net.minecraft.world.item.ItemStack s : table.getRandomItems(params, seed)) {
-                    if (s.is(ModItems.PARTS.get(c[1]).get())) { found = true; break; }
+                    items += s.getCount();
+                    found |= c[1] != null && s.is(ModItems.PARTS.get(c[1]).get());
+                    relic |= ModItems.PARTS.values().stream().anyMatch(part -> s.is(part.get()));
                 }
             }
-            helper.assertTrue(found, "the loot modifier never added " + c[1] + " to " + c[0] + " over 80 rolls");
+            helper.assertTrue(items > 0, c[0] + " is empty");
+            helper.assertTrue(c[1] == null ? !relic : found, c[1] == null ? c[0] + " gives a relic"
+                    : "the loot modifier never added " + c[1] + " to " + c[0] + " over 80 rolls");
         }
         helper.succeed();
     }

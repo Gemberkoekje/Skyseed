@@ -13,7 +13,7 @@ import net.minecraft.stats.Stats;
  * Remembers for every player which islands they have seen grow. The guide shows the picture of an island only after that. It is
  * kept in an advancement without a title, {@code grown_<theme>}, which both guide mods can wait for. An island without a
  * picture has none. {@code first_island} comes with the first island of any kind, also one that another mod or a data pack
- * brings: a quest book can wait for it.
+ * brings: a quest book can wait for it. {@code first_huge_island} is the same for a huge one.
  */
 public final class GrownIslands {
     private GrownIslands() {}
@@ -34,6 +34,9 @@ public final class GrownIslands {
 
     private static void remember(ServerPlayer player, Id theme) {
         award(player, "first_island");
+        if (theme.path().startsWith("huge_")) {
+            award(player, "first_huge_island");
+        }
         if (theme.namespace().equals(Skyseed.MODID)) {
             award(player, "grown_" + theme.path());
         }

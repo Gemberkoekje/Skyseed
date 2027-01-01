@@ -1,0 +1,18 @@
+{
+  "__comment": "For the quest Your First Seed. You can make both with what the start island has, and a step can only ask for one item.",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "skyseed:wild_skyseed",
+              "skyseed:forest_skyseed"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

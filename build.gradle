@@ -22,10 +22,11 @@ def javaVersion             = property("java_${mcv}") as int
 // data-driven + reflective (compat/Lookup) and compiles against none of them.
 // The versions are NOT written here: the mods, the libraries they need and NeoForge itself come from the list of our
 // modpack, so the tests always run on what players have. A newer mod arrives with the next `pack.py sync`.
-def contentMods = [withCreate: 'create', withImmersiveEngineering: 'immersiveengineering', withAe2: 'ae2', withQuark: 'quark',
-                   withMysticalAgriculture: 'mysticalagriculture', withFarmersDelight: 'farmersdelight',
-                   withIronsSpells: 'irons_spellbooks', withBwg: 'biomeswevegone',
-                   withSophisticatedBackpacks: 'sophisticatedbackpacks']     // flag -> mod id
+def contentMods = [withCreate: 'create', withBetterMotors: 'create_better_motors', withImmersiveEngineering: 'immersiveengineering',
+                   withAe2: 'ae2', withQuark: 'quark', withMysticalAgriculture: 'mysticalagriculture',
+                   withFarmersDelight: 'farmersdelight', withIronsSpells: 'irons_spellbooks', withBwg: 'biomeswevegone',
+                   withSophisticatedBackpacks: 'sophisticatedbackpacks', withSilentGear: 'silentgear',
+                   withMysticalAgradditions: 'mysticalagradditions', withArtifactDelight: 'artifactdelight']     // flag -> mod id
 def wantedMods = mcv != '1.21.1' ? [] : contentMods.findAll { flag, mod ->
     project.hasProperty(flag) || project.hasProperty('withContentMods') }.values().toList()
 def modpackJars = []            // the modpack's entries for the wanted mods and everything they require
