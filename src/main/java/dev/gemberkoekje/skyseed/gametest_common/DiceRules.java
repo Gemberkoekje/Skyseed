@@ -133,18 +133,22 @@ public final class DiceRules {
     }
 
     public static void waterComesNowAndThenOverWater(GameTestHelper helper) {
-        // Half of the Forest islands over an ocean or a river have water, and the others none at all: no waterfalls either.
+        // Half of the Forest islands over an ocean or a river have water, and the others none at all: no waterfalls either. An Aquatic
+        // island always has it, or a building that brings its own, such as the watermill.
         final ServerLevel level = helper.getLevel();
         final Map<String, Double> wet = new TreeMap<>();
         for (final String island : List.of("forest", "forest_large", "huge_forest", "aquatic", "aquatic_large")) {
             for (final String biome : List.of("ocean", "deep_ocean", "river")) {
                 final int islands = island.startsWith("huge") ? 24 : 80;
-                wet.put(island + " over " + biome, share(islands, n -> WorldRules.plan(level, island, "minecraft:" + biome,
-                        WorldRules.farAway(helper, 4).offset(0, 0, 64 * n)).blocks().stream().anyMatch(block -> block.state().is(Blocks.WATER))));
+                wet.put(island + " over " + biome, share(islands, n -> {
+                    final IslandPlan plan = WorldRules.plan(level, island, "minecraft:" + biome, WorldRules.farAway(helper, 4).offset(0, 0, 64 * n));
+                    return island.startsWith("aquatic") && plan.building().isPresent()
+                            || plan.blocks().stream().anyMatch(block -> block.state().is(Blocks.WATER));
+                }));
             }
         }
         Skyseed.LOGGER.info("[skyseed] islands with water: {}", wet);
-        final Set<String> wrong = wet.entrySet().stream().filter(e -> e.getKey().startsWith("aquatic") ? e.getValue() < 0.8
+        final Set<String> wrong = wet.entrySet().stream().filter(e -> e.getKey().startsWith("aquatic") ? e.getValue() < 1
                 : Math.abs(e.getValue() - 0.5) > (e.getKey().startsWith("huge") ? 0.4 : 0.25)).map(Object::toString).collect(Collectors.toCollection(TreeSet::new));
         helper.assertTrue(wrong.isEmpty(), "islands with water: " + wrong);
         helper.succeed();
