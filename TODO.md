@@ -121,20 +121,9 @@ In this order. The first is there because a huge seed costs the most, and often 
      | `small_end_islands` | bare and smaller |
      | all of them | a few endermen |
 
-   - **A bridge island** (Arie's idea): a very long, thin strip of land that begins where the seed lands and runs away from the player in a straight line.
-     A small and a Large one, like the ladder (Arie). The rest is a proposal; the picture is made and waits for a yes:
-     - Small 50 blocks long and Large 100, about three wide, of earth and rock with a ragged underside, in exactly the direction the player looks, not
-       only north, east, south or west. From fences and dirt, so that it is cheap.
-     - Every 18 blocks or so it is a bit wider, with a lantern on a fence, and sometimes a tree beside the path. The path itself stays free.
-     - Its ground changes along the way with the biome it runs over: sand over a desert, snow over the cold. So it shows where a biome begins.
-     - It stops just before whatever is in the way, so it ties two islands together. Other islands move aside when there is no room
-       (`IslandSeedEntity.findClearSpot`); this one has to stay where it began.
-     - An island doesn't know yet which way the player looked. Keep the direction with the thrown seed and in `PendingIsland`, or it comes out another
-       way after a crash. While it grows, `GenerationJob` keeps the whole rectangle round an island loaded: for a slanting one only take the
-       chunks along the line.
    - **A landing strip island** (Arie's idea, from flying the Biplane): a long, flat island to take off from and land on. The Biplane needs a
      run-up, and most islands are too small or too hilly for that.
-     Make it together with the bridge: the same shape, but shorter, wider and flat.
+     Use what makes the bridge (`BridgePlanner`): the same shape, but shorter, wider and flat.
    - **The Quark and bee quests,** see "Older open items" in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md). The bees need a mod that isn't
      in the pack yet.
    - The large versions of the six epic structures are there, each on two or more kinds of huge islands. What is left of
@@ -186,6 +175,8 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 Since 0.234.0, and not released yet. All tests passed on 1 January 2027: 477 on 1.21.1 (usual, random
 14229, and with the other mods) and 457 on 26.1.2 (usual, random 68784).
 
+- **A Bridge island, small and Large** (Arie's idea; on the branch `claude/bridge-island`). Its tests haven't run yet. The modpack has no quest for it yet: one belongs in the chapter
+  "land", after the Ladder island.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **Every flower makes a Meadow Skyseed,** also the tall ones, through the tag `skyseed:flowers`.

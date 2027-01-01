@@ -135,7 +135,7 @@ final class ShapeBuilder {
     }
 
     /** One column of the island, from its lowest block up to the ground one walks on. */
-    private static void fillColumn(int wx, int wz, int bottomY, int surfaceY, Layers layers, RandomSource random, TerrainBuffers buffers) {
+    static void fillColumn(int wx, int wz, int bottomY, int surfaceY, Layers layers, RandomSource random, TerrainBuffers buffers) {
         final Map<BlockPos, BlockState> blockMap = buffers.blockMap();
         final List<BlockState> bands = layers.bands();
         final int fillThickness = layers.baseFill() + random.nextInt(3) - 1;

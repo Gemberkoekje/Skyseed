@@ -27,7 +27,7 @@ SIZE, TEXTURE, COLOURS = 200, 256, 192
 # The picture's name is that of the theme. After it: the biome it looks its best in, if that isn't the usual one (plains, nether
 # wastes, End highlands), then the seed, and the side it is seen from.
 ISLANDS = {name: ('', 1, 'SE') for name in '''ancient ancient_large aquarium aquatic aquatic_large bastion chorus_forest dragon_trophy
-    dungeon dungeon_large end_city end_portal hamlet huge_ancient huge_aquatic huge_meteorite huge_rocky ladder_large ladder_small
+    dungeon dungeon_large end_city end_portal hamlet huge_ancient huge_aquatic huge_meteorite huge_rocky ladder_large ladder_small bridge_large bridge_small
     meteorite meteorite_large nether_fortress nether_lava nether_lava_large nether_rocky nether_rocky_large outpost pasture
     piglin_trading_post poultry return_portal rocky rocky_large ruined_portal stable trade_post trial_chamber village_center
     wither_arena wool_farm'''.split()}

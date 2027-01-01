@@ -29,7 +29,7 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
                           Optional<JigsawConfig> jigsaw, List<AnimalPack> animals, List<RareStructure> rareStructures,
                           Optional<Float> rareStructureChance, Optional<Lava> lava, List<String> dimensions,
                           Optional<Id> twin, Optional<LadderShaft> ladderShaft, Optional<FizzleRule> fizzle,
-                          Optional<Caves> caves, Optional<Meteor> meteor) {
+                          Optional<Caves> caves, Optional<Meteor> meteor, Optional<Bridge> bridge) {
 
     /** True if this theme's base config is an implementation for {@code dim} (its declared {@code dimensions}). */
     public boolean baseValidIn(String dim) {
@@ -66,11 +66,11 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
             // A hard biome exclusion: fizzle (with a message) when thrown into these biomes even in a dimension this
             // theme implements — the Bastion never forms in the basalt deltas. See IslandGenerator.formValidFor.
             FizzleRule.CODEC.optionalFieldOf("fizzle").forGetter(IslandTheme::fizzle),
-            // Two terrain-carving optionals folded into ONE codec slot so the group stays within DFU's 16-field limit
-            // (the theme JSON keeps `caves` + `meteor` both top-level). caves = internal cave systems (Caves /
+            // Three terrain optionals folded into ONE codec slot so the group stays within DFU's 16-field limit
+            // (the theme JSON keeps `caves`, `meteor` and `bridge` top-level). caves = internal cave systems (Caves /
             // CaveCarver); meteor = an impact crater + sky-stone globe + Meteorite Core (Meteor /
-            // MeteorPlacer).
-            Carve.CODEC.forGetter(t -> new Carve(t.caves(), t.meteor()))
+            // MeteorPlacer). bridge = a long strip of land instead of a round island (Bridge / BridgePlanner).
+            Carve.CODEC.forGetter(t -> new Carve(t.caves(), t.meteor(), t.bridge()))
     ).apply(i, IslandTheme::from));
 
     /** Reassembles the record from the codec's 16 group values (the {@link Rares} + {@link Carve} slots split back). */
@@ -82,7 +82,7 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
                                     Carve carve) {
         return new IslandTheme(shape, palette, ores, variants, biomeOverrides, pond, mobs, jigsaw, animals,
                 rares.structures(), rares.chance(), lava, dimensions, twin, ladderShaft, fizzle,
-                carve.caves(), carve.meteor());
+                carve.caves(), carve.meteor(), carve.bridge());
     }
 
     /** The rare-structure table + its optional single per-seed gate ({@code rare_structure_chance}), combined into
@@ -96,12 +96,13 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
         ).apply(c, Rares::new));
     }
 
-    /** The two terrain-carving optionals ({@code caves} + {@code meteor}), combined into one {@link #CODEC} slot to
-     *  keep the group within DFU's 16-field limit. Both remain top-level fields in the theme JSON. */
-    private record Carve(Optional<Caves> caves, Optional<Meteor> meteor) {
+    /** The three terrain optionals ({@code caves}, {@code meteor} and {@code bridge}), combined into one {@link #CODEC} slot to
+     *  keep the group within DFU's 16-field limit. They remain top-level fields in the theme JSON. */
+    private record Carve(Optional<Caves> caves, Optional<Meteor> meteor, Optional<Bridge> bridge) {
         static final MapCodec<Carve> CODEC = RecordCodecBuilder.mapCodec(c -> c.group(
                 Caves.CODEC.optionalFieldOf("caves").forGetter(Carve::caves),
-                Meteor.CODEC.optionalFieldOf("meteor").forGetter(Carve::meteor)
+                Meteor.CODEC.optionalFieldOf("meteor").forGetter(Carve::meteor),
+                Bridge.CODEC.optionalFieldOf("bridge").forGetter(Carve::bridge)
         ).apply(c, Carve::new));
     }
 }

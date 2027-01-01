@@ -59,7 +59,8 @@ public final class Finds {
      */
     public static boolean belongs(Find find, Id theme, IslandTheme island) {
         final boolean aboutSomethingElse = island.jigsaw().isPresent() || island.ladderShaft().isPresent() || island.twin().isPresent();
-        return !theme.path().startsWith(TEST_ISLANDS) && !theme.path().equals(STREET_TEST)
+        // There is no room beside the path of a bridge.
+        return island.bridge().isEmpty() && !theme.path().startsWith(TEST_ISLANDS) && !theme.path().equals(STREET_TEST)
                 && Find.isOn(find.terrains(), terrain(theme)) && (find.size() == Find.Size.TINY || !aboutSomethingElse);
     }
 

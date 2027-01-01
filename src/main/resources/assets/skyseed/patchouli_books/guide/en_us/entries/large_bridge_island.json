@@ -1,0 +1,38 @@
+{
+  "name": "Large Bridge Island",
+  "category": "skyseed:overworld",
+  "advancement": "skyseed:reveal_bridge_large",
+  "icon": "minecraft:oak_fence",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Large Bridge Skyseed$() — a $(item)Small Bridge Skyseed$() with dirt and any wooden $(item)fences$(). A strip of land 100 blocks long, in the direction you look.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "skyseed:bridge_large_skyseed",
+      "text": "Everything's in hand — here's how it goes together.",
+      "advancement": "skyseed:gathered_bridge_large"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "skyseed:textures/guide/bridge_large.png"
+      ],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_bridge_large"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The same path as the small one, but $(bold)100 blocks$() long. Look where you want to go, and throw. It stops when it meets another island, so it can tie two islands together.",
+      "advancement": "skyseed:craft_bridge_large"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Every part is made of the biome it lies over: grass, sand, snow. So you can see where a biome begins. It grows in every dimension.",
+      "advancement": "skyseed:craft_bridge_large"
+    }
+  ]
+}

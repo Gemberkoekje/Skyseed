@@ -12,7 +12,7 @@ Minecraft or another mod.
    | `seeds.py` | The small and the Large seeds of a landscape |
    | `huge_seeds.py` | The Huge seeds |
    | `buildings.py` | The seeds that grow a building |
-   | `items.py` | Relics, edges and ladders |
+   | `items.py` | Relics, edges, ladders and bridges |
    | `meteorite_core.py` | The three meteorite cores |
    | `logos.py` | The logos of the mod and both modpacks; `voxels.py` draws their cubes |
 

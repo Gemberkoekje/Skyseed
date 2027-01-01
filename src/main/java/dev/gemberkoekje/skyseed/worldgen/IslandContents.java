@@ -257,6 +257,12 @@ public final class IslandContents {
             block(out, Spot.BODY, Id.of("minecraft:ladder"), 1 - shaft.waterfallChance(), shaft.depth());
             block(out, Spot.BODY, Id.of("minecraft:cobblestone"), 1, shaft.depth());
         });
+        theme.bridge().ifPresent(bridge -> {
+            final int lanterns = Math.max(1, bridge.length() / bridge.rest());
+            final boolean snowy = IslandGenerator.eff(override, BiomeOverride::snow, home, theme.palette()::snow, 0f) > 0;
+            block(out, Spot.SURFACE, Id.of("minecraft:lantern"), 1, lanterns);
+            block(out, Spot.SURFACE, Id.of(Lookup.blockId(BridgePlanner.post(dimension, snowy))), 1, lanterns);
+        });
         theme.meteor().ifPresent(meteor -> crater(out, middle(meteor.radius()), meteor.coreTier()));
 
         mobs(out, IslandGenerator.eff(override, BiomeOverride::mobs, home, theme::mobs, List.<MobEntry>of()), 1);

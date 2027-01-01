@@ -1,0 +1,38 @@
+{
+  "name": "Small Bridge Island",
+  "category": "skyseed:overworld",
+  "advancement": "skyseed:reveal_bridge_small",
+  "icon": "minecraft:oak_fence",
+  "sortnum": 24,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(item)Small Bridge Skyseed$() — dirt and any wooden $(item)fences$(). A narrow strip of land, 50 blocks long, that runs away from you in the direction you look.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "skyseed:bridge_small_skyseed",
+      "text": "Everything's in hand — here's how it goes together.",
+      "advancement": "skyseed:gathered_bridge_small"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "skyseed:textures/guide/bridge_small.png"
+      ],
+      "border": true,
+      "text": "$(italic)No two grow quite the same.$()",
+      "advancement": "skyseed:grown_bridge_small"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Look where you want to go, and throw. The bridge starts where the seed lands. Throw it at your own island, and it starts at the edge, level with the ground.$(br2)It stops when it meets another island, so you can tie two islands together. A $(item)lantern$() stands beside the path every so often.",
+      "advancement": "skyseed:craft_bridge_small"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Every part is made of the biome it lies over: grass, sand, snow. It also grows in the Nether and the End.$(br2)Hold on near the edge: there is no railing.",
+      "advancement": "skyseed:craft_bridge_small"
+    }
+  ]
+}

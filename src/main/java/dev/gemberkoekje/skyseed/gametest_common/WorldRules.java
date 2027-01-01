@@ -157,6 +157,12 @@ public final class WorldRules {
         TESTS.put("every_ladder_makes_a_ladder_seed", GuideRules::everyLadderMakesALadderSeed);
         TESTS.put("every_flower_makes_a_meadow_seed", GuideRules::everyFlowerMakesAMeadowSeed);
         TESTS.put("every_terracotta_and_egg_counts", GuideRules::everyTerracottaAndEggCounts);
+        TESTS.put("a_bridge_runs_the_way_one_looks", BridgeRules::aBridgeRunsTheWayOneLooks);
+        TESTS.put("a_bridge_is_made_of_the_land_below", BridgeRules::aBridgeIsMadeOfTheLandBelow);
+        TESTS.put("a_bridge_stops_at_an_island", BridgeRules::aBridgeStopsAtAnIsland);
+        TESTS.put("a_bridge_starts_at_the_edge", BridgeRules::aBridgeStartsAtTheEdge);
+        TESTS.put("a_bridge_survives_a_crash", BridgeRules::aBridgeSurvivesACrash);
+        TESTS.put("a_thrown_bridge_grows", BridgeRules::aThrownBridgeGrows);
         TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
         TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
         TESTS.put("the_menu_names_everything_apart", DebugMenuRules::theMenuNamesEverythingApart);

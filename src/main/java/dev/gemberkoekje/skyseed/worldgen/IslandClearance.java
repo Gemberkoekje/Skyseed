@@ -50,6 +50,11 @@ public final class IslandClearance {
                 && players.stream().map(BlockPos::containing).noneMatch(feet -> feet.equals(pos) || feet.above().equals(pos));
     }
 
+    /** Whether the thrower may build here, whatever stands there. */
+    public boolean mayBuild(BlockPos pos) {
+        return !isRefused(pos.getX(), pos.getY(), pos.getZ());
+    }
+
     /** Whether any check so far ran into land where the thrower may not build. */
     public boolean metRefusal() {
         return metRefusal;

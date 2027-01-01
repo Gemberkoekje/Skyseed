@@ -6,6 +6,11 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ## [Unreleased]
 
+### Added
+- **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
+  Large one. Every part is made of the biome it lies over, with a lantern every so often. Throw it at your own island and it starts at the edge. It stops when it meets
+  another island. You make the Small one from dirt and any wooden fences.
+
 ### Changed
 - **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
   you so.

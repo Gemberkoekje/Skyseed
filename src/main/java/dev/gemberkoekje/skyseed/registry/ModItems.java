@@ -51,6 +51,7 @@ public final class ModItems {
             "huge_forest", "huge_aquatic", "huge_rocky", "huge_desert", "huge_mushroom", "huge_frozen",
             "huge_meadow", "huge_badlands", "huge_ancient", "huge_lush",
             "ladder_small", "ladder_large",
+            "bridge_small", "bridge_large",
             // The Nether Wild Skyseed — the adaptive Nether starter, leading the Nether
             // group like Wild leads the overworld one. Carries the skyseed:wild_nether / wild_nether_large sentinel
             // (ExploreThemes), resolved to the local Nether biome's dedicated nether_* seed at germination; no huge

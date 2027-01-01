@@ -59,6 +59,7 @@ This is the form of Minecraft 1.21.1. Skyseed's own recipes are in `recipes/`, i
 | `dimensions` | id[] | the Overworld | Where the seed works. Somewhere else it fizzles, unless a biome override covers that dimension |
 | `twin` | id | none | The theme that grows at the linked place in the other dimension, as with the Ruined Portal |
 | `ladder_shaft` | [Ladder shaft](#ladder-shaft) | none | A way down through the middle of the island |
+| `bridge` | [Bridge](#bridge) | none | A strip of land that runs away from the player |
 | `fizzle` | `{ "biomes": [], "message": "" }` | none | Biomes where the seed fizzles anyway, and if you like the translation key of what the player reads then |
 | `caves` | [Caves](#caves) | none | Caves inside, for huge islands |
 | `meteor` | [Meteor](#meteor) | none | A crater with a globe of sky stone; needs Applied Energistics 2 |
@@ -231,6 +232,12 @@ An island gets at most one.
 
 `depth` (20) is how far it hangs below the island, `landing_radius` (2) the size of the landing, and `waterfall_chance` (0.05) how often
 it is a column of water instead of a ladder.
+
+### Bridge
+
+A long, thin strip of land instead of a round island. `length` is how many blocks long it is, and `rest` (18) after how many blocks it gets a bit
+wider, with a lantern and sometimes a tree. It runs the way the player looked, and every part is made of the biome it lies over, so `biome_overrides`
+count per biome. Of the theme only the palette, the variants and the snow are used; `shape` only says about how much ground there is.
 
 ### Caves
 

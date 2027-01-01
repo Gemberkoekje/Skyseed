@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "FSF",
+    "FFF"
+  ],
+  "key": {
+    "D": "minecraft:dirt",
+    "F": "#minecraft:wooden_fences",
+    "S": "skyseed:bridge_small_skyseed"
+  },
+  "result": {
+    "id": "skyseed:bridge_large_skyseed"
+  }
+}

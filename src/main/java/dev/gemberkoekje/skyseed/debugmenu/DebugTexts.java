@@ -45,7 +45,7 @@ public final class DebugTexts {
         return name.endsWith(SEED_SUFFIX) ? name.substring(0, name.length() - SEED_SUFFIX.length()) : title(island);
     }
 
-    /** A size as the buttons say it: "Large", or "Small" for the ladder islands, which have no normal one. */
+    /** A size as the buttons say it: "Large", or "Small" for the ladder and bridge islands, which have no normal one. */
     static String size(String island, int size) {
         final String key = "size." + size;
         final String own = key + "." + island;
