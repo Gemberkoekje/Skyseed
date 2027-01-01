@@ -4529,7 +4529,7 @@ public final class SkyseedGameTests {
 
     @GameTest(template = BIG_REGION)
     public static void wizardHutAssembles(GameTestHelper helper) {
-        // The Iron's Spells Small Wizard's Hut (all-vanilla, and nobody is home).
+        // The Iron's Spells Small Wizard's Hut (all-vanilla; its witch comes from the theme's mobs pack).
         // Assert the arcane kit + the pointed witch-hat spire: a bookshelf, the brewing stand, the chest, and
         // the spruce-stair roof. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();

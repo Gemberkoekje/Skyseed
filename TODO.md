@@ -173,4 +173,5 @@ Since 0.234.0, and not released yet. The tests still have to run: usual and rand
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **The guide says on all 80 pages how you get the recipe,** and names everything you need. Look in the game whether the long pages, such as the End City, are still easy to read.
 - **The guide and the quest "Into the Deep" say how low to throw an Ancient Skyseed,** with the numbers.
-- **Nobody is home in the wizard's hut any more.** Its Cultist was far too strong for an island that people grow early. The chest is as it was.
+- **A Witch guards the wizard's hut,** instead of a Cultist, which was far too strong for an island that people grow early. The brewing stand is worth
+  a guard (Arie). The chest is as it was.
