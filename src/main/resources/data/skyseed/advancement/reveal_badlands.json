@@ -14,7 +14,7 @@
             "items": "minecraft:red_sand"
           },
           {
-            "items": "minecraft:terracotta"
+            "items": "#skyseed:terracotta"
           }
         ]
       }

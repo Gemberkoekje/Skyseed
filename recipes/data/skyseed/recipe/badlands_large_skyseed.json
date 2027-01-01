@@ -7,7 +7,7 @@
     "TRT"
   ],
   "key": {
-    "T": "minecraft:terracotta",
+    "T": "#skyseed:terracotta",
     "R": "minecraft:red_sand",
     "G": "skyseed:badlands_skyseed"
   },

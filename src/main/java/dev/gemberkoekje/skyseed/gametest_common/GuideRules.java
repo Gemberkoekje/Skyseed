@@ -21,6 +21,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.EggItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
@@ -39,6 +40,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -138,23 +140,35 @@ public final class GuideRules {
 
     /** With Quark every wood has a ladder of its own. */
     public static void everyLadderMakesALadderSeed(GameTestHelper helper) {
-        helper.assertTrue(leftOut("ladders", LadderBlock.class).isEmpty(), "these ladders don't count: " + leftOut("ladders", LadderBlock.class));
+        final Set<String> missing = leftOut("ladders", item -> isBlock(item, LadderBlock.class));
+        helper.assertTrue(missing.isEmpty(), "these ladders don't count: " + missing);
         helper.succeed();
     }
 
     /** Also the tall ones, such as a rose bush and a lilac. */
     public static void everyFlowerMakesAMeadowSeed(GameTestHelper helper) {
-        final Set<String> missing = leftOut("flowers", FlowerBlock.class);
-        missing.addAll(leftOut("flowers", TallFlowerBlock.class));
+        final Set<String> missing = leftOut("flowers", item -> isBlock(item, FlowerBlock.class) || isBlock(item, TallFlowerBlock.class));
         helper.assertTrue(missing.isEmpty(), "these flowers don't count: " + missing);
         helper.succeed();
     }
 
-    /** What there is of a kind of block, in the game and in Quark, that isn't in our list {@code tag}. */
-    private static Set<String> leftOut(String tag, Class<? extends Block> kind) {
+    /** A Badlands island is full of coloured terracotta, and in newer versions of the game a chicken also lays brown and blue eggs. */
+    public static void everyTerracottaAndEggCounts(GameTestHelper helper) {
+        final Set<String> missing = leftOut("terracotta", item -> BuiltInRegistries.ITEM.getKey(item).getPath().matches("([a-z_]+_)?(?<!glazed_)terracotta"));
+        missing.addAll(leftOut("eggs", EggItem.class::isInstance));
+        helper.assertTrue(missing.isEmpty(), "these don't count: " + missing);
+        helper.succeed();
+    }
+
+    private static boolean isBlock(Item item, Class<? extends Block> kind) {
+        return item instanceof BlockItem block && kind.isInstance(block.getBlock());
+    }
+
+    /** What there is of a kind of item, in the game and in Quark, that isn't in our list {@code tag}. */
+    private static Set<String> leftOut(String tag, Predicate<Item> kind) {
         final Set<Item> good = new HashSet<>();
         BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Ids.mod(tag))).forEach(item -> good.add(item.value()));
-        return BuiltInRegistries.ITEM.stream().filter(item -> item instanceof BlockItem block && kind.isInstance(block.getBlock()) && !good.contains(item))
+        return BuiltInRegistries.ITEM.stream().filter(item -> kind.test(item) && !good.contains(item))
                 .map(item -> BuiltInRegistries.ITEM.getKey(item).toString()).filter(name -> name.startsWith("minecraft:") || name.startsWith("quark:"))
                 .collect(Collectors.toCollection(TreeSet::new));
     }

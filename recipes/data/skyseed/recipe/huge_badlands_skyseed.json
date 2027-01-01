@@ -3,7 +3,7 @@
   "category": "misc",
   "pattern": [ "TTT", "ELP", "TTT" ],
   "key": {
-    "T": "minecraft:terracotta",
+    "T": "#skyseed:terracotta",
     "E": "minecraft:ender_pearl",
     "L": "skyseed:badlands_large_skyseed",
     "P": "minecraft:blaze_powder"
