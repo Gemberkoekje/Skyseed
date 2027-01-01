@@ -26,11 +26,13 @@ import dev.gemberkoekje.skyseed.worldgen.theme.Variant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -493,17 +495,19 @@ public final class IslandGenerator {
         }
     }
 
-    /** A gravity-affected terrain block (falls when the cell below is empty). */
+    /** A gravity-affected terrain block (falls when the cell below is empty), also the sand of other mods. */
     private static boolean isFallingType(BlockState s) {
-        return s.is(Blocks.SAND) || s.is(Blocks.RED_SAND) || s.is(Blocks.GRAVEL)
-                || s.is(Blocks.SUSPICIOUS_SAND) || s.is(Blocks.SUSPICIOUS_GRAVEL);
+        return s.getBlock() instanceof Fallable
+                && (s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.SUSPICIOUS_GRAVEL));
     }
 
-    /** The solid base to stamp under a falling block: its natural stone for sand kinds, plain stone for gravel. */
+    /** The solid base to stamp under a falling block: its own sandstone if it has one, else an ordinary one, and stone for gravel. */
     private static BlockState supportFor(BlockState s) {
-        if (s.is(Blocks.RED_SAND)) return Blocks.RED_SANDSTONE.defaultBlockState();
-        if (s.is(Blocks.SAND) || s.is(Blocks.SUSPICIOUS_SAND)) return Blocks.SANDSTONE.defaultBlockState();
-        return Blocks.STONE.defaultBlockState();
+        if (!s.is(BlockTags.SAND)) return Blocks.STONE.defaultBlockState();
+        final Id sand = Id.of(Lookup.blockId(s.getBlock()));
+        final Id own = Id.of(sand.value() + "stone");
+        if (Lookup.hasBlock(own)) return Lookup.blockState(own);
+        return (sand.path().startsWith("red_") || sand.path().contains("_red_") ? Blocks.RED_SANDSTONE : Blocks.SANDSTONE).defaultBlockState();
     }
 
     /** Materialise the block map into the plan's placement list, sorted bottom-up so the grow-in animation rises. */

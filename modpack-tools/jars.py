@@ -16,6 +16,10 @@ DATA_KINDS = ('recipe', 'tags', 'loot_table', 'advancement', 'skyseed', 'loot_mo
 GUIDE_FOLDERS = ('ae2guide',)
 # What a mod puts in a world while Minecraft makes it: trees, flowers, veins of ore.
 FEATURE_FOLDERS = ('configured_feature', 'placed_feature')
+# A mod changes the world when it has such a file or a building of its own, or when its code uses one of these parts of the game.
+WORLD_FILES = re.compile(r'data/([^/]+)/(?:worldgen/(?:configured|placed)_feature/|structure/(?!gametest/|multiblocks/)).+')
+WORLD_CLASSES = re.compile(rb'net/minecraft/world/level/levelgen/(feature/|SurfaceRules)')
+ITEM_MODEL = re.compile(r'assets/([^/]+)/models/item/(.+)\.json')
 
 # FML also accepts mods made for the previous version where Mojang shipped a hotfix (its VersionSupportMatrix).
 ALSO_ACCEPTED = {'1.21.1': {'minecraft': '1.21', 'neoforge': '21.0.9999'}}
@@ -31,6 +35,7 @@ class Jar:
     mods: dict = field(default_factory=dict)    # mod id -> version
     deps: list = field(default_factory=list)    # [owner, mod id, type, version range]
     data: list = field(default_factory=list)    # (namespace, kind, path, content)
+    world: set = field(default_factory=set)     # the mods that put something in a world while Minecraft makes it
 
 
 def read_jar(path, minecraft):
@@ -49,6 +54,7 @@ def read_jars(paths, minecraft):
 
 def _walk(z, jar, minecraft, nested=False):
     names = set(z.namelist())
+    mods = {}
     if 'META-INF/neoforge.mods.toml' in names:
         manifest = z.read('META-INF/MANIFEST.MF').decode('utf-8', 'replace') if 'META-INF/MANIFEST.MF' in names else ''
         mods, deps = _metadata(z.read('META-INF/neoforge.mods.toml').decode('utf-8', 'replace'), manifest)
@@ -56,11 +62,17 @@ def _walk(z, jar, minecraft, nested=False):
             return      # a "universal" jar holds a build per Minecraft version; only the matching one loads
         jar.mods.update(mods)
         jar.deps += deps
+    jar.world.update(mods.keys() & {m[1] for m in map(WORLD_FILES.fullmatch, names) if m})
+    models = [m for m in map(ITEM_MODEL.fullmatch, names) if m]
+    jar.data += [(mod, 'items', '', sorted(m[2] for m in models if m[1] == mod)) for mod in {m[1] for m in models}]
     for name in z.namelist():
         parts = name.split('/')
         if name.endswith('.jar'):
             with zipfile.ZipFile(io.BytesIO(z.read(name))) as inner:
                 _walk(inner, jar, minecraft, nested=True)
+        elif name.endswith('.class'):
+            if mods.keys() - jar.world and WORLD_CLASSES.search(z.read(name)):
+                jar.world.update(mods)
         elif name.startswith('data/skyseed/structure/') and name.endswith('.nbt'):
             raw = z.read(name)
             raw = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw

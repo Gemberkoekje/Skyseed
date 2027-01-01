@@ -1,0 +1,33 @@
+{
+  "name": "Flowers, Sand and Ice",
+  "category": "skyseed:basics",
+  "icon": "minecraft:allium",
+  "sortnum": 6,
+  "flag": "mod:biomeswevegone",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(o)Oh The Biomes We've Gone$() brings more than woods. Its flowers, cactuses, sand and ice come from your other seeds: each from the right seed over the right biome. The next pages say which.$(br2)Not everything is on every island. If you miss one plant, throw a second seed in the same place."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Meadow seeds$()$(br)$(li)$(o)Rose Fields$(): roses, also blue ones$(li)$(o)Coconino Meadow$(): tulips in five colours$(li)$(o)Allium Shrubland$(), $(o)Amaranth Grassland$(): their own flowers, and jacaranda bushes$(li)$(o)Asphodel Meadow$(): asphodel, on lush grass$(li)$(o)Prairie$(): horseweed, clover and poppies$(li)$(o)Pumpkin Valley$(): crocuses and leaf piles$(li)$(o)Tuscany Plains$(): slim cypresses and olive moss"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Forest seeds$()$(br)More trees than the $(o)Exotic Woods$() page tells:$(br)$(li)$(o)Palisade Grove$(): palisade trees$(li)$(o)Coniferous Forest$(): tall firs$(li)$(o)Canadian Shield$(): firs, and hydrangeas$(li)$(o)Eroded Borealis$(): frosted firs, with cones on them$(li)$(o)Ironwood Gour$() hangs $(item)glow cherries$() under the island$(li)$(o)Sakura Grove$() is strewn with white and yellow petals"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Lush and Aquatic seeds$()$(br)$(li)$(o)Crag Gardens$(), $(o)Tropical Rainforest$(): jungle flowers$(li)$(o)Jacaranda Jungle$(): pitcher plants in cyan and magenta$(li)$(o)Bayou$(), $(o)Cypress Swamplands$(), $(o)White Mangrove Marshes$(): tiny lily pads and water silk on the pond, leather flowers beside it$(li)$(o)Dacite Shore$(): white sand on white dacite"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Desert and Badlands seeds$()$(br)$(li)$(o)Mojave Desert$(): yuccas, cactuses, cracked sand$(li)$(o)Atacama Outback$(): barrel cactuses on red sand$(li)$(o)Windswept Desert$(): windswept sand and its sandstone$(li)$(o)Red Rock Valley$(), $(o)Red Rock Peaks$(): a core of red rock$(li)$(o)Rugged Badlands$(): palo verde trees$(br2)Some patches of sand are $(bold)quicksand$(). Here it is one block deep, so you can walk out."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Frozen seeds$()$(br)$(li)$(o)Eroded Borealis$(): borealis ice, which gives light, and winter flowers on frosted grass$(li)$(o)Shattered Glacier$(): black ice and peat, and winter roses$(li)$(o)Howling Peaks$(): spruces with snowdrops and cyclamens below$(br2)Mine ice with $(item)Silk Touch$() to keep it."
+    }
+  ]
+}

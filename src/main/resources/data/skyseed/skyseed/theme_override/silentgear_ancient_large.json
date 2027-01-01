@@ -1,0 +1,24 @@
+{
+  "_comment": "First-party Silent Gear compat: bort, and azure silver in the End. The mod only puts them in an ordinary world, so nobody could get them here. The bands of the theme replace its list of ores, so they are repeated in each of them. Does nothing without Silent Gear.",
+  "target": "skyseed:ancient_large",
+  "ores": [
+    { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+  ],
+  "biome_overrides": [
+    { "_comment": "In the End: azure silver.",
+      "dimension": "minecraft:the_end",
+      "ores": [
+        { "block": "silentgear:azure_silver_ore", "chance": 0.80, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" }
+      ] },
+    { "_comment": "Deep.",
+      "max_y": 20,
+      "ores": [
+        { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+      ] },
+    { "_comment": "High.",
+      "min_y": 96,
+      "ores": [
+        { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+      ] }
+  ]
+}

@@ -847,7 +847,8 @@ and run.
 5. **The ores of Silent Gear?** **Later,** it is on the [to-do list](../TODO.md) (Arie). We looked for every block that mods only bring with the making of a world. Besides Soulstone and
    Reggarfonite, these are missing for good: Azure Silver, Bort, and the wild flax and fluffy plants. Crimson Iron only comes as ingots from chests in
    the Nether. Without them there is no Azure Electrum, Tyrian Steel, Metal Press, Refabricator or Recrystallizer. No quest asks for them. Our
-   advice: Crimson Iron and Bort on islands we have, Azure Silver in the End, the two plants on Meadow. That is work of its own, after batch 6.
+   advice: Crimson Iron and Bort on islands we have, Azure Silver in the End, the two plants on Meadow. That is work of its own, after batch 6. *Done since:
+   they grow there now, so a quest may ask for them.*
    - Create's coloured stones don't grow either, but there are other ways to them. The glowing mushrooms of Quark are off on purpose.
    - Some 70 plants and blocks of Biomes We've Gone came out of the same search. We haven't checked those one by one.
    - The check does this search every time now. It doesn't see everything yet. The whole list, by name, is in the [to-do list](../TODO.md), item 8.

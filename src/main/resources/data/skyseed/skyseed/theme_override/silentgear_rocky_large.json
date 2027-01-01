@@ -1,0 +1,34 @@
+{
+  "_comment": "First-party Silent Gear compat: bort, most of it deep down, as in the mod, and azure silver in the End. The mod only puts them in an ordinary world, so nobody could get them here. The bands of the theme replace its list of ores, so they are repeated in each of them. Does nothing without Silent Gear.",
+  "target": "skyseed:rocky_large",
+  "ores": [
+    { "block": "silentgear:bort_ore", "chance": 0.25, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" }
+  ],
+  "biome_overrides": [
+    { "_comment": "In the End: azure silver.",
+      "dimension": "minecraft:the_end",
+      "ores": [
+        { "block": "silentgear:azure_silver_ore", "chance": 0.80, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" }
+      ] },
+    { "_comment": "Deep.",
+      "max_y": 8,
+      "ores": [
+        { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+      ] },
+    { "_comment": "Snowy biomes.",
+      "biomes": ["minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:ice_spikes", "minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:grove", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"],
+      "ores": [
+        { "block": "silentgear:bort_ore", "chance": 0.25, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" }
+      ] },
+    { "_comment": "On a peak.",
+      "min_y": 130,
+      "ores": [
+        { "block": "silentgear:bort_ore", "chance": 0.15, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" }
+      ] },
+    { "_comment": "High.",
+      "min_y": 70,
+      "ores": [
+        { "block": "silentgear:bort_ore", "chance": 0.15, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" }
+      ] }
+  ]
+}

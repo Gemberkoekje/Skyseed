@@ -27,6 +27,16 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   average.
 - **Reggarfonite in the Ancient islands,** with Create: Better Motors. Its ore grew nowhere, so one motor took some 270 tuff through the
   Crushing Wheels.
+- **More than seventy new plants and kinds of sand, ice and ground,** with Oh The Biomes We've Gone. Nearly all of them grew nowhere, because the mod
+  only puts them in an ordinary world. Meadow, Forest, Lush, Aquatic, Desert, Badlands and Frozen seeds now answer to sixteen more of its biomes,
+  and the islands that you could already grow there have more flowers. Three more woods came along (palisade, fir
+  and frosted fir), and the slim Tuscany cypress, the yucca and the palo verde.
+- **Corundum in all nine colours,** with Quark. Which colour you get depends on how high your Rocky or Ancient island grows. It was only ever blue.
+  Permafrost is in the Frozen islands, and chorus weeds are on some Chorus Forests.
+- **The ores of Silent Gear.** Bort is in Rocky and Ancient islands, Crimson Iron in Nether Rocky islands, and Azure Silver in a Rocky or Ancient
+  seed thrown in the End. Wild flax and wild fluffy plants stand on some Meadow islands. Without them nobody could make its best tools.
+- **Inferium and Prosperity in the Nether and the End,** with Mystical Agradditions, and wild golden basil on a few Lush islands, with Artifact Delight.
+- **Pages in the guide about what other mods bring:** the flowers, the crystals and the ores, and where to throw which seed.
 - **A page in the guide about falling into the void.** With Quark's Totem of Holding your things have never been gone: they hang in a small
   shrine with four lanterns where you fell, as high as your islands. The guide never said so.
 
@@ -51,6 +61,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Your things stay with you when you die on a deep island.** With Quark, everybody who died below height 50 was taken for somebody who fell
   into the void. So the Totem of Holding went up to the height of your first island, some ninety blocks above the island you died on. Now it
   only comes up when you really fell.
+- **No branch grows through the head of an armour stand any more,** when a tree stands right beside it.
 
 ## [0.233.0] - 2026-12-30
 

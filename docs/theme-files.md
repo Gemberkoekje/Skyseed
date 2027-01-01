@@ -262,6 +262,8 @@ can't be changed this way.
   yours comes before all the others, so that it wins.
 - **For an ore at every height,** repeat it in an override for each height that the theme has. The list at the top only counts where no
   biome override fits. The gametest `oresOfOtherModsGrowAtEveryHeight` checks this for ours.
+- **For a variant of another mod, put a condition on the file:** `"neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "..." } ]`.
+  A block that doesn't exist is left out, but a variant still takes its share, and without the mod that would be a bare island.
 - Several files may have the same target. They are added one after another, and for a field that replaces the last one wins.
 
 ## Find

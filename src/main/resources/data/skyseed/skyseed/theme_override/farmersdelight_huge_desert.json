@@ -5,6 +5,7 @@
     { "weight": 1, "name": "wild_desert_crops", "decoration": {
       "ground": [ { "block": "farmersdelight:wild_tomatoes", "chance": 0.05 },
         { "block": "farmersdelight:wild_beetroots", "chance": 0.04 },
+        { "block": "farmersdelight:sandy_shrub", "chance": 0.05 },
         { "block": "minecraft:dead_bush", "chance": 0.08 },
         { "block": "minecraft:cactus", "chance": 0.03 } ] } }
   ],
@@ -13,6 +14,7 @@
       "variants": [ { "weight": 1, "name": "wild_red_crops", "decoration": {
         "ground": [ { "block": "farmersdelight:wild_tomatoes", "chance": 0.05 },
           { "block": "farmersdelight:wild_beetroots", "chance": 0.04 },
+          { "block": "farmersdelight:sandy_shrub", "chance": 0.05 },
           { "block": "minecraft:dead_bush", "chance": 0.10 } ] } } ] }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "_comment": "First-party Silent Gear compat: bort. The mod only puts them in an ordinary world, so nobody could get them here. The bands of the theme replace its list of ores, so they are repeated in each of them. Does nothing without Silent Gear.",
+  "target": "skyseed:huge_ancient",
+  "ores": [
+    { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+  ],
+  "biome_overrides": [
+    { "_comment": "Deep.",
+      "max_y": 20,
+      "ores": [
+        { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+      ] },
+    { "_comment": "High.",
+      "min_y": 96,
+      "ores": [
+        { "block": "silentgear:deepslate_bort_ore", "chance": 0.50, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 3 }, "depth": "deep_core" }
+      ] }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "_comment": "First-party Quark compat: permafrost in the frozen island. Quark itself only puts it in high, frozen mountains. Does nothing without Quark.",
+  "target": "skyseed:frozen",
+  "ores": [
+    { "block": "quark:permafrost", "chance": 0.90, "count": { "min": 3, "max": 5 }, "vein_size": { "min": 6, "max": 12 }, "depth": "core" }
+  ]
+}

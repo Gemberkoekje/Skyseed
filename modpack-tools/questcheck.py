@@ -35,7 +35,30 @@ MADE_BY_CODE = [
     ({'mysticalagriculture:infusion_altar'}, {'mysticalagriculture:' + m + '_essence' for m in ('gold', 'iron', 'zinc')},
      'growing it'),
     ({'ae2:pattern_encoding_terminal', 'ae2:blank_pattern'}, {'ae2:crafting_pattern'}, 'writing a recipe at the terminal'),
+    ({'create:brown_toolbox'}, {f'create:{dye}_toolbox' for dye in (
+        'black blue cyan gray green light_blue light_gray lime magenta orange pink purple red white yellow').split()}, 'dyeing it'),
+    ({'farmersdelight:rich_soil'}, {'farmersdelight:brown_mushroom_colony', 'farmersdelight:red_mushroom_colony'},
+     'a mushroom that stands on it'),
+    ({'mynethersdelight:resurgent_soil'}, {'mynethersdelight:crimson_fungus_colony', 'mynethersdelight:warped_fungus_colony'},
+     'a fungus that stands on it'),
+    ({'minecraft:azalea'}, {'quark:azalea_log'}, 'growing the tree'),
 ]
+MADE_BY_CODE += [({f'quark:{c}_corundum'}, {f'quark:{c}_corundum_cluster'}, 'growing, below height 24')
+                 for c in 'black blue green indigo orange red violet white yellow'.split()]
+# What grows out of a plant of Biomes We've Gone, by itself or with bone meal. The mod's code says so.
+BWG_GROWS = {
+    'fir_sapling': 'fir_branch fir_cone', 'frosted_fir_cone': 'frosted_fir_log frosted_fir_branch',
+    'ironwood_sapling': 'flowering_ironwood_leaves', 'palo_verde_sapling': 'flowering_palo_verde_leaves',
+    'yucca_sapling': 'flowering_yucca_leaves ripe_yucca_leaves', 'firecracker_flower_bush': 'firecracker_leaves',
+    'palisade_sapling': 'palisade_log palisade_leaves flowering_palisade_leaves ripe_palisade_leaves hanging_palisade_leaves vetal_fruit',
+    'weeping_milkcap': 'weeping_milkcap_mushroom_block brown_mushroom_stem', 'wood_blewit': 'wood_blewit_mushroom_block brown_mushroom_stem',
+    'green_mushroom': 'green_mushroom_block white_mushroom_stem', 'jacaranda_bush': 'flowering_jacaranda_bush',
+    'indigo_jacaranda_bush': 'flowering_indigo_jacaranda_bush', 'barrel_cactus': 'flowering_barrel_cactus',
+    'white_asphodel': 'tall_white_asphodel', 'pink_asphodel': 'tall_pink_asphodel', 'yellow_asphodel': 'tall_yellow_asphodel'}
+MADE_BY_CODE += [({f'biomeswevegone:{plant}'}, {f'biomeswevegone:{i}' for i in later.split()}, 'growing it')
+                 for plant, later in BWG_GROWS.items()]
+# Blocks for the creative mode, and what an axe, shears, a hoe or a shovel makes of another block.
+OTHER_WAY = re.compile(r':(creative|stripped|carved)_|_(farmland|dirt_path)$')
 # A step that is always done, for a goal without a step of its own. FTB Quests never finishes a quest that has no steps.
 ALWAYS_DONE = 'minecraft:play_time'
 # Something a mod counts, and what you need for it.
@@ -56,6 +79,8 @@ class PackData:
         self.tags, self.placed, self.grows, self.multiblocks = defaultdict(set), set(), defaultdict(set), {}
         self.guide_pages, self.features, self.names = set(), defaultdict(list), defaultdict(set)
         self.mods = {'minecraft', 'neoforge', 'c'}.union(*(j.mods for j in jars))
+        self.change_worlds = set().union(*(j.world for j in jars)) - {'neoforge', 'skyseed'}
+        self.items = set()
         # create_better_motors loads after createaddition; both replace the same Create recipe.
         ordered = [vanilla, *sorted(jars, key=lambda j: 'create_better_motors' in j.mods)]
         for own in (True, False):   # a mod's own data first, then what other mods put over it
@@ -97,6 +122,8 @@ class PackData:
         elif kind == 'names':
             for name, what, item in content:
                 self.names[name].add((what, item))
+        elif kind == 'items':
+            self.items.update(f'{namespace}:{name}' for name in content)
 
     def grow_features(self):
         """An island can name a tree or a patch of flowers of a mod. What is in there grows on that island too."""
@@ -194,8 +221,10 @@ def loot_items(o):
         kind, name = o.get('type', ''), o.get('name')
         if isinstance(name, str) and kind.endswith((':item', ':tag')):
             yield ('#' if kind.endswith(':tag') else '') + name
-        elif isinstance(o.get('item'), str) and ID.match(o['item']):    # global loot modifiers
-            yield o['item']
+        item = o.get('item')        # global loot modifiers
+        item = item.get('id') if isinstance(item, dict) else item
+        if isinstance(item, str) and ID.match(item) and not (isinstance(name, str) and kind.endswith((':item', ':tag'))):
+            yield item
     if isinstance(o, (dict, list)):
         for v in o.values() if isinstance(o, dict) else o:
             yield from loot_items(v)
@@ -438,27 +467,35 @@ def world_blocks(content):
             yield from world_blocks(v)
 
 
-def nowhere_problems(data, obtainable, known):
+def nowhere_problems(data, obtainable, known, left_out=None):
     """Blocks that a mod only puts in a world while Minecraft makes it. Our worlds are empty, so an island has to have them.
 
-    known: {mod: [block]}, the ones we know about (nowhereYet in pack.json).
+    The files of a mod don't say everything it puts in a world: code does it too, and buildings have blocks of their own. So of
+    a mod that changes worlds, every block counts that can't be made from something else either.
+    known: {mod: [block]}, the ones that still have to get an island (nowhereYet in pack.json).
+    left_out: {mod: {block: why}}, the ones that nobody has to get (leftOut in pack.json).
     """
+    scattered = {b for contents in data.features.values() for b in world_blocks(contents)}
+    made = {item for _, gives, needs in parse_recipes(data) for item in gives - set().union(*needs)}
     nowhere = set()
-    for block in {b for contents in data.features.values() for b in world_blocks(contents)}:
-        mod, _, name = block.partition(':')
-        drops = set(loot_items(data.block_loot.get(f'{mod}:blocks/{name}', {})))
-        if mod in data.mods - {'minecraft'} and drops and not any(d in obtainable for d in drops | {block}):
+    for key, table in data.block_loot.items():
+        block, drops = key.replace(':blocks/', ':'), set(loot_items(table))
+        natural = block in scattered or block in data.items and block not in made and not OTHER_WAY.search(block)
+        wanted = {block} if block in drops else drops | {block}
+        if block.split(':')[0] in data.change_worlds and natural and drops and not any(i in obtainable for i in wanted):
             nowhere.add(block)
-    known = {f'{mod}:{name}' for mod, names in known.items() for name in names}
+    full = lambda blocks: {f'{mod}:{name}' for mod, names in (blocks or {}).items() for name in names}
+    known, left_out = full(known), full(left_out)
     return [f'nobody can get {b}: its mod only puts it in an ordinary world, and none of our islands has it. Give it an island, '
-            'or list it under nowhereYet in pack.json' for b in sorted(nowhere - known)] + \
-           [f'pack.json: nowhereYet still lists {b}, which is fine now' for b in sorted(known - nowhere)]
+            'or list it under nowhereYet or leftOut in pack.json' for b in sorted(nowhere - known - left_out)] + \
+           [f'pack.json: {setting} still lists {b}, which is fine now'
+            for setting, blocks in (('nowhereYet', known), ('leftOut', left_out)) for b in sorted(blocks - nowhere)]
 
 
-def check(chapters, lang, data, nowhere_yet=None):
+def check(chapters, lang, data, nowhere_yet=None, left_out=None):
     """Returns (problems, the quests that can't be finished, summary line)."""
     obtainable = Obtainable(data)
-    problems = structure_problems(chapters, lang) + data.problems + nowhere_problems(data, obtainable, nowhere_yet or {})
+    problems = structure_problems(chapters, lang) + data.problems + nowhere_problems(data, obtainable, nowhere_yet, left_out)
     quests = {q['id']: q for c in chapters.values() for q in c.get('quests', [])}
     title = lambda q: f'quest "{lang.get(f"quest.{q}.title", q)}"'
     blocked = {}

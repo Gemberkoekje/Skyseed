@@ -96,31 +96,8 @@ because the changelogs have it then._
    know the pack plays it, and writes down every time they want to look something up.
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
    - Everything is built: batches 0 to 6, 171 quests. It goes out together with the next Skyseed, because it needs its advancements `first_island`
-     and `first_huge_island`, its Soulstone and its Reggarfonite. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the
+     and `first_huge_island`, its Soulstone, its Reggarfonite and the other blocks that grew nowhere. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the
      profile and `sync` has run, the check of the modpack on GitHub is red.
-8. **Blocks of mods that nobody can get.** Skyseed makes no ordinary world, so a block that a mod only puts in the world itself has to come from
-   one of our islands. Soulstone was forgotten that way for half a year. Go through this list one by one: does it really come nowhere, and is
-   that a pity? Then give it an island we have. It needs a new Skyseed, and then its line goes out of `nowhereYet` in `pack.json`.
-   - **Silent Gear:** Azure Silver, Bort, wild flax and wild fluffy plants grow nowhere, and Crimson Iron only comes as ingots from chests in the
-     Nether. So nobody can make Azure Electrum, Tyrian Steel, a Metal Press, a Refabricator or a Recrystallizer. The idea: Crimson Iron on a
-     Nether island, Bort on Rocky or Ancient, Azure Silver in the End, the two plants on Meadow.
-   - **Biomes We've Gone,** 62 plants and blocks, in groups:
-     - *Flowers:* blue rose, crocus, daffodil, frosted fairy slipper, horseweed, snowdrops, green, magenta and purple tulip, peach and violet
-       leather flower, pink, white and yellow asphodel (also the tall ones), winter cyclamen, rose, scilla and succulent, and the cyan and magenta
-       pitcher plant.
-     - *Bushes and ground cover:* hydrangea bush and hedge, shrub, clover patch, flower patch, leaf pile, olive moss (block and carpet), vetal fruit.
-     - *Cactuses:* barrel (also flowering), golden spined, mini and prickly pear.
-     - *Water plants:* tiny lily pads (also flowering) and water silk.
-     - *Trees:* palisade (log and hanging leaves), frosted fir (log, branch and cone), fir branch and cone, Tuscany cypress sapling, the four jacaranda
-       bushes, ironwood glow cherries, white and yellow sakura petals, white and brown mushroom stem.
-     - *Ground:* borealis ice (also packed), windswept sand and windswept sandstone.
-   - **What the check can't see yet.** It only reads what a mod scatters over the land in its data files. It misses what a mod puts there in code, and
-     what only lies in the mod's own buildings. A first search for those gives the list below. We haven't looked at them one by one, and some may have
-     a way that the search doesn't know. Teach the check both kinds first, so that a new mod can't bring such a gap again.
-     - *Quark:* eight of the nine colours of Corundum (only blue grows), Permafrost, Dusky Myalite, Chorus Weeds and Chorus Twist, and azalea wood.
-     - *Biomes We've Gone:* White Dacite, Lush Grass and Lush Dirt, Peat, Frosted Grass, Overgrown Stone, Quicksand and Cracked Sand (also the red
-       ones), and the Pale Pumpkin.
-   - Not missing: the glowing mushrooms of Quark are switched off on purpose, and for the coloured stones of Create there are other ways.
 
 ## Small and optional
 
@@ -131,8 +108,6 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **Before 1.0:** remove the commands `/emptynether` and `/emptyend` (`SkyseedCommands`), and the message in `PlayerEvents` that offers them. They
   are for worlds from before version 0.35, and need a part of Minecraft that is still an experiment.
 - **Prosperity** (#50): an island of its own for that ore of Mystical Agriculture. It grows on other islands already.
-- **Myalite** on the large and huge End islands: `quark_rocky_large`, `quark_huge_rocky`, `quark_ancient_large` and `quark_huge_ancient` don't have it
-  yet.
 - **More structures of the game:** a Stronghold, and buried treasure or a shipwreck on Aquatic.
 - **Waystones** (#70): something with a waystone mod. Undecided, and no code yet.
 - **The real Citadel of Iron's Spells** on an extra large island, or keep our own Mage's Sanctum? Leaning to keep ours.
@@ -156,6 +131,9 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 Since 0.233.0:
 
+- **Every block of a mod has an island now,** or a reason why not: [the whole list](docs/blocks-of-other-mods.md). The check of the modpack finds
+  such blocks by itself, also what a mod places in code and what only lies in its own buildings. It is in the next Skyseed, like the quest
+  book. A quest may ask for the ores of Silent Gear now.
 - The new icons of the mod and both modpacks are on CurseForge.
 - The documentation is tidied. The README is short, [docs/](docs/developing.md) has the files of an island and how to build, test and publish,
   the large plans are sorted by subject, and fourteen small finished plans are gone. What was still open in them is in this list.

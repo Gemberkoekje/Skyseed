@@ -1,0 +1,16 @@
+{
+  "_comment": "First-party Silent Gear compat: crimson iron, in both of its kinds of rock. Without it there were only the few ingots from chests. Does nothing without Silent Gear.",
+  "target": "skyseed:nether_rocky",
+  "ores": [
+    { "block": "silentgear:crimson_iron_ore", "chance": 0.85, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+    { "block": "silentgear:blackstone_crimson_iron_ore", "chance": 0.60, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" }
+  ],
+  "biome_overrides": [
+    { "_comment": "Near the sea of lava.",
+      "max_y": 34,
+      "ores": [
+        { "block": "silentgear:crimson_iron_ore", "chance": 0.85, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "silentgear:blackstone_crimson_iron_ore", "chance": 0.60, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" }
+      ] }
+  ]
+}

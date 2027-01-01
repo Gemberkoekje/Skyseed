@@ -23,6 +23,7 @@ Players find everything about the game itself on the [project page](description.
 | What the mod does for a player | [description.md](description.md), which is also the text of the CurseForge page |
 | How the code works, and what is where | [MAP.md](MAP.md) |
 | How to change an island or add one with a datapack | [docs/theme-files.md](docs/theme-files.md) |
+| Which blocks of other mods grow where, and which don't | [docs/blocks-of-other-mods.md](docs/blocks-of-other-mods.md) |
 | How to build, test and publish, add another mod or another Minecraft version | [docs/developing.md](docs/developing.md) |
 | How to see an island or building without opening the game | [island-check/README.md](island-check/README.md) |
 | How the icons and logos are drawn | [tools/icons/README.md](tools/icons/README.md) |
@@ -70,8 +71,8 @@ None of them is needed. Their blocks only grow when the mod is there.
 - **The guide:** [Modonomicon](https://www.curseforge.com/minecraft/mc-mods/modonomicon) or
   [Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli). Without either you get a plain written book.
 - **JEI** shows on which islands something grows, and everything that grows from a seed.
-- **On our islands:** Create, Immersive Engineering, Applied Energistics 2, Mystical Agriculture, Quark, Farmer's Delight and its
-  add-ons, Iron's Spells, Oh The Biomes We've Gone and Sophisticated Backpacks.
+- **On our islands:** Create, Immersive Engineering, Applied Energistics 2, Mystical Agriculture and Agradditions, Quark, Silent Gear,
+  Farmer's Delight and its add-ons, Iron's Spells, Oh The Biomes We've Gone and Sophisticated Backpacks.
 
 An add-on can bring its own seeds, see [docs/theme-files.md](docs/theme-files.md).
 

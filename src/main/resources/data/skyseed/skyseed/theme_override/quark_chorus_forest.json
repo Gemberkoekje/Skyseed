@@ -1,0 +1,12 @@
+{
+  "_comment": "First-party Quark compat: a Chorus Forest with Quark's chorus weeds and chorus twist on the end stone. The condition keeps this variant away without the mod, so that it doesn't take its share for nothing.",
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "quark" } ],
+  "target": "skyseed:chorus_forest",
+  "variants": [
+    { "weight": 2, "name": "chorus_weeds", "decoration": {
+      "trees": [ { "feature": "minecraft:chorus_plant", "tries": 8, "spacing": 2 } ],
+      "ground": [
+        { "block": "quark:chorus_weeds", "chance": 0.15 }, { "block": "quark:chorus_twist", "chance": 0.05 },
+        { "block": "minecraft:end_rod", "chance": 0.03 } ] } }
+  ]
+}

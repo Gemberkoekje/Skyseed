@@ -139,7 +139,7 @@ check most of it. Draw its icon in `tools/icons/`.
 | `island-check/` | Grows real islands on a test server and makes a report and pictures |
 | `Modpack-growyourownworld/`, `modpack-vanilla/` | The two modpacks: mod lists, settings, quests |
 | `modpack-tools/` | Checks, builds and updates the modpacks |
-| `docs/` | The files of an island field by field, and how to build, test and publish |
+| `docs/` | The files of an island field by field, which blocks of other mods grow where, and how to build, test and publish |
 | `images/` | Pictures for the project pages and the plans |
 | `gradle/`, `.github/` | The build tool, and what GitHub does by itself |
 

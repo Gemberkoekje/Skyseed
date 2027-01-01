@@ -18,26 +18,30 @@
   "madeCompatible": [
     { "mod": "iris", "with": "embeddium", "by": "monocle" }
   ],
-  "nowhereYet": {
-    "silentgear": [
-      "azure_silver_ore", "blackstone_crimson_iron_ore", "bort_ore", "crimson_iron_ore", "deepslate_bort_ore", "wild_flax_plant",
-      "wild_fluffy_plant"
-    ],
-    "biomeswevegone": [
-      "barrel_cactus", "blue_rose", "borealis_ice", "brown_mushroom_stem", "clover_patch", "crocus", "cyan_pitcher_plant",
-      "daffodil", "fir_branch", "fir_cone", "flower_patch", "flowering_barrel_cactus", "flowering_indigo_jacaranda_bush",
-      "flowering_jacaranda_bush", "flowering_tiny_lily_pads", "frosted_fairy_slipper", "frosted_fir_branch", "frosted_fir_cone",
-      "frosted_fir_log", "golden_spined_cactus", "green_tulip", "hanging_palisade_leaves", "horseweed", "hydrangea_bush",
-      "hydrangea_hedge", "indigo_jacaranda_bush", "ironwood_glow_cherries", "ironwood_glow_cherries_plant", "jacaranda_bush",
-      "leaf_pile", "magenta_pitcher_plant", "magenta_tulip", "mini_cactus", "olive_moss_block", "olive_moss_carpet",
-      "packed_borealis_ice", "palisade_log", "peach_leather_flower", "pink_asphodel", "prickly_pear_cactus", "purple_tulip",
-      "shrub", "snowdrops", "tall_pink_asphodel", "tall_white_asphodel", "tall_yellow_asphodel", "tiny_lily_pads",
-      "tuscany_cypress_sapling", "vetal_fruit", "violet_leather_flower", "water_silk", "white_asphodel", "white_mushroom_stem",
-      "white_sakura_petals", "windswept_sand", "windswept_sandstone", "winter_cyclamen", "winter_rose", "winter_scilla",
-      "winter_succulent", "yellow_asphodel", "yellow_sakura_petals"
-    ],
-    "quark": [
-      "glow_shroom_block", "glow_shroom_ring", "glow_shroom_stem"
-    ]
+  "leftOut": {
+    "create": {
+      "refined_radiance_casing": "a leftover in Create: nothing makes it, nor the chromatic compound its metal comes from",
+      "shadow_steel_casing": "a leftover in Create: nothing makes it, nor the chromatic compound its metal comes from"
+    },
+    "immersiveengineering": {
+      "ore_silver": "the same ore in deepslate grows on Ancient",
+      "ore_uranium": "the same ore in deepslate grows on Ancient"
+    },
+    "mysticalagradditions": {
+      "awakened_draconium_crux": "needs Draconic Evolution",
+      "gaia_spirit_crux": "needs Botania",
+      "neutronium_crux": "needs Avaritia",
+      "nitro_crystal_crux": "needs Powah"
+    },
+    "quark": {
+      "glow_lichen_growth": "belongs to Glimmering Weald, which is off",
+      "glow_shroom": "belongs to Glimmering Weald, which is off",
+      "glow_shroom_block": "belongs to Glimmering Weald, which is off",
+      "glow_shroom_ring": "belongs to Glimmering Weald, which is off",
+      "glow_shroom_stem": "belongs to Glimmering Weald, which is off"
+    },
+    "silentgear": {
+      "gear_smithing_table": "the mod has no recipe for it"
+    }
   }
 }

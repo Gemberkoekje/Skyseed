@@ -327,6 +327,9 @@ jobs:
           - { mod: irons-spells,          flag: withIronsSpells }
           - { mod: biomes-weve-gone,      flag: withBwg }
           - { mod: sophisticated-backpacks, flag: withSophisticatedBackpacks }
+          - { mod: silent-gear,           flag: withSilentGear }
+          - { mod: mystical-agradditions, flag: withMysticalAgradditions }
+          - { mod: artifact-delight,      flag: withArtifactDelight }
     steps:
       - name: Checkout
         uses: actions/checkout@v7

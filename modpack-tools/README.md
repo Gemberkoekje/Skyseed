@@ -80,7 +80,12 @@ can't see is whether a text is right about amounts, or about how you use a machi
   same thing, `help` for a missing "Not working?". Start the line with the number of the quest. The check says when a line can go.
   Right now there is none. The other rules have no exceptions.
 - **A mod brings a block that only comes with an ordinary world?** The check names it, because our worlds are empty: nobody can ever get it. Give
-  it an island in Skyseed, or put it under `nowhereYet` in `pack.json`, below the name of its mod. The check says when a line can go.
+  it an island in Skyseed. Until then, put it under `nowhereYet` in `pack.json`, below the name of its mod; the check says when a line can
+  go. A block that nobody has to get goes under `leftOut` with the reason, such as a part of the mod that is switched off.
+  - The files of a mod don't say everything it puts in a world: code does it too, and buildings have blocks of their own. So of a mod that
+    changes worlds, the check looks at every block that can't be made from something else.
+  - It can be wrong when a block grows or changes in code, such as a flower that bone meal makes taller. Look at the mod's code, and
+    add that way to `MADE_BY_CODE` or `BWG_GROWS` in `questcheck.py`.
 - **A new kind of machine?** The check says that it doesn't know the kind of recipe. Add it to `STATIONS` in `questneeds.py`. A
   machine that makes nothing, such as a battery, goes in `ALSO_MACHINES`.
 - **Something everybody knows?** Add it to `OBVIOUS`.
@@ -126,7 +131,8 @@ because the mod is compiled with it: a tool test says so when `patchouli_1.21.1`
   - Every quest about a machine has a "Not working?".
   - Every link in a text goes somewhere: to a quest, to an item in JEI, to a page in the guide of Applied Energistics, or to a page of
     the Almanac that is open from the start. JEI doesn't show what AE2's own machines make, so those links go to its guide.
-- Every block that a mod only puts in an ordinary world grows on one of our islands, or is on the list `nowhereYet`.
+- Every block that a mod only puts in an ordinary world grows on one of our islands, or is on one of the lists
+  `nowhereYet` (has to get an island) and `leftOut` (nobody has to get it, with the reason).
 - The resource packs and the shader that the settings turn on are really in the pack; the game drops wrong names silently.
 - No jars, zips, passwords, tokens or personal folder names are in the pack's settings.
 - Settings that must stay as they are, listed under `mustStay` in `pack.json`. Skyseed's throw mode is one: it's a personal choice
@@ -144,7 +150,7 @@ Not checked: whether the game starts. Only step 1 shows that.
 | `questneeds.py` | what does every quest need, and does the quest book say so in time? |
 | `updates.py` | looks up newer versions and keeps the issue |
 | `test_pack.py`, `test_questneeds.py` | tests: `python -m unittest discover -s modpack-tools` |
-| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, settings that must stay, quests to repair later, and updates to skip |
+| `<pack>/pack.json` | the pack's name, CurseForge project, tag prefix, flagship mod, conflicts that another mod solves, settings that must stay, quests to repair later, blocks that nobody can get, and updates to skip |
 | `<pack>/pack.lock.json` | written by `sync`: the exact mods, how each settings file looked, the quest check's result |
 | `<pack>/mods.txt` | written by `sync`: the list of files, for people |
 | `<pack>/quest-needs.txt` | written by `sync` and `quests`: what every quest needs, for people |

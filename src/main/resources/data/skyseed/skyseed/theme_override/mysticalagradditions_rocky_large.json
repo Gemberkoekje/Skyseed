@@ -1,0 +1,11 @@
+{
+  "_comment": "First-party Mystical Agradditions compat: its inferium and prosperity ore of the End, in the form this island has there. Does nothing without the mod.",
+  "target": "skyseed:rocky_large",
+  "biome_overrides": [
+    { "dimension": "minecraft:the_end",
+      "ores": [
+        { "block": "mysticalagradditions:end_inferium_ore", "chance": 0.50, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "mysticalagradditions:end_prosperity_ore", "chance": 0.35, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" }
+      ] }
+  ]
+}

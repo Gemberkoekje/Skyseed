@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 import jars
@@ -27,7 +28,7 @@ class NeedsTest(unittest.TestCase):
             'robot': crafted('toys:robot', 'toys:plate', 'toys:rod')}
         self.grows, self.multiblocks, self.advancements = {'theme/rocky': ['toys:ore', 'minecraft:iron_ore']}, {}, {}
         self.quests, self.lang, self.tags, self.guide = {}, {}, {}, []
-        self.features, self.loot, self.names = {}, {}, []
+        self.features, self.loot, self.names, self.items, self.world = {}, {}, [], [], set()
         self.quest('ore', 'toys:ore', 'Mine it on a Rocky island.')
         self.quest('press', 'create:mechanical_press', 'It presses ore.' + HELP, 'ore')
         self.quest('nether', 'minecraft:quartz', 'Go to the Nether.')
@@ -47,10 +48,11 @@ class NeedsTest(unittest.TestCase):
         files += [('skyseed', 'skyseed', name, {'blocks': ids}) for name, ids in self.grows.items()]
         files += [('toys', 'guide', page, None) for page in self.guide]
         files += [('toys', 'feature', name, content) for name, content in self.features.items()] + [('toys', 'names', '', self.names)]
+        files += [('toys', 'items', '', self.items)]
         files += [(block.split(':')[0], 'loot_table', 'blocks/' + block.split(':')[1], {'entries': [{'type': 'minecraft:item', 'name': i} for i in ids]})
                   for block, ids in self.loot.items()]
         with tempfile.TemporaryDirectory() as empty:
-            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', {'toys': '1'}, data=files)], jars.Jar('minecraft.jar'))
+            return questcheck.PackData(Path(empty), [jars.Jar('toys.jar', {'toys': '1'}, data=files, world=self.world)], jars.Jar('minecraft.jar'))
 
     def problems(self, later=None):
         return questneeds.check({'start': {'quests': list(self.quests.values())}}, self.lang, self.data(), later=later)[0]
@@ -184,20 +186,62 @@ class NeedsTest(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_a_block_that_only_an_ordinary_world_has(self):
-        why = lambda known: questcheck.nowhere_problems(data := self.data(), questcheck.Obtainable(data), known)
+        why = lambda known=None, left_out=None: questcheck.nowhere_problems(data := self.data(), questcheck.Obtainable(data), known, left_out)
+        nobody = lambda block: (f'nobody can get toys:{block}: its mod only puts it in an ordinary world, and none of our islands has it. '
+                                'Give it an island, or list it under nowhereYet or leftOut in pack.json')
         self.features = {'vein': {'config': {'targets': [{'state': {'Name': 'toys:rare_ore'}}, {'state': {'Name': 'toys:ore'}}]}},
                          'bush': {'config': {'to_place': {'type': 'simple', 'state': {'Name': 'toys:twig'}}}}}
         self.loot = {'toys:rare_ore': ['toys:rare'], 'toys:ore': ['toys:ore']}        # a twig gives nothing
-        self.assertEqual(why({}), ['nobody can get toys:rare_ore: its mod only puts it in an ordinary world, and none of our islands has it. '
-                                   'Give it an island, or list it under nowhereYet in pack.json'])
+        self.assertEqual(why(), [])             # this mod changes no world
+        self.world = {'toys'}
+        self.assertEqual(why(), [nobody('rare_ore')])
         self.assertEqual(why({'toys': ['rare_ore']}), [])
+        self.assertEqual(why(None, {'toys': {'rare_ore': 'switched off'}}), [])
         self.recipes['rare'] = crafted('toys:rare', 'toys:ore')
         self.assertEqual(why({'toys': ['rare_ore']}), ['pack.json: nowhereYet still lists toys:rare_ore, which is fine now'])
+        self.assertEqual(why(None, {'toys': {'rare_ore': 'rare'}}), ['pack.json: leftOut still lists toys:rare_ore, which is fine now'])
+        self.loot['toys:rare_ore'].append('toys:rare_ore')      # with silk touch you would get the block itself, and nobody can
+        self.assertEqual(why(), [nobody('rare_ore')])
+        self.loot['toys:rare_ore'].pop()
         del self.recipes['rare']
         self.features['patch'] = {'feature': 'toys:vein'}
         self.grows['theme/rocky'].append('toys:patch')      # an island that has the whole patch has what is in it
-        self.assertEqual(why({}), [])
+        self.assertEqual(why(), [])
         self.assertIn('toys:rare', questneeds.Needs(self.data()).grown())
+
+    def test_a_block_that_a_mod_places_in_code(self):
+        def why():
+            data = self.data()
+            return [p.split(':')[1] for p in questcheck.nowhere_problems(data, questcheck.Obtainable(data), None)]
+        self.world = {'toys'}
+        names = ('moss', 'creative_moss', 'stripped_moss', 'carved_moss', 'moss_farmland', 'moss_slab', 'stem')
+        self.loot = {f'toys:{i}': [f'toys:{i}'] for i in names}
+        self.items = [i for i in names if i != 'stem']      # nobody can hold a stem
+        self.recipes['moss_slab'] = crafted('toys:moss_slab', 'toys:moss')
+        self.assertEqual(why(), ['moss'])       # the slab comes along with the moss
+        self.recipes['more_moss'] = crafted('toys:moss', 'toys:moss', 'minecraft:water_bucket')
+        self.assertEqual(why(), ['moss'])       # a recipe that needs the moss itself is no way to get the first
+        self.grows['theme/rocky'].append('toys:moss')
+        self.assertEqual(why(), [])
+
+    def test_a_mod_that_changes_the_world(self):
+        def world(**files):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'mod.jar'
+                with zipfile.ZipFile(path, 'w') as z:
+                    z.writestr('META-INF/neoforge.mods.toml', '[[mods]]\nmodId="toys"\nversion="1"\n')
+                    z.writestr('assets/toys/models/item/moss.json', '{}')
+                    for name, content in files.items():
+                        z.writestr(name.replace('__', '/').replace('_json', '.json').replace('_class', '.class'), content)
+                jar = jars.read_jar(path, '1.21.1')
+            self.assertIn(('toys', 'items', '', ['moss']), jar.data)
+            return jar.world
+        self.assertEqual(world(), set())
+        self.assertEqual(world(data__toys__structure__gametest__room_nbt=b''), set())
+        self.assertEqual(world(data__toys__structure__house_nbt=b''), {'toys'})
+        self.assertEqual(world(data__toys__worldgen__placed_feature__vein_json='{}'), {'toys'})
+        self.assertEqual(world(Toys_class=b'net/minecraft/world/level/Level'), set())
+        self.assertEqual(world(Toys_class=b'..net/minecraft/world/level/levelgen/feature/Feature..'), {'toys'})
 
     def test_a_question_has_no_steps(self):
         check = lambda: questcheck.structure_problems({'start': {'id': 'start', 'quests': list(self.quests.values())}}, self.lang)

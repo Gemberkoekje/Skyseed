@@ -149,12 +149,13 @@ Farm up enough blaze rods and ender pearls for Eyes of Ender and you can grow in
 
 Skyseed ships ready-made island support for a few favourites — all of it dormant until the mod is actually installed:
 
-- **Oh The Biomes We've Gone.** The sky's biome map fills with BWG's biomes, and your seeds respond: throw one over an exotic biome and it grows that biome's island — nearly every BWG wood is growable this way, the flower fields feed Create milling, and village seeds thrown over the right biomes grow BWG's six village styles in their own block palettes. Growing your first exotic wood even unlocks a new Almanac entry.
+- **Oh The Biomes We've Gone.** The sky's biome map fills with BWG's biomes, and your seeds respond: throw one over an exotic biome and it grows that biome's island — every BWG wood is growable this way, its flowers, cactuses, sand and ice come along, the flower fields feed Create milling, and village seeds thrown over the right biomes grow BWG's six village styles in their own block palettes. Growing your first exotic wood even unlocks a new Almanac entry.
 - **Mystical Agriculture.** Inferium and Prosperity ore grow on the Lush and Ancient islands (plus soulium in the Nether), so the essence loop bootstraps without any worldgen.
 - **Create.** Zinc ore turns up on the mining islands, so brass is a matter of growing the right island.
 - **Immersive Engineering.** Its metal ores — aluminium, lead, nickel, silver, uranium — surface on the mining islands, so the whole multiblock tech chain has raw material to grow from.
 - **Applied Energistics 2.** Certus quartz turns up on the mining islands to get a network started, and a dedicated Meteorite seed grows a cratered island with a sky-stone globe at its heart — the one place up here to find the inscriber presses AE2 otherwise buries in meteorites. Your first sky stone comes from a small meteor that now and then sits on an ordinary island.
-- **Quark.** Its stone types — limestone, jasper, shale — and the odd corundum geode surface on the mining islands, and its coloured blossom trees grow on the leafy ones.
+- **Quark.** Its stone types — limestone, jasper, shale — surface on the mining islands, and so does corundum in all nine colours: which ones you get depends on how high your island grows. Its coloured blossom trees grow on the leafy ones.
+- **Silent Gear.** Bort, Crimson Iron and Azure Silver grow on mining islands in the Overworld, the Nether and the End, and wild flax stands in the meadows.
 - **Farmer's Delight.** Wild crops grow on your biome islands — onions, carrots, cabbages and tomatoes, plus rice in the ponds — so its whole cooking loop bootstraps from what you grow. Its add-ons come along too: chorus succulents on a Chorus Forest, powdery cane in the Nether.
 - **Iron's Spells 'n Spellbooks.** Wizard's huts and towers turn up on ordinary islands, mages included, and Huge islands can hide bigger places, such as the Citadel and the Catacombs. Mithril ore grows deep in the Rocky and Ancient islands.
 

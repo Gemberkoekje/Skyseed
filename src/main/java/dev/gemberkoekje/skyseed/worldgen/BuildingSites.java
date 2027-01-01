@@ -155,8 +155,19 @@ final class BuildingSites {
                 || state.getBlock() instanceof HugeMushroomBlock;
     }
 
-    /** Cut away the branches of a tree next door that hang under something of {@code find}, such as before the seat of a swing. */
+    /**
+     * Cut away the branches of a tree next door that hang under something of {@code find}, such as before the seat of a swing,
+     * or where somebody of it will have their head.
+     */
     void cutBranches(PlacedFind find) {
+        find.guests().forEach(guest -> {
+            for (int y = 0; y <= 2; y++) {
+                final BlockPos p = guest.cell().above(y);
+                if (!find.blocks().containsKey(p) && isGrowth(level.getBlockState(p))) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        });
         final BoundingBox box = find.box();
         for (int x = box.minX(); x <= box.maxX(); x++) {
             for (int z = box.minZ(); z <= box.maxZ(); z++) {

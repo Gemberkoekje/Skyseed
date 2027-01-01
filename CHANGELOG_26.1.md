@@ -45,6 +45,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **Your things stay with you when you die on a deep island.** With Quark, everybody who died below height 50 was taken for somebody who fell
   into the void. So the Totem of Holding went up to the height of your first island, some ninety blocks above the island you died on. Now it
   only comes up when you really fell.
+- **No branch grows through the head of an armour stand any more,** when a tree stands right beside it.
 
 ## [0.233.0] - 2026-12-30
 
