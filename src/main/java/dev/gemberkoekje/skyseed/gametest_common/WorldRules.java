@@ -157,8 +157,8 @@ public final class WorldRules {
         TESTS.put("every_ladder_makes_a_ladder_seed", GuideRules::everyLadderMakesALadderSeed);
         TESTS.put("every_flower_makes_a_meadow_seed", GuideRules::everyFlowerMakesAMeadowSeed);
         TESTS.put("every_terracotta_and_egg_counts", GuideRules::everyTerracottaAndEggCounts);
-        TESTS.put("no_small_island_brings_a_hoglin", HoglinRules::noSmallIslandBringsAHoglin);
-        TESTS.put("wild_hoglins_need_a_large_island", HoglinRules::wildHoglinsNeedALargeIsland);
+        TESTS.put("small_nether_islands_bring_less_danger", SmallIslandRules::smallNetherIslandsBringLessDanger);
+        TESTS.put("wild_monsters_need_room", SmallIslandRules::wildMonstersNeedRoom);
         TESTS.put("a_bridge_runs_the_way_one_looks", BridgeRules::aBridgeRunsTheWayOneLooks);
         TESTS.put("a_bridge_is_made_of_the_land_below", BridgeRules::aBridgeIsMadeOfTheLandBelow);
         TESTS.put("a_bridge_stops_at_an_island", BridgeRules::aBridgeStopsAtAnIsland);

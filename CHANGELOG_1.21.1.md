@@ -11,7 +11,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **A new island that runs away from you: the Bridge.** Look where you want to go, throw, and walk there. There is a Small and a Large one.
 - **The guide says how you get every recipe.**
 - **More of what you find counts:** every kind of ladder, every flower, terracotta of any colour.
-- **Less danger on normal islands.** Hoglins and the strongest enemies of Iron's Spells only live on larger ones now.
+- **Less danger on normal islands.** Hoglins, ghasts and the strongest enemies of Iron's Spells only live on larger ones now.
 
 ### Added
 - **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
@@ -25,8 +25,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   Huts you already have stay as they are.
 - **Normal islands are less dangerous,** with Iron's Spells. No Archevoker lives in the Wizard's Tower, the Magitech Workshop or the Evoker Cell of a
   normal island any more. The Evoker with the Totem is still there, and on Large and Huge islands nothing changed.
-- **No hoglins on tiny and normal Nether islands.** They don't come with the island any more, and over a Crimson Forest they only turn up by themselves where there
-  is as much ground as on a Large island. Hoglins you already have stay.
+- **Tiny and normal Nether islands are less dangerous.** Hoglins and ghasts don't come with them any more, and only turn up by themselves where there is as much
+  ground as on a Large island. The tiny islands that Overworld seeds make in the Nether bring fewer skeletons and magma cubes, and wild packs of those stay away from
+  them. A ghast can still fly over from a larger island.
 - **The guide says how low to throw an Ancient Skyseed.** At 20 or lower four in five have redstone and three in ten have diamonds. At 96 or higher there
   is no redstone at all.
 

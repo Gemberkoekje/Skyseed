@@ -177,8 +177,8 @@ Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own Wo
 
 - **A Bridge island, small and Large** (Arie's idea). Nobody has thrown one in the game yet: does it go where you look, and does it start well against the ground? The modpack has no quest for it yet: one belongs in the chapter
   "land", after the Ladder island.
-- **No hoglins on tiny and normal Nether islands** (Arie). None comes with the island, and `WildHoglins` stops the packs that the game brings over a Crimson Forest. Not
-  seen in the game yet: stay a while on a normal island in a Crimson Forest.
+- **Tiny and normal Nether islands are less dangerous** (Arie). No hoglin or ghast comes with them, fewer skeletons and magma cubes with the tiny ones, and `WildMobs` stops the
+  packs that the game brings by itself. Not seen in the game yet: stay a while on a normal island in a Crimson Forest, and on a tiny one in a Soul Sand Valley.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **Every flower makes a Meadow Skyseed,** also the tall ones, through the tag `skyseed:flowers`.
