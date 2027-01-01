@@ -183,7 +183,7 @@ Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own Wo
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Better dice** (`IslandDice`). Of islands 64 blocks apart one in three is alike now, as it should be, instead of four in five. An island that was growing during the update
   is finished with its old dice.
-- **Small finds on one island in two** (Ceri's idea), `Finds.CHANCE`. Still too many? Then one in three.
+- **Small finds on one island in three** (Ceri's idea; Arie chose the number), `Finds.CHANCE`.
 - **Water over an ocean or a river half of the time** (an idea from playing on the server): in the Forest Skyseeds together with the waterfalls, and a Wild or Explore Skyseed becomes a Meadow or a
   Frozen island there as often as an Aquatic one. The ice lake of a Large Frozen island stayed.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.

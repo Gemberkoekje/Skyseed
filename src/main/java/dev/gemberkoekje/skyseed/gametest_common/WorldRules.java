@@ -162,7 +162,7 @@ public final class WorldRules {
         TESTS.put("wild_monsters_need_room", SmallIslandRules::wildMonstersNeedRoom);
         TESTS.put("islands_next_to_each_other_differ", DiceRules::islandsNextToEachOtherDiffer);
         TESTS.put("an_island_from_before_keeps_its_dice", DiceRules::anIslandFromBeforeKeepsItsDice);
-        TESTS.put("one_island_in_two_has_something_to_find", DiceRules::oneIslandInTwoHasSomethingToFind);
+        TESTS.put("one_island_in_three_has_something_to_find", DiceRules::oneIslandInThreeHasSomethingToFind);
         TESTS.put("water_comes_now_and_then_over_water", DiceRules::waterComesNowAndThenOverWater);
         TESTS.put("a_wild_seed_finds_dry_land_over_water", DiceRules::aWildSeedFindsDryLandOverWater);
         TESTS.put("a_bridge_runs_the_way_one_looks", BridgeRules::aBridgeRunsTheWayOneLooks);

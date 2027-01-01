@@ -20,7 +20,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   another island. You make the Small one from dirt and any wooden fences.
 
 ### Changed
-- **Something small to find on about one island in two.** Every island that had room got one, so one without felt like bad luck. Now a find is something special.
+- **Something small to find on about one island in three.** Every island that had room got one, so one without felt like bad luck. Now a find is something special.
 - **Water over an ocean or a river comes in about half of the throws.** That goes for the lakes, rivers and waterfalls of the Forest Skyseeds, and for the Aquatic island
   that every Wild and Explore Skyseed became there. The other half is dry: a Meadow, or a Frozen island over the frozen kinds. So you can throw there for other things than
   water too. An Aquatic Skyseed always brings its water.

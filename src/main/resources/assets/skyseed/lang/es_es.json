@@ -124,7 +124,7 @@
   "skyseed.configuration.growingSpeed": "Velocidad de crecimiento",
   "skyseed.configuration.growingSpeed.tooltip": "Lo rápido que crecen las islas. 1 = lo normal, 2 = el doble de rápido, 0.5 = la mitad de rápido. Un valor bajo alivia un servidor lento.",
   "skyseed.configuration.finds": "Pequeños hallazgos",
-  "skyseed.configuration.finds.tooltip": "Más o menos una de cada dos islas nuevas del mundo superior tiene algo pequeño que encontrar, como un campamento o un carro perdido.",
+  "skyseed.configuration.finds.tooltip": "Más o menos una de cada tres islas nuevas del mundo superior tiene algo pequeño que encontrar, como un campamento o un carro perdido.",
   "skyseed.configuration.guideForNewPlayers": "Guía para nuevos jugadores",
   "skyseed.configuration.guideForNewPlayers.tooltip": "Todos reciben el almanaque del viajero celeste en su primera visita a un mundo.",
   "skyseed.configuration.wildMeteorChance": "Meteoros salvajes",

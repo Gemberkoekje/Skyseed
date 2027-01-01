@@ -124,7 +124,7 @@
   "skyseed.configuration.growingSpeed": "生长速度",
   "skyseed.configuration.growingSpeed.tooltip": "岛屿生长的速度。1 为正常，2 为两倍速度，0.5 为一半速度。数值越低，对较慢的服务器负担越小。",
   "skyseed.configuration.finds": "小发现",
-  "skyseed.configuration.finds.tooltip": "主世界的新岛屿中大约有一半会有一个小发现，例如营地或遗落的货车。",
+  "skyseed.configuration.finds.tooltip": "主世界的新岛屿中大约有三分之一会有一个小发现，例如营地或遗落的货车。",
   "skyseed.configuration.guideForNewPlayers": "新玩家指南",
   "skyseed.configuration.guideForNewPlayers.tooltip": "每位玩家第一次进入世界时都会得到天空旅者年鉴。",
   "skyseed.configuration.wildMeteorChance": "野生陨石",

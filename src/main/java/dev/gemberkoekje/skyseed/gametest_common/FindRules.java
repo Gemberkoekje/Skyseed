@@ -292,7 +292,7 @@ final class FindRules {
         // A real throw: the seed grows an island with a find, and only then the world remembers it.
         final ServerLevel level = helper.getLevel();
         final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
-        // Only one island in two gets one, so first past those without, and they change nothing.
+        // Only one island in three gets one, so first past those without, and they change nothing.
         final BlockPos far = WorldRules.farAway(helper, 11);
         final BlockPos without = IntStream.range(0, 100).mapToObj(n -> far.offset(0, 0, -n)).filter(at -> !Finds.comesTo(level, at)).findFirst().orElseThrow();
         final FindMemory first = data.finds();

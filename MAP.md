@@ -34,7 +34,7 @@ script can't see that. A pull request with a map that doesn't match the code can
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
    a few islands with a stored result. The first number comes from the world's seed and the place of the island (`IslandDice`), so the same throw in
    the same world always gives the same island. `BuildingSpot` and the shapes have random numbers of their own, and so has `Finds.forThrow`,
-   which adds something small to find at the end, on one island in two.
+   which adds something small to find at the end, on one island in three.
 5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick, so that the game doesn't stutter: blocks (the
    ground takes about two seconds, and up to five on a huge island, with at most 512 blocks a tick; the setting `growingSpeed` changes
    that; water comes last in every layer), trees (two a tick), plants, then the buildings
@@ -230,7 +230,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find. Whoever doesn't wait stays near. → Entities, PlacedFind, WaitingAnimals
 - **FindMemory** — What a world remembers of its finds, and the chance of each that follows from it.
 - **FindPlanner** — Looks for room for a find on, under or at the edge of a planned island and works it into the plan, away from buildings, ladders and other finds. → Find, FindDesign, FindGuests, FindSite, Footprint, IslandPlan, PlacedFind, Surroundings
-- **Finds** — Start here: says whether a throw brings a find (one in two does) and picks it, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandDice, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
+- **Finds** — Start here: says whether a throw brings a find (one in three does) and picks it, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandDice, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
 - **FindSigns** — Writes on the signs of a find: the name of its animal, and a text that everybody reads in their own language. → PlacedFind
 - **FindSite** — Which find stands where, in what version: enough to make it again after a crash.
 - **PlacedFind** — A find in the plan: its blocks, its box, who belongs to it, and what has to be filled later. → FindSite

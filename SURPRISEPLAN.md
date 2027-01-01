@@ -104,8 +104,8 @@ Share of throws that bring a find the world hasn't had, against picking by pure 
 | 150 | pure chance | 89% | 71% | 52% | 28% |
 | 150 | **growing chance** | **99%** | **95%** | **84%** | 39% |
 
-**Since 0.235.0 only one island in two gets a find** (`Finds.CHANCE`), because one without felt like bad luck. An island without one doesn't count for the memory, so
-read "throw" here and below as "island with a find": in the game it takes twice as many throws.
+**Since 0.235.0 only one island in three gets a find** (`Finds.CHANCE`), because one without felt like bad luck. An island without one doesn't count for the memory, so
+read "throw" here and below as "island with a find": in the game it takes three times as many throws.
 
 _Simulated: ten kinds of terrain, thrown equally often. With 75 finds, 25 can come anywhere and each terrain has five of its own.
 With two players the throws go twice as fast, because they share the memory._

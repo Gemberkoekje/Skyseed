@@ -121,7 +121,7 @@ public final class DiceRules {
         return CrashRecovery.replan(level, loaded.pendingIslands().iterator().next()).orElseThrow().blocks();
     }
 
-    public static void oneIslandInTwoHasSomethingToFind(GameTestHelper helper) {
+    public static void oneIslandInThreeHasSomethingToFind(GameTestHelper helper) {
         final BlockPos home = WorldRules.farAway(helper, 1);
         final double finds = share(PLACES, n -> Finds.comesTo(helper.getLevel(), home.offset(n % 50 * 64, 0, n / 50 * 64)));
         Skyseed.LOGGER.info("[skyseed] islands with something to find: {}", finds);

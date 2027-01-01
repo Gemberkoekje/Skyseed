@@ -275,7 +275,7 @@ can't be changed this way.
 
 ## Find
 
-Something small on an ordinary island: a camp, a lost cart, a lantern on a post. One throw in two in the Overworld brings one. The world
+Something small on an ordinary island: a camp, a lost cart, a lantern on a post. One throw in three in the Overworld brings one. The world
 remembers which came when, and the chance of each grows with the square of the number of throws since. The setting `finds` turns them all
 off. [SURPRISEPLAN.md](../SURPRISEPLAN.md) says how to add one, and why they are as they are.
 

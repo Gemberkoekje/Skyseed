@@ -54,7 +54,7 @@ In the game: **Mods → Skyseed → Config**. The same settings are in two files
 | `skyblockFirst` | `skyseed-client.toml` | `true` | A new world starts with the Skyblock world type chosen |
 | `rareBuildings` | `skyseed-common.toml` | `1.0` | How often an island comes with a rare building, compared with normal (0 to 20) |
 | `growingSpeed` | `skyseed-common.toml` | `1.0` | How fast islands grow, compared with normal (0.1 to 10) |
-| `finds` | `skyseed-common.toml` | `true` | About one in two new islands in the Overworld has something small to find |
+| `finds` | `skyseed-common.toml` | `true` | About one in three new islands in the Overworld has something small to find |
 | `guideForNewPlayers` | `skyseed-common.toml` | `true` | Everybody gets the Almanac on their first visit to a world |
 | `wildMeteorChance` | `skyseed-common.toml` | `0.01` | Chance of a small meteor on an ordinary island. Only does something, and is only on the screen, with Applied Energistics 2 |
 

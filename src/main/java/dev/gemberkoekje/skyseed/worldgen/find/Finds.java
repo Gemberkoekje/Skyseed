@@ -42,7 +42,7 @@ public final class Finds {
     /** How often a find may try another design or version to fit, if it was asked for or if nothing else fits either. */
     private static final int TRIES = 12;
     /** How many of the new islands get something to find: few enough that it stays special. */
-    public static final float CHANCE = 0.5f;
+    public static final float CHANCE = 1 / 3f;
 
     private Finds() {}
 
@@ -96,7 +96,7 @@ public final class Finds {
     }
 
     /**
-     * The planned island of a seed that was just thrown, one in two with something to find on it. If it came by chance, the world
+     * The planned island of a seed that was just thrown, one in three with something to find on it. If it came by chance, the world
      * remembers it from now on, so call this only for an island that really grows.
      *
      * @param wish the id of the find a debug seed asks for, {@link DebugForce#NO_FIND}, or empty for whatever comes. A wish
