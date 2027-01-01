@@ -1,0 +1,27 @@
+{
+  "values": [
+    "#minecraft:small_flowers",
+    {
+      "id": "#minecraft:tall_flowers",
+      "required": false
+    },
+    "minecraft:sunflower",
+    "minecraft:lilac",
+    "minecraft:peony",
+    "minecraft:rose_bush",
+    "minecraft:pitcher_plant",
+    "minecraft:pink_petals",
+    {
+      "id": "minecraft:wildflowers",
+      "required": false
+    },
+    {
+      "id": "#c:flowers/small",
+      "required": false
+    },
+    {
+      "id": "#c:flowers/tall",
+      "required": false
+    }
+  ]
+}

@@ -155,6 +155,7 @@ public final class WorldRules {
         TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
         TESTS.put("every_hidden_recipe_says_how_to_get_it", GuideRules::everyHiddenRecipeSaysHowToGetIt);
         TESTS.put("every_ladder_makes_a_ladder_seed", GuideRules::everyLadderMakesALadderSeed);
+        TESTS.put("every_flower_makes_a_meadow_seed", GuideRules::everyFlowerMakesAMeadowSeed);
         TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
         TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
         TESTS.put("the_menu_names_everything_apart", DebugMenuRules::theMenuNamesEverythingApart);

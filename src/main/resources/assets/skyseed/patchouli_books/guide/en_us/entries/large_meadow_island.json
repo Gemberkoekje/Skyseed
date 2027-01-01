@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Meadow Skyseed$() — a $(item)Meadow Skyseed$() packed in dirt and small flowers. A vast bloom — the best start for $(item)bees$().$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
+      "text": "The $(item)Large Meadow Skyseed$() — a $(item)Meadow Skyseed$() packed in dirt and any flowers. A vast bloom — the best start for $(item)bees$().$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

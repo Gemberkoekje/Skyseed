@@ -22,8 +22,10 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.TallFlowerBlock;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
@@ -136,14 +138,25 @@ public final class GuideRules {
 
     /** With Quark every wood has a ladder of its own. */
     public static void everyLadderMakesALadderSeed(GameTestHelper helper) {
+        helper.assertTrue(leftOut("ladders", LadderBlock.class).isEmpty(), "these ladders don't count: " + leftOut("ladders", LadderBlock.class));
+        helper.succeed();
+    }
+
+    /** Also the tall ones, such as a rose bush and a lilac. */
+    public static void everyFlowerMakesAMeadowSeed(GameTestHelper helper) {
+        final Set<String> missing = leftOut("flowers", FlowerBlock.class);
+        missing.addAll(leftOut("flowers", TallFlowerBlock.class));
+        helper.assertTrue(missing.isEmpty(), "these flowers don't count: " + missing);
+        helper.succeed();
+    }
+
+    /** What there is of a kind of block, in the game and in Quark, that isn't in our list {@code tag}. */
+    private static Set<String> leftOut(String tag, Class<? extends Block> kind) {
         final Set<Item> good = new HashSet<>();
-        BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Ids.mod("ladders"))).forEach(item -> good.add(item.value()));
-        final Set<String> missing = BuiltInRegistries.ITEM.stream()
-                .filter(item -> item instanceof BlockItem block && block.getBlock() instanceof LadderBlock && !good.contains(item))
+        BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Ids.mod(tag))).forEach(item -> good.add(item.value()));
+        return BuiltInRegistries.ITEM.stream().filter(item -> item instanceof BlockItem block && kind.isInstance(block.getBlock()) && !good.contains(item))
                 .map(item -> BuiltInRegistries.ITEM.getKey(item).toString()).filter(name -> name.startsWith("minecraft:") || name.startsWith("quark:"))
                 .collect(Collectors.toCollection(TreeSet::new));
-        helper.assertTrue(good.contains(Items.LADDER) && missing.isEmpty(), "these ladders don't count: " + missing);
-        helper.succeed();
     }
 
     private static JsonObject read(String path) {

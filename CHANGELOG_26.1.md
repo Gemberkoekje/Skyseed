@@ -14,6 +14,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ### Fixed
 - **Every kind of ladder makes a Ladder Skyseed,** also the birch ones and the other woods of Quark. Only the ordinary ladder counted.
+- **Every flower makes a Meadow Skyseed,** also the tall ones such as rose bushes, lilacs, peonies and sunflowers. Only the small ones counted.
 - **The guide names everything you need.** Eleven Large pages left out the small Skyseed, so their recipe never came. The pages of the Large
   Nether Wild, Large Wild, Large Mushroom, Trade Post and End City missed something too.
 

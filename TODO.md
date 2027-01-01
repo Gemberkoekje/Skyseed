@@ -170,6 +170,7 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 Since 0.234.0, and not released yet. The tests still have to run: usual and random islands on both versions, and 1.21.1 with the other mods.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
+- **Every flower makes a Meadow Skyseed,** also the tall ones, through the tag `skyseed:flowers`.
 - **The guide says on all 80 pages how you get the recipe,** and names everything you need. Look in the game whether the long pages, such as the End City, are still easy to read.
 - **No enemy with 60 health lives on a normal island any more.** The Archevoker is gone from the Wizard's Tower, the Magitech Workshop and the Evoker
   Cell there. Large and Huge islands still have it.
