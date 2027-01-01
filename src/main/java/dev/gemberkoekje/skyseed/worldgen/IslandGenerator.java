@@ -194,7 +194,7 @@ public final class IslandGenerator {
         final List<IslandPlan.AnimalSpawn> animals = structure.animals();
 
         // Decoration: the variant's trees + ground cover, then any rim waterfalls.
-        final Decor decor = planDecoration(level, buffers, treeGround, cfg, center, baseRadius, shape, random);
+        final Decor decor = planDecoration(level, buffers, treeGround, cfg, center, baseRadius, wet.waterfalls(), random);
 
         // Mobs: theme/override + variant sprinkles, plus pond/river mobs for a carved pool.
         final List<IslandPlan.MobSpawn> mobs = planMobs(cfg, theme, buffers, center, water, random);
@@ -539,10 +539,15 @@ public final class IslandGenerator {
      *
      * @param lake the lava lake that takes the place of the pond
      * @param pond the pond or the river
-     * @param runs whether some of it runs to the rim: a river, or waterfalls
+     * @param waterfalls how many waterfalls run over the rim
      */
-    private record WaterRoll(Optional<Pond> lake, Optional<Pond> pond, boolean runs) {
-        static final WaterRoll DRY = new WaterRoll(Optional.empty(), Optional.empty(), false);
+    private record WaterRoll(Optional<Pond> lake, Optional<Pond> pond, int waterfalls) {
+        static final WaterRoll DRY = new WaterRoll(Optional.empty(), Optional.empty(), 0);
+
+        /** Whether some of it runs to the rim. */
+        boolean runs() {
+            return waterfalls > 0 || pond.filter(Pond::isRiver).isPresent();
+        }
 
         /** The pool in the middle, of water or lava. */
         Optional<Pond> pool() {
@@ -561,12 +566,17 @@ public final class IslandGenerator {
                 : lava.lakes().stream().filter(lk -> lk.matches(height)).findFirst().filter(lk -> random.nextFloat() < lk.chance())
                         .map(Lava.Lake::toPond);
         final Optional<Pond> pond = lake.isPresent() ? Optional.empty() : rollPond(cfg, theme, random).filter(p -> !suppressed);
-        return new WaterRoll(lake, pond, cfg.waterfalls() > 0 || pond.filter(Pond::isRiver).isPresent());
+        // The waterfalls are the water of the pond, so an island that could have one and hasn't got it stays dry.
+        return new WaterRoll(lake, pond, pond.isPresent() || pondOf(cfg, theme).isEmpty() ? cfg.waterfalls() : 0);
     }
 
     private static Optional<Pond> rollPond(Resolved cfg, IslandTheme theme, RandomSource random) {
-        return rollWaterFeature((cfg.ov() != null && cfg.ov().pond().isPresent()) ? cfg.ov().pond()
-                : (cfg.useBase() ? theme.pond() : Optional.<Pond>empty()), random);
+        return rollWaterFeature(pondOf(cfg, theme), random);
+    }
+
+    /** The pond that such an island can have. */
+    private static Optional<Pond> pondOf(Resolved cfg, IslandTheme theme) {
+        return cfg.ov() != null && cfg.ov().pond().isPresent() ? cfg.ov().pond() : cfg.useBase() ? theme.pond() : Optional.empty();
     }
 
     /** The carved water the mob pass needs: the resolved pond config + its carved columns + the water surface Y. */
@@ -736,7 +746,7 @@ public final class IslandGenerator {
      * trees only stand on {@code treeGround}, and no water runs over the edge.
      */
     private static Decor planDecoration(ServerLevel level, TerrainBuffers buffers, List<BlockPos> treeGround, Resolved cfg, BlockPos center,
-                                        int baseRadius, IslandShape shape, RandomSource random) {
+                                        int baseRadius, int waterfalls, RandomSource random) {
         final List<TreeSite> trees = new ArrayList<>();
         final Set<BlockPos> scatterPositions = new HashSet<>();
         final List<IslandPlan.GrowSpot> growSpots = new ArrayList<>();
@@ -748,8 +758,8 @@ public final class IslandGenerator {
                     treeGround.isEmpty() ? buffers.surfaceList() : treeGround, buffers.bottomList(), cfg.variant().decoration(), scatterPositions, growSpots, random);
         }
         // Waterfalls: short static cascades off the rim (block placements, no flow physics).
-        if (cfg.waterfalls() > 0 && shape == IslandShape.ORDINARY) {
-            DecorationPlanner.placeWaterfalls(buffers.blockMap(), buffers.surfaceList(), center, baseRadius, cfg.waterfalls(), random);
+        if (waterfalls > 0) {
+            DecorationPlanner.placeWaterfalls(buffers.blockMap(), buffers.surfaceList(), center, baseRadius, waterfalls, random);
         }
         return new Decor(trees, scatterPositions, growSpots);
     }

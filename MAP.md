@@ -22,7 +22,7 @@ script can't see that. A pull request with a map that doesn't match the code can
    on the server and spawns an `IslandSeedEntity`. The seed for testing, `DebugSeedItem`, goes the same way, with a `DebugForce` that
    says what to grow.
 2. **Which island.** `IslandSeedEntity.germinate` runs when the seed comes to rest. `ExploreThemes` turns an Explore or Wild seed
-   into the island that fits the biome. `Themes.resolve` reads that island's file and adds the `theme_override` files of other mods.
+   into the island that fits the biome; over an ocean or a river it takes one of two. `Themes.resolve` reads that island's file and adds the `theme_override` files of other mods.
    `IslandGenerator.formValidFor` says whether it may grow in this dimension and biome.
 3. **Where.** `IslandSeedEntity.findClearSpot` looks for room with `IslandClearance` and `IslandPlacement`. No room or not allowed
    means a fizzle: the player gets the seed back. A bridge doesn't move aside: `BridgeRoute` keeps it in the line of the throw, and it ends
@@ -32,9 +32,9 @@ script can't see that. A pull request with a map that doesn't match the code can
    shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room
    (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
-   a few islands with a stored result. The first number comes from the world's seed and the place of the island, so the same throw in
+   a few islands with a stored result. The first number comes from the world's seed and the place of the island (`IslandDice`), so the same throw in
    the same world always gives the same island. `BuildingSpot` and the shapes have random numbers of their own, and so has `Finds.forThrow`,
-   which adds something small to find at the end.
+   which adds something small to find at the end, on one island in two.
 5. **Growing.** `IslandGrowth` gives every `GenerationJob` a bit of work each tick, so that the game doesn't stutter: blocks (the
    ground takes about two seconds, and up to five on a huge island, with at most 512 blocks a tick; the setting `growingSpeed` changes
    that; water comes last in every layer), trees (two a tick), plants, then the buildings
@@ -168,7 +168,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `entity/` — The seed in the air
 
-- **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BridgeRoute, BuildingMemory, Course, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
+- **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BridgeRoute, BuildingMemory, Course, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandDice, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
 - **StayUndisturbedGoal** — Keeps a fox on its log and a chicken on its scarecrow until somebody disturbs it; then it is a wild one. → Entities, WaitingAnimals
 - **WaitForFriendGoal** — Lets the cat or dog of a find sit and wait until somebody tames it.
 
@@ -189,7 +189,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
 - **Course** — Which way a bridge runs and how far; kept with an island that is still growing.
-- **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
+- **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandDice, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
 - **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
 - **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, a height, or a shape. Also holds how often rare buildings come, so an island comes out the same after a crash. → Course, IslandShape
 - **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, MissingContent, TreeEntry
@@ -198,6 +198,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, DecorationPlanner, Entities, FindGuests, FindSigns, Footprint, GrownIslands, GrowthLook, GrowthNews, GrowthStage, IslandClearance, IslandGrowingPayload, IslandPlan, Jigsaw, MissingContent, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
 - **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, BridgePlanner, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
+- **IslandDice** — The dice of an island: the same ones for one place in one world, and quite other ones a few blocks away. Also the old dice, for islands that were growing during an update. → PendingIsland
 - **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BridgePlanner, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, IntRange, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
@@ -206,7 +207,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **MissingContent** — Says once which blocks, mobs and trees in the island files this game doesn't have: a warning if the mod is there, otherwise only in the debug log.
 - **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MissingContent, MobEntry, Pond
 - **OrePlanner** — Ore veins through the inside of an island. → MissingContent, OreDepth, OreEntry
-- **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandPlan, PlacedFind
+- **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandDice, IslandPlan, PlacedFind
 - **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
 - **RimNoise** — The irregular edge of an island or pond.
 - **RockCasing** — Rock round a building in the ground, where the island is too thin, too low or too narrow for it. → Scatter, ShapeBuilder, TerrainBuffers
@@ -214,11 +215,11 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **ShaftPlanner** — The ladder down through a Ladder island. → DebugForce, LadderShaft
 - **ShapeBuilder** — The ground: outline, dome, layers and the drop-shaped underside, or the columns of a shape filled with the same layers. → IslandShape, Pond, PondCarver, RimNoise, Scatter, Shape, ShapedGround, TerrainBuffers
 - **SkyseedVoidChunkGenerator** — Keeps the empty worlds empty: no natural buildings anywhere, and no plants or blocks of other mods in the overworld and Nether. The Nether keeps its sea of lava.
-- **SkyseedWorldData** — What is saved per world: the start island, which players had the guide, islands that are still growing, and which finds and rare buildings came when. → BuildingMemory, DebugForce, FindMemory, FindSite, PendingIsland
+- **SkyseedWorldData** — What is saved per world: the start island, which players had the guide, islands that are still growing, and which finds and rare buildings came when. → BuildingMemory, DebugForce, FindMemory, FindSite, IslandDice, PendingIsland
 - **StartIsland** — The first island of a world, built block by block so that nobody can get stuck.
 - **TerrainBuffers** — The blocks and columns that the steps of the plan pass on to each other.
 - **TreeBlocks** — Which blocks the game's own trees and plants are made of. → CustomTrees
-- **TwinPlacer** — Grows the other half of a ruined portal in the other dimension, so that the two link. → DebugForce, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland
+- **TwinPlacer** — Grows the other half of a ruined portal in the other dimension, so that the two link. → DebugForce, GenerationJob, IslandClearance, IslandDice, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland
 - **WildMobs** — Which monsters that the game itself brings in the Nether need more ground than a tiny or a normal island has. → SkyseedVoidChunkGenerator
 - **WorldSetupEvents** — Places the start island when a world is made. → SkyseedWorldData, StartIsland
 
@@ -229,7 +230,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FindGuests** — Brings the animals, the trader or the armour stand that belong to a find. Whoever doesn't wait stays near. → Entities, PlacedFind, WaitingAnimals
 - **FindMemory** — What a world remembers of its finds, and the chance of each that follows from it.
 - **FindPlanner** — Looks for room for a find on, under or at the edge of a planned island and works it into the plan, away from buildings, ladders and other finds. → Find, FindDesign, FindGuests, FindSite, Footprint, IslandPlan, PlacedFind, Surroundings
-- **Finds** — Start here: picks a find for a throw, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
+- **Finds** — Start here: says whether a throw brings a find (one in two does) and picks it, or the one a debug seed asks for. → DebugForce, Find, FindMemory, FindPlanner, FindSite, IslandDice, IslandPlan, IslandTheme, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData
 - **FindSigns** — Writes on the signs of a find: the name of its animal, and a text that everybody reads in their own language. → PlacedFind
 - **FindSite** — Which find stands where, in what version: enough to make it again after a crash.
 - **PlacedFind** — A find in the plan: its blocks, its box, who belongs to it, and what has to be filled later. → FindSite
@@ -462,6 +463,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **BridgeRules** — The bridge islands: their direction, their ground, where they begin and end, and that one can walk them.
 - **BuildingMemoryRules** — That the same rare building doesn't come twice in a row, and that the memory is saved.
 - **DebugMenuRules** — The debug seed and its menu.
+- **DiceRules** — What comes by chance: whether neighbouring islands differ, how often there is something to find, and how often water over water.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.
 - **FindRules** — The finds and the chance of a building: where they come, what is in them, and that they survive a crash. Every find gets two tests by itself.
 - **ForestFindRules** — Tests the forest finds: the way into the hut, the leaves, the mushrooms, the fox, the axe and the sign.

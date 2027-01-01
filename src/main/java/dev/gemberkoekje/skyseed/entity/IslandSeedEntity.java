@@ -14,6 +14,7 @@ import dev.gemberkoekje.skyseed.worldgen.Course;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
@@ -338,7 +339,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         DebugForce force = debugForce();
         final SkyseedWorldData world = SkyseedWorldData.get(level.getServer());
         if (adaptive) {
-            themeId = ExploreThemes.resolveFor(getTheme(), biome);
+            themeId = ExploreThemes.pick(getTheme(), biome, IslandDice.at(level, base, "land"));
             theme = Themes.resolve(level.registryAccess(), themeId);
             if (theme == null) {
                 Skyseed.LOGGER.warn("[skyseed] adaptive seed could not resolve a theme for this biome — nothing germinated");
@@ -500,11 +501,10 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     }
 
     /** Plan the island at {@code c} as {@code forced} (a debug seed's biome) or, when null, the planting biome at
-     *  {@code c}; RNG is decorrelated per island via {@code worldSeed ^ centre}. */
+     *  {@code c}; with the dice of that place ({@link IslandDice}). */
     private static IslandPlan planAt(ServerLevel level, IslandTheme theme, BlockPos c, Holder<Biome> forced, DebugForce force,
                                      BuildingMemory memory) {
-        final RandomSource random = RandomSource.create(level.getSeed() ^ c.asLong());
-        return IslandGenerator.planIsland(level, c, theme, forced != null ? forced : level.getBiome(c), random, force, memory);
+        return IslandGenerator.planIsland(level, c, theme, forced != null ? forced : level.getBiome(c), IslandDice.at(level, c), force, memory);
     }
 
     /**

@@ -9,6 +9,7 @@ import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
@@ -283,6 +284,6 @@ public final class BuildingMemoryRules {
     private static IslandPlan planAt(ServerLevel level, String island, String biome, BlockPos center, DebugForce force, BuildingMemory memory) {
         return IslandGenerator.planIsland(level, center, Themes.resolve(level.registryAccess(), Id.of("skyseed:" + island)),
                 Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:" + biome)),
-                RandomSource.create(level.getSeed() ^ center.asLong()), force, memory);
+                IslandDice.at(level, center), force, memory);
     }
 }

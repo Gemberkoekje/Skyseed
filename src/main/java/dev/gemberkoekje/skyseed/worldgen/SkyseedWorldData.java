@@ -92,7 +92,8 @@ public final class SkyseedWorldData extends SavedData {
             Codec.INT.optionalFieldOf("ScatterIndex", 0).forGetter(PendingIsland::scatterIndex),
             Codec.INT.optionalFieldOf("FinalizeStep", 0).forGetter(PendingIsland::finalizeStep),
             Codec.STRING.optionalFieldOf("Building").forGetter(PendingIsland::building),
-            FindSite.CODEC.listOf().optionalFieldOf("Finds", List.of()).forGetter(PendingIsland::finds)
+            FindSite.CODEC.listOf().optionalFieldOf("Finds", List.of()).forGetter(PendingIsland::finds),
+            Codec.INT.optionalFieldOf("Dice", IslandDice.UNMIXED).forGetter(PendingIsland::dice)
     ).apply(p, PendingIsland::new));
 
     public static final Codec<SkyseedWorldData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -224,6 +225,7 @@ public final class SkyseedWorldData extends SavedData {
         if (!p.finds().isEmpty()) {
             t.put("Finds", FindSite.CODEC.listOf().encodeStart(NbtOps.INSTANCE, p.finds()).getOrThrow());
         }
+        t.putInt("Dice", p.dice());
         return t;
     }
 
@@ -234,7 +236,8 @@ public final class SkyseedWorldData extends SavedData {
                 t.getInt("BlockIndex"), t.getInt("TreeIndex"), t.getInt("TreesPlaced"),
                 t.getInt("ScatterIndex"), t.getInt("FinalizeStep"),
                 t.contains("Building") ? Optional.of(t.getString("Building")) : Optional.empty(),
-                t.contains("Finds") ? FindSite.CODEC.listOf().parse(NbtOps.INSTANCE, t.get("Finds")).result().orElse(List.of()) : List.of());
+                t.contains("Finds") ? FindSite.CODEC.listOf().parse(NbtOps.INSTANCE, t.get("Finds")).result().orElse(List.of()) : List.of(),
+                t.getInt("Dice")); // not there in an older save: IslandDice.UNMIXED
     }
     //?}
 

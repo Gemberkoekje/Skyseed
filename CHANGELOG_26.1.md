@@ -11,6 +11,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 - **The guide says how you get every recipe.**
 - **More of what you find counts:** every kind of ladder, every flower, terracotta of any colour, every egg.
 - **Less danger on normal Nether islands.** Hoglins and ghasts only live on larger ones now.
+- **More surprise in every throw.** Neighbouring islands differ more, a small find is special again, and over water you get dry land half of the time.
 
 ### Added
 - **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
@@ -18,6 +19,12 @@ the version-number sequence, so a version can appear in one changelog and not th
   another island. You make the Small one from dirt and any wooden fences.
 
 ### Changed
+- **Something small to find on about one island in two.** Every island that had room got one, so one without felt like bad luck. Now a find is something special.
+- **Water over an ocean or a river comes in about half of the throws.** That goes for the lakes, rivers and waterfalls of the Forest Skyseeds, and for the Aquatic island
+  that every Wild and Explore Skyseed became there. The other half is dry: a Meadow, or a Frozen island over the frozen kinds. So you can throw there for other things than
+  water too. An Aquatic Skyseed always brings its water.
+- **Every place grows another island than before.** Islands close to each other often came out as the same kind, above all in a neat row 64 blocks apart. The chances
+  themselves are as they were, and islands you already have stay as they are.
 - **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
   you so.
 - **Tiny and normal Nether islands are less dangerous.** Hoglins and ghasts don't come with them any more, and only turn up by themselves where there is as much

@@ -115,13 +115,14 @@ public final class WhereFinder {
     private void adaptive(Item seed, Id theme) {
         final String dimension = theme.path().contains("nether") ? "minecraft:the_nether" : OVERWORLD;
         final List<Holder.Reference<Biome>> here = biomes.get(dimension);
-        final List<String> islands = here.stream().map(biome -> ExploreThemes.resolveFor(theme, biome).value()).toList();
+        final List<List<String>> islands = here.stream().map(biome -> ExploreThemes.options(theme, biome).stream().map(Id::value).toList()).toList();
         final Table table = new Table(dimension, !dimension.equals(OVERWORLD), here, List.of());
-        islands.stream().distinct().filter(seedsByTheme::containsKey)
-                .sorted(Comparator.comparingLong((String island) -> islands.stream().filter(island::equals).count()).reversed())
-                .forEach(island -> table.describe((biome, height) -> islands.get(biome).equals(island)).forEach(when ->
-                        pages.add(new Page(seed, when, List.of(new Grown(seedsByTheme.get(island),
-                                new Amount(Spot.ISLAND, island, 1, 1, 1, 1)))))));
+        islands.stream().flatMap(List::stream).distinct().filter(seedsByTheme::containsKey)
+                .sorted(Comparator.comparingLong((String island) -> islands.stream().filter(there -> there.contains(island)).count()).reversed())
+                .forEach(island -> islands.stream().filter(there -> there.contains(island)).map(List::size).distinct().sorted().forEach(among ->
+                        table.describe((biome, height) -> islands.get(biome).contains(island) && islands.get(biome).size() == among).forEach(when ->
+                                pages.add(new Page(seed, when, List.of(new Grown(seedsByTheme.get(island),
+                                        new Amount(Spot.ISLAND, island, 1f / among, 1, 1, 1f / among))))))));
     }
 
     /** Adds the rows and pages of one seed in one dimension. */

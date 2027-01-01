@@ -29,7 +29,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Where it lands matters$()$(br)$(li)Forest: oak and birch; savanna: acacia; taiga: spruce.$(li)Ocean, river, swamp: a wood around a pond.$(li)Beach / desert: a drier wood with sandy ground and dead bushes.$(li)Plains: a lighter, more open wood.",
+      "text": "$(bold)Where it lands matters$()$(br)$(li)Forest: oak and birch; savanna: acacia; taiga: spruce.$(li)Swamp: a wood around a pond. Ocean or river: half of the time.$(li)Beach / desert: a drier wood with sandy ground and dead bushes.$(li)Plains: a lighter, more open wood.",
       "advancement": "skyseed:craft_forest"
     }
   ]

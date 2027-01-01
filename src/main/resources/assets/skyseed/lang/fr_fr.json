@@ -124,7 +124,7 @@
   "skyseed.configuration.growingSpeed": "Vitesse de croissance",
   "skyseed.configuration.growingSpeed.tooltip": "À quelle vitesse les îles poussent. 1 = normal, 2 = deux fois plus vite, 0.5 = deux fois moins vite. Une valeur basse soulage un serveur lent.",
   "skyseed.configuration.finds": "Petites trouvailles",
-  "skyseed.configuration.finds.tooltip": "Chaque nouvelle île de la Surface cache une petite trouvaille, comme un campement ou une charrette perdue.",
+  "skyseed.configuration.finds.tooltip": "Environ une nouvelle île de la Surface sur deux cache une petite trouvaille, comme un campement ou une charrette perdue.",
   "skyseed.configuration.guideForNewPlayers": "Guide des nouveaux joueurs",
   "skyseed.configuration.guideForNewPlayers.tooltip": "Tout le monde reçoit l'almanach du voyageur céleste à sa première visite dans un monde.",
   "skyseed.configuration.wildMeteorChance": "Météores sauvages",

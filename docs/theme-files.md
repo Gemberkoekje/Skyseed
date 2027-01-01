@@ -135,12 +135,12 @@ Every field in it then takes the place of the same field of the theme.
 | `dimension` | Only in this dimension |
 | `surface`, `fill`, `core`, `fill_depth`, `surface_scatter`, `fill_bands`, `snow` | As in the [palette](#palette) |
 | `shape`, `ores`, `variants`, `pond`, `mobs`, `jigsaw` | As in the theme. An empty list means none |
-| `waterfalls` | How many small waterfalls run off the rim |
+| `waterfalls` | How many small waterfalls run off the rim. With a `pond` they only come when that comes |
 
 - **A list is replaced as a whole.** An override with one ore has only that ore, so repeat the others.
 - **In another dimension nothing comes along from the theme.** What the override doesn't say is left out there, so write it out in full.
 
-Examples: Forest over `#minecraft:is_ocean` becomes an island with a lake and waterfalls. Rocky with `"max_y": 8` is of deepslate and has
+Examples: Forest over `#minecraft:is_ocean` becomes an island with a lake and waterfalls half of the time. Rocky with `"max_y": 8` is of deepslate and has
 diamonds. Rocky with `"dimension": "minecraft:the_nether"` is a small island of netherrack instead of a fizzle.
 
 ### Pond
@@ -275,7 +275,7 @@ can't be changed this way.
 
 ## Find
 
-Something small on an ordinary island: a camp, a lost cart, a lantern on a post. Every throw in the Overworld brings one. The world
+Something small on an ordinary island: a camp, a lost cart, a lantern on a post. One throw in two in the Overworld brings one. The world
 remembers which came when, and the chance of each grows with the square of the number of throws since. The setting `finds` turns them all
 off. [SURPRISEPLAN.md](../SURPRISEPLAN.md) says how to add one, and why they are as they are.
 

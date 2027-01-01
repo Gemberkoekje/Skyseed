@@ -426,7 +426,8 @@
       "pond": {
         "block": "minecraft:water",
         "radius": 8,
-        "depth": 2
+        "depth": 2,
+        "chance": 0.5
       },
       "waterfalls": 2,
       "variants": [
@@ -494,6 +495,7 @@
         "block": "minecraft:water",
         "radius": 5,
         "depth": 2,
+        "chance": 0.5,
         "style": "river",
         "bank": [
           {

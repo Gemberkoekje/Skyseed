@@ -115,7 +115,7 @@ Once you're deep into the late game, the **Huge** seeds grow islands well past t
 
 ## The world reacts to where you throw
 
-Islands take after the biome under them. A Forest seed over a savanna grows acacia; over a jungle, jungle trees; over an ocean, a small lake island. A Desert over a badlands turns red. The sky below you is a full biome map, so each island picks up the character of wherever it lands.
+Islands take after the biome under them. A Forest seed over a savanna grows acacia; over a jungle, jungle trees; over an ocean, often a small lake island. A Desert over a badlands turns red. The sky below you is a full biome map, so each island picks up the character of wherever it lands.
 
 On the mining islands, height stands in for depth. Throw low for the best ore, high for coal and iron, and the deeper you go the better your odds of striking lava.
 

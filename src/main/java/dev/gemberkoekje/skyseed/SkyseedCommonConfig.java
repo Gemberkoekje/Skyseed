@@ -34,7 +34,7 @@ public final class SkyseedCommonConfig {
                         "slow server; higher can make the game stutter while an island grows.")
                 .defineInRange("growingSpeed", 1.0, 0.1, 10.0);
         FINDS = builder
-                .comment("Whether every new Overworld island has something small to find on it: a camp somebody left, a cart",
+                .comment("Whether about one in two new Overworld islands has something small to find on it: a camp somebody left, a cart",
                         "that lost its load, a lantern on a post. Set false for islands without them.")
                 .define("finds", true);
         GUIDE_FOR_NEW_PLAYERS = builder

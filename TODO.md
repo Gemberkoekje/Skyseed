@@ -16,7 +16,7 @@ All found while playing 0.234.0 on a server. They go out together, in a Skyseed 
    `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the outside of the core, and then it runs out. Rocky islands have oil 40 to 55%
    of the time, Ancient ones 15% when thrown low. The source stays, so nobody loses oil. Close the pockets with rock all around, and look at the
    lava veins (`theme/Lava.java`) too: they are placed the same way. No hurry, it may also go to the version after this one.
-   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean gets two waterfalls, a Large one three
+   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean can get two waterfalls, a Large one three
      (`DecorationPlanner.placeWaterfalls`). But it takes any place in the outer part of the island, not only the edge. Farther in, the water
      goes straight through the ground and comes out at the bottom. Put them at the real edge, so that they fall down along the side.
 
@@ -44,8 +44,9 @@ takes you there). The mod Nature's Compass does it: choose a biome, and it point
 
 1. Wait until CurseForge has approved Skyseed 0.235.0.
 2. Arie, with the game closed: update Skyseed in both profiles, and add Nature's Compass to Grow Your Own World.
-3. Arie, in a world for one player: make the compass, choose a biome, go there, and see whether it is right. Nobody has tried it in a void world yet. Stay off the
-   server with it until the server has the mod too.
+3. Arie tried it in a void world on 1 January 2027, and it is right. But a biome also has a height: the map shows the one at the very bottom (-64), so over an Allium
+   Shrubland it can say "Deep Dark". Say so in the changelog of the pack, and later in the quest: fly up, and look at the biome in F3. Stay off the server with it until
+   the server has the mod too.
 4. `pack.py apply` for the quests, then `pack.py sync` and the check. Write the mod in the changelog and on the page of the pack. Keep Arie's photo settings out.
 5. A pull request, and a tag for each pack. Ask Arie before each of them.
 6. The server and everybody on it get the new pack at the same time.
@@ -55,29 +56,13 @@ find ("where does this grow?").
 
 ## At the start of the next big version
 
-The first two change what grows at every place, or under every building, the fixed islands of the tests included. So they come before anything else of that
-version, and together: then the tests need new islands only once.
+The first one changes every island with a building, those of the tests included. So it comes before anything else of that version.
 
-1. **Better dice.** Islands exactly 64 blocks apart from west to east mostly get the same kind, such as glacier after glacier (80% instead of
-   33%). `IslandSeedEntity.planAt` makes the dice from the world seed and the place, and those are too much alike for the first
-   throw. Mix them better, in `CrashRecovery` and `TwinPlacer` too. Every place then gets another island than before, the fixed
-   ones of the tests included, so at the start of a new version. Wherever you happen to throw, the chances are right.
-2. **Better ground under a building.** It is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
+1. **Better ground under a building.** It is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
    that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
    Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
    changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
-3. **Small finds less often** (Ceri's idea, from playing on the server): on one island in two, or perhaps one in three. Now every island that has room gets
-   one (`Finds`), so one without feels like bad luck. When they are rarer, nothing is normal and a find is special. Seeing all of them then takes two
-   or three times as many throws, so look at the table in [SURPRISEPLAN.md](SURPRISEPLAN.md) again, and at the tests in `FindRules`.
-4. **Water over a river or an ocean only now and then** (an idea from playing on the server): on one island in two, or one in three. Now it always comes, so
-   whoever looks for something else keeps away from those places. It is about two things:
-   - A Forest Skyseed of every size always gets a lake with waterfalls over an ocean, and a river over a river. A Large Frozen one gets a lake over
-     their frozen kinds. `Pond` has a `chance` already, so this is only a number in the theme files; the waterfalls have to go along with it.
-   - A Wild or an Explore Skyseed always becomes an Aquatic island there (`ExploreThemes`). Let it become another land the rest of the time; choose
-     which ones.
-   - The Aquatic Skyseed keeps its water, so that there is a sure way to get some. The other seeds get no extra water there. Correct the
-     guide and the quests where they say that it always comes.
-5. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
+2. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
    where a new problem comes from. The check says when an update makes a quest wrong
    ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
    packs by itself, too.
@@ -167,6 +152,9 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **Waystones** (#70): something with a waystone mod. Undecided, and no code yet.
 - **The real Citadel of Iron's Spells** on an extra large island, or keep our own Mage's Sanctum? Leaning to keep ours.
 - **The Mangrove Hut** goes from Large to Huge Lush if it turns out not to fit in the game.
+- **Mix the other dice as well.** `IslandDice` is for the island itself. The shape, the wild meteor (`IslandGenerator`) and the layout of a building made of pieces
+  (`compat/Jigsaw`) still start with the place as it is, so they repeat every 1024 blocks from west to east. Nobody noticed yet. An island that was growing during the
+  update has to keep its old ones, see `PendingIsland.dice`.
 - **Tests through `compat/`** (#56): both suites still call some things of the game directly.
 - **Another Minecraft version** (#59), when one is worth it. [How to](docs/developing.md#adding-a-minecraft-version).
 - **The debug seed can't choose a height from 9 to 69.** That is where the blue and green corundum grows, so for those you have to throw from there.
@@ -193,6 +181,11 @@ Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own Wo
 - **Tiny and normal Nether islands are less dangerous** (Arie). No hoglin or ghast comes with them, fewer skeletons and magma cubes with the tiny ones, and `WildMobs` stops the
   packs that the game brings by itself. Not seen in the game yet: stay a while on a normal island in a Crimson Forest, and on a tiny one in a Soul Sand Valley.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
+- **Better dice** (`IslandDice`). Of islands 64 blocks apart one in three is alike now, as it should be, instead of four in five. An island that was growing during the update
+  is finished with its old dice.
+- **Small finds on one island in two** (Ceri's idea), `Finds.CHANCE`. Still too many? Then one in three.
+- **Water over an ocean or a river half of the time** (an idea from playing on the server): in the Forest Skyseeds together with the waterfalls, and a Wild or Explore Skyseed becomes a Meadow or a
+  Frozen island there as often as an Aquatic one. The ice lake of a Large Frozen island stayed.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **Every flower makes a Meadow Skyseed,** also the tall ones, through the tag `skyseed:flowers`.
 - **Every terracotta makes a Badlands Skyseed, and every egg a Poultry one,** through the tags `skyseed:terracotta` and `skyseed:eggs`.
