@@ -157,7 +157,7 @@ Skyseed ships ready-made island support for a few favourites — all of it dorma
 - **Quark.** Its stone types — limestone, jasper, shale — surface on the mining islands, and so does corundum in all nine colours: which ones you get depends on how high your island grows. Its coloured blossom trees grow on the leafy ones.
 - **Silent Gear.** Bort, Crimson Iron and Azure Silver grow on mining islands in the Overworld, the Nether and the End, and wild flax stands in the meadows.
 - **Farmer's Delight.** Wild crops grow on your biome islands — onions, carrots, cabbages and tomatoes, plus rice in the ponds — so its whole cooking loop bootstraps from what you grow. Its add-ons come along too: chorus succulents on a Chorus Forest, powdery cane in the Nether.
-- **Iron's Spells 'n Spellbooks.** Wizard's huts and towers turn up on ordinary islands, with mages in the towers, and Huge islands can hide bigger places, such as the Citadel and the Catacombs. Mithril ore grows deep in the Rocky and Ancient islands.
+- **Iron's Spells 'n Spellbooks.** Wizard's huts and towers turn up on ordinary islands, the larger ones have mages in their towers, and Huge islands can hide bigger places, such as the Citadel and the Catacombs. Mithril ore grows deep in the Rocky and Ancient islands.
 
 And thanks to a custom void generator, *any* biome or structure mod is safe to add — biomes flow into island theming, and nothing ever generates uninvited in the void.
 

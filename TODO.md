@@ -151,7 +151,6 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **The Mangrove Hut** goes from Large to Huge Lush if it turns out not to fit in the game.
 - **Tests through `compat/`** (#56): both suites still call some things of the game directly.
 - **Another Minecraft version** (#59), when one is worth it. [How to](docs/developing.md#adding-a-minecraft-version).
-- **A better chest in the wizard's hut,** such as a scroll for a beginner. The good loot came from the Cultist, and it is gone.
 - **The debug seed can't choose a height from 9 to 69.** That is where the blue and green corundum grows, so for those you have to throw from there.
 
 **The modpack**
@@ -172,6 +171,8 @@ Since 0.234.0, and not released yet. The tests still have to run: usual and rand
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **The guide says on all 80 pages how you get the recipe,** and names everything you need. Look in the game whether the long pages, such as the End City, are still easy to read.
+- **No enemy with 60 health lives on a normal island any more.** The Archevoker is gone from the Wizard's Tower, the Magitech Workshop and the Evoker
+  Cell there. Large and Huge islands still have it.
 - **The guide and the quest "Into the Deep" say how low to throw an Ancient Skyseed,** with the numbers.
 - **A Witch guards the wizard's hut,** instead of a Cultist, which was far too strong for an island that people grow early. The brewing stand is worth
   a guard (Arie). The chest is as it was.

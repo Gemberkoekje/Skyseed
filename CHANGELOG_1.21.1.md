@@ -12,6 +12,8 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   you so.
 - **A Witch guards the wizard's hut,** with Iron's Spells. It was a Cultist, far too strong for a Meadow or Forest island that you grow early.
   Huts you already have stay as they are.
+- **Normal islands are less dangerous,** with Iron's Spells. No Archevoker lives in the Wizard's Tower, the Magitech Workshop or the Evoker Cell of a
+  normal island any more. The Evoker with the Totem is still there, and on Large and Huge islands nothing changed.
 - **The guide says how low to throw an Ancient Skyseed.** At 20 or lower four in five have redstone and three in ten have diamonds. At 96 or higher there
   is no redstone at all.
 
