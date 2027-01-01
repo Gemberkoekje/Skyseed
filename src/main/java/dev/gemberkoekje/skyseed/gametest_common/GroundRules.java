@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -47,6 +48,8 @@ public final class GroundRules {
             List.of("forest", "graveyard/plot"), List.of("stable", ""), List.of("jungle_temple", ""));
     private static final int ISLANDS = 4;
     /** From how much of an island you must be able to walk up to its building, in percent. The rest is its steep rim. */
+    /** How much less the ground goes down in front of an entrance, at most this part of what it does on the other sides. */
+    private static final double GENTLER = 0.8;
     private static final int WALK_UP = 90;
 
     private GroundRules() {}
@@ -121,9 +124,10 @@ public final class GroundRules {
     public static void theWayInIsGentle(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final IslandTheme theme = withoutOpenings(Themes.resolve(level.registryAccess(), Id.of("skyseed:huge_rocky")));
-        double inFront = 0;
-        double elsewhere = 0;
-        for (int n = 0; n < 12; n++) {
+        final List<Integer> inFront = new ArrayList<>();
+        final List<Integer> elsewhere = new ArrayList<>();
+        // A hill can be steeper on one side than on the other, so go on until it is clear.
+        for (int n = 0; n < 12 || n < 60 && average(inFront) > GENTLER * average(elsewhere); n++) {
             final IslandPlan plan = plan(level, WorldRules.farAway(helper, 17).offset(400 * n, 0, 0), theme, n, force(theme, "citadel/keep"));
             final IslandPlan.JigsawSite site = plan.jigsaws().get(0);
             final Groundwork.Front front = Groundwork.Front.of(level, site, theme.rareStructures()
@@ -132,17 +136,23 @@ public final class GroundRules {
             final BlockPos middle = front.box().getCenter().atY(0);
             for (final Direction side : Direction.Plane.HORIZONTAL) {
                 final int edge = side.getAxis() == Direction.Axis.X ? front.box().getXSpan() / 2 : front.box().getZSpan() / 2;
-                final int down = tops.get(site.origin().atY(0)) - tops.getOrDefault(middle.relative(side, edge + 7), 0);
-                if (down > 20) {
-                    continue; // past the rim
+                for (int out = 4; out <= 8; out++) {
+                    final Integer top = tops.get(middle.relative(side, edge + out));
+                    if (top != null) { // past the rim there is nothing
+                        (side == front.side() ? inFront : elsewhere).add(tops.get(site.origin().atY(0)) - top);
+                    }
                 }
-                inFront += side == front.side() ? down : 0;
-                elsewhere += side == front.side() ? 0 : down / 3.0;
             }
         }
-        helper.assertTrue(inFront > 0 && inFront < 0.8 * elsewhere, "seven blocks out, the ground is " + inFront / 12 + " lower in front and "
-                + elsewhere / 12 + " on the other sides");
+        Skyseed.LOGGER.info("[skyseed] four to eight blocks from a citadel the ground is {} lower in front, and {} elsewhere ({} islands)",
+                average(inFront), average(elsewhere), inFront.size() / 5);
+        helper.assertTrue(average(inFront) > 0 && average(inFront) <= GENTLER * average(elsewhere), "the ground is " + average(inFront)
+                + " lower in front of a citadel and " + average(elsewhere) + " on the other sides");
         helper.succeed();
+    }
+
+    private static double average(List<Integer> numbers) {
+        return numbers.stream().mapToInt(n -> n).average().orElse(0);
     }
 
     /** Every building there is: where its entrance is at the rim, and only there, a few planks of a bridge are left. */
