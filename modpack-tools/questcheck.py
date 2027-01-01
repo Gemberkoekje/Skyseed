@@ -59,7 +59,7 @@ MADE_BY_CODE += [({f'biomeswevegone:{plant}'}, {f'biomeswevegone:{i}' for i in l
                  for plant, later in BWG_GROWS.items()]
 # Blocks for the creative mode, and what an axe, shears, a hoe or a shovel makes of another block.
 OTHER_WAY = re.compile(r':(creative|stripped|carved)_|_(farmland|dirt_path)$')
-# A step that is always done, for a goal without a step of its own. FTB Quests never finishes a quest that has no steps.
+# A step that is always done, for a goal without a step of its own. FTB Quests only finishes a quest without steps when somebody joins.
 ALWAYS_DONE = 'minecraft:play_time'
 # Something a mod counts, and what you need for it.
 COUNTED = {'waystones:waystone_activated': 'waystones:waystone'}
@@ -402,9 +402,15 @@ def structure_problems(chapters, lang):
         for o in [q, *q.get('tasks', []), *q.get('rewards', [])]:
             users[o['id']].append(q['id'])
     waited_for = {d for q in quests for d in q.get('dependencies', [])}
-    for q in quests:        # FTB Quests never finishes a quest without tasks, so it can only be a page to read
+    for q in quests:        # FTB Quests only finishes a quest without tasks when somebody joins, so it can only be a page to read
         if not q.get('tasks') and (q.get('rewards') or q['id'] in waited_for or f'quest.{q["id"]}.title' not in lang):
             problems.append(f'quest {q["id"]} has no tasks')
+        elif not q.get('tasks') and not q.get('disable_toast'):
+            problems.append(f'quest {q["id"]} has no tasks, so a new player sees "Quest completed!" at once; add disable_toast: true')
+    for name, chapter in chapters.items():      # such a chapter is finished at the same moment
+        pages = chapter.get('quests', [])
+        if pages and not any(q.get('tasks') for q in pages) and not chapter.get('disable_toast'):
+            problems.append(f'chapter {name} has only quests without tasks; add disable_toast: true')
     problems += [f'id {i} is used more than once: {", ".join(u)}' for i, u in users.items() if len(u) > 1]
     for q in quests:
         problems += [f'quest {q["id"]} depends on {d}, which does not exist'

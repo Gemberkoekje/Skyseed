@@ -126,7 +126,8 @@ because the mod is compiled with it: a tool test says so when `patchouli_1.21.1`
 - The quests tell the truth, so that nobody needs a wiki:
   - A machine, the Nether or the End gets its own quest before the quests that need it.
   - Everything else a quest can't do without, and that isn't obvious, is named in its text or in a quest before it.
-  - Every quest has a text, and no two quests ask for the same thing. A question in "Stuck?" is a quest without steps.
+  - Every quest has a text, and no two quests ask for the same thing. A question in "Stuck?" is a quest without
+    steps, and has `disable_toast: true`, or every new player gets a message about it.
   - Every thing whose name stands in colour in a text is something you can get.
   - Every quest about a machine has a "Not working?".
   - Every link in a text goes somewhere: to a quest, to an item in JEI, to a page in the guide of Applied Energistics, or to a page of

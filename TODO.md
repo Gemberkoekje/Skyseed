@@ -12,13 +12,27 @@ because the changelogs have it then._
 on CurseForge. Then comes Grow Your Own World 0.234.0 with the new quest book, following [modpack-tools/README.md](modpack-tools/README.md),
 and the texts of the CurseForge pages. Whether SkySeed Vanilla gets the new Skyseed too is a question for Arie.
 
+Found in the test run of 0.234.0:
+
+- Whoever starts a world gets "Quest completed!" 33 times, for every question in "Stuck?". Repaired, but not seen in a new world yet.
+- Growing your first island ticked nothing, because all of The Climb waited for the box "Begin" in "Welcome to the Void". That step ticks by
+  itself now. Not seen in a new world yet either.
+- Of the corundum only the dark colours showed up. Nothing is wrong: every colour has a chance of 22% at its own height, in the lowest part of
+  the island's core, where you don't see it from outside. The saved world had a white vein too. The debug seed can't choose the heights from
+  9 to 69, so for blue and green you have to throw from there.
+- Seen and right: yucca, cracked sand, black ice and peat of Biomes We've Gone, myalite and azure silver in the End, and a Biplane that flies
+  on coal. The guide's three new pages, and in the quest book the links to guides, to the films of Create and
+  to the Almanac. That one opens without the book in your inventory too, which is fine.
+- Nothing lies at the bottom of the void in the Overworld and the End, read from the saved world. In the End only the ten pillars of the
+  dragon reach down to it, as they do in the ordinary game.
+
 **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
 
-- A new world of Grow Your Own World: nothing at the bottom of the void.
+- The Nether in a new world of Grow Your Own World: nothing at the bottom of the void. The Overworld and the End are right.
 - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
 - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
 - Most of the finds, and a server with two players.
-- The new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)), and the three pages about them in the guide.
+- The other new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)).
 
 ## Later
 
@@ -78,6 +92,8 @@ and the texts of the CurseForge pages. Whether SkySeed Vanilla gets the new Skys
      | `small_end_islands` | bare and smaller |
      | all of them | a few endermen |
 
+   - **A landing strip island** (Arie's idea, from flying the Biplane): a long, flat island to take off from and land on. The Biplane needs a
+     run-up, and most islands are too small or too hilly for that.
    - **The Quark and bee quests,** see "Older open items" in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md). The bees need a mod that isn't
      in the pack yet.
    - The large versions of the six epic structures are there, each on two or more kinds of huge islands. What is left of

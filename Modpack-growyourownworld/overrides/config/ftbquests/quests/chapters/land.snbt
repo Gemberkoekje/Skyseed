@@ -27,7 +27,9 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C001"
-				type: "checkmark"
+				stat: "minecraft:play_time"
+				type: "stat"
+				value: 1
 			}]
 			x: 0.0d
 			y: 1.0d

@@ -212,7 +212,7 @@ time. The tables below are the short version of the texts; the real ones are in 
 
 | Quest | Steps | What it has to say | Reward |
 | --- | --- | --- | --- |
-| Welcome to the Void (B001) | Tick it | The key I opens this book | 8 bread |
+| Welcome to the Void (B001) | Arrive, which ticks by itself. All of The Climb waits for it, so with a box to tick nobody saw that their first island counted | The key I opens this book | 8 bread |
 | Your First Seed (B101) | Make a Wild Skyseed | Planks and dirt, both from the start island | 16 bone meal |
 | Grow Your World (B102) | See your first island grow | How to throw. Cobblestone comes from the stone inside an island | 6 string, 10 sand |
 | **Aim Your Throw (B117, new)** | Make a Small Ladder Skyseed; grow it | Height and biome decide what is inside. How far you throw, and the key J. Every Ladder island takes you 20 blocks lower | 8 cobblestone |
@@ -600,8 +600,9 @@ What we tried in the game, and what was different there, is in [a list below](#t
 
 - **Every question is a quest of its own, with the question as its title.** Ctrl+F in the quest book searches the titles. So you type
   "mixer", and there it is.
-- **A question has no steps and no reward.** Such a quest never locks, never gets a tick, and doesn't keep a chapter below 100%. We looked
-  that up in the code of FTB Quests.
+- **A question has no steps and no reward.** Such a quest never locks and doesn't keep a chapter below 100%. FTB Quests finishes it when
+  somebody joins the world, so every question and the chapter have `disable_toast: true`. Without that a new player gets 33 messages
+  "Quest completed!" at once. Arie found that in the test run of 0.234.0.
 - The answer is two or three lines, with a link to the quest that tells more.
 - It stands right below the road, so you see it without looking for it.
 

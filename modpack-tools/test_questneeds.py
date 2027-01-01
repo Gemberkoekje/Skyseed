@@ -248,9 +248,19 @@ class NeedsTest(unittest.TestCase):
         self.quests['ore']['tasks'] = []
         self.assertEqual(check(), ['quest ore has no tasks'])       # "Press" waits for it
         self.quests['press']['dependencies'] = []
+        self.assertIn('add disable_toast', *check())
+        self.quests['ore']['disable_toast'] = True
         self.assertEqual(check(), [])
         self.quests['ore']['rewards'] = [{'id': 'r', 'type': 'item', 'item': {'id': 'toys:plate'}}]
         self.assertEqual(check(), ['quest ore has no tasks'])
+
+    def test_a_chapter_with_only_questions(self):
+        page = {'id': 'ore', 'tasks': [], 'disable_toast': True}
+        chapter = {'id': 'start', 'quests': [page]}
+        check = lambda: questcheck.structure_problems({'start': chapter}, {'quest.ore.title': 'Where is the ore?'})
+        self.assertEqual(check(), ['chapter start has only quests without tasks; add disable_toast: true'])
+        chapter['disable_toast'] = True
+        self.assertEqual(check(), [])
 
     def test_two_waystones(self):
         count = {'id': 'count', 'type': 'stat', 'stat': 'waystones:waystone_activated', 'value': 2}

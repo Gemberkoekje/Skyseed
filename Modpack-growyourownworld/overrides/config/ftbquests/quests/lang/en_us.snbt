@@ -2743,7 +2743,7 @@
 	quest.5C0000000000BC55.title: "My enchanting table looks different"
 	reward_table.5C00000000005001.title: "Skyfarer's Cache"
 	reward_table.5C00000000005002.title: "Engineer's Cache"
-	task.5C0000000000C001.title: "Begin"
+	task.5C0000000000C001.title: "Arrive on your small island"
 	task.5C0000000000C002.title: "Open your guide"
 	task.5C0000000000C003.title: "Got it"
 	task.5C0000000000C109.title: "Enter the Nether"

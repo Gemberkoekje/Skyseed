@@ -1,6 +1,7 @@
 {
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
+	disable_toast: true
 	filename: "stuck"
 	group: "5C0000000000E006"
 	icon: {
@@ -69,6 +70,7 @@
 	quest_links: [ ]
 	quests: [
 		{
+			disable_toast: true
 			icon: {
 				id: "skyseed:forest_skyseed"
 			}
@@ -80,6 +82,7 @@
 			y: 0.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "minecraft:raw_iron"
 			}
@@ -91,6 +94,7 @@
 			y: 0.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "skyseed:rocky_skyseed"
 			}
@@ -102,6 +106,7 @@
 			y: 0.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "quark:soul_bead"
 			}
@@ -113,6 +118,7 @@
 			y: 0.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "minecraft:compass"
 			}
@@ -124,6 +130,7 @@
 			y: 1.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "minecraft:slime_ball"
 			}
@@ -135,6 +142,7 @@
 			y: 1.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:cogwheel"
 			}
@@ -146,6 +154,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:mechanical_press"
 			}
@@ -157,6 +166,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:mechanical_mixer"
 			}
@@ -168,6 +178,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:brass_ingot"
 			}
@@ -179,6 +190,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:mechanical_crafter"
 			}
@@ -190,6 +202,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:crushing_wheel"
 			}
@@ -201,6 +214,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:windmill_bearing"
 			}
@@ -212,6 +226,7 @@
 			y: 3.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "immersiveengineering:hammer"
 			}
@@ -223,6 +238,7 @@
 			y: 4.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "immersiveengineering:windmill"
 			}
@@ -234,6 +250,7 @@
 			y: 4.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "immersiveengineering:connector_lv"
 			}
@@ -245,6 +262,7 @@
 			y: 4.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "fluxnetworks:flux_plug"
 			}
@@ -256,6 +274,7 @@
 			y: 4.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "createaddition:modular_accumulator"
 			}
@@ -267,6 +286,7 @@
 			y: 4.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "createaddition:connector"
 			}
@@ -278,6 +298,7 @@
 			y: 4.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "ae2:charger"
 			}
@@ -289,6 +310,7 @@
 			y: 6.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "ae2:controller"
 			}
@@ -300,6 +322,7 @@
 			y: 6.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "ae2:logic_processor_press"
 			}
@@ -311,6 +334,7 @@
 			y: 6.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "ae2:pattern_provider"
 			}
@@ -322,6 +346,7 @@
 			y: 6.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create:empty_blaze_burner"
 			}
@@ -333,6 +358,7 @@
 			y: 7.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "skyseed:desert_relic"
 			}
@@ -344,6 +370,7 @@
 			y: 7.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "minecraft:end_stone"
 			}
@@ -355,6 +382,7 @@
 			y: 7.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "skyseed:end_city_skyseed"
 			}
@@ -366,6 +394,7 @@
 			y: 7.5d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "mysticalagriculture:infusion_altar"
 			}
@@ -377,6 +406,7 @@
 			y: 9.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "botanypots:terracotta_hopper_botany_pot"
 			}
@@ -388,6 +418,7 @@
 			y: 9.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "immersive_aircraft:airship"
 			}
@@ -399,6 +430,7 @@
 			y: 9.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "minecraft:enchanting_table"
 			}
@@ -410,6 +442,7 @@
 			y: 9.0d
 		}
 		{
+			disable_toast: true
 			icon: {
 				id: "create_jetpack:jetpack"
 			}
