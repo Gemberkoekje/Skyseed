@@ -14,6 +14,8 @@ from itertools import repeat
 DATA_KINDS = ('recipe', 'tags', 'loot_table', 'advancement', 'skyseed', 'loot_modifiers')
 # Where mods keep the pages of the guide that GuideME shows in the game.
 GUIDE_FOLDERS = ('ae2guide',)
+# What a mod puts in a world while Minecraft makes it: trees, flowers, veins of ore.
+FEATURE_FOLDERS = ('configured_feature', 'placed_feature')
 
 # FML also accepts mods made for the previous version where Mojang shipped a hotfix (its VersionSupportMatrix).
 ALSO_ACCEPTED = {'1.21.1': {'minecraft': '1.21', 'neoforge': '21.0.9999'}}
@@ -68,12 +70,27 @@ def _walk(z, jar, minecraft, nested=False):
             jar.data.append((parts[1], 'multiblock', 'multiblocks/' + parts[4][:-4], _blocks(z.read(name))))
         elif parts[0] == 'assets' and len(parts) > 3 and parts[2] in GUIDE_FOLDERS and name.endswith('.md'):
             jar.data.append((parts[1], 'guide', '/'.join(parts[3:]), None))
+        elif parts[0] == 'assets' and parts[2:] == ['lang', 'en_us.json']:
+            jar.data.append((parts[1], 'names', '', _names(_json(z, name) or {})))
+        elif parts[0] == 'data' and len(parts) > 4 and parts[2] == 'worldgen' and parts[3] in FEATURE_FOLDERS and name.endswith('.json'):
+            jar.data.append((parts[1], 'feature', '/'.join(parts[4:])[:-5], _json(z, name)))
         elif parts[0] == 'data' and len(parts) > 3 and parts[2] in DATA_KINDS and name.endswith('.json'):
-            try:
-                content = json.loads(z.read(name).decode('utf-8-sig'))
-            except ValueError:
-                continue    # the game skips a broken file too
-            jar.data.append((parts[1], parts[2], '/'.join(parts[3:])[:-5], content))
+            content = _json(z, name)
+            if content is not None:     # the game skips a broken file too
+                jar.data.append((parts[1], parts[2], '/'.join(parts[3:])[:-5], content))
+
+
+def _json(z, name):
+    try:
+        return json.loads(z.read(name).decode('utf-8-sig'))
+    except ValueError:
+        return None
+
+
+def _names(lang):
+    """[(the English name, "item" or "block", its id)] of a language file."""
+    found = [(re.fullmatch(r'(item|block)\.([a-z0-9_-]+)\.([a-z0-9_/-]+)', key), name) for key, name in lang.items()]
+    return [(name.lower(), m[1], f'{m[2]}:{m[3]}') for m, name in found if m and isinstance(name, str)]
 
 
 def _blocks(raw):

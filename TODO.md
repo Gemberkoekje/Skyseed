@@ -92,13 +92,12 @@ because the changelogs have it then._
 7. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
    wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
    quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. The
-   one road of seven chapters is there. What is left is a chapter "Stuck?" and the workshops.
+   one road of seven chapters is there, and so are "Stuck?" and the eight workshops. What is left is the real test: somebody who doesn't
+   know the pack plays it, and writes down every time they want to look something up.
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - All seven chapters are built. They go out together with the next Skyseed, because they need its advancements `first_island` and
-     `first_huge_island`. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check
-     of the modpack on GitHub is red.
-   - "Stuck?" and the workshops, batch 6, are [designed](Modpack-growyourownworld/QUESTPLAN.md#batch-6-the-design). Arie said yes to all of
-     it on 31 December 2026, and it is being built.
+   - Everything is built: batches 0 to 6, 171 quests. It goes out together with the next Skyseed, because it needs its advancements `first_island`
+     and `first_huge_island`, its Soulstone and its Reggarfonite. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the
+     profile and `sync` has run, the check of the modpack on GitHub is red.
 8. **Blocks of mods that nobody can get.** Skyseed makes no ordinary world, so a block that a mod only puts in the world itself has to come from
    one of our islands. Soulstone was forgotten that way for half a year. Go through this list one by one: does it really come nowhere, and is
    that a pity? Then give it an island we have. It needs a new Skyseed, and then its line goes out of `nowhereYet` in `pack.json`.

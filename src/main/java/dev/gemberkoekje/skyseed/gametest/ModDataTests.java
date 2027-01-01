@@ -46,6 +46,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,6 +54,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 
 /**
  * Does what our data says about other mods come true? A name that is wrong, or that a mod changed in an update, gives no
@@ -142,6 +144,29 @@ public final class ModDataTests {
             }
         }
         report(helper, missing);
+    }
+
+    /**
+     * A Soul Jar takes twelve soulstone, and every seed of a mob starts with one. Our islands are the only place that has any, so each of
+     * them has enough for a jar.
+     */
+    @GameTest(template = "gametest/region")
+    public static void aNetherSoulIslandIsEnoughForASoulJar(GameTestHelper helper) {
+        if (!ModList.get().isLoaded("mysticalagriculture")) {
+            helper.succeed();
+            return;
+        }
+        final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        final Holder<Biome> biome = Lookup.biomeHolder(nether.registryAccess(), Id.of("minecraft:soul_sand_valley"));
+        for (final String size : new String[]{"skyseed:nether_soul", "skyseed:nether_soul_large"}) {
+            final IslandTheme theme = Themes.resolve(nether.registryAccess(), Id.of(size));
+            final IntSummaryStatistics found = LongStream.rangeClosed(1, SEEDS).mapToInt(seed -> (int) IslandGenerator
+                    .planIsland(nether, new BlockPos(0, 64, 0), theme, biome, RandomSource.create(seed)).blocks().stream()
+                    .filter(placed -> "mysticalagriculture:soulstone".equals(Lookup.blockId(placed.state().getBlock()))).count()).summaryStatistics();
+            Skyseed.LOGGER.info("[skyseed] soulstone in {} islands of {}: {}", SEEDS, size, found);
+            helper.assertTrue(found.getMin() >= 12, "an island of " + size + " has only " + found.getMin() + " soulstone, and a Soul Jar takes 12");
+        }
+        helper.succeed();
     }
 
     private static void missingOres(ServerLevel level, String where, IslandTheme theme, Holder<Biome> biome, int height, Set<String> mods,

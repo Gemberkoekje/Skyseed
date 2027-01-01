@@ -22,6 +22,13 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   Skeletons and a chest behind it. They don't fit through the gate, so fight them from the doorstep, but mind the Blazes behind you. Until
   now a fortress had one or two of them and no more came, so the three skulls for the Wither took about 170 islands. Fortresses that you
   already have stay as they are.
+- **Soulstone in the Nether Soul islands,** with Mystical Agriculture. The Soul Jar is made of it, and without a jar nobody could make a seed that
+  grows what a mob drops. It grew nowhere, because the mod only puts it in an ordinary Nether. A small island has enough for three jars on
+  average.
+- **Reggarfonite in the Ancient islands,** with Create: Better Motors. Its ore grew nowhere, so one motor took some 270 tuff through the
+  Crushing Wheels.
+- **A page in the guide about falling into the void.** With Quark's Totem of Holding your things have never been gone: they hang in a small
+  shrine with four lanterns where you fell, as high as your islands. The guide never said so.
 
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones

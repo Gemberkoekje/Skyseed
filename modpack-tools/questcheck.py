@@ -31,10 +31,17 @@ MADE_BY_CODE = [
     ({'minecraft:blaze_rod'}, {'create_dragons_plus:blaze_upgrade_smithing_template'}, 'chests in a Nether Fortress'),
     ({'fluxnetworks:flux_block', 'minecraft:redstone', 'minecraft:obsidian'}, {'fluxnetworks:flux_dust'},
      'crushing redstone with a flux block'),
+    ({'create:honey', 'minecraft:lava_bucket'}, {'create:limestone'}, 'honey that meets lava'),
+    ({'mysticalagriculture:infusion_altar'}, {'mysticalagriculture:' + m + '_essence' for m in ('gold', 'iron', 'zinc')},
+     'growing it'),
     ({'ae2:pattern_encoding_terminal', 'ae2:blank_pattern'}, {'ae2:crafting_pattern'}, 'writing a recipe at the terminal'),
 ]
 # A step that is always done, for a goal without a step of its own. FTB Quests never finishes a quest that has no steps.
 ALWAYS_DONE = 'minecraft:play_time'
+# Something a mod counts, and what you need for it.
+COUNTED = {'waystones:waystone_activated': 'waystones:waystone'}
+# Machines that turn an ingredient into a fluid. Elsewhere "fluid" in a recipe is what goes in.
+FLUID_COMES_OUT = {'immersiveengineering:squeezer', 'immersiveengineering:fermenter'}
 NOT_IN_SURVIVAL = {'minecraft:' + name for name in (
     'bedrock', 'barrier', 'command_block', 'structure_block', 'jigsaw', 'light', 'spawner', 'trial_spawner', 'vault',
     'end_portal_frame')}
@@ -47,7 +54,7 @@ class PackData:
         self.problems = []
         self.recipes, self.advancements, self.block_loot, self.other_loot = {}, {}, {}, {}
         self.tags, self.placed, self.grows, self.multiblocks = defaultdict(set), set(), defaultdict(set), {}
-        self.guide_pages = set()
+        self.guide_pages, self.features, self.names = set(), defaultdict(list), defaultdict(set)
         self.mods = {'minecraft', 'neoforge', 'c'}.union(*(j.mods for j in jars))
         # create_better_motors loads after createaddition; both replace the same Create recipe.
         ordered = [vanilla, *sorted(jars, key=lambda j: 'create_better_motors' in j.mods)]
@@ -57,6 +64,7 @@ class PackData:
                     if (jar is vanilla or namespace in jar.mods) == own:
                         self.add(namespace, kind, path, content)
         self.add_kubejs(overrides / 'kubejs')
+        self.grow_features()
 
     def add(self, namespace, kind, path, content):
         key = f'{namespace}:{path}'
@@ -84,6 +92,24 @@ class PackData:
             self.multiblocks[key] = content
         elif kind == 'guide':
             self.guide_pages.add(key)
+        elif kind == 'feature':
+            self.features[key].append(content)
+        elif kind == 'names':
+            for name, what, item in content:
+                self.names[name].add((what, item))
+
+    def grow_features(self):
+        """An island can name a tree or a patch of flowers of a mod. What is in there grows on that island too."""
+        for name, islands in list(self.grows.items()):
+            todo, seen = [name] if name in self.features else [], set()
+            while todo:
+                feature = todo.pop()
+                seen.add(feature)
+                for s in {s for s in strings(self.features[feature]) if ID.match(s) and s[0] != '#'} - seen:
+                    self.placed.add(s)
+                    self.grows[s] |= islands
+                    if s in self.features:
+                        todo.append(s)
 
     def add_kubejs(self, folder):
         for file in sorted(folder.glob('data/**/*.json')):
@@ -105,6 +131,8 @@ class PackData:
             return not self.applies(condition.get('value', {}))
         if kind in ('and', 'or'):
             return (all if kind == 'and' else any)(map(self.applies, condition.get('values', [])))
+        if kind == 'tag_empty':
+            return not self.in_tag(condition.get('tag', ''))
         return kind != 'false'
 
     def in_tag(self, tag, seen=()):
@@ -189,7 +217,7 @@ def parse_recipes(data):
         for key, v in recipe.items():
             if key in NOT_INGREDIENTS:
                 continue
-            if RESULT_KEY.search(key):
+            if RESULT_KEY.search(key) or key == 'fluid' and recipe.get('type') in FLUID_COMES_OUT:
                 gives.update(results(v))
             elif key == 'key':
                 needs += map(any_of, v.values())
@@ -344,7 +372,9 @@ def structure_problems(chapters, lang):
     for q in quests:
         for o in [q, *q.get('tasks', []), *q.get('rewards', [])]:
             users[o['id']].append(q['id'])
-        if not q.get('tasks'):
+    waited_for = {d for q in quests for d in q.get('dependencies', [])}
+    for q in quests:        # FTB Quests never finishes a quest without tasks, so it can only be a page to read
+        if not q.get('tasks') and (q.get('rewards') or q['id'] in waited_for or f'quest.{q["id"]}.title' not in lang):
             problems.append(f'quest {q["id"]} has no tasks')
     problems += [f'id {i} is used more than once: {", ".join(u)}' for i, u in users.items() if len(u) > 1]
     for q in quests:
@@ -393,13 +423,42 @@ def task_problem(task, data, obtainable):
         return '' if block in obtainable else f'{block} can\'t be obtained, so nobody can look at it'
     if task['type'] == 'stat' and task.get('stat') == ALWAYS_DONE and str(task.get('value')) == '1':
         return ''
+    if task['type'] == 'stat' and task.get('stat') in COUNTED:
+        needed = COUNTED[task['stat']]
+        return '' if needed in obtainable else f'{needed} can\'t be obtained'
     return f'the checker does not know the task type {task["type"]}'
 
 
-def check(chapters, lang, data):
+def world_blocks(content):
+    """The blocks that a feature puts in the world."""
+    for key, v in content.items() if isinstance(content, dict) else enumerate(content) if isinstance(content, list) else ():
+        if key in ('Name', 'block', 'state', 'to_place') and isinstance(v, str) and ID.match(v):
+            yield v
+        else:
+            yield from world_blocks(v)
+
+
+def nowhere_problems(data, obtainable, known):
+    """Blocks that a mod only puts in a world while Minecraft makes it. Our worlds are empty, so an island has to have them.
+
+    known: {mod: [block]}, the ones we know about (nowhereYet in pack.json).
+    """
+    nowhere = set()
+    for block in {b for contents in data.features.values() for b in world_blocks(contents)}:
+        mod, _, name = block.partition(':')
+        drops = set(loot_items(data.block_loot.get(f'{mod}:blocks/{name}', {})))
+        if mod in data.mods - {'minecraft'} and drops and not any(d in obtainable for d in drops | {block}):
+            nowhere.add(block)
+    known = {f'{mod}:{name}' for mod, names in known.items() for name in names}
+    return [f'nobody can get {b}: its mod only puts it in an ordinary world, and none of our islands has it. Give it an island, '
+            'or list it under nowhereYet in pack.json' for b in sorted(nowhere - known)] + \
+           [f'pack.json: nowhereYet still lists {b}, which is fine now' for b in sorted(known - nowhere)]
+
+
+def check(chapters, lang, data, nowhere_yet=None):
     """Returns (problems, the quests that can't be finished, summary line)."""
-    problems = structure_problems(chapters, lang) + data.problems
     obtainable = Obtainable(data)
+    problems = structure_problems(chapters, lang) + data.problems + nowhere_problems(data, obtainable, nowhere_yet or {})
     quests = {q['id']: q for c in chapters.values() for q in c.get('quests', [])}
     title = lambda q: f'quest "{lang.get(f"quest.{q}.title", q)}"'
     blocked = {}

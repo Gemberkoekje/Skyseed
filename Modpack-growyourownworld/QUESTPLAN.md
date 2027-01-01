@@ -1,10 +1,9 @@
 # The quest book
 
-**Status:** designed on 30 December 2026, and approved by Arie. Batches 0 to 5 are built. What is in them is
-here, quest by quest: [chapters 1 to 3](#batch-3-the-design), [chapters 4 and 5](#batch-4-the-design) and
-[chapters 6 and 7](#batch-5-the-design). [Batch 6](#batch-6-the-design), "Stuck?" and the workshops, is designed
-and waits for a yes. The page on CurseForge says "You won't need the wiki open". This is the plan to make that true. The items that
-were open before this design are at the bottom.
+**Status:** designed on 30 December 2026, and approved by Arie. All batches, 0 to 6, are built. What is in them is
+here, quest by quest: [chapters 1 to 3](#batch-3-the-design), [chapters 4 and 5](#batch-4-the-design),
+[chapters 6 and 7](#batch-5-the-design), and ["Stuck?" and the workshops](#batch-6-the-design). The page on CurseForge says "You won't
+need the wiki open". This is the plan to make that true. The items that were open before this design are at the bottom.
 
 To understand this, start by looking at the three pictures: [the book](../images/quests/book.png),
 [one quest, now and new](../images/quests/quest.png) and [where do I find it](../images/quests/where.png).
@@ -162,8 +161,8 @@ To understand this, start by reading `chapters/create.snbt` and `lang/en_us.snbt
   clean diesel, the Excavator needs nickel and silver, and the jetpack needs Deployers.
 - **`quest-needs.txt`** lists per quest what you need. After a mod update `sync` says for which quests that has changed.
 - **What still has to be written is on a list**, `questsLater` in `pack.json`: 27 quests about a machine without a "Not working?", and
-  the two pairs that ask for the same thing. Each line names the batch that solves it. The check says when a line can go, so at the
-  end of batch 6 the list is empty.
+  the two pairs that ask for the same thing. Each line names the batch that solves it. The check says when a line can go. Since batch 6
+  the list is empty.
 - A new kind of machine, or a machine that makes nothing, has to be added by hand. `modpack-tools/README.md` says where.
 
 To understand this, start by reading "What gets checked" in `modpack-tools/README.md`, then `questneeds.py` and its tests in
@@ -583,18 +582,19 @@ version, and the whole pack together.
 
 ### Batch 6: the design
 
-**Status:** designed on 31 December 2026, waiting for a yes. Start with the pictures: [the new book](../images/quests/workshops.png),
-[all eight workshops](../images/quests/workshops_all.png), [Stuck?](../images/quests/stuck.png) and
-[one new quest and two questions](../images/quests/new_quests_4.png).
+**Status:** approved on 31 December 2026, and built and tried in the game on 1 January 2027. Start with the pictures:
+[the new book](../images/quests/workshops.png), [all eight workshops](../images/quests/workshops_all.png),
+[Stuck?](../images/quests/stuck.png) and [one new quest and two questions](../images/quests/new_quests_4.png). Those are drawings from the
+design. [This is "Stuck?" in the game](../images/quests/stuck_game.png).
 
 The road of seven chapters stays as it is: 81 quests. The other 58 get eight workshops. Two of them are new and two go, because another
-quest asks the same. "Stuck?" has 31 questions. So the book goes from 139 to 170.
+quest asks the same. "Stuck?" has 32 questions. So the book goes from 139 to 171.
 
 The order was tried with our own check, on a draft outside the pack: every quest can be finished, and everything you need comes in time.
 `questsLater` in `pack.json` ends up empty. We compared all 58 quests with the recipes and the code of the mods. About 30 texts were
-wrong or left something out, and the pack itself has two faults. Both are in the questions at the end.
+wrong or left something out, and the pack itself had two faults. Both are in the questions at the end.
 
-Nothing here has been tried in the game yet. What we have to try is in the list below.
+What we tried in the game, and what was different there, is in [a list below](#tried-in-the-game).
 
 #### "Stuck?"
 
@@ -610,9 +610,9 @@ Nothing here has been tried in the game yet. What we have to try is in the list 
 | My islands | My seed came back | There was no room. Aim at open sky, away from your other islands. Some seeds also want the right world: a Fortress only grows in the Nether. | Aim Your Throw |
 |  | There is hardly any ore on my island | Height decides. Above 70 there is little copper and no gold or redstone. From 9 to 69 there is always copper. At 8 or lower there is redstone, and usually diamond. | Aim Your Throw |
 |  | The same seed grew something else | It should. The biome and the height count, and there is some luck. JEI says what grows where. | Aim Your Throw |
-|  | I fell into the void. Are my things gone? | No. They are in a Totem of Holding, on a small lit floor where you fell, at the height of your islands. Hit it until it is empty. Get there before you die again, or it drops everything. | Set Your Home |
+|  | I fell into the void. Are my things gone? | No. They are in a Totem of Holding, in a small shrine with four lights where you fell, at the height of your islands. Hit it until it is empty. Get there before you die again, or it drops everything. | Set Your Home |
 | Where do I find…? | Where do I find redstone, clay, leather…? | A list of fifteen things. Each one opens the page in JEI that says which island has it. | JEI |
-|  | I have no slime | You make it. Wheat in a Millstone gives flour, flour and a water bucket give dough, dough and lime dye give slime. | JEI |
+|  | I have no slime | You make it. Wheat on top of a Millstone gives flour, flour and a water bucket give dough, dough and lime dye give slime. | JEI |
 | Create | Everything stopped at once | There is more on it than your wheel can turn. Take the last thing off, or add a water wheel. Engineer's Goggles show how much is left. | Thirty-Two Sails |
 |  | My press turns, but never comes down | There has to be exactly one empty block between the press and the depot. | Press It |
 |  | My mixer turns, but nothing happens | It is too slow. Let a large cogwheel drive a small one, twice. | Mix It |
@@ -634,9 +634,10 @@ Nothing here has been tried in the game yet. What we have to try is in the list 
 |  | I find no relic in the chests | Grow the building again. Every new one has new chests. For the rare ones there is a hint. | I'm stuck, give me a hint |
 |  | I am in the End and see only black | The island is about 55 blocks straight ahead. Throw a Skyseed: here it grows into end stone, and that is your bridge. | The Dragon |
 |  | My End City Skyseed does nothing | Not in the middle of the End, and not on the small islands. Go a few hundred blocks further. | The End City |
-| Farming and flying | My Infusion Altar does nothing | All eight pedestals, exactly where the altar shows them. Then a redstone signal. | Climb the Tiers |
+| Farming, flying, enchanting | My Infusion Altar does nothing | All eight pedestals, exactly where the altar shows them. Then a redstone signal. | Climb the Tiers |
 |  | My pot keeps its harvest | Only a Hopper Botany Pot empties itself, into a chest right under it. | Hands-Free Harvest |
 |  | My aircraft won't start | It has no fuel. Sit in it, press E, and look at the slot. | Build an Engine |
+|  | My enchanting table looks different | In this pack you buy pieces with lapis and levels, and lay them in a grid. Two of the same kind make a stronger one. | |
 |  | My jetpack doesn't take off | It is empty. It flies on compressed air, not on fuel or power. | Take Flight |
 
 #### The workshops
@@ -659,7 +660,7 @@ Wires on one island, stronger motors, a garden that runs on rotation, and enchan
 | **A Garden on Gears (B220, new)** | Make a Mechanical Insolator | A garden that runs on rotation: flowers for dye, sugar cane, cactus, kelp, nether wart. It wants water every time. It does nothing with essence seeds or saplings | 8 sugar cane |
 | Local Wiring (BA03) | Make a Rolling Mill; two Small Connectors; a copper spool | Comes from Power. When you use this wire and when the one of Immersive Engineering. The wrench says what is in and what is out | 2 copper spools |
 | Bigger Motors (B211) | Make a Starter Motor; make a Basic Motor | Names the brass sheets, the spools and the Mechanical Crafters. No power on the wire? Set the speed low first | 8 gold ingots |
-| Enchanted Industry (B214) | Find the smithing template; make the Blaze Enchanter | The template is in one of ten chests in a Fortress, and always in the treasure chest of a Bastion. The Enchanter works on liquid experience, and you choose the level first | 32 nuggets of experience |
+| Enchanted Industry (B214) | Find the smithing template; make the Blaze Enchanter | The template is in one of ten chests in a Fortress, and always in the treasure chest of a Bastion. The Enchanter works on liquid experience. You choose the level on its front first, and give your sword to its head | 32 nuggets of experience |
 
 #### Workshop: Immersive Engineering (from chapter 3)
 
@@ -686,7 +687,7 @@ What your backpack and barrels can do, and what is left to add to your networks.
 | Barrels & Boxes (B403) | Make a barrel that you can upgrade | 6 planks, 2 slabs and a lever. It takes the same kind of upgrades as your backpack | 4 gold ingots |
 | The Flux Bank (BA05) | Make a Basic Flux Storage | 6 Flux Blocks and 2 panes of glass. It has to be put on your network before it does anything | 8 flux dust |
 | Wireless Access (B416) | Make an Access Point; a Wireless Crafting Terminal; the Universal Terminal | How you link it, charge it, and put two terminals together | 2 wireless boosters |
-| Create Meets AE (B418, side quest) | Make a Stock Link; a Stock Ticker; the AE Stock Bridge | Names all parts. Click your stock network with the bridge before you place it, and give it the address of your Frogport | 16 cardboard |
+| Create Meets AE (B418, side quest) | Make a Stock Link; a Stock Ticker; the AE Stock Bridge | Names all parts. Click your stock network with the bridge before you place it, and put a second Packager against it | 16 cardboard |
 
 #### Workshop: Mystical Agriculture (from chapter 2)
 
@@ -712,10 +713,10 @@ Better food than bread, up to dishes from the Nether and the End.
 | Wild Harvest (B801) | Find an onion | Which seed over which biome gives which vegetable | 4 onions |
 | A Sharp Edge (B804) | Make a Cutting Board; cut something on it | Comes before the pot now, because it is the cheaper one | 1 iron knife |
 | The Cooking Pot (B802) | Make a Cooking Pot; put it on a fire | What counts as a fire | 16 bowls |
-| The Skillet (B803) | Make a Skillet; hit somebody with it | Good for one quick dish, and a good weapon | 8 raw beef |
+| The Skillet (B803) | Make a Skillet; fry something in your hand | Good for one quick dish, and a good weapon | 8 raw beef |
 | A Hearty Meal (B805) | Make vegetable soup; eat something nourishing | It takes a carrot, a potato, a beetroot and a cabbage. The old text said that any vegetable will do | 4 rich soil |
 | Rice Paddies (B806) | Find rice | Where it grows | 8 rice |
-| Nether Kitchen (B807) | Find a Powder Cannon | Where it grows | 8 raw porkchops |
+| Nether Kitchen (B807) | Find a Powdery Cannon | Where it grows | 8 raw porkchops |
 | Taste of the End (B808) | Find a Chorus Succulent | Where it grows | 1 shulker shell |
 
 #### Workshop: Magic & Exploration (from your first dungeon)
@@ -783,10 +784,10 @@ The big ones. The small ones are in the tables.
 
 #### What else goes with it
 
-- **Skyseed:** Soulstone on the Nether Soul islands, if question 2 is a yes. Four jars take 48. How much an island gets, we measure
-  with `island-check`. The same for Reggarfonite, if question 3 is a yes. The Almanac gets a line about the void and the Totem of Holding.
+- **Skyseed:** Soulstone on the Nether Soul islands and a little Reggarfonite on the Ancient ones. Four jars take 48 Soulstone. The Almanac gets
+  a page about the void and the Totem of Holding.
 - **The pack:** five small advancements of our own in `kubejs/data/gyow`, for the steps that were tick boxes: a sapling in a pot, a sapling in the
-  ground, any relic, any artifact, a flower of the wild biomes. And one line in `iaie-common.toml`, if question 1 is a yes.
+  ground, any relic, any artifact, a flower of the wild biomes. And one line in `iaie-common.toml`, so that aircraft burn coal.
 - **The check learns** the Squeezer and the Fermenter, Mystical Agriculture's farmland, amethyst, waystones, and that a question in "Stuck?" has no
   steps. **And one new rule: every coloured word in a text has to be something you can get.** That finds the Soul Jar. We tried it on the
   book of today, and it finds that and the Blank Skull. The rest are machines you build out of blocks, and three blocks nobody has to
@@ -799,41 +800,57 @@ The big ones. The small ones are in the tables.
 - Hands-Free Harvest (B606) and Aviation Fuel (B920) ask for something else. Did you finish them already? Then nothing changes for you.
 - Heavy Generation (BA06) and On the Map (B502) are gone, and their numbers are never used again.
 
-#### To try in the game
+#### Tried in the game
 
-- The biodiesel, from seed to bucket, and how long the generator runs on it.
-- An aircraft on coal and on a barrel.
-- The Hopper Botany Pot with a chest, the Blaze Enchanter, the motors on low speed, and the AE Stock Bridge from Create to the network.
-- Every new step: does it tick? Above all the five of our own, the two waystones and the slot of the spell book.
-- "Stuck?": does Ctrl+F find a question by one word? And can a row have its name in front, as a picture?
-- A death in the void, and the way back to the Totem.
-- Not known yet: how often a chest has a Relic, and whether Crushing Wheels grind the flowers of the wild biomes too.
+With nearly all mods of the pack: only the ones for graphics and sound were left out. All 58 quests of the workshops were finished, and every step
+ticks: also the five of our own, the two waystones and the slot of the spell book. The machines were built from the manual, hit with the hammer
+and run.
+
+**It works as the texts say**
+
+- *Biodiesel.* Ten wheat seeds give 800, seven potatoes give 560, and the Refinery makes a bucket of seven and seven. The saltpeter stays.
+- *The Diesel Generator.* A bucket lasts twelve and a half seconds and gives a million.
+- *Aircraft.* An airship flies on coal. A filled Metal Barrel works too, and the rest stays in the barrel. A bucket doesn't fit.
+- *The Hopper Botany Pot* puts its logs in the chest below.
+- *The motors* run on low speed and take little there.
+- *A death in the void.* The totem came up from −61 to a shrine at 101, and the one of an earlier death broke.
+- *"Stuck?"* Ctrl+F finds the questions by one word, and every row has its name in front.
+
+**What was different, and is in the texts now**
+
+- *AE Stock Bridge.* Create doesn't see your ME network until a second Packager stands right against the bridge. The text didn't name it.
+- *Blaze Enchanter.* You give your sword to the blaze itself, and not to something in front of it. On its front you click the number.
+- *Millstone.* Clicking with a flower does nothing. You throw it on top.
+- *Skillet.* When you look at the campfire, your food goes onto the fire and not into the pan.
+- *The flowers.* The bushes of Allium Shrubland, the first place the quest sends you to, didn't count as a flower of the wild biomes.
+
+**Not known yet:** how often a chest has a Relic, and whether Crushing Wheels grind the flowers of the wild biomes too. The texts promise neither.
 
 #### Questions for Arie
 
 1. **Should aircraft burn coal?** **Yes** (Arie). One line in a config. The first engine then works with what everybody has, and the barrel with
    biodiesel is the step up.
-2. **Soulstone on the Nether Soul islands?** Open. Our advice: yes. It is the only way to the seeds of mobs. It needs a new Skyseed. If not, Soul
-   Harvest only asks for the dagger, and the tip about the skulls goes.
+2. **Soulstone on the Nether Soul islands?** **Yes** (Arie). It is the only way to the seeds of mobs. It needs a new Skyseed. An island gives about 40
+   on average, and never fewer than 20 in the 300 islands that we counted. A jar takes 12.
    - **How it was missed.** The old plan for Mystical Agriculture (June 2026) says that Soulium *Ore* sits in Soulstone in the Nether, and put the
      ore on the Nether Soul islands. The stone around it was not in that plan, and the test only looks for the ore. With the ore you make the
      Soulium Dagger, so it looked complete. The jar for it needs the stone.
-3. **Reggarfonite on the Ancient islands?** **Yes** (Arie), a little. Its ore grows nowhere now, and a motor takes some 270 tuff through the
+3. **Reggarfonite on the Ancient islands?** **Yes** (Arie), a little. Its ore grew nowhere, and a motor took some 270 tuff through the
    Crushing Wheels.
-4. **The three Quark quests (#43)?** Open. Our advice: no chapter, but one more question in "Stuck?". Quest by quest:
+4. **The three Quark quests (#43)?** **No chapter, but one more question in "Stuck?"** (Arie). Quest by quest:
    - *Sort Your Life Out* is a button beside your inventory. The game can't see that you pressed it, so it would be a tick box, and those are just
      what batch 6 takes out. It becomes a line in Barrels & Boxes.
    - *Hold That Thought* would ask you to die. Somebody who needs it looks in "Stuck?", and there it is now.
    - *Enter the Matrix* **has to be explained after all.** Quark replaces every enchanting table as soon as you place or open one: you buy pieces
      with lapis and levels, and lay them in a grid. The book never says so. So: "My enchanting table looks different", the 32nd question.
      Our first advice, to leave it out, was wrong.
-5. **The ores of Silent Gear?** Open. We looked for every block that mods only bring with the making of a world. Besides Soulstone and
+5. **The ores of Silent Gear?** **Later,** it is on the [to-do list](../TODO.md) (Arie). We looked for every block that mods only bring with the making of a world. Besides Soulstone and
    Reggarfonite, these are missing for good: Azure Silver, Bort, and the wild flax and fluffy plants. Crimson Iron only comes as ingots from chests in
    the Nether. Without them there is no Azure Electrum, Tyrian Steel, Metal Press, Refabricator or Recrystallizer. No quest asks for them. Our
    advice: Crimson Iron and Bort on islands we have, Azure Silver in the End, the two plants on Meadow. That is work of its own, after batch 6.
    - Create's coloured stones don't grow either, but there are other ways to them. The glowing mushrooms of Quark are off on purpose.
    - Some 70 plants and blocks of Biomes We've Gone came out of the same search. We haven't checked those one by one.
-   - The check should do this search every time, so that a new mod can't bring a gap like this again.
+   - The check does this search every time now. It doesn't see everything yet. The whole list, by name, is in the [to-do list](../TODO.md), item 8.
 
 ### After batch 6
 
@@ -844,13 +861,12 @@ Each note is a missing line in the book.
 
 - **Slime.** None of our island files gives any. Players can make it: dough (wheat flour and water) with lime dye. The quests say so
   now. Whether an island should have it is still open.
-- **Reggarfonite.** The ore of Better Motors grows on none of our islands, so players have to crush hundreds of tuff for one motor.
-  An Ancient island could have it.
+- **Reggarfonite.** Solved in batch 6: the ore of Better Motors grows on the Ancient islands now.
 
 ## Older open items
-- **#43 Quark chapter** — see question 4 of [batch 6](#questions-for-arie). Three quests: *Sort Your Life Out* (sorting, and the other comforts for
-  chests), *Enter the Matrix* (Matrix Enchanting) and *Hold That Thought* (getting your things back with the Totem of Holding after a
-  death in the void).
+- **#43 Quark chapter** — answered in batch 6: no chapter, see [question 4](#questions-for-arie). It was three quests: *Sort Your Life Out*
+  (sorting, and the other comforts for chests), *Enter the Matrix* (Matrix Enchanting) and *Hold That Thought* (getting your things back
+  with the Totem of Holding after a death in the void).
 - **#44 Productive Bees chapter** — deferred; mod not installed, overlaps shipped content. Decide keep-or-drop.
 - **#47 "BYG content" scope** — resolve: the (uninstalled) BYG mod vs. deeper BWG coverage beyond B701–B703. A
   decision, not yet buildable.

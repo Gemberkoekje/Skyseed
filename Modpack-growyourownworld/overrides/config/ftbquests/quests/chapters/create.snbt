@@ -2,9 +2,9 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "create"
-	group: "5C0000000000E002"
+	group: "5C0000000000E007"
 	icon: {
-		id: "create:mechanical_arm"
+		id: "create:cogwheel"
 	}
 	id: "5C0000000000A003"
 	images: [ ]
@@ -12,30 +12,110 @@
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["5C0000000000B209"]
-			id: "5C0000000000B214"
+			dependencies: ["5C0000000000B202"]
+			icon: {
+				id: "create_aquatic_ambitions:prismarine_alloy"
+			}
+			id: "5C0000000000B217"
 			rewards: [{
-				count: 16
-				id: "5C0000000000D214"
+				count: 8
+				id: "5C0000000000D217"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:prismarine_shard"
 				}
 				type: "item"
 			}]
 			tasks: [{
-				id: "5C0000000000C214"
-				item: { count: 1, id: "create_enchantment_industry:blaze_enchanter" }
+				id: "5C0000000000C217"
+				item: {
+					count: 1
+					id: "create_aquatic_ambitions:prismarine_alloy"
+				}
 				type: "item"
 			}]
-			x: 3.0d
+			x: 0.0d
 			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B203"]
+			icon: {
+				id: "mechanical_botany:mechanical_insolator"
+			}
+			id: "5C0000000000B220"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D220"
+				item: {
+					count: 1
+					id: "minecraft:sugar_cane"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C220"
+				item: {
+					count: 1
+					id: "mechanical_botany:mechanical_insolator"
+				}
+				type: "item"
+			}]
+			x: 2.6d
+			y: 0.0d
+		}
+		{
+			dependencies: ["5C0000000000B206"]
+			icon: {
+				id: "createaddition:connector"
+			}
+			id: "5C0000000000BA03"
+			rewards: [{
+				count: 2
+				id: "5C0000000000DA03"
+				item: {
+					count: 1
+					id: "createaddition:copper_spool"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001CA03"
+					item: {
+						count: 1
+						id: "createaddition:rolling_mill"
+					}
+					type: "item"
+				}
+				{
+					count: 2L
+					id: "5C0000000000CA03"
+					item: {
+						count: 1
+						id: "createaddition:connector"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000003CA03"
+					item: {
+						count: 1
+						id: "createaddition:copper_spool"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 1.7d
 		}
 		{
 			dependencies: [
 				"5C0000000000B21F"
 				"5C0000000000B204"
 			]
+			icon: {
+				id: "create_better_motors:basic_motor"
+			}
 			id: "5C0000000000B211"
 			rewards: [{
 				count: 8
@@ -46,53 +126,62 @@
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C211"
-				item: { count: 1, id: "create_better_motors:basic_motor" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 1.5d
+			tasks: [
+				{
+					id: "5C0000000001C211"
+					item: {
+						count: 1
+						id: "create_better_motors:starter_motor"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C211"
+					item: {
+						count: 1
+						id: "create_better_motors:basic_motor"
+					}
+					type: "item"
+				}
+			]
+			x: 2.6d
+			y: 1.7d
 		}
 		{
-			dependencies: ["5C0000000000B202"]
-			id: "5C0000000000B217"
+			dependencies: ["5C0000000000B209"]
+			icon: {
+				id: "create_enchantment_industry:blaze_enchanter"
+			}
+			id: "5C0000000000B214"
 			rewards: [{
-				count: 4
-				id: "5C0000000000D217"
+				count: 32
+				id: "5C0000000000D214"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "create:experience_nugget"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C217"
-				item: { count: 1, id: "create_aquatic_ambitions:prismarine_alloy" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["5C0000000000B202"]
-			id: "5C0000000000B218"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D218"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
+			tasks: [
+				{
+					id: "5C0000000001C214"
+					item: {
+						count: 1
+						id: "create_dragons_plus:blaze_upgrade_smithing_template"
+					}
+					type: "item"
 				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C218"
-				item: { count: 1, id: "createdeco:andesite_bars" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 0.0d
+				{
+					id: "5C0000000000C214"
+					item: {
+						count: 1
+						id: "create_enchantment_industry:blaze_enchanter"
+					}
+					type: "item"
+				}
+			]
+			x: 5.2d
+			y: 1.7d
 		}
 	]
 }

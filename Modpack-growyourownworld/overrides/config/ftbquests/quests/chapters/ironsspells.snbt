@@ -2,57 +2,35 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "ironsspells"
-	group: "5C0000000000E004"
+	group: "5C0000000000E007"
 	icon: {
-		components: {
-			"irons_spellbooks:spell_container": {
-				data: [
-					{
-						id: "irons_spellbooks:fang_strike"
-						index: 0
-						level: 6
-						locked: 1b
-					}
-					{
-						id: "irons_spellbooks:fang_ward"
-						index: 1
-						level: 4
-						locked: 1b
-					}
-					{
-						id: "irons_spellbooks:summon_vex"
-						index: 2
-						level: 4
-						locked: 1b
-					}
-				]
-				maxSpells: 10
-				mustEquip: 1b
-				spellWheel: 1b
-			}
-		}
-		id: "irons_spellbooks:evoker_spell_book"
+		id: "irons_spellbooks:arcane_essence"
 	}
 	id: "5C0000000000A00A"
 	images: [ ]
-	order_index: 0
+	order_index: 5
 	quest_links: [ ]
 	quests: [
 		{
 			dependencies: ["5C0000000000B108"]
+			icon: {
+				id: "skyseed:explore_skyseed"
+			}
 			id: "5C0000000000BB01"
 			rewards: [{
-				count: 4
 				id: "5C0000000000DB01"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "skyseed:dungeon_skyseed"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000CB01"
-				item: { count: 1, id: "skyseed:explore_skyseed" }
+				item: {
+					count: 1
+					id: "skyseed:explore_skyseed"
+				}
 				type: "item"
 			}]
 			x: 0.0d
@@ -60,22 +38,27 @@
 		}
 		{
 			dependencies: ["5C0000000000BB01"]
+			icon: {
+				id: "skyseed:explore_large_skyseed"
+			}
 			id: "5C0000000000BB02"
 			rewards: [{
-				count: 6
 				id: "5C0000000000DB02"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "skyseed:dungeon_skyseed"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000CB02"
-				item: { count: 1, id: "skyseed:explore_large_skyseed" }
+				item: {
+					count: 1
+					id: "skyseed:explore_large_skyseed"
+				}
 				type: "item"
 			}]
-			x: 1.5d
+			x: 1.9d
 			y: 0.0d
 		}
 		{
@@ -83,47 +66,107 @@
 				"5C0000000000BB02"
 				"5C0000000000B116"
 			]
+			icon: {
+				id: "skyseed:huge_explore_skyseed"
+			}
 			id: "5C0000000000BB03"
 			optional: true
 			rewards: [{
-				count: 12
+				count: 4
 				id: "5C0000000000DB03"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:ender_pearl"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000CB03"
-				item: { count: 1, id: "skyseed:huge_explore_skyseed" }
+				item: {
+					count: 1
+					id: "skyseed:huge_explore_skyseed"
+				}
 				type: "item"
 			}]
-			x: 3.0d
+			x: 3.8d
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000BB01"]
+			dependencies: ["5C0000000000B108"]
+			icon: {
+				id: "irons_spellbooks:scroll"
+			}
 			id: "5C0000000000BB04"
 			rewards: [{
-				count: 6
+				count: 4
 				id: "5C0000000000DB04"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "irons_spellbooks:common_ink"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000CB04"
-				item: { count: 1, id: "irons_spellbooks:scroll" }
+				item: {
+					count: 1
+					id: "irons_spellbooks:scroll"
+				}
 				type: "item"
 			}]
 			x: 0.0d
-			y: 1.5d
+			y: 1.7d
 		}
 		{
-			dependencies: ["5C0000000000BB01"]
+			dependencies: ["5C0000000000BB04"]
+			icon: {
+				id: "irons_spellbooks:copper_spell_book"
+			}
+			id: "5C0000000000BB06"
+			rewards: [{
+				count: 4
+				id: "5C0000000000DB06"
+				item: {
+					count: 1
+					id: "irons_spellbooks:arcane_essence"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					id: "5C0000000001CB06"
+					item: {
+						count: 1
+						id: "irons_spellbooks:inscription_table"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000CB06"
+					item: {
+						count: 1
+						id: "irons_spellbooks:copper_spell_book"
+					}
+					type: "item"
+				}
+				{
+					advancement: "irons_spellbooks:irons_spellbooks/spell_book_equip"
+					criterion: ""
+					icon: {
+						id: "irons_spellbooks:iron_spell_book"
+					}
+					id: "5C0000000003CB06"
+					type: "advancement"
+				}
+			]
+			x: 1.9d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000B108"]
+			icon: {
+				id: "irons_spellbooks:arcane_essence"
+			}
 			id: "5C0000000000BB05"
 			rewards: [{
 				count: 6
@@ -135,94 +178,126 @@
 				type: "item"
 			}]
 			tasks: [{
+				count: 4L
 				id: "5C0000000000CB05"
-				item: { count: 1, id: "irons_spellbooks:arcane_essence" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000BB04"]
-			icon: {
-				components: {
-					"relics:data": {
-						abilities: {
-							abilities: {
-								pack: {
-									stats: {
-										damage_modifier: {
-											initialQuality: 4
-										}
-										pet_radius: {
-											initialQuality: 1
-										}
-										resistance_per_pet: {
-											initialQuality: 5
-										}
-										revival_cost: {
-											initialQuality: 6
-										}
-									}
-								}
-								slots: {
-									stats: {
-										amount: {
-											initialQuality: 9
-										}
-									}
-								}
-							}
-							synergies: { }
-						}
-						leveling: { }
-						statistic: { }
-					}
-				}
-				id: "relics:hunting_belt"
-			}
-			id: "5C0000000000BB0A"
-			rewards: [{
-				count: 8
-				id: "5C0000000000DB0A"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "irons_spellbooks:arcane_essence"
+				}
+				type: "item"
+			}]
+			x: 0.0d
+			y: 3.4d
+		}
+		{
+			dependencies: ["5C0000000000BB05"]
+			icon: {
+				id: "irons_spellbooks:scroll_forge"
+			}
+			id: "5C0000000000BB07"
+			rewards: [{
+				count: 16
+				id: "5C0000000000DB07"
+				item: {
+					count: 1
+					id: "minecraft:paper"
 				}
 				type: "item"
 			}]
 			tasks: [{
-				id: "5C0000000000CB0A"
-				type: "checkmark"
+				id: "5C0000000000CB07"
+				item: {
+					count: 1
+					id: "irons_spellbooks:scroll_forge"
+				}
+				type: "item"
 			}]
-			x: -1.5d
-			y: 0.75d
+			x: 1.9d
+			y: 3.4d
 		}
 		{
-			dependencies: ["5C0000000000BB04"]
+			dependencies: ["5C0000000000BB06"]
 			icon: {
-				components: {
-					"relics:data": {
-						abilities: {
-							abilities: {
-								jump: {
-									stats: {
-										count: {
-											initialQuality: 9
-										}
-										slow_fall_duration: {
-											initialQuality: 4
-										}
-										updraft_bonus: { }
-									}
-								}
-							}
-							synergies: { }
-						}
-						leveling: { }
-						statistic: { }
-					}
+				id: "irons_spellbooks:arcane_anvil"
+			}
+			id: "5C0000000000BB08"
+			rewards: [{
+				count: 8
+				id: "5C0000000000DB08"
+				item: {
+					count: 1
+					id: "irons_spellbooks:arcane_essence"
 				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000CB08"
+				item: {
+					count: 1
+					id: "irons_spellbooks:arcane_anvil"
+				}
+				type: "item"
+			}]
+			x: 3.8d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000BB08"]
+			icon: {
+				id: "irons_spellbooks:upgrade_orb"
+			}
+			id: "5C0000000000BB09"
+			optional: true
+			rewards: [{
+				count: 2
+				id: "5C0000000000DB09"
+				item: {
+					count: 1
+					id: "minecraft:diamond"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000CB09"
+				item: {
+					count: 1
+					id: "irons_spellbooks:upgrade_orb"
+				}
+				type: "item"
+			}]
+			x: 5.7d
+			y: 1.7d
+		}
+		{
+			dependencies: ["5C0000000000B108"]
+			icon: {
+				id: "relics:kinetic_belt"
+			}
+			id: "5C0000000000BB0A"
+			rewards: [{
+				count: 16
+				id: "5C0000000000DB0A"
+				item: {
+					count: 1
+					id: "minecraft:lapis_lazuli"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				advancement: "gyow:any_relic"
+				criterion: ""
+				icon: {
+					id: "relics:kinetic_belt"
+				}
+				id: "5C0000000001CB0A"
+				type: "advancement"
+			}]
+			x: 3.8d
+			y: 3.4d
+		}
+		{
+			dependencies: ["5C0000000000B108"]
+			icon: {
 				id: "artifacts:cloud_in_a_bottle"
 			}
 			id: "5C0000000000BB0B"
@@ -231,96 +306,21 @@
 				id: "5C0000000000DB0B"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:golden_carrot"
 				}
 				type: "item"
 			}]
 			tasks: [{
-				id: "5C0000000000CB0B"
-				type: "checkmark"
-			}]
-			x: -1.5d
-			y: 2.25d
-		}
-		{
-			dependencies: ["5C0000000000BB04"]
-			id: "5C0000000000BB06"
-			rewards: [{
-				count: 8
-				id: "5C0000000000DB06"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
+				advancement: "gyow:any_artifact"
+				criterion: ""
+				icon: {
+					id: "artifacts:cloud_in_a_bottle"
 				}
-				type: "item"
+				id: "5C0000000001CB0B"
+				type: "advancement"
 			}]
-			tasks: [{
-				id: "5C0000000000CB06"
-				item: { components: { "irons_spellbooks:spell_container": { data: [ ], maxSpells: 5, mustEquip: 1b, spellWheel: 1b } }, count: 1, id: "irons_spellbooks:copper_spell_book" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 3.0d
-		}
-		{
-			dependencies: ["5C0000000000BB05"]
-			id: "5C0000000000BB07"
-			rewards: [{
-				count: 8
-				id: "5C0000000000DB07"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CB07"
-				item: { count: 1, id: "irons_spellbooks:scroll_forge" }
-				type: "item"
-			}]
-			x: 1.5d
-			y: 3.0d
-		}
-		{
-			dependencies: ["5C0000000000BB06"]
-			id: "5C0000000000BB08"
-			rewards: [{
-				count: 8
-				id: "5C0000000000DB08"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CB08"
-				item: { count: 1, id: "irons_spellbooks:arcane_anvil" }
-				type: "item"
-			}]
-			x: 0.75d
-			y: 4.5d
-		}
-		{
-			dependencies: ["5C0000000000BB08"]
-			id: "5C0000000000BB09"
-			rewards: [{
-				count: 16
-				id: "5C0000000000DB09"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000CB09"
-				item: { count: 1, id: "irons_spellbooks:upgrade_orb" }
-				type: "item"
-			}]
-			x: 0.75d
-			y: 6.0d
+			x: 5.7d
+			y: 3.4d
 		}
 	]
 }

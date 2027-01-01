@@ -6,9 +6,11 @@ changed mods below it from the second version on.
 
 ## [0.234.0]
 
+The whole quest book is new: 171 quests, and all of them were compared with the real recipes.
+
 ### Added
 - **One road through the quest book: The Climb.** Seven chapters at the top of the book, in the order that really works, each with one
-  goal at the end. The other chapters are still there, with the quests that belong to one subject.
+  goal at the end.
     - *Land*: from your first seed to a Rocky island with everything the machines are made of.
     - *First Machines*: from andesite to your first machine on power. That works without the Nether and without brass.
     - *Into the Nether*: steel, a Nether Fortress and the blaze that you need for brass.
@@ -16,27 +18,40 @@ changed mods below it from the second version on.
     - *One Network*: Applied Energistics from the first crystal to a network that makes things for you. You grow your own certus from the start.
     - *The End*: eight buildings with their relics, the portal and the dragon, and then the End City and your jetpack.
     - *No Limits*: five great projects. Do any three of them, in any order.
+- **Stuck? Look in the book.** 32 questions, such as "My mixer turns, but nothing happens", "I have no slime" and "I fell into the void. Are my
+  things gone?". Press Ctrl+F in the quest book and type a word.
+- **Eight workshops** for everything beside the road. Do them in any order, or not at all: Create, Immersive Engineering, Storage & Networks,
+  Mystical Agriculture, The Kitchen, Magic & Exploration, Tools & Travel, and Building & Villages.
 - **Quests explain it now.** What you need it for, how you do it, where you find it, and what to do when it doesn't work.
 - **Steps that tick by themselves.** A quest sees that you grew an island, that your water wheel turns, or that your heater works.
 - **Links in the texts.** Click one, and JEI shows the recipe or the islands where it grows, a film of the machine starts, the guide of
   Applied Energistics opens, or the next quest.
-- **Twenty-two new quests:** Aim Your Throw, Mix It, Treated Wood, No More Coal, Magma and Nether Bricks, A Red Cap, Bastion, Electron Tubes,
-  Thirty-Two Sails, Precision Mechanism, Rotation Anywhere, The Inscriber, Teach It a Recipe, Make It For Me, Two Temples, Outpost and Trial,
-  Fortress and Bastion, Mansion and Monument, The Dragon, The End City, Star of the Nether, and No Limits.
+- **Twenty-four new quests:** A Garden on Gears, Fuel from the Field, Aim Your Throw, Mix It, Treated Wood, No More Coal, Magma and
+  Nether Bricks, A Red Cap, Bastion, Electron Tubes, Thirty-Two Sails, Precision Mechanism, Rotation Anywhere, The Inscriber, Teach It a Recipe,
+  Make It For Me, Two Temples, Outpost and Trial, Fortress and Bastion, Mansion and Monument, The Dragon, The End City, Star of the Nether, and
+  No Limits.
 - **A hint for who wants one.** Stuck on the presses in the meteorites, or on the Totem and the sponge? Tick "I'm stuck, give me a hint", and
   only then you see it.
 - **The mod FTB XMod Compat,** which makes those links work.
 - **The mod AE2 JEI Integration.** JEI now shows what the Inscriber, the Charger and the other machines of Applied Energistics make.
 
 ### Changed
-- **Better rewards in these chapters.** You get what the next step asks for, instead of bottles of experience.
-- **The chapter Skyseed is gone.** Its quests are in The Climb now, and Good Neighbours is in Tools & Travel.
+- **Aircraft burn coal.** The mod that lets them fly on diesel had switched coal off, so a Biplane never left the ground. A Metal Barrel with fuel
+  still works, and takes you further.
+- **Better rewards.** You get what the next step asks for, instead of bottles of experience.
+- **No more boxes to tick yourself.** Nearly every step is something the game can see: a sapling in a pot, two waystones, a relic that you found.
+- **The chapters Skyseed and Power are gone.** Their quests are in The Climb and in the workshops now.
+- **Burn for Power and Heavy Generation are one quest,** and so are Set Your Home and On the Map. They asked for the same thing.
 - **The Rare Catch is a hint now,** and you no longer need it to go on.
 - **One Grid, Every Machine is gone.** It asked for the same thing as Power the Network.
 - **Do you already play in a world?** What you finished stays finished. New steps about islands tick by themselves for every seed you
   threw before, and the new quests are open.
 
 ### Fixed
+- **You can make a Soul Jar.** Nobody could, because its stone grew nowhere. It is in the Nether Soul islands now. Reggarfonite, for the stronger
+  motors, is in the Ancient islands.
+- **About thirty quests said something that isn't so.** For example: the Mechanical Insolator doesn't grow essence seeds, oil runs out, and a
+  Growth Accelerator does nothing under a Botany Pot.
 - **The Cooking Pot says what heats it.** A furnace under it does nothing; a campfire, a stove or a magma block does.
 - **The quests about the End tell the truth.** An Evoker is on one Forest island in seventy, not one in twenty. The End City Seed does nothing
   in the middle of the End. And the quest about MEGA Storage now says that its Singularity takes 256,000 items.

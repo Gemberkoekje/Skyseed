@@ -1,0 +1,17 @@
+{
+  "name": "If You Fall",
+  "category": "skyseed:basics",
+  "icon": "minecraft:soul_lantern",
+  "sortnum": 5,
+  "flag": "mod:quarkoddities",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sooner or later you step off an edge. $(bold)Your things are not gone.$()$(br2)Everything you carried goes into a $(item)Totem of Holding$(), and the void gives it back: it hangs above a small stone floor with four blue lanterns, right where you fell, as high as your first island."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Getting it back$()$(br)Build a bridge to it, or fly. Wooden slabs are best: three planks make six, and no monster appears on them. Then hit the totem until it is empty.$(br2)$(bold)Be careful on the way.$() If you die again before you have it, the old totem breaks and lets everything fall.$(br2)Did you die on an island? Then the totem hangs right there. Only from below height 50 it comes up, so look above you."
+    }
+  ]
+}

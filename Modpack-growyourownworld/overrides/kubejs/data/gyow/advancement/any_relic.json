@@ -1,0 +1,15 @@
+{
+  "__comment": "For the quest Claim a Relic. A step can ask for one item or for a tag that nobody can read, so this asks for the tag.",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#relics:relic"
+          }
+        ]
+      }
+    }
+  }
+}

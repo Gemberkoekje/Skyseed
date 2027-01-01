@@ -21,6 +21,8 @@ the version-number sequence, so a version can appear in one changelog and not th
   Skeletons and a chest behind it. They don't fit through the gate, so fight them from the doorstep, but mind the Blazes behind you. Until
   now a fortress had one or two of them and no more came, so the three skulls for the Wither took about 170 islands. Fortresses that you
   already have stay as they are.
+- **Soulstone in the Nether Soul islands,** with Mystical Agriculture. The Soul Jar is made of it, and without a jar nobody could make a seed that
+  grows what a mob drops. It grew nowhere, because the mod only puts it in an ordinary Nether.
 
 ### Changed
 - **You can see every island grow.** Its ground takes about two seconds, where small islands used to be there at once. Huge ones

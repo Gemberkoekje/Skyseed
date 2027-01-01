@@ -3,6 +3,7 @@
 For every item it finds what is needed whichever way you make it: the machines, the ingredients and the Nether or the End.
 An ingredient that has an alternative doesn't count. Ways that work but that nobody would take first don't count either.
 """
+import json
 import re
 from collections import defaultdict, deque
 
@@ -37,9 +38,11 @@ STATIONS = {
     'immersiveengineering:bottling_machine': ['+immersiveengineering:multiblocks/bottling_machine'],
     'immersiveengineering:coke_oven': ['+immersiveengineering:multiblocks/coke_oven'],
     'immersiveengineering:crusher': ['+immersiveengineering:multiblocks/crusher'],
+    'immersiveengineering:fermenter': ['+immersiveengineering:multiblocks/fermenter'],
     'immersiveengineering:metal_press': ['+immersiveengineering:multiblocks/metal_press'],
     'immersiveengineering:mixer': ['+immersiveengineering:multiblocks/mixer'],
     'immersiveengineering:refinery': ['+immersiveengineering:multiblocks/refinery'],
+    'immersiveengineering:squeezer': ['+immersiveengineering:multiblocks/squeezer'],
     'immersivepetroleum:distillation': ['+immersivepetroleum:multiblocks/distillationtower'],
     'immersivepetroleum:hydrotreater': ['+immersivepetroleum:multiblocks/hydrotreater'],
     'immersivepetroleum:reservoirs': ['+immersivepetroleum:multiblocks/pumpjack'],
@@ -48,7 +51,7 @@ STATIONS = {
 # Made by hand, in a crafting table, a furnace or a smithing table.
 BY_HAND = re.compile(r'minecraft:|(?!create)\w+:(crafting|shaped|shapeless|smithing|gear_crafting|tool_action|dough|'
                      r'storage_tier_upgrade|basic_backpack|backpack_upgrade|upgrade_next_tier|flux_storage_recipe|'
-                     r'turn_and_copy|no_container_item|storage_cell_upgrade|combine|upgrade|hammer_crushing)|'
+                     r'turn_and_copy|no_container_item|storage_cell_upgrade|combine|upgrade|hammer_crushing|farmland_till)|'
                      r'create:(sequenced_assembly|item_application)$|ae2:transform$')
 # Roundabout ways: growing iron, taking things apart again, and the like.
 ROUNDABOUT = re.compile(r'\w+:(block_derived_crop|mystical_crop|insolating|cloche|sawmill|salvaging|salvaging/gear|'
@@ -72,6 +75,8 @@ PLACES = {
 # Found without a recipe, though no island file or loot table says so.
 FOUND = {'minecraft:' + i for i in (
     'amethyst_shard cobblestone crying_obsidian egg lava lava_bucket milk_bucket obsidian water water_bucket white_wool').split()}
+# What grows on a block later on, and is what you want it for.
+GROWS_ON = {'minecraft:budding_amethyst': 'minecraft:amethyst_shard'}
 # The same material from several mods. "#c:ingots/electrum" is then a thing to need, whichever mod it comes from. The metals
 # everybody finds on the first islands don't count.
 MATERIAL = re.compile(r'#c:(dusts|gems|ingots|nuggets|plates|raw_materials|rods|sheetmetals|storage_blocks|wires)/'
@@ -156,12 +161,17 @@ class Needs:
             self.users[n].append(len(self.recipes))
         self.recipes.append((needs, gives, counts))
 
+    def drops(self, block):
+        return set(questcheck.loot_items(self.data.block_loot.get(block.replace(':', ':blocks/', 1), {})))
+
     def natural(self):
+        return self.grown() | FOUND | IN_CHESTS
+
+    def grown(self):
         """What islands grow, what falls out of it, and what Minecraft's own mobs drop."""
-        drops = {key.replace(':blocks/', ':'): set(questcheck.loot_items(t)) for key, t in self.data.block_loot.items()}
-        out = FOUND | IN_CHESTS
+        out = {later for block, later in GROWS_ON.items() if block in self.data.grows}
         for item in {m for g in self.data.grows for m in self.members(g)}:
-            out |= {item, item.removesuffix('_fluid_block'), *drops.get(item, ())}
+            out |= {item, item.removesuffix('_fluid_block'), *self.drops(item)}
         for key, table in self.data.other_loot.items():
             if key.startswith('minecraft:entities/'):
                 out.update(questcheck.loot_items(table))
@@ -379,7 +389,7 @@ def only_in_ae2(book):
 
 def link_problems(book, obtainable):
     """Links that would open nothing, because no recipe or no island gives the item, or because the mod has no such page."""
-    problems, grown, hidden = [], book.needs.natural() - FOUND - IN_CHESTS, only_in_ae2(book)
+    problems, grown, hidden = [], book.needs.grown(), only_in_ae2(book)
     for i in book.quests:
         for line in book.lang.get(f'quest.{i}.quest_desc') or []:
             for _, click in questcheck.parts_of(line):
@@ -396,13 +406,39 @@ def link_problems(book, obtainable):
     return problems
 
 
+def highlighted(line):
+    """The words in colour in a line of text."""
+    if questcheck.parts_of(line)[0][0] == line:
+        return re.findall(r'§e(.*?)§r', line)
+    found = json.loads(line)
+    return [p.get('text', '') for p in (found if isinstance(found, list) else [found])
+            if isinstance(p, dict) and p.get('color') == 'yellow']
+
+
+def word_problems(book, obtainable):
+    """Things a text shows in colour that nobody can get."""
+    data, problems = book.data, []
+    formed = {re.sub(r'.*/|_', '', name) for name in data.multiblocks}      # machines you build out of blocks and never hold
+    def nobody_gets(words):
+        found = {n for w in (words, words.removesuffix('s'), re.sub('ies$', 'y', words), words.removesuffix('es'))
+                 for n in data.names.get(w, ()) if n[1].split(':')[0] in data.mods}
+        held = [i for what, i in found if what == 'item' or i in book.needs.drops(i)]       # not something you can only look at
+        return held and not any(i in obtainable or i.split(':')[1].replace('_', '') in formed for _, i in found)
+    for i in book.quests:
+        for line in book.lang.get(f'quest.{i}.quest_desc') or []:
+            problems += [f'quest {book.title(i)} talks about {words}, and nobody can get that' for words in highlighted(line)
+                         if nobody_gets(words.strip(' .,:-').lower())]
+    return problems
+
+
 def check(chapters, lang, data, blocked=(), later=None):
     """Returns (problems, what every quest needs as text)."""
     book, later = Book(chapters, lang, data), later or {}
     problems = needs_problems(book)
     problems += [f'quest {book.title(i)}: questneeds.py finds no way to get {name(g)}' for i in book.quests if i not in blocked
                  for g in sorted(book.goals[i]) if g[0] != '@' and not book.needs.of(g)]
-    problems += link_problems(book, questcheck.Obtainable(data))
+    obtainable = questcheck.Obtainable(data)
+    problems += link_problems(book, obtainable) + word_problems(book, obtainable)
     problems += [f'quest {book.title(i)} has no text' for i in book.quests if not lang.get(f'quest.{i}.quest_desc')]
     found = {'same': {}, 'help': {}}
     for i in book.quests:

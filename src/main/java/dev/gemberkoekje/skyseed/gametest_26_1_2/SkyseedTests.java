@@ -5936,12 +5936,17 @@ public final class SkyseedTests {
         helper.succeed();
     }
 
-    /** The shipped first-party Mystical Agriculture compat datapack: nether_soul's resolved ores gain MA soulium (inert without MA). */
+    /** The shipped first-party Mystical Agriculture compat datapack: nether_soul's resolved ores gain MA soulium and soulstone (inert without MA). */
     static void mysticalAgricultureCompatTargetsNetherSoul(GameTestHelper helper) {
-        final IslandTheme resolved = Themes.resolve(helper.getLevel().registryAccess(), Id.of("skyseed:nether_soul"));
-        helper.assertTrue(resolved != null, "nether_soul must resolve");
-        helper.assertTrue(resolved.ores().stream().anyMatch(o -> o.block().value().equals("mysticalagriculture:soulium_ore")),
-                "nether_soul's resolved ores should include mysticalagriculture:soulium_ore");
+        for (final String size : new String[]{"skyseed:nether_soul", "skyseed:nether_soul_large"}) {
+            final IslandTheme resolved = Themes.resolve(helper.getLevel().registryAccess(), Id.of(size));
+            helper.assertTrue(resolved != null, size + " must resolve");
+            // The soulstone was forgotten for half a year: nobody could make a Soul Jar.
+            for (final String block : new String[]{"mysticalagriculture:soulium_ore", "mysticalagriculture:soulstone"}) {
+                helper.assertTrue(resolved.ores().stream().anyMatch(o -> o.block().value().equals(block)),
+                        size + "'s resolved ores should include " + block);
+            }
+        }
         helper.succeed();
     }
 

@@ -78,7 +78,9 @@ can't see is whether a text is right about amounts, or about how you use a machi
 
 - **A quest is wrong but its repair has to wait?** Put it under `questsLater` in `pack.json`: `same` for two quests that ask for the
   same thing, `help` for a missing "Not working?". Start the line with the number of the quest. The check says when a line can go.
-  The other rules have no exceptions.
+  Right now there is none. The other rules have no exceptions.
+- **A mod brings a block that only comes with an ordinary world?** The check names it, because our worlds are empty: nobody can ever get it. Give
+  it an island in Skyseed, or put it under `nowhereYet` in `pack.json`, below the name of its mod. The check says when a line can go.
 - **A new kind of machine?** The check says that it doesn't know the kind of recipe. Add it to `STATIONS` in `questneeds.py`. A
   machine that makes nothing, such as a battery, goes in `ALSO_MACHINES`.
 - **Something everybody knows?** Add it to `OBVIOUS`.
@@ -119,10 +121,12 @@ because the mod is compiled with it: a tool test says so when `patchouli_1.21.1`
 - The quests tell the truth, so that nobody needs a wiki:
   - A machine, the Nether or the End gets its own quest before the quests that need it.
   - Everything else a quest can't do without, and that isn't obvious, is named in its text or in a quest before it.
-  - Every quest has a text, and no two quests ask for the same thing.
+  - Every quest has a text, and no two quests ask for the same thing. A question in "Stuck?" is a quest without steps.
+  - Every thing whose name stands in colour in a text is something you can get.
   - Every quest about a machine has a "Not working?".
   - Every link in a text goes somewhere: to a quest, to an item in JEI, to a page in the guide of Applied Energistics, or to a page of
     the Almanac that is open from the start. JEI doesn't show what AE2's own machines make, so those links go to its guide.
+- Every block that a mod only puts in an ordinary world grows on one of our islands, or is on the list `nowhereYet`.
 - The resource packs and the shader that the settings turn on are really in the pack; the game drops wrong names silently.
 - No jars, zips, passwords, tokens or personal folder names are in the pack's settings.
 - Settings that must stay as they are, listed under `mustStay` in `pack.json`. Skyseed's throw mode is one: it's a personal choice

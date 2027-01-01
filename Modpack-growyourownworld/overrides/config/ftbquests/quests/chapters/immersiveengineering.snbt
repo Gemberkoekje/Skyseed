@@ -2,17 +2,50 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "immersiveengineering"
-	group: "5C0000000000E002"
+	group: "5C0000000000E007"
 	icon: {
 		id: "immersiveengineering:hammer"
 	}
 	id: "5C0000000000A009"
 	images: [ ]
-	order_index: 2
+	order_index: 1
 	quest_links: [ ]
 	quests: [
 		{
-			dependencies: ["5C0000000000B104"]
+			dependencies: ["5C0000000000B902"]
+			icon: {
+				id: "immersiveengineering:manual"
+			}
+			id: "5C0000000000B903"
+			rewards: [{
+				count: 2
+				id: "5C0000000000D903"
+				item: {
+					count: 1
+					id: "immersiveengineering:component_iron"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C903"
+				item: {
+					count: 1
+					id: "immersiveengineering:manual"
+				}
+				type: "item"
+			}]
+			x: 0.0d
+			y: 1.7d
+		}
+		{
+			dependencies: [
+				"5C0000000000B903"
+				"5C0000000000B104"
+				"5C0000000000B905"
+			]
+			icon: {
+				id: "immersiveengineering:connector_hv"
+			}
 			id: "5C0000000000B901"
 			rewards: [{
 				count: 4
@@ -23,135 +56,247 @@
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C901"
-				item: { count: 1, id: "immersiveengineering:ingot_aluminum" }
-				type: "item"
-			}]
-			x: 4.5d
+			tasks: [
+				{
+					count: 6L
+					id: "5C0000000000C901"
+					item: {
+						count: 1
+						id: "immersiveengineering:ingot_aluminum"
+					}
+					type: "item"
+				}
+				{
+					count: 2L
+					id: "5C0000000002C901"
+					item: {
+						count: 1
+						id: "immersiveengineering:connector_hv"
+					}
+					type: "item"
+				}
+			]
+			x: 2.6d
 			y: 0.0d
 		}
 		{
-			dependencies: ["5C0000000000B901"]
-			id: "5C0000000000B903"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D903"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C903"
-				item: { count: 1, id: "immersiveengineering:manual" }
-				type: "item"
-			}]
-			x: 4.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B908"]
-			id: "5C0000000000B911"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D911"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C911"
-				item: { count: 1, id: "immersiveengineering:fluid_pump" }
-				type: "item"
-			}]
-			x: 6.0d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B911"]
-			id: "5C0000000000B912"
+			dependencies: [
+				"5C0000000000B903"
+				"5C0000000000B908"
+				"5C0000000000B909"
+			]
+			icon: {
+				id: "immersiveengineering:biodiesel_bucket"
+			}
+			id: "5C0000000000B923"
 			rewards: [{
 				count: 8
-				id: "5C0000000000D912"
+				id: "5C0000000000D923"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "immersiveengineering:sheetmetal_steel"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C912"
-				item: { count: 1, id: "immersivepetroleum:crudeoil_bucket" }
-				type: "item"
-			}]
-			x: 7.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B912"]
-			id: "5C0000000000B913"
-			rewards: [{
-				count: 8
-				id: "5C0000000000D913"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
+			tasks: [
+				{
+					advancement: "immersiveengineering:multiblocks/mb_squeezer"
+					criterion: ""
+					icon: {
+						id: "minecraft:wheat_seeds"
+					}
+					id: "5C0000000000C923"
+					type: "advancement"
 				}
-				type: "item"
-			}]
-			tasks: [{
-				advancement: "immersivepetroleum:main/mb_distillationtower"
-				criterion: ""
-				id: "5C0000000000C913"
-				type: "advancement"
-			}]
-			x: 9.0d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B913"]
-			id: "5C0000000000B914"
-			rewards: [{
-				count: 8
-				id: "5C0000000000D914"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
+				{
+					advancement: "immersiveengineering:multiblocks/mb_fermenter"
+					criterion: ""
+					icon: {
+						id: "minecraft:potato"
+					}
+					id: "5C0000000002C923"
+					type: "advancement"
 				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C914"
-				item: { count: 1, id: "immersivepetroleum:diesel_bucket" }
-				type: "item"
-			}]
-			x: 10.5d
-			y: 1.5d
+				{
+					advancement: "immersiveengineering:multiblocks/mb_refinery"
+					criterion: ""
+					icon: {
+						id: "immersiveengineering:dust_saltpeter"
+					}
+					id: "5C0000000003C923"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000004C923"
+					item: {
+						count: 1
+						id: "immersiveengineering:biodiesel_bucket"
+					}
+					type: "item"
+				}
+			]
+			x: 2.6d
+			y: 1.7d
 		}
 		{
-			dependencies: ["5C0000000000B914"]
+			dependencies: [
+				"5C0000000000B923"
+				"5C0000000000B901"
+			]
+			icon: {
+				id: "immersiveengineering:generator"
+			}
 			id: "5C0000000000B915"
 			rewards: [{
-				count: 8
+				count: 16
 				id: "5C0000000000D915"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "immersiveengineering:ingot_steel"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				advancement: "immersiveengineering:multiblocks/mb_dieselgen"
 				criterion: ""
+				icon: {
+					id: "immersiveengineering:generator"
+				}
 				id: "5C0000000000C915"
 				type: "advancement"
 			}]
-			x: 10.5d
-			y: 0.5d
+			x: 5.2d
+			y: 0.85d
+		}
+		{
+			dependencies: ["5C0000000000B903"]
+			icon: {
+				id: "immersiveengineering:fluid_pump"
+			}
+			id: "5C0000000000B911"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D911"
+				item: {
+					count: 1
+					id: "immersiveengineering:fluid_pipe"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C911"
+				item: {
+					count: 1
+					id: "immersiveengineering:fluid_pump"
+				}
+				type: "item"
+			}]
+			x: 2.6d
+			y: 3.4d
+		}
+		{
+			dependencies: ["5C0000000000B911"]
+			icon: {
+				id: "immersivepetroleum:crudeoil_bucket"
+			}
+			id: "5C0000000000B912"
+			rewards: [{
+				id: "5C0000000000D912"
+				item: {
+					count: 1
+					id: "immersiveengineering:metal_barrel"
+				}
+				type: "item"
+			}]
+			tasks: [{
+				id: "5C0000000000C912"
+				item: {
+					count: 1
+					id: "immersivepetroleum:crudeoil_bucket"
+				}
+				type: "item"
+			}]
+			x: 4.5d
+			y: 3.4d
+		}
+		{
+			dependencies: [
+				"5C0000000000B912"
+				"5C0000000000B908"
+				"5C0000000000B905"
+			]
+			icon: {
+				id: "immersivepetroleum:diesel_sulfur_bucket"
+			}
+			id: "5C0000000000B913"
+			rewards: [{
+				count: 8
+				id: "5C0000000000D913"
+				item: {
+					count: 1
+					id: "immersiveengineering:fluid_pipe"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					advancement: "immersivepetroleum:main/mb_distillationtower"
+					criterion: ""
+					icon: {
+						id: "immersiveengineering:hammer"
+					}
+					id: "5C0000000000C913"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000002C913"
+					item: {
+						count: 1
+						id: "immersivepetroleum:diesel_sulfur_bucket"
+					}
+					type: "item"
+				}
+			]
+			x: 6.4d
+			y: 3.4d
+		}
+		{
+			dependencies: ["5C0000000000B913"]
+			icon: {
+				id: "immersivepetroleum:diesel_bucket"
+			}
+			id: "5C0000000000B914"
+			optional: true
+			rewards: [{
+				count: 16
+				id: "5C0000000000D914"
+				item: {
+					count: 1
+					id: "minecraft:gunpowder"
+				}
+				type: "item"
+			}]
+			tasks: [
+				{
+					advancement: "immersivepetroleum:main/mb_hydrotreater"
+					criterion: ""
+					icon: {
+						id: "immersiveengineering:hammer"
+					}
+					id: "5C0000000001C914"
+					type: "advancement"
+				}
+				{
+					id: "5C0000000000C914"
+					item: {
+						count: 1
+						id: "immersivepetroleum:diesel_bucket"
+					}
+					type: "item"
+				}
+			]
+			x: 8.3d
+			y: 3.4d
 		}
 	]
 }

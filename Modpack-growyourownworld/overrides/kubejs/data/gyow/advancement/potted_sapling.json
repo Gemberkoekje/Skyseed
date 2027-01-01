@@ -1,0 +1,621 @@
+{
+  "__comment": "For the quest Tree Farm. Clicking a pot opens its screen, so there are two ways to plant: click with a sapling in your hand, or put it in on the screen. The second only counts at the next click on the pot, and those need the names of all saplings (slot 1 of the pot is the plant).",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:any_of",
+            "terms": [
+              {
+                "condition": "minecraft:all_of",
+                "terms": [
+                  {
+                    "condition": "minecraft:location_check",
+                    "predicate": {
+                      "block": {
+                        "blocks": "#botanypots:botany_pots"
+                      }
+                    }
+                  },
+                  {
+                    "condition": "minecraft:match_tool",
+                    "predicate": {
+                      "items": "#minecraft:saplings"
+                    }
+                  }
+                ]
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:araucaria_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:aspen_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:baobab_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:blue_enchanted_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:blue_spruce_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:brown_birch_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:brown_oak_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:brown_zelkova_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:cika_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:cypress_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:ebony_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:fir_cone\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:fir_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:frosted_fir_cone\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:green_enchanted_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:holly_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:indigo_jacaranda_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:ironwood_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:jacaranda_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:mahogany_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:maple_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:orange_birch_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:orange_oak_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:orange_spruce_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:orchard_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:palisade_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:palm_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:palo_verde_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:pine_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:rainbow_eucalyptus_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:red_birch_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:red_maple_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:red_oak_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:red_spruce_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:redwood_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:silver_maple_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:skyris_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:spirit_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:tuscany_cypress_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:white_mangrove_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:white_sakura_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:willow_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:witch_hazel_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:yellow_birch_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:yellow_sakura_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:yellow_spruce_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:yucca_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"biomeswevegone:zelkova_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:acacia_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:azalea\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:birch_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:cherry_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:dark_oak_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:flowering_azalea\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:jungle_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:mangrove_propagule\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:oak_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"minecraft:spruce_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"quark:ancient_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"quark:blue_blossom_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"quark:lavender_blossom_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"quark:orange_blossom_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"quark:red_blossom_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"quark:yellow_blossom_sapling\"}]}"
+                  }
+                }
+              },
+              {
+                "condition": "minecraft:location_check",
+                "predicate": {
+                  "block": {
+                    "blocks": "#botanypots:botany_pots",
+                    "nbt": "{Items:[{Slot:1b,id:\"silentgear:netherwood_sapling\"}]}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

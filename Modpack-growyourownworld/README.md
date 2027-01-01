@@ -34,6 +34,7 @@ All in `overrides/config/`. An update of a mod, or a changed setting in the prof
 | File | Setting | Why |
 |---|---|---|
 | `skyseed-client.toml` | `preciseThrowMode = true` | Every new player starts in Precise. The pack check guards it |
+| `iaie-common.toml` | `disableSolidFuel = false` | Otherwise no aircraft burns coal, and three quests say it does. The pack check guards it |
 | `quark-common.toml` | New Stone Types, Corundum and Blossom Trees on | Our islands grow these blocks. Only Glimmering Weald is off |
 | `immersiveengineering-server.toml` | `chance = 0.7` for mineral veins | An Excavator should find something in most places |
 | `immersiveengineering-server.toml` | `retrogen_excavator_veins = true` | Land from before Skyseed 0.232.0 has no veins, and gets them when it loads |

@@ -1,0 +1,284 @@
+{
+  "values": [
+    {
+      "id": "biomeswevegone:allium_flower_bush",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:alpine_bellflower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:amaranth",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:angelica",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:begonia",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:bistort",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:black_rose",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:blue_rose",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:blue_rose_bush",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:blue_sage",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:california_poppy",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:crocus",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:cyan_amaranth",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:cyan_pitcher_plant",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:cyan_rose",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:cyan_tulip",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:daffodil",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:delphinium",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:fairy_slipper",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:firecracker_flower_bush",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:foxglove",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:frosted_fairy_slipper",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:green_tulip",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:guzmania",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:incan_lily",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:iris",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:japanese_orchid",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:kovan_flower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:lazarus_bellflower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:lollipop_flower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:magenta_amaranth",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:magenta_pitcher_plant",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:magenta_tulip",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:orange_amaranth",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:orange_daisy",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:osiria_rose",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:peach_leather_flower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:pink_allium",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:pink_allium_flower_bush",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:pink_anemone",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:pink_asphodel",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:pink_daffodil",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:protea_flower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:purple_amaranth",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:purple_sage",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:purple_tulip",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:richea",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:rose",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:silver_vase_flower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:snowdrops",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:tall_allium",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:tall_pink_allium",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:tall_pink_asphodel",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:tall_white_allium",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:tall_white_asphodel",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:tall_yellow_asphodel",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:violet_leather_flower",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:white_allium",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:white_allium_flower_bush",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:white_anemone",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:white_asphodel",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:white_sage",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:white_sakura_petals",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:winter_cyclamen",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:winter_rose",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:winter_scilla",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:yellow_asphodel",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:yellow_daffodil",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:yellow_sakura_petals",
+      "required": false
+    },
+    {
+      "id": "biomeswevegone:yellow_tulip",
+      "required": false
+    }
+  ]
+}

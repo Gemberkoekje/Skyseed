@@ -304,7 +304,7 @@ def check_quests(pack, profile, read=None):
     neoforge, vanilla = jars.read_jars(profile.game_jars(), profile.minecraft)
     chapters, lang, problems = questcheck.load_quests(pack.overrides / 'config/ftbquests/quests')
     data = questcheck.PackData(pack.overrides, [*read, neoforge], vanilla)
-    more, blocked, summary = questcheck.check(chapters, lang, data)
+    more, blocked, summary = questcheck.check(chapters, lang, data, pack.settings.get('nowhereYet'))
     problems += more
     print(f'\nquest check: {summary}')
     if chapters:
@@ -329,7 +329,8 @@ def quest_inputs(pack, lock):
     sha = hashlib.sha256()
     for name in ('questcheck.py', 'questneeds.py', 'jars.py', 'snbt.py'):
         sha.update(content(Path(__file__).with_name(name)))
-    sha.update(json.dumps(pack.settings.get('questsLater', {})).encode())
+    for setting in ('questsLater', 'nowhereYet'):
+        sha.update(json.dumps(pack.settings.get(setting, {})).encode())
     sha.update(repr((lock['minecraft'], lock['loader'], sorted(f['id'] for f in lock['files']))).encode())
     for path in tracked(pack):
         if path.startswith(('config/ftbquests/quests/', 'kubejs/')):

@@ -2,26 +2,21 @@ What you can't do without for each quest, whichever way you make things. Written
 Something changed here after a mod update? Then a recipe changed: read the text of that quest again.
 
 5C0000000000B205 Brass (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_mixer
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack
-  make:     create:andesite_alloy, create:andesite_casing, create:cogwheel, create:empty_blaze_burner, create:shaft, create:whisk, create:zinc_ingot
+  find:     copper_ingot
+  make:     create:zinc_ingot
 
 5C0000000000B21C Electron Tubes (brass)
   find:     iron_ingot, quartz, redstone
   make:     paper
 
 5C0000000000B21A Mechanical Crafters (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_mixer
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, quartz, redstone
-  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, paper
+  find:     copper_ingot, iron_ingot, quartz, redstone
+  make:     crafting_table, create:brass_casing, create:brass_ingot, create:electron_tube, create:polished_rose_quartz, create:rose_quartz, create:zinc_ingot, paper
 
 5C0000000000B206 Power Up (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_crafter, create:mechanical_mixer
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, quartz, redstone
-  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, createaddition:spool, paper
+  machines: create:mechanical_crafter
+  find:     andesite, copper_ingot, iron_ingot, quartz, redstone
+  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:electron_tube, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:zinc_ingot, createaddition:spool, paper
 
 5C0000000000B21D Thirty-Two Sails (brass)
   find:     andesite
@@ -40,60 +35,67 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   make:     blaze_powder, create:andesite_alloy, create:andesite_casing, create:shaft, ender_eye, fluxnetworks:flux_core, fluxnetworks:flux_dust, iron_block, redstone_block
 
 5C0000000000B209 Hands-Free (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_mixer, create:mechanical_press
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, quartz, redstone
-  make:     create:andesite_alloy, create:andesite_casing, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, iron_block, paper
+  find:     andesite, copper_ingot, iron_ingot, quartz, redstone
+  make:     create:andesite_alloy, create:andesite_casing, create:brass_ingot, create:brass_sheet, create:electron_tube, create:polished_rose_quartz, create:rose_quartz, create:zinc_ingot, paper
 
 5C0000000000B21E Precision Mechanism (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, quartz, redstone
-  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, iron_block, iron_nugget, paper
+  machines: create:deployer
+  find:     andesite, copper_ingot, iron_ingot, quartz, redstone
+  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:zinc_ingot, iron_nugget, paper
 
 5C0000000000B204 Double Your Ore (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_crafter, create:mechanical_mixer
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, obsidian, quartz, redstone
-  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, paper
+  machines: create:mechanical_crafter
+  find:     andesite, copper_ingot, iron_ingot, obsidian, quartz, redstone
+  make:     crafting_table, create:andesite_alloy, create:brass_casing, create:brass_ingot, create:electron_tube, create:polished_rose_quartz, create:rose_quartz, create:zinc_ingot, paper
 
 5C0000000000B213 All Aboard (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press, create:spout
-  find:     andesite, blaze_rod, cobblestone, copper_ingot, iron_ingot, kelp, netherrack, quartz, redstone
-  make:     compass, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:copper_casing, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:railway_casing, create:rose_quartz, create:shaft, create:sturdy_sheet, create:whisk, create:zinc_ingot, dried_kelp, iron_block, iron_nugget, lever, paper
+  machines: create:deployer, create:mechanical_press, create:spout
+  find:     andesite, cobblestone, copper_ingot, iron_ingot, kelp, quartz, redstone
+  make:     compass, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:copper_casing, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:railway_casing, create:rose_quartz, create:shaft, create:sturdy_sheet, create:zinc_ingot, dried_kelp, iron_block, iron_nugget, lever, paper
 
 5C0000000000BA02 Buffer It (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_mixer, create:mechanical_press, createaddition:rolling_mill
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, redstone
-  make:     create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:cogwheel, create:empty_blaze_burner, create:shaft, create:whisk, create:zinc_ingot, createaddition:capacitor, createaddition:copper_rod, electrum, iron_block, redstone_torch, zinc
+  find:     copper_ingot, iron_ingot, redstone
+  make:     create:brass_casing, create:brass_ingot, create:zinc_ingot, createaddition:capacitor, createaddition:copper_rod, electrum, redstone_torch, zinc
 
 5C0000000000B21F Rotation Anywhere (brass)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:mechanical_crafter, create:mechanical_mixer, create:mechanical_press
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, netherrack, quartz, redstone
-  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, createaddition:capacitor, createaddition:copper_spool, createaddition:spool, iron_block, paper, redstone_torch, zinc
+  machines: create:mechanical_crafter
+  find:     andesite, copper_ingot, iron_ingot, quartz, redstone
+  make:     crafting_table, create:andesite_alloy, create:brass_casing, create:brass_ingot, create:brass_sheet, create:electron_tube, create:polished_rose_quartz, create:rose_quartz, create:zinc_ingot, createaddition:capacitor, createaddition:copper_spool, createaddition:spool, paper, redstone_torch, zinc
 
-5C0000000000B214 Enchanted Industry (create)
-  go to:    the Nether
-  machines: create:blaze_burner
-  find:     blaze_rod, diamond, iron_ingot, netherrack, obsidian
-  make:     book, create:empty_blaze_burner, create_dragons_plus:blaze_upgrade_smithing_template, enchanting_table, paper
+5C0000000000B107 Good Neighbours (building)
+  find:     anvil, cobblestone, dirt, emerald
+  make:     skyseed:trade_post_skyseed
 
-5C0000000000B211 Bigger Motors (create)
-  go to:    the Nether
-  machines: create:basin, create:blaze_burner, create:crushing_wheel, create:mechanical_crafter, create:mechanical_mixer, create:mechanical_press, create:spout, createaddition:rolling_mill
-  find:     andesite, blaze_rod, copper_ingot, iron_ingot, kelp, lava, netherrack, quartz, redstone, tuff
-  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:brass_sheet, create:cogwheel, create:copper_casing, create:electron_tube, create:empty_blaze_burner, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, create_better_motors:lava_quartz, create_better_motors:lava_tube, create_better_motors:polished_lava_quartz, create_better_motors:reggarfonite_gem, create_better_motors:reggarfonite_nugget, create_better_motors:reggarfonite_sheet, create_better_motors:starter_motor, createaddition:capacitor, createaddition:copper_spool, createaddition:electric_motor, createaddition:gold_spool, createaddition:gold_wire, createaddition:spool, dried_kelp, iron_block, paper, redstone_torch, zinc
+5C0000000000B218 Make It Beautiful (building)
+  find:     andesite, iron_ingot
+  make:     create:andesite_alloy
 
 5C0000000000B217 New Horizons (create)
   find:     copper_ingot, prismarine
   make:     create:copper_nugget
 
-5C0000000000B218 Make It Beautiful (create)
-  find:     andesite
-  make:     create:andesite_alloy
+5C0000000000B220 A Garden on Gears (create)
+  find:     andesite, copper_ingot
+  make:     create:andesite_alloy, create:cogwheel, create:copper_casing, create:fluid_pipe, create:mechanical_pump, create:shaft
+
+5C0000000000BA03 Local Wiring (create)
+  find:     andesite, copper_ingot, iron_ingot, slime_ball
+  make:     create:andesite_alloy, create:andesite_casing, create:shaft, createaddition:copper_rod, createaddition:spool
+
+5C0000000000B211 Bigger Motors (create)
+  machines: create:mechanical_crafter, create:mechanical_press, create:spout
+  find:     andesite, copper_ingot, iron_ingot, kelp, lava, quartz, redstone
+  make:     crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_ingot, create:brass_sheet, create:copper_casing, create:electron_tube, create:polished_rose_quartz, create:rose_quartz, create:shaft, create:zinc_ingot, create_better_motors:lava_quartz, create_better_motors:lava_tube, create_better_motors:polished_lava_quartz, create_better_motors:reggarfonite_gem, create_better_motors:reggarfonite_sheet, createaddition:capacitor, createaddition:copper_spool, createaddition:electric_motor, createaddition:gold_spool, createaddition:gold_wire, createaddition:spool, dried_kelp, iron_block, paper, redstone_torch, zinc
+
+5C0000000000B214 Enchanted Industry (create)
+  go to:    the Nether
+  machines: create:blaze_burner
+  find:     blaze_rod, diamond, iron_ingot, netherrack, obsidian
+  make:     book, create:empty_blaze_burner, enchanting_table, paper
+
+5C0000000000B804 A Sharp Edge (farmersdelight)
+  find:     stick
+  make:     spruce_planks
 
 5C0000000000B802 The Cooking Pot (farmersdelight)
   find:     clay_ball, iron_ingot, water_bucket
@@ -102,10 +104,6 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 5C0000000000B803 The Skillet (farmersdelight)
   find:     clay_ball, iron_ingot
   make:     brick
-
-5C0000000000B804 A Sharp Edge (farmersdelight)
-  find:     stick
-  make:     spruce_planks
 
 5C0000000000B805 A Hearty Meal (farmersdelight)
   machines: farmersdelight:cooking_pot
@@ -172,6 +170,18 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     cobblestone
   make:     book, lever, paper
 
+5C0000000000B923 Fuel from the Field (immersiveengineering)
+  go to:    the Nether
+  machines: blast furnace, coke oven, crusher
+  find:     clay_ball, cobblestone, copper_ingot, iron_ingot, magma_block, redstone
+  make:     bucket, cauldron, electrum, hopper, immersiveengineering:biodiesel, immersiveengineering:blastbrick, immersiveengineering:cokebrick, immersiveengineering:component_iron, immersiveengineering:component_steel, immersiveengineering:creosote, immersiveengineering:dust_saltpeter, immersiveengineering:ethanol, immersiveengineering:fluid_pipe, immersiveengineering:heavy_engineering, immersiveengineering:ingot_steel, immersiveengineering:light_engineering, immersiveengineering:plate_steel, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:steel_fence, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersiveengineering:treated_wood_horizontal, immersiveengineering:wooden_barrel, nether_brick, piston
+
+5C0000000000B915 Burn for Power (immersiveengineering)
+  go to:    the Nether
+  machines: blast furnace
+  find:     copper_ingot, iron_ingot, magma_block, redstone
+  make:     electrum, electrum, immersiveengineering:blastbrick, immersiveengineering:coil_mv, immersiveengineering:component_iron, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:generator, immersiveengineering:heavy_engineering, immersiveengineering:ingot_constantan, immersiveengineering:ingot_steel, immersiveengineering:plate_constantan, immersiveengineering:plate_steel, immersiveengineering:radiator, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersiveengineering:wirecoil_electrum, nether_brick
+
 5C0000000000B911 Fluid Pump (immersiveengineering)
   find:     copper_ingot, iron_ingot
   make:     immersiveengineering:component_iron, immersiveengineering:fluid_pipe
@@ -183,20 +193,14 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 5C0000000000B913 Refine It (immersiveengineering)
   go to:    the Nether
   machines: blast furnace
-  find:     copper_ingot, iron_ingot, magma_block, redstone
-  make:     electrum, immersiveengineering:blastbrick, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:heavy_engineering, immersiveengineering:ingot_steel, immersiveengineering:plate_steel, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:slab_steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, nether_brick
+  find:     copper_ingot, immersivepetroleum:crudeoil, iron_ingot, magma_block, redstone
+  make:     bucket, electrum, immersiveengineering:blastbrick, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:heavy_engineering, immersiveengineering:ingot_steel, immersiveengineering:plate_steel, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:slab_steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersivepetroleum:diesel_sulfur, nether_brick
 
-5C0000000000B914 Diesel (immersiveengineering)
+5C0000000000B914 Clean Diesel (immersiveengineering)
   go to:    the Nether
-  machines: blast furnace, distillation tower, high-pressure refinery unit
+  machines: blast furnace, distillation tower
   find:     copper_ingot, immersivepetroleum:crudeoil, iron_ingot, magma_block, redstone
   make:     bucket, electrum, immersiveengineering:blastbrick, immersiveengineering:component_iron, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:heavy_engineering, immersiveengineering:ingot_steel, immersiveengineering:light_engineering, immersiveengineering:plate_steel, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:slab_steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersivepetroleum:diesel, immersivepetroleum:diesel_sulfur, nether_brick
-
-5C0000000000B915 Burn for Power (immersiveengineering)
-  go to:    the Nether
-  machines: blast furnace
-  find:     copper_ingot, iron_ingot, magma_block, redstone
-  make:     electrum, electrum, immersiveengineering:blastbrick, immersiveengineering:coil_mv, immersiveengineering:component_iron, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:generator, immersiveengineering:heavy_engineering, immersiveengineering:ingot_constantan, immersiveengineering:ingot_steel, immersiveengineering:plate_constantan, immersiveengineering:plate_steel, immersiveengineering:radiator, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersiveengineering:wirecoil_electrum, nether_brick
 
 5C0000000000B110 Nether Bound (into_the_nether)
   go to:    the Nether
@@ -253,7 +257,7 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 
 5C0000000000BB06 A Spellbook (ironsspells)
   find:     copper_ingot
-  make:     paper
+  make:     book, paper
 
 5C0000000000BB07 The Scroll Forge (ironsspells)
   find:     cobbled_deepslate
@@ -280,21 +284,21 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     flower_pot, terracotta
 
 5C0000000000B603 First Essence (mysticalagriculture)
-  find:     mysticalagriculture:prosperity_shard, wheat_seeds
+  find:     dirt, mysticalagriculture:inferium_essence, mysticalagriculture:prosperity_shard, wheat_seeds
 
 5C0000000000B604 Sow a Seed (mysticalagriculture)
   find:     mysticalagriculture:inferium_essence, wheat_seeds
 
 5C0000000000B605 Climb the Tiers (mysticalagriculture)
-  find:     gold_ingot, red_wool, stone
+  find:     diamond, gold_ingot, mysticalagriculture:inferium_essence, mysticalagriculture:prosperity_shard, red_wool, stone
 
 5C0000000000B606 Hands-Free Harvest (mysticalagriculture)
-  find:     andesite, copper_ingot
-  make:     create:andesite_alloy, create:cogwheel, create:copper_casing, create:fluid_pipe, create:mechanical_pump, create:shaft
+  find:     flower_pot, iron_ingot, terracotta
+  make:     hopper
 
 5C0000000000B608 Soul Harvest (mysticalagriculture)
-  find:     gold_ingot, iron_ingot, mysticalagriculture:prosperity_shard, mysticalagriculture:soulium_dust
-  make:     golden_sword, mysticalagriculture:prosperity_ingot, mysticalagriculture:soulium_ingot
+  find:     gold_ingot, iron_ingot, mysticalagriculture:prosperity_shard, mysticalagriculture:soulium_dust, mysticalagriculture:soulstone
+  make:     glass, golden_sword, mysticalagriculture:prosperity_ingot, mysticalagriculture:soul_dust, mysticalagriculture:soul_glass, mysticalagriculture:soulium_ingot, mysticalagriculture:soulstone_smooth
 
 5C0000000000B116 Huge Horizons (no_limits)
   go to:    the Nether
@@ -318,9 +322,9 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 
 5C0000000000B417 MEGA Storage (no_limits)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, glowstone_dust, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:calculation_processor, ae2:calculation_processor_press, ae2:cell_component_256k, ae2:cell_component_64k, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:printed_calculation_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:quartz_vibrant_glass, ae2:silicon, ae2:silicon_press, ae2:sky_dust, ae2:sky_stone_block, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, megacells:accumulation_processor, megacells:cell_component_1m, megacells:printed_accumulation_processor, megacells:sky_steel_ingot, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, glowstone_dust, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:calculation_processor, ae2:calculation_processor_press, ae2:cell_component_256k, ae2:cell_component_64k, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:printed_calculation_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:quartz_vibrant_glass, ae2:silicon, ae2:silicon_press, ae2:sky_dust, ae2:sky_stone_block, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, megacells:accumulation_processor, megacells:cell_component_1m, megacells:printed_accumulation_processor, megacells:sky_steel_ingot, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B408 Spark the Crystal (one_network)
   find:     ae2:quartz_block, copper_ingot, iron_ingot
@@ -336,86 +340,69 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 
 5C0000000000B405 The Meteorite Seed (one_network)
   go to:    the Nether
-  machines: blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, copper_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper
+  machines: blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, copper_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper
 
 5C0000000000B406 A Fallen Star (one_network)
   go to:    the Nether
-  machines: blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, copper_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, skyseed:meteorite_skyseed
+  machines: blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, copper_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, skyseed:meteorite_skyseed
 
 5C0000000000B407 Inscriber Presses (one_network)
   go to:    the Nether
-  machines: blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, copper_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, skyseed:meteorite_skyseed
+  machines: blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, copper_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, skyseed:meteorite_skyseed
 
 5C0000000000B419 The Inscriber (one_network)
   go to:    the Nether
-  machines: blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B410 Processors (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, gold_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:engineering_processor_press, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:silicon, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, gold_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:engineering_processor_press, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:silicon, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B411 The ME Controller (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:printed_engineering_processor, ae2:printed_silicon, ae2:silicon, ae2:silicon_press, ae2:sky_stone_block, ae2:smooth_sky_stone_block, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:printed_engineering_processor, ae2:printed_silicon, ae2:silicon, ae2:silicon_press, ae2:sky_stone_block, ae2:smooth_sky_stone_block, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B414 Power the Network (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:printed_engineering_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:silicon, ae2:silicon_press, ae2:sky_stone_block, ae2:smooth_sky_stone_block, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:printed_engineering_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:silicon, ae2:silicon_press, ae2:sky_stone_block, ae2:smooth_sky_stone_block, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B412 Never Sort a Chest Again (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_glass_cable, ae2:printed_engineering_processor, ae2:printed_silicon, ae2:quartz_fiber, ae2:silicon, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_glass_cable, ae2:printed_engineering_processor, ae2:printed_silicon, ae2:quartz_fiber, ae2:silicon, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B413 ME Terminal (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, glowstone_dust, gold_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:fluix_crystal, ae2:fluix_dust, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:semi_dark_monitor, ae2:silicon, ae2:silicon_press, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, glowstone_dust, gold_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:fluix_crystal, ae2:fluix_dust, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:semi_dark_monitor, ae2:silicon, ae2:silicon_press, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B41A Teach It a Recipe (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, glowstone_dust, gold_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:crafting_terminal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:semi_dark_monitor, ae2:silicon, ae2:silicon_press, ae2:terminal, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, glowstone_dust, gold_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:crafting_terminal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_glass, ae2:semi_dark_monitor, ae2:silicon, ae2:silicon_press, ae2:terminal, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B41B Make It For Me (one_network)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, gold_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:cell_component_1k, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:crafting_unit, ae2:fluix_crystal, ae2:fluix_dust, ae2:fluix_glass_cable, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_fiber, ae2:quartz_glass, ae2:silicon, ae2:silicon_press, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
-
-5C0000000000BA03 Local Wiring (power)
-  machines: createaddition:rolling_mill
-  find:     andesite, copper_ingot, iron_ingot, slime_ball
-  make:     create:andesite_alloy, create:andesite_casing, create:shaft, createaddition:copper_rod
-
-5C0000000000BA05 The Flux Bank (power)
-  go to:    the Nether
-  machines: create:basin, create:mechanical_press
-  find:     andesite, blaze_rod, ender_pearl, obsidian, redstone
-  make:     blaze_powder, create:andesite_alloy, create:andesite_casing, create:shaft, ender_eye, fluxnetworks:flux_block, fluxnetworks:flux_core, fluxnetworks:flux_dust, iron_block
-
-5C0000000000BA06 Heavy Generation (power)
-  go to:    the Nether
-  machines: blast furnace
-  find:     copper_ingot, iron_ingot, magma_block, redstone
-  make:     electrum, electrum, immersiveengineering:blastbrick, immersiveengineering:coil_mv, immersiveengineering:component_iron, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:generator, immersiveengineering:heavy_engineering, immersiveengineering:ingot_constantan, immersiveengineering:ingot_steel, immersiveengineering:plate_constantan, immersiveengineering:plate_steel, immersiveengineering:radiator, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersiveengineering:wirecoil_electrum, nether_brick
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, gold_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:cell_component_1k, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:crafting_unit, ae2:fluix_crystal, ae2:fluix_dust, ae2:fluix_glass_cable, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_fiber, ae2:quartz_glass, ae2:silicon, ae2:silicon_press, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B402 Upgrade Your Pack (storage)
   find:     cobblestone, iron_ingot, redstone, slime_ball
@@ -425,17 +412,23 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     cobblestone
   make:     lever
 
+5C0000000000BA05 The Flux Bank (storage)
+  go to:    the Nether
+  machines: create:basin, create:mechanical_press
+  find:     andesite, blaze_rod, ender_pearl, obsidian, redstone
+  make:     blaze_powder, create:andesite_alloy, create:andesite_casing, create:shaft, ender_eye, fluxnetworks:flux_block, fluxnetworks:flux_core, fluxnetworks:flux_dust, iron_block
+
 5C0000000000B416 Wireless Access (storage)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, ender_pearl, glowstone_dust, gold_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:dense_energy_cell, ae2:energy_cell, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:fluix_pearl, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_fiber, ae2:quartz_glass, ae2:semi_dark_monitor, ae2:silicon, ae2:silicon_press, ae2:terminal, ae2:wireless_crafting_terminal, ae2:wireless_receiver, ae2wtlib:wireless_pattern_encoding_terminal, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, ender_pearl, glowstone_dust, gold_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:annihilation_core, ae2:calculation_processor, ae2:calculation_processor_press, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:dense_energy_cell, ae2:energy_cell, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:fluix_glass_cable, ae2:fluix_pearl, ae2:formation_core, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_calculation_processor, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:quartz_fiber, ae2:quartz_glass, ae2:semi_dark_monitor, ae2:silicon, ae2:silicon_press, ae2:terminal, ae2:wireless_receiver, ae2wtlib:wireless_pattern_encoding_terminal, certus quartz, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B418 Create Meets AE (storage)
   go to:    the Nether
-  machines: ae2:inscriber, blast furnace, create:basin, create:blaze_burner, create:deployer, create:mechanical_mixer, create:mechanical_press
-  find:     ae2:quartz_block, andesite, blackstone, blaze_rod, cobblestone, copper_ingot, diamond, gold_ingot, iron_ingot, magma_block, netherrack, quartz, redstone
-  make:     ae2:annihilation_core, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:formation_core, ae2:interface, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:silicon, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:item_vault, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:stock_link, create:stock_ticker, create:transmitter, create:whisk, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_block, iron_nugget, lightning_rod, nether_brick, paper, piston, skyseed:meteorite_skyseed
+  machines: ae2:inscriber, blast furnace, create:deployer
+  find:     ae2:quartz_block, andesite, blackstone, cobblestone, copper_ingot, diamond, gold_ingot, iron_ingot, magma_block, quartz, redstone
+  make:     ae2:annihilation_core, ae2:certus_quartz_crystal, ae2:certus_quartz_dust, ae2:charged_certus_quartz_crystal, ae2:engineering_processor, ae2:engineering_processor_press, ae2:fluix_crystal, ae2:fluix_dust, ae2:formation_core, ae2:interface, ae2:logic_processor, ae2:logic_processor_press, ae2:printed_engineering_processor, ae2:printed_logic_processor, ae2:printed_silicon, ae2:silicon, ae2:silicon_press, certus quartz, create:andesite_alloy, create:andesite_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:electron_tube, create:item_vault, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:transmitter, create:zinc_ingot, immersiveengineering:blastbrick, immersiveengineering:ingot_steel, iron_nugget, lightning_rod, nether_brick, paper, piston, skyseed:meteorite_skyseed
 
 5C0000000000B108 Ruins & Landmarks (the_end)
   find:     cobblestone, rotten_flesh
@@ -465,14 +458,17 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   go to:    the End
 
 5C0000000000B216 Take Flight (the_end)
-  go to:    the End, the Nether
-  machines: create:basin, create:blaze_burner, create:deployer, create:mechanical_crafter, create:mechanical_mixer, create:mechanical_press
-  find:     andesite, blaze_rod, copper_ingot, elytra, iron_ingot, netherrack, quartz, redstone
-  make:     copper_block, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:chute, create:cogwheel, create:electron_tube, create:empty_blaze_burner, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:whisk, create:zinc_ingot, iron_block, iron_nugget, paper
+  go to:    the End
+  machines: create:deployer, create:mechanical_crafter
+  find:     andesite, copper_ingot, elytra, iron_ingot, quartz, redstone
+  make:     copper_block, crafting_table, create:andesite_alloy, create:andesite_casing, create:brass_casing, create:brass_hand, create:brass_ingot, create:brass_sheet, create:chute, create:electron_tube, create:large_cogwheel, create:polished_rose_quartz, create:precision_mechanism, create:rose_quartz, create:shaft, create:zinc_ingot, iron_nugget, paper
 
 5C0000000000B114 The Dragon's Trophy (the_end)
   go to:    the End
   find:     end_stone, obsidian
+
+5C0000000000B301 Forge a Tool (tools)
+  make:     blue_dye, paper, silentgear:blueprint_paper
 
 5C0000000000B302 Make It Yours (tools)
   find:     iron_ingot
@@ -499,11 +495,5 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   make:     immersive_aircraft:boiler, immersive_aircraft:engine, immersive_aircraft:hull, immersive_aircraft:sail
 
 5C0000000000B920 Aviation Fuel (tools)
-  go to:    the Nether
-  machines: blast furnace, distillation tower
-  find:     copper_ingot, immersivepetroleum:crudeoil, iron_ingot, magma_block, redstone
-  make:     bucket, electrum, immersiveengineering:blastbrick, immersiveengineering:component_steel, immersiveengineering:fluid_pipe, immersiveengineering:heavy_engineering, immersiveengineering:ingot_steel, immersiveengineering:plate_steel, immersiveengineering:rs_engineering, immersiveengineering:sheetmetal_iron, immersiveengineering:sheetmetal_steel, immersiveengineering:slab_steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_grate_top, immersiveengineering:steel_scaffolding_standard, immersiveengineering:stick_steel, immersivepetroleum:kerosene, nether_brick
-
-5C0000000000B107 Good Neighbours (tools)
-  find:     anvil, cobblestone, dirt, emerald
-  make:     skyseed:hamlet_skyseed, skyseed:trade_post_skyseed
+  find:     iron_ingot
+  make:     immersiveengineering:sheetmetal_iron, immersiveengineering:slab_sheetmetal_iron

@@ -1,0 +1,15 @@
+{
+  "__comment": "For the quest Don an Artifact, for the same reason.",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#artifacts:artifacts"
+          }
+        ]
+      }
+    }
+  }
+}

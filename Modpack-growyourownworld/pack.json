@@ -4,7 +4,10 @@
   "curseforgeProject": 1601299,
   "tagPrefix": "growyourownworld-v",
   "recommendedRam": 8192,
-  "mustStay": { "config/skyseed-client.toml": "preciseThrowMode = true" },
+  "mustStay": {
+    "config/skyseed-client.toml": "preciseThrowMode = true",
+    "config/iaie-common.toml": "disableSolidFuel = false"
+  },
   "flagship": {
     "name": "Skyseed",
     "project": 1583029,
@@ -15,23 +18,26 @@
   "madeCompatible": [
     { "mod": "iris", "with": "embeddium", "by": "monocle" }
   ],
-  "questsLater": {
-    "same": [
-      "5C0000000000B915 Burn for Power (one quest in batch 6)",
-      "5C0000000000BA06 Heavy Generation (one quest in batch 6)"
+  "nowhereYet": {
+    "silentgear": [
+      "azure_silver_ore", "blackstone_crimson_iron_ore", "bort_ore", "crimson_iron_ore", "deepslate_bort_ore", "wild_flax_plant",
+      "wild_fluffy_plant"
     ],
-    "help": [
-      "5C0000000000B211 Bigger Motors (batch 6)",
-      "5C0000000000B214 Enchanted Industry (batch 6)",
-      "5C0000000000B606 Hands-Free Harvest (batch 6)",
-      "5C0000000000B605 Climb the Tiers (batch 6)",
-      "5C0000000000B911 Fluid Pump (batch 6)",
-      "5C0000000000B913 Refine It (batch 6)",
-      "5C0000000000B915 Burn for Power (batch 6)",
-      "5C0000000000BA03 Local Wiring (batch 6)",
-      "5C0000000000BA05 The Flux Bank (batch 6)",
-      "5C0000000000BA06 Heavy Generation (batch 6)",
-      "5C0000000000B418 Create Meets AE (batch 6)"
+    "biomeswevegone": [
+      "barrel_cactus", "blue_rose", "borealis_ice", "brown_mushroom_stem", "clover_patch", "crocus", "cyan_pitcher_plant",
+      "daffodil", "fir_branch", "fir_cone", "flower_patch", "flowering_barrel_cactus", "flowering_indigo_jacaranda_bush",
+      "flowering_jacaranda_bush", "flowering_tiny_lily_pads", "frosted_fairy_slipper", "frosted_fir_branch", "frosted_fir_cone",
+      "frosted_fir_log", "golden_spined_cactus", "green_tulip", "hanging_palisade_leaves", "horseweed", "hydrangea_bush",
+      "hydrangea_hedge", "indigo_jacaranda_bush", "ironwood_glow_cherries", "ironwood_glow_cherries_plant", "jacaranda_bush",
+      "leaf_pile", "magenta_pitcher_plant", "magenta_tulip", "mini_cactus", "olive_moss_block", "olive_moss_carpet",
+      "packed_borealis_ice", "palisade_log", "peach_leather_flower", "pink_asphodel", "prickly_pear_cactus", "purple_tulip",
+      "shrub", "snowdrops", "tall_pink_asphodel", "tall_white_asphodel", "tall_yellow_asphodel", "tiny_lily_pads",
+      "tuscany_cypress_sapling", "vetal_fruit", "violet_leather_flower", "water_silk", "white_asphodel", "white_mushroom_stem",
+      "white_sakura_petals", "windswept_sand", "windswept_sandstone", "winter_cyclamen", "winter_rose", "winter_scilla",
+      "winter_succulent", "yellow_asphodel", "yellow_sakura_petals"
+    ],
+    "quark": [
+      "glow_shroom_block", "glow_shroom_ring", "glow_shroom_stem"
     ]
   }
 }

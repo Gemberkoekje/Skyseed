@@ -2,17 +2,20 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "tools"
-	group: "5C0000000000E001"
+	group: "5C0000000000E007"
 	icon: {
 		id: "waystones:waystone"
 	}
 	id: "5C0000000000A004"
 	images: [ ]
-	order_index: 2
+	order_index: 6
 	quest_links: [ ]
 	quests: [
 		{
 			dependencies: ["5C0000000000B001"]
+			icon: {
+				id: "silentgear:pickaxe"
+			}
 			id: "5C0000000000B301"
 			rewards: [{
 				count: 6
@@ -23,16 +26,32 @@
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C301"
-				item: { count: 1, id: "silentgear:pickaxe" }
-				type: "item"
-			}]
+			tasks: [
+				{
+					id: "5C0000000001C301"
+					item: {
+						count: 1
+						id: "silentgear:pickaxe_blueprint"
+					}
+					type: "item"
+				}
+				{
+					id: "5C0000000000C301"
+					item: {
+						count: 1
+						id: "silentgear:pickaxe"
+					}
+					type: "item"
+				}
+			]
 			x: 0.0d
 			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B301"]
+			icon: {
+				id: "silentgear:crude_repair_kit"
+			}
 			id: "5C0000000000B302"
 			rewards: [{
 				count: 2
@@ -45,14 +64,20 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C302"
-				item: { count: 1, id: "silentgear:crude_repair_kit" }
+				item: {
+					count: 1
+					id: "silentgear:crude_repair_kit"
+				}
 				type: "item"
 			}]
-			x: 1.5d
+			x: 1.9d
 			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B105"]
+			icon: {
+				id: "waystones:waystone"
+			}
 			id: "5C0000000000B501"
 			rewards: [{
 				count: 4
@@ -63,227 +88,160 @@
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C501"
-				item: { count: 1, id: "waystones:waystone" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B501"]
-			id: "5C0000000000B502"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D502"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
+			tasks: [
+				{
+					id: "5C0000000000C501"
+					item: {
+						count: 1
+						id: "waystones:waystone"
+					}
+					type: "item"
 				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C502"
-				type: "checkmark"
-			}]
-			x: 1.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B103"]
-			icon: {
-				id: "biomeswevegone:aspen_planks"
-			}
-			id: "5C0000000000B701"
-			rewards: [{
-				count: 16
-				id: "5C0000000000D701"
-				item: {
-					count: 1
-					id: "minecraft:bone_meal"
+				{
+					icon: {
+						id: "waystones:waystone"
+					}
+					id: "5C0000000002C501"
+					stat: "waystones:waystone_activated"
+					type: "stat"
+					value: 2
 				}
-				type: "item"
-			}]
-			tasks: [{
-				advancement: "skyseed:reveal_exotic_woods"
-				criterion: "has_exotic_wood"
-				icon: {
-					id: "biomeswevegone:aspen_planks"
-				}
-				id: "5C0000000000C701"
-				type: "advancement"
-			}]
-			x: 0.0d
-			y: 3.0d
-		}
-		{
-			dependencies: [
-				"5C0000000000B701"
-				"5C0000000000B203"
 			]
-			icon: {
-				id: "create:millstone"
-			}
-			id: "5C0000000000B702"
-			rewards: [{
-				count: 6
-				id: "5C0000000000D702"
-				item: {
-					count: 1
-					id: "minecraft:experience_bottle"
-				}
-				type: "item"
-			}]
-			tasks: [{
-				id: "5C0000000000C702"
-				type: "checkmark"
-			}]
-			x: 1.5d
-			y: 3.0d
-		}
-		{
-			dependencies: ["5C0000000000B701"]
-			icon: {
-				id: "biomeswevegone:aspen_sapling"
-			}
-			id: "5C0000000000B703"
-			rewards: [{
-				exclude_from_claim_all: true
-				id: "5C0000000000D703"
-				table_id: 6629298651489390593L
-				type: "random"
-			}]
-			tasks: [{
-				id: "5C0000000000C703"
-				type: "checkmark"
-			}]
-			x: 0.0d
-			y: 4.5d
+			x: 3.8d
+			y: 0.0d
 		}
 		{
 			dependencies: ["5C0000000000B104"]
+			icon: {
+				id: "immersive_aircraft:gyrodyne"
+			}
 			id: "5C0000000000B916"
 			rewards: [{
-				count: 6
+				count: 9
 				id: "5C0000000000D916"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:string"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000C916"
-				item: { count: 1, id: "immersive_aircraft:gyrodyne" }
+				item: {
+					count: 1
+					id: "immersive_aircraft:gyrodyne"
+				}
 				type: "item"
 			}]
-			x: 3.0d
-			y: 1.5d
+			x: 0.0d
+			y: 1.7d
 		}
 		{
 			dependencies: ["5C0000000000B916"]
+			icon: {
+				id: "immersive_aircraft:engine"
+			}
 			id: "5C0000000000B917"
 			rewards: [{
-				count: 6
+				count: 4
 				id: "5C0000000000D917"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:coal_block"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000C917"
-				item: { count: 1, id: "immersive_aircraft:engine" }
+				item: {
+					count: 1
+					id: "immersive_aircraft:engine"
+				}
 				type: "item"
 			}]
-			x: 4.5d
-			y: 1.5d
+			x: 1.9d
+			y: 1.7d
 		}
 		{
 			dependencies: ["5C0000000000B917"]
+			icon: {
+				id: "immersive_aircraft:biplane"
+			}
 			id: "5C0000000000B918"
 			rewards: [{
-				count: 16
+				count: 8
 				id: "5C0000000000D918"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:coal_block"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000C918"
-				item: { count: 1, id: "immersive_aircraft:biplane" }
+				item: {
+					count: 1
+					id: "immersive_aircraft:biplane"
+				}
 				type: "item"
 			}]
-			x: 6.0d
-			y: 1.5d
+			x: 3.8d
+			y: 1.7d
 		}
 		{
 			dependencies: ["5C0000000000B917"]
+			icon: {
+				id: "immersive_aircraft:airship"
+			}
 			id: "5C0000000000B919"
 			rewards: [{
-				count: 16
+				count: 8
 				id: "5C0000000000D919"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "minecraft:coal_block"
 				}
 				type: "item"
 			}]
 			tasks: [{
 				id: "5C0000000000C919"
-				item: { count: 1, id: "immersive_aircraft:airship" }
+				item: {
+					count: 1
+					id: "immersive_aircraft:airship"
+				}
 				type: "item"
 			}]
-			x: 6.0d
-			y: 0.5d
+			x: 1.9d
+			y: 3.4d
 		}
 		{
 			dependencies: [
-				"5C0000000000B918"
-				"5C0000000000B914"
+				"5C0000000000B917"
+				"5C0000000000B923"
 			]
+			icon: {
+				id: "immersiveengineering:metal_barrel"
+			}
 			id: "5C0000000000B920"
 			optional: true
 			rewards: [{
-				count: 8
 				id: "5C0000000000D920"
 				item: {
 					count: 1
-					id: "minecraft:experience_bottle"
+					id: "immersiveengineering:metal_barrel"
 				}
 				type: "item"
 			}]
 			tasks: [{
-				id: "5C0000000000C920"
-				item: { count: 1, id: "immersivepetroleum:kerosene_bucket" }
-				type: "item"
-			}]
-			x: 7.5d
-			y: 1.5d
-		}
-		{
-			dependencies: ["5C0000000000B103"]
-			id: "5C0000000000B107"
-			rewards: [{
-				count: 4
-				id: "5C0000000000D107"
+				id: "5C0000000001C920"
 				item: {
 					count: 1
-					id: "minecraft:emerald"
+					id: "immersiveengineering:metal_barrel"
 				}
 				type: "item"
 			}]
-			tasks: [{
-				id: "5C0000000000C107"
-				item: { count: 1, id: "skyseed:village_center_skyseed" }
-				type: "item"
-			}]
-			x: 0.0d
-			y: 6.0d
+			x: 3.8d
+			y: 3.4d
 		}
 	]
 }
