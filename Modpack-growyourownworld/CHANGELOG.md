@@ -8,6 +8,7 @@ changed mods below it from the second version on.
 
 ### Changed
 - **"Into the Deep" says how low to throw an Ancient Skyseed.** From the height where you start it has no redstone at all.
+- **"Coke Oven" says what goes in which slot,** also for the bucket of creosote.
 
 ### Fixed
 - **A Large or Huge island counts too.** A quest that asks you to grow a Rocky, Desert, Aquatic, Ancient, Ladder, Meteorite, Nether Rocky or

@@ -179,5 +179,6 @@ Since 0.234.0, and not released yet. All tests passed on 1 January 2027: 477 on 
 - **No enemy with 60 health lives on a normal island any more.** The Archevoker is gone from the Wizard's Tower, the Magitech Workshop and the Evoker
   Cell there. Large and Huge islands still have it.
 - **The guide and the quest "Into the Deep" say how low to throw an Ancient Skyseed,** with the numbers.
+- **The quest "Coke Oven" says what goes in which slot** (modpack only).
 - **A Witch guards the wizard's hut,** instead of a Cultist, which was far too strong for an island that people grow early. The brewing stand is worth
   a guard (Arie). The chest is as it was.
