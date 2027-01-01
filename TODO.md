@@ -12,11 +12,13 @@ because the changelogs have it then._
 
 All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
 
-1. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. At first it looked like the crude oil of
-   Immersive Petroleum, but in a second picture, from nearby, they are blue-green, so it may well be water. If it is oil: the changelog calls its pockets "walled", but `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the
-   outside of the core, and then it runs out. Rocky islands have oil 40 to 55% of the time, Ancient ones 15% when thrown low. The source stays, so
-   nobody loses oil. Close the pockets with rock all around, and look at the lava veins (`theme/Lava.java`) too: they are placed the same way.
-   So first find out what it is, and where it comes from. No hurry, it was only seen in passing: it may also go to the version after this one.
+1. **Oil runs out of an island.** Of the long streams in Arie's pictures one was oil, of Immersive Petroleum. The changelog calls its pockets "walled", but
+   `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the outside of the core, and then it runs out. Rocky islands have oil 40 to 55%
+   of the time, Ancient ones 15% when thrown low. The source stays, so nobody loses oil. Close the pockets with rock all around, and look at the
+   lava veins (`theme/Lava.java`) too: they are placed the same way. No hurry, it may also go to the version after this one.
+   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean gets two waterfalls, a Large one three
+     (`DecorationPlanner.placeWaterfalls`). But it takes any place in the outer part of the island, not only the edge. Farther in, the water
+     goes straight through the ground and comes out at the bottom. Put them at the real edge, so that they fall down along the side.
 
 ## While somebody plays
 
@@ -27,13 +29,12 @@ This needs no code, only somebody in the game. It can go on beside everything el
    book. The design is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
 2. **A server with several players.** It is being tried now. Does everybody nearby see an island grow, and get its picture in the guide? Does a quest
    tick for who didn't throw the seed? And what happens with two seeds at once?
-3. **The dark streams under the islands:** fly to the top of one. Is it oil?
-4. **Not looked at yet,** though the tests cover most of it. Whenever somebody comes past:
+3. **Not looked at yet,** though the tests cover most of it. Whenever somebody comes past:
    - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
    - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
    - Most of the finds.
    - The other new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)).
-5. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.234.0 on them, if they aren't there yet, and see whether both packs show 0.234.0
+4. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.234.0 on them, if they aren't there yet, and see whether both packs show 0.234.0
    ([modpack-tools/README.md](modpack-tools/README.md)).
 
 ## At the start of the next big version
