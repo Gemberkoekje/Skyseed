@@ -62,10 +62,17 @@ The first one changes every island with a building, those of the tests included.
    that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
    Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
    changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
-2. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
-   where a new problem comes from. The check says when an update makes a quest wrong
-   ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
-   packs by itself, too.
+2. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. The check says when an update makes a quest wrong
+   ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Looked up what changed in each:
+   - **Eleven are small:** Advanced Core Info 1.8.0 and Advanced Loot Info 3.1.0 (together, and with Silent Gear JEI 1.2.8), Farmer's Delight 1.3.5, Iron's Lib 2.5.1 (it
+     removes two parts that no mod in the pack uses), Papyrus 1.1.0, Quark 4.1-492, the three Sophisticated mods (together; they repair a double chest that loses its
+     items) and Visual Health 2.1.0.
+   - **Not Iron's Spells 4.0 yet.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: also our KubeJS addon and Reliquified have no version
+     for it. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it splits up.
+     Look again when Create: Wizardry has a version for it.
+   - **Not Create: Complete Immersive Aircraft 2.0.0 either.** It is written anew with KubeJS, needs KubeJS Create, and our four aircraft quests and two repaired recipes are
+     made for 1.0.7. 1.0.7 works.
+   - Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the packs by itself, too.
 
 ## Later
 
