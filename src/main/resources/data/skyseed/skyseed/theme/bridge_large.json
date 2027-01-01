@@ -109,6 +109,9 @@
         "minecraft:jagged_peaks",
         "minecraft:snowy_beach",
         "minecraft:frozen_river",
+        "biomeswevegone:frosted_coniferous_forest",
+        "biomeswevegone:frosted_taiga",
+        "biomeswevegone:shattered_glacier",
         "#c:is_snowy"
       ],
       "snow": 1.0,
