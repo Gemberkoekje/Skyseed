@@ -28,10 +28,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C801"
-				item: {
-					count: 1
-					id: "farmersdelight:onion"
-				}
+				item: { count: 1, id: "farmersdelight:onion" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -54,10 +51,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C804"
-					item: {
-						count: 1
-						id: "farmersdelight:cutting_board"
-					}
+					item: { count: 1, id: "farmersdelight:cutting_board" }
 					type: "item"
 				}
 				{
@@ -91,10 +85,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C802"
-					item: {
-						count: 1
-						id: "farmersdelight:cooking_pot"
-					}
+					item: { count: 1, id: "farmersdelight:cooking_pot" }
 					type: "item"
 				}
 				{
@@ -128,10 +119,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C803"
-					item: {
-						count: 1
-						id: "farmersdelight:skillet"
-					}
+					item: { count: 1, id: "farmersdelight:skillet" }
 					type: "item"
 				}
 				{
@@ -165,10 +153,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C805"
-					item: {
-						count: 1
-						id: "farmersdelight:vegetable_soup"
-					}
+					item: { count: 1, id: "farmersdelight:vegetable_soup" }
 					type: "item"
 				}
 				{
@@ -201,10 +186,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C806"
-				item: {
-					count: 1
-					id: "farmersdelight:rice"
-				}
+				item: { count: 1, id: "farmersdelight:rice" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -230,10 +212,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C807"
-				item: {
-					count: 1
-					id: "mynethersdelight:powder_cannon"
-				}
+				item: { count: 1, id: "mynethersdelight:powder_cannon" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -258,10 +237,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C808"
-				item: {
-					count: 1
-					id: "ends_delight:chorus_succulent"
-				}
+				item: { count: 1, id: "ends_delight:chorus_succulent" }
 				type: "item"
 			}]
 			x: 3.8d

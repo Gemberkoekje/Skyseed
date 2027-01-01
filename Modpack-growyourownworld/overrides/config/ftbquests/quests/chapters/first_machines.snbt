@@ -28,10 +28,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C201"
-				item: {
-					count: 1
-					id: "create:andesite_alloy"
-				}
+				item: { count: 1, id: "create:andesite_alloy" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -54,10 +51,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C202"
-				item: {
-					count: 1
-					id: "create:andesite_casing"
-				}
+				item: { count: 1, id: "create:andesite_casing" }
 				type: "item"
 			}]
 			x: 1.5d
@@ -92,10 +86,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C203"
-					item: {
-						count: 1
-						id: "create:water_wheel"
-					}
+					item: { count: 1, id: "create:water_wheel" }
 					type: "item"
 				}
 				{
@@ -126,10 +117,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C207"
-					item: {
-						count: 1
-						id: "create:mechanical_press"
-					}
+					item: { count: 1, id: "create:mechanical_press" }
 					type: "item"
 				}
 				{
@@ -160,18 +148,12 @@
 			tasks: [
 				{
 					id: "5C0000000000C21B"
-					item: {
-						count: 1
-						id: "create:basin"
-					}
+					item: { count: 1, id: "create:basin" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C21B"
-					item: {
-						count: 1
-						id: "create:mechanical_mixer"
-					}
+					item: { count: 1, id: "create:mechanical_mixer" }
 					type: "item"
 				}
 				{
@@ -207,10 +189,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C215"
-				item: {
-					count: 1
-					id: "create:goggles"
-				}
+				item: { count: 1, id: "create:goggles" }
 				type: "item"
 			}]
 			x: 6.0d
@@ -234,26 +213,17 @@
 			tasks: [
 				{
 					id: "5C0000000001C105"
-					item: {
-						count: 1
-						id: "minecraft:cobbled_deepslate"
-					}
+					item: { count: 1, id: "minecraft:cobbled_deepslate" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C105"
-					item: {
-						count: 1
-						id: "minecraft:redstone"
-					}
+					item: { count: 1, id: "minecraft:redstone" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C105"
-					item: {
-						count: 1
-						id: "skyseed:ancient_skyseed"
-					}
+					item: { count: 1, id: "skyseed:ancient_skyseed" }
 					type: "item"
 				}
 				{
@@ -290,10 +260,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C106"
-				item: {
-					count: 1
-					id: "skyseed:wild_large_skyseed"
-				}
+				item: { count: 1, id: "skyseed:wild_large_skyseed" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -316,10 +283,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C902"
-				item: {
-					count: 1
-					id: "immersiveengineering:hammer"
-				}
+				item: { count: 1, id: "immersiveengineering:hammer" }
 				type: "item"
 			}]
 			x: 1.5d
@@ -347,10 +311,7 @@
 				{
 					count: 27L
 					id: "5C0000000001C906"
-					item: {
-						count: 1
-						id: "immersiveengineering:cokebrick"
-					}
+					item: { count: 1, id: "immersiveengineering:cokebrick" }
 					type: "item"
 				}
 				{
@@ -387,10 +348,7 @@
 			tasks: [{
 				count: 40L
 				id: "5C0000000000C921"
-				item: {
-					count: 1
-					id: "immersiveengineering:treated_wood_horizontal"
-				}
+				item: { count: 1, id: "immersiveengineering:treated_wood_horizontal" }
 				type: "item"
 			}]
 			x: 4.5d
@@ -413,10 +371,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C904"
-				item: {
-					count: 1
-					id: "immersiveengineering:windmill"
-				}
+				item: { count: 1, id: "immersiveengineering:windmill" }
 				type: "item"
 			}]
 			x: 6.0d
@@ -444,10 +399,7 @@
 			tasks: [
 				{
 					id: "5C0000000000CA01"
-					item: {
-						count: 1
-						id: "immersiveengineering:dynamo"
-					}
+					item: { count: 1, id: "immersiveengineering:dynamo" }
 					type: "item"
 				}
 				{
@@ -485,10 +437,7 @@
 				{
 					count: 2L
 					id: "5C0000000000C905"
-					item: {
-						count: 1
-						id: "immersiveengineering:connector_lv"
-					}
+					item: { count: 1, id: "immersiveengineering:connector_lv" }
 					type: "item"
 				}
 				{
@@ -530,10 +479,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C922"
-					item: {
-						count: 1
-						id: "immersiveengineering:furnace_heater"
-					}
+					item: { count: 1, id: "immersiveengineering:furnace_heater" }
 					type: "item"
 				}
 				{

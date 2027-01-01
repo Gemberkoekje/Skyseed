@@ -117,10 +117,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C117"
-					item: {
-						count: 1
-						id: "skyseed:ladder_small_skyseed"
-					}
+					item: { count: 1, id: "skyseed:ladder_small_skyseed" }
 					type: "item"
 				}
 				{
@@ -166,10 +163,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C104"
-					item: {
-						count: 1
-						id: "skyseed:rocky_skyseed"
-					}
+					item: { count: 1, id: "skyseed:rocky_skyseed" }
 					type: "item"
 				}
 				{
@@ -183,18 +177,12 @@
 				}
 				{
 					id: "5C0000000003C104"
-					item: {
-						count: 1
-						id: "minecraft:raw_copper"
-					}
+					item: { count: 1, id: "minecraft:raw_copper" }
 					type: "item"
 				}
 				{
 					id: "5C0000000004C104"
-					item: {
-						count: 1
-						id: "create:raw_zinc"
-					}
+					item: { count: 1, id: "create:raw_zinc" }
 					type: "item"
 				}
 			]
@@ -306,10 +294,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C401"
-				item: {
-					count: 1
-					id: "sophisticatedbackpacks:backpack"
-				}
+				item: { count: 1, id: "sophisticatedbackpacks:backpack" }
 				type: "item"
 			}]
 			x: 4.5d

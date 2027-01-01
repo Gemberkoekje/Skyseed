@@ -267,9 +267,6 @@ Something changed here after a mod update? Then a recipe changed: read the text 
   find:     amethyst_block, cobbled_deepslate, diamond
   make:     polished_deepslate
 
-5C0000000000B101 Your First Seed (land)
-  find:     dirt
-
 5C0000000000B117 Aim Your Throw (land)
   find:     cobblestone, dirt
   make:     ladder

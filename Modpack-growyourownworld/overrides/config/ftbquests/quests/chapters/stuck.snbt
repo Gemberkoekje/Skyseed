@@ -11,6 +11,7 @@
 	images: [
 		{
 			height: 0.91d
+			id: "33B7C080CD64F8B3"
 			image: "gyow:textures/quests/islands.png"
 			rotation: 0.0d
 			width: 1.64d
@@ -19,6 +20,7 @@
 		}
 		{
 			height: 0.91d
+			id: "4D69274632244B39"
 			image: "gyow:textures/quests/find.png"
 			rotation: 0.0d
 			width: 2.14d
@@ -27,6 +29,7 @@
 		}
 		{
 			height: 0.41d
+			id: "3F415CCBD981A72F"
 			image: "gyow:textures/quests/create.png"
 			rotation: 0.0d
 			width: 1.59d
@@ -35,6 +38,7 @@
 		}
 		{
 			height: 0.41d
+			id: "519A1C5709AF3859"
 			image: "gyow:textures/quests/power.png"
 			rotation: 0.0d
 			width: 1.41d
@@ -43,6 +47,7 @@
 		}
 		{
 			height: 0.91d
+			id: "38DB34669036CE27"
 			image: "gyow:textures/quests/ae.png"
 			rotation: 0.0d
 			width: 2.59d
@@ -51,6 +56,7 @@
 		}
 		{
 			height: 0.91d
+			id: "2EFC0DEA745559CC"
 			image: "gyow:textures/quests/nether_end.png"
 			rotation: 0.0d
 			width: 2.77d
@@ -59,6 +65,7 @@
 		}
 		{
 			height: 0.91d
+			id: "14D01063BE017512"
 			image: "gyow:textures/quests/farming.png"
 			rotation: 0.0d
 			width: 3.41d
@@ -76,8 +83,6 @@
 			}
 			id: "5C0000000000BC01"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 0.0d
 		}
@@ -88,8 +93,6 @@
 			}
 			id: "5C0000000000BC02"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 0.0d
 		}
@@ -100,8 +103,6 @@
 			}
 			id: "5C0000000000BC03"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 3.0d
 			y: 0.0d
 		}
@@ -112,8 +113,6 @@
 			}
 			id: "5C0000000000BC04"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 4.5d
 			y: 0.0d
 		}
@@ -124,8 +123,6 @@
 			}
 			id: "5C0000000000BC05"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 1.5d
 		}
@@ -136,8 +133,6 @@
 			}
 			id: "5C0000000000BC06"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 1.5d
 		}
@@ -148,8 +143,6 @@
 			}
 			id: "5C0000000000BC11"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 3.0d
 		}
@@ -160,8 +153,6 @@
 			}
 			id: "5C0000000000BC12"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 3.0d
 		}
@@ -172,8 +163,6 @@
 			}
 			id: "5C0000000000BC13"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 3.0d
 			y: 3.0d
 		}
@@ -184,8 +173,6 @@
 			}
 			id: "5C0000000000BC14"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 4.5d
 			y: 3.0d
 		}
@@ -196,8 +183,6 @@
 			}
 			id: "5C0000000000BC15"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 6.0d
 			y: 3.0d
 		}
@@ -208,8 +193,6 @@
 			}
 			id: "5C0000000000BC16"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 7.5d
 			y: 3.0d
 		}
@@ -220,8 +203,6 @@
 			}
 			id: "5C0000000000BC17"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 9.0d
 			y: 3.0d
 		}
@@ -232,8 +213,6 @@
 			}
 			id: "5C0000000000BC21"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 4.5d
 		}
@@ -244,8 +223,6 @@
 			}
 			id: "5C0000000000BC22"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 4.5d
 		}
@@ -256,8 +233,6 @@
 			}
 			id: "5C0000000000BC23"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 3.0d
 			y: 4.5d
 		}
@@ -268,8 +243,6 @@
 			}
 			id: "5C0000000000BC24"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 4.5d
 			y: 4.5d
 		}
@@ -280,8 +253,6 @@
 			}
 			id: "5C0000000000BC25"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 6.0d
 			y: 4.5d
 		}
@@ -292,8 +263,6 @@
 			}
 			id: "5C0000000000BC26"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 7.5d
 			y: 4.5d
 		}
@@ -304,8 +273,6 @@
 			}
 			id: "5C0000000000BC31"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 6.0d
 		}
@@ -316,8 +283,6 @@
 			}
 			id: "5C0000000000BC32"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 6.0d
 		}
@@ -328,8 +293,6 @@
 			}
 			id: "5C0000000000BC33"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 3.0d
 			y: 6.0d
 		}
@@ -340,8 +303,6 @@
 			}
 			id: "5C0000000000BC34"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 4.5d
 			y: 6.0d
 		}
@@ -352,8 +313,6 @@
 			}
 			id: "5C0000000000BC41"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 7.5d
 		}
@@ -364,8 +323,6 @@
 			}
 			id: "5C0000000000BC42"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 7.5d
 		}
@@ -376,8 +333,6 @@
 			}
 			id: "5C0000000000BC43"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 3.0d
 			y: 7.5d
 		}
@@ -388,8 +343,6 @@
 			}
 			id: "5C0000000000BC44"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 4.5d
 			y: 7.5d
 		}
@@ -400,8 +353,6 @@
 			}
 			id: "5C0000000000BC51"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 0.0d
 			y: 9.0d
 		}
@@ -412,8 +363,6 @@
 			}
 			id: "5C0000000000BC52"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 1.5d
 			y: 9.0d
 		}
@@ -424,8 +373,6 @@
 			}
 			id: "5C0000000000BC53"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 3.0d
 			y: 9.0d
 		}
@@ -436,8 +383,6 @@
 			}
 			id: "5C0000000000BC55"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 4.5d
 			y: 9.0d
 		}
@@ -448,8 +393,6 @@
 			}
 			id: "5C0000000000BC54"
 			preset: "info"
-			rewards: [ ]
-			tasks: [ ]
 			x: 6.0d
 			y: 9.0d
 		}

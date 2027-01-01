@@ -29,18 +29,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C301"
-					item: {
-						count: 1
-						id: "silentgear:pickaxe_blueprint"
-					}
+					item: { count: 1, id: "silentgear:pickaxe_blueprint" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C301"
-					item: {
-						count: 1
-						id: "silentgear:pickaxe"
-					}
+					item: { count: 1, id: "silentgear:pickaxe" }
 					type: "item"
 				}
 			]
@@ -64,10 +58,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C302"
-				item: {
-					count: 1
-					id: "silentgear:crude_repair_kit"
-				}
+				item: { count: 1, id: "silentgear:crude_repair_kit" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -91,10 +82,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C501"
-					item: {
-						count: 1
-						id: "waystones:waystone"
-					}
+					item: { count: 1, id: "waystones:waystone" }
 					type: "item"
 				}
 				{
@@ -127,10 +115,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C916"
-				item: {
-					count: 1
-					id: "immersive_aircraft:gyrodyne"
-				}
+				item: { count: 1, id: "immersive_aircraft:gyrodyne" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -153,10 +138,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C917"
-				item: {
-					count: 1
-					id: "immersive_aircraft:engine"
-				}
+				item: { count: 1, id: "immersive_aircraft:engine" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -179,10 +161,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C918"
-				item: {
-					count: 1
-					id: "immersive_aircraft:biplane"
-				}
+				item: { count: 1, id: "immersive_aircraft:biplane" }
 				type: "item"
 			}]
 			x: 3.8d
@@ -205,10 +184,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C919"
-				item: {
-					count: 1
-					id: "immersive_aircraft:airship"
-				}
+				item: { count: 1, id: "immersive_aircraft:airship" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -234,10 +210,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000001C920"
-				item: {
-					count: 1
-					id: "immersiveengineering:metal_barrel"
-				}
+				item: { count: 1, id: "immersiveengineering:metal_barrel" }
 				type: "item"
 			}]
 			x: 3.8d

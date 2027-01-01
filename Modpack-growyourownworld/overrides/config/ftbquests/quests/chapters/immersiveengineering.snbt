@@ -28,10 +28,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C903"
-				item: {
-					count: 1
-					id: "immersiveengineering:manual"
-				}
+				item: { count: 1, id: "immersiveengineering:manual" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -60,19 +57,13 @@
 				{
 					count: 6L
 					id: "5C0000000000C901"
-					item: {
-						count: 1
-						id: "immersiveengineering:ingot_aluminum"
-					}
+					item: { count: 1, id: "immersiveengineering:ingot_aluminum" }
 					type: "item"
 				}
 				{
 					count: 2L
 					id: "5C0000000002C901"
-					item: {
-						count: 1
-						id: "immersiveengineering:connector_hv"
-					}
+					item: { count: 1, id: "immersiveengineering:connector_hv" }
 					type: "item"
 				}
 			]
@@ -128,10 +119,7 @@
 				}
 				{
 					id: "5C0000000004C923"
-					item: {
-						count: 1
-						id: "immersiveengineering:biodiesel_bucket"
-					}
+					item: { count: 1, id: "immersiveengineering:biodiesel_bucket" }
 					type: "item"
 				}
 			]
@@ -185,10 +173,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C911"
-				item: {
-					count: 1
-					id: "immersiveengineering:fluid_pump"
-				}
+				item: { count: 1, id: "immersiveengineering:fluid_pump" }
 				type: "item"
 			}]
 			x: 2.6d
@@ -210,10 +195,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C912"
-				item: {
-					count: 1
-					id: "immersivepetroleum:crudeoil_bucket"
-				}
+				item: { count: 1, id: "immersivepetroleum:crudeoil_bucket" }
 				type: "item"
 			}]
 			x: 4.5d
@@ -250,10 +232,7 @@
 				}
 				{
 					id: "5C0000000002C913"
-					item: {
-						count: 1
-						id: "immersivepetroleum:diesel_sulfur_bucket"
-					}
+					item: { count: 1, id: "immersivepetroleum:diesel_sulfur_bucket" }
 					type: "item"
 				}
 			]
@@ -288,10 +267,7 @@
 				}
 				{
 					id: "5C0000000000C914"
-					item: {
-						count: 1
-						id: "immersivepetroleum:diesel_bucket"
-					}
+					item: { count: 1, id: "immersivepetroleum:diesel_bucket" }
 					type: "item"
 				}
 			]

@@ -28,10 +28,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C217"
-				item: {
-					count: 1
-					id: "create_aquatic_ambitions:prismarine_alloy"
-				}
+				item: { count: 1, id: "create_aquatic_ambitions:prismarine_alloy" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -54,10 +51,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000C220"
-				item: {
-					count: 1
-					id: "mechanical_botany:mechanical_insolator"
-				}
+				item: { count: 1, id: "mechanical_botany:mechanical_insolator" }
 				type: "item"
 			}]
 			x: 2.6d
@@ -81,27 +75,18 @@
 			tasks: [
 				{
 					id: "5C0000000001CA03"
-					item: {
-						count: 1
-						id: "createaddition:rolling_mill"
-					}
+					item: { count: 1, id: "createaddition:rolling_mill" }
 					type: "item"
 				}
 				{
 					count: 2L
 					id: "5C0000000000CA03"
-					item: {
-						count: 1
-						id: "createaddition:connector"
-					}
+					item: { count: 1, id: "createaddition:connector" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003CA03"
-					item: {
-						count: 1
-						id: "createaddition:copper_spool"
-					}
+					item: { count: 1, id: "createaddition:copper_spool" }
 					type: "item"
 				}
 			]
@@ -129,18 +114,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C211"
-					item: {
-						count: 1
-						id: "create_better_motors:starter_motor"
-					}
+					item: { count: 1, id: "create_better_motors:starter_motor" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C211"
-					item: {
-						count: 1
-						id: "create_better_motors:basic_motor"
-					}
+					item: { count: 1, id: "create_better_motors:basic_motor" }
 					type: "item"
 				}
 			]
@@ -165,18 +144,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C214"
-					item: {
-						count: 1
-						id: "create_dragons_plus:blaze_upgrade_smithing_template"
-					}
+					item: { count: 1, id: "create_dragons_plus:blaze_upgrade_smithing_template" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C214"
-					item: {
-						count: 1
-						id: "create_enchantment_industry:blaze_enchanter"
-					}
+					item: { count: 1, id: "create_enchantment_industry:blaze_enchanter" }
 					type: "item"
 				}
 			]

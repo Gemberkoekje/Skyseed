@@ -27,10 +27,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB01"
-				item: {
-					count: 1
-					id: "skyseed:explore_skyseed"
-				}
+				item: { count: 1, id: "skyseed:explore_skyseed" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -52,10 +49,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB02"
-				item: {
-					count: 1
-					id: "skyseed:explore_large_skyseed"
-				}
+				item: { count: 1, id: "skyseed:explore_large_skyseed" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -82,10 +76,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB03"
-				item: {
-					count: 1
-					id: "skyseed:huge_explore_skyseed"
-				}
+				item: { count: 1, id: "skyseed:huge_explore_skyseed" }
 				type: "item"
 			}]
 			x: 3.8d
@@ -108,10 +99,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB04"
-				item: {
-					count: 1
-					id: "irons_spellbooks:scroll"
-				}
+				item: { count: 1, id: "irons_spellbooks:scroll" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -120,6 +108,14 @@
 		{
 			dependencies: ["5C0000000000BB04"]
 			icon: {
+				components: {
+					"irons_spellbooks:spell_container": {
+						data: [ ]
+						maxSpells: 5
+						mustEquip: 1b
+						spellWheel: 1b
+					}
+				}
 				id: "irons_spellbooks:copper_spell_book"
 			}
 			id: "5C0000000000BB06"
@@ -135,24 +131,26 @@
 			tasks: [
 				{
 					id: "5C0000000001CB06"
-					item: {
-						count: 1
-						id: "irons_spellbooks:inscription_table"
-					}
+					item: { count: 1, id: "irons_spellbooks:inscription_table" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000CB06"
-					item: {
-						count: 1
-						id: "irons_spellbooks:copper_spell_book"
-					}
+					item: { components: { "irons_spellbooks:spell_container": { data: [ ], maxSpells: 5, mustEquip: 1b, spellWheel: 1b } }, count: 1, id: "irons_spellbooks:copper_spell_book" }
 					type: "item"
 				}
 				{
 					advancement: "irons_spellbooks:irons_spellbooks/spell_book_equip"
 					criterion: ""
 					icon: {
+						components: {
+							"irons_spellbooks:spell_container": {
+								data: [ ]
+								maxSpells: 6
+								mustEquip: 1b
+								spellWheel: 1b
+							}
+						}
 						id: "irons_spellbooks:iron_spell_book"
 					}
 					id: "5C0000000003CB06"
@@ -180,10 +178,7 @@
 			tasks: [{
 				count: 4L
 				id: "5C0000000000CB05"
-				item: {
-					count: 1
-					id: "irons_spellbooks:arcane_essence"
-				}
+				item: { count: 1, id: "irons_spellbooks:arcane_essence" }
 				type: "item"
 			}]
 			x: 0.0d
@@ -206,10 +201,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB07"
-				item: {
-					count: 1
-					id: "irons_spellbooks:scroll_forge"
-				}
+				item: { count: 1, id: "irons_spellbooks:scroll_forge" }
 				type: "item"
 			}]
 			x: 1.9d
@@ -232,10 +224,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB08"
-				item: {
-					count: 1
-					id: "irons_spellbooks:arcane_anvil"
-				}
+				item: { count: 1, id: "irons_spellbooks:arcane_anvil" }
 				type: "item"
 			}]
 			x: 3.8d
@@ -259,10 +248,7 @@
 			}]
 			tasks: [{
 				id: "5C0000000000CB09"
-				item: {
-					count: 1
-					id: "irons_spellbooks:upgrade_orb"
-				}
+				item: { count: 1, id: "irons_spellbooks:upgrade_orb" }
 				type: "item"
 			}]
 			x: 5.7d
@@ -271,6 +257,37 @@
 		{
 			dependencies: ["5C0000000000B108"]
 			icon: {
+				components: {
+					"relics:data": {
+						abilities: {
+							abilities: {
+								gliding: {
+									stats: {
+										damage: {
+											initialQuality: 4
+										}
+										efficiency: {
+											initialQuality: 5
+										}
+										resistance: {
+											initialQuality: 8
+										}
+									}
+								}
+								slots: {
+									stats: {
+										amount: {
+											initialQuality: 5
+										}
+									}
+								}
+							}
+							synergies: { }
+						}
+						leveling: { }
+						statistic: { }
+					}
+				}
 				id: "relics:kinetic_belt"
 			}
 			id: "5C0000000000BB0A"
@@ -287,6 +304,37 @@
 				advancement: "gyow:any_relic"
 				criterion: ""
 				icon: {
+					components: {
+						"relics:data": {
+							abilities: {
+								abilities: {
+									gliding: {
+										stats: {
+											damage: {
+												initialQuality: 8
+											}
+											efficiency: {
+												initialQuality: 7
+											}
+											resistance: {
+												initialQuality: 4
+											}
+										}
+									}
+									slots: {
+										stats: {
+											amount: {
+												initialQuality: 7
+											}
+										}
+									}
+								}
+								synergies: { }
+							}
+							leveling: { }
+							statistic: { }
+						}
+					}
 					id: "relics:kinetic_belt"
 				}
 				id: "5C0000000001CB0A"
@@ -298,6 +346,30 @@
 		{
 			dependencies: ["5C0000000000B108"]
 			icon: {
+				components: {
+					"relics:data": {
+						abilities: {
+							abilities: {
+								jump: {
+									stats: {
+										count: {
+											initialQuality: 10
+										}
+										slow_fall_duration: {
+											initialQuality: 2
+										}
+										updraft_bonus: {
+											initialQuality: 2
+										}
+									}
+								}
+							}
+							synergies: { }
+						}
+						leveling: { }
+						statistic: { }
+					}
+				}
 				id: "artifacts:cloud_in_a_bottle"
 			}
 			id: "5C0000000000BB0B"
@@ -314,6 +386,30 @@
 				advancement: "gyow:any_artifact"
 				criterion: ""
 				icon: {
+					components: {
+						"relics:data": {
+							abilities: {
+								abilities: {
+									jump: {
+										stats: {
+											count: {
+												initialQuality: 5
+											}
+											slow_fall_duration: {
+												initialQuality: 7
+											}
+											updraft_bonus: {
+												initialQuality: 4
+											}
+										}
+									}
+								}
+								synergies: { }
+							}
+							leveling: { }
+							statistic: { }
+						}
+					}
 					id: "artifacts:cloud_in_a_bottle"
 				}
 				id: "5C0000000001CB0B"

@@ -38,10 +38,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C108"
-					item: {
-						count: 1
-						id: "skyseed:dungeon_skyseed"
-					}
+					item: { count: 1, id: "skyseed:dungeon_skyseed" }
 					type: "item"
 				}
 				{
@@ -55,10 +52,7 @@
 				}
 				{
 					id: "5C0000000003C108"
-					item: {
-						count: 1
-						id: "skyseed:portal_frame_shard"
-					}
+					item: { count: 1, id: "skyseed:portal_frame_shard" }
 					type: "item"
 				}
 			]
@@ -87,26 +81,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C118"
-					item: {
-						count: 1
-						id: "skyseed:desert_relic"
-					}
+					item: { count: 1, id: "skyseed:desert_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C118"
-					item: {
-						count: 1
-						id: "skyseed:jungle_relic"
-					}
+					item: { count: 1, id: "skyseed:jungle_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C118"
-					item: {
-						count: 1
-						id: "skyseed:temple_edge"
-					}
+					item: { count: 1, id: "skyseed:temple_edge" }
 					type: "item"
 				}
 			]
@@ -144,26 +129,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C119"
-					item: {
-						count: 1
-						id: "skyseed:outpost_relic"
-					}
+					item: { count: 1, id: "skyseed:outpost_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C119"
-					item: {
-						count: 1
-						id: "skyseed:trial_relic"
-					}
+					item: { count: 1, id: "skyseed:trial_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C119"
-					item: {
-						count: 1
-						id: "skyseed:camp_edge"
-					}
+					item: { count: 1, id: "skyseed:camp_edge" }
 					type: "item"
 				}
 			]
@@ -191,26 +167,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C11D"
-					item: {
-						count: 1
-						id: "skyseed:fortress_relic"
-					}
+					item: { count: 1, id: "skyseed:fortress_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C11D"
-					item: {
-						count: 1
-						id: "skyseed:bastion_relic"
-					}
+					item: { count: 1, id: "skyseed:bastion_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C11D"
-					item: {
-						count: 1
-						id: "skyseed:nether_edge"
-					}
+					item: { count: 1, id: "skyseed:nether_edge" }
 					type: "item"
 				}
 			]
@@ -239,26 +206,17 @@
 			tasks: [
 				{
 					id: "5C0000000000C11E"
-					item: {
-						count: 1
-						id: "skyseed:mansion_relic"
-					}
+					item: { count: 1, id: "skyseed:mansion_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000002C11E"
-					item: {
-						count: 1
-						id: "skyseed:monument_relic"
-					}
+					item: { count: 1, id: "skyseed:monument_relic" }
 					type: "item"
 				}
 				{
 					id: "5C0000000003C11E"
-					item: {
-						count: 1
-						id: "skyseed:grand_edge"
-					}
+					item: { count: 1, id: "skyseed:grand_edge" }
 					type: "item"
 				}
 			]
@@ -275,7 +233,6 @@
 			id: "5C0000000000B115"
 			optional: true
 			preset: "info"
-			rewards: [ ]
 			tasks: [{
 				id: "5C0000000000C115"
 				type: "checkmark"
@@ -306,10 +263,7 @@
 			tasks: [
 				{
 					id: "5C0000000000C112"
-					item: {
-						count: 1
-						id: "skyseed:end_portal_skyseed"
-					}
+					item: { count: 1, id: "skyseed:end_portal_skyseed" }
 					type: "item"
 				}
 				{
@@ -324,10 +278,7 @@
 				{
 					count: 12L
 					id: "5C0000000003C112"
-					item: {
-						count: 1
-						id: "minecraft:ender_eye"
-					}
+					item: { count: 1, id: "minecraft:ender_eye" }
 					type: "item"
 				}
 			]
@@ -399,10 +350,7 @@
 				}
 				{
 					id: "5C0000000000C113"
-					item: {
-						count: 1
-						id: "skyseed:end_city_skyseed"
-					}
+					item: { count: 1, id: "skyseed:end_city_skyseed" }
 					type: "item"
 				}
 			]
@@ -436,10 +384,7 @@
 				}
 				{
 					id: "5C0000000002C120"
-					item: {
-						count: 1
-						id: "minecraft:elytra"
-					}
+					item: { count: 1, id: "minecraft:elytra" }
 					type: "item"
 				}
 			]
@@ -470,18 +415,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C216"
-					item: {
-						count: 1
-						id: "create:copper_backtank"
-					}
+					item: { count: 1, id: "create:copper_backtank" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C216"
-					item: {
-						count: 1
-						id: "create_jetpack:jetpack"
-					}
+					item: { count: 1, id: "create_jetpack:jetpack" }
 					type: "item"
 				}
 			]
@@ -518,18 +457,12 @@
 			tasks: [
 				{
 					id: "5C0000000001C114"
-					item: {
-						count: 1
-						id: "minecraft:dragon_breath"
-					}
+					item: { count: 1, id: "minecraft:dragon_breath" }
 					type: "item"
 				}
 				{
 					id: "5C0000000000C114"
-					item: {
-						count: 1
-						id: "skyseed:dragon_trophy_skyseed"
-					}
+					item: { count: 1, id: "skyseed:dragon_trophy_skyseed" }
 					type: "item"
 				}
 				{
@@ -543,10 +476,7 @@
 				}
 				{
 					id: "5C0000000004C114"
-					item: {
-						count: 1
-						id: "minecraft:dragon_egg"
-					}
+					item: { count: 1, id: "minecraft:dragon_egg" }
 					type: "item"
 				}
 				{
