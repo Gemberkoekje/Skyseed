@@ -54,6 +54,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
@@ -72,8 +73,11 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.pathfinder.Path;
@@ -107,6 +111,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -146,6 +151,7 @@ public final class WorldRules {
         TESTS.put("the_essence_farm_keeps_its_water", WorldRules::theEssenceFarmKeepsItsWater);
         TESTS.put("the_empty_world_stays_empty", WorldRules::theEmptyWorldStaysEmpty);
         TESTS.put("no_mod_builds_in_the_empty_world", WorldRules::noModBuildsInTheEmptyWorld);
+        TESTS.put("the_nether_keeps_its_lava_sea", WorldRules::theNetherKeepsItsLavaSea);
         TESTS.put("every_guide_page_loads_and_unlocks", GuideRules::everyGuidePageLoadsAndUnlocks);
         TESTS.put("the_menu_covers_every_debug_seed", DebugMenuRules::theMenuCoversEveryDebugSeed);
         TESTS.put("the_menu_offers_what_is_there", DebugMenuRules::theMenuOffersWhatIsThere);
@@ -945,6 +951,45 @@ public final class WorldRules {
             }
         }
         helper.succeed();
+    }
+
+    /** The empty Nether has a sea of lava, which the generator makes itself. Only what another mod puts in such a chunk has to go. */
+    public static void theNetherKeepsItsLavaSea(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel().getServer().getLevel(Level.NETHER);
+        final var settings = Lookup.registry(level.registryAccess(), Registries.NOISE_SETTINGS)
+                .wrapAsHolder(Lookup.registry(level.registryAccess(), Registries.NOISE_SETTINGS).getOptional(Ids.mod("void_nether")).orElseThrow());
+        final Holder<Biome> biome = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:nether_wastes"));
+        final SkyseedVoidChunkGenerator generator = new SkyseedVoidChunkGenerator(new FixedBiomeSource(biome), settings, true);
+        final RandomState random = RandomState.create(settings.value(), level.registryAccess().lookupOrThrow(Registries.NOISE), 42L);
+        final ChunkPos place = new ChunkPos(-3, 5);
+        final ProtoChunk chunk = emptyChunk(level, place);
+        // The game makes the terrain in another thread, which asks this one for the buildings nearby while this one waits for it. The
+        // empty world has no buildings, so say that at once.
+        final StructureManager noBuildings = new StructureManager(level, new WorldOptions(42L, false, false), null) {
+            @Override
+            public List<StructureStart> startsForStructure(ChunkPos near, Predicate<Structure> which) {
+                return List.of();
+            }
+        };
+        generator.fillFromNoise(Blender.empty(), random, noBuildings, chunk).orTimeout(1, TimeUnit.MINUTES).join();
+        final int sea = settings.value().seaLevel();
+        onlyLavaBelow(helper, chunk, sea, "the generator makes");
+        final BlockPos corner = place.getWorldPosition();
+        for (int y = 0; y < sea + 20; y++) { // a pillar of another mod, from the bottom of the sea to high above it
+            put(chunk, corner.offset(4, y, 9), Blocks.ANDESITE.defaultBlockState());
+        }
+        put(chunk, corner.offset(8, sea + 5, 8), Blocks.LAVA.defaultBlockState());
+        generator.applyBiomeDecoration(level, chunk, noBuildings);
+        onlyLavaBelow(helper, chunk, sea, "a finished chunk has");
+        helper.succeed();
+    }
+
+    private static void onlyLavaBelow(GameTestHelper helper, ProtoChunk chunk, int sea, String who) {
+        for (final BlockPos at : BlockPos.betweenClosed(chunk.getPos().getBlockAt(0, 0, 0), chunk.getPos().getBlockAt(15, sea + 40, 15))) {
+            final BlockState state = chunk.getBlockState(at);
+            helper.assertTrue(at.getY() < sea ? state.is(Blocks.LAVA) : state.isAir(),
+                    who + " " + Lookup.blockId(state.getBlock()) + " at height " + at.getY() + " of the Nether, whose lava sea ends at " + sea);
+        }
     }
 
     private static void put(ProtoChunk chunk, BlockPos at, BlockState state) {

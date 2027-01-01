@@ -17,6 +17,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **Less searching:** the Bastion Relic takes two or three Bastions instead of about eighteen, and every second Chorus Forest has a
   shulker.
 - **The game no longer stands still for seconds** when an island gets a large building.
+- **The Nether has its sea of lava back,** in every part that is new to you.
 
 Islands you already have stay as they are. All details are below.
 
@@ -63,6 +64,9 @@ Islands you already have stay as they are. All details are below.
 - **Every second Chorus Forest has a shulker,** instead of one in five. You need two shells for your first End City.
 
 ### Fixed
+- **The Nether has its sea of lava back.** In 0.233.0 the void started to clear away the rock of Biomes We've Gone, and it took the lava along,
+  also without that mod. Parts of the Nether that you saw for the first time with 0.233.0 stay empty. New parts have lava again, up to
+  height 31.
 - **Islands with a large building don't stand still for seconds any more.** After the ground was there, the game went through every
   block once more to look for plants, and for a Trial Chamber that took almost five seconds in which nothing happened.
 - **The guide is right about crying obsidian and sky stone.** It said that you only find them on the islands of the Ruined Portal and

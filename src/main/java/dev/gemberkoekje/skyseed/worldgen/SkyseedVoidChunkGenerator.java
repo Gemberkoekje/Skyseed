@@ -14,6 +14,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -44,8 +45,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  * </ul>
  *
  * <p>Some mods put blocks in a chunk without asking its generator. Biomes We've Gone builds the rock of its Crag Gardens, Palisade
- * Groves and Basalt Barreras right after the terrain, from the lowest layer of the world up. So where there is no decoration, a
- * chunk is emptied first, see {@link #empty}.
+ * Groves and Basalt Barreras right after the terrain, from the lowest layer of the world up. So where there is no decoration, that
+ * is taken away first, see {@link #clear}. The lava sea of the Nether comes from the noise settings and stays.
  *
  * <p>The game builds the icebergs of a frozen ocean from the top down to about {@code preliminary_surface_level}. The
  * void settings put that above the world, so there are none. (1.21.1 doesn't read it and finds no surface by itself.)
@@ -83,7 +84,7 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         if (skipDecoration) {
-            empty(chunk);
+            clear(chunk);
             final BlockPos corner = chunk.getPos().getWorldPosition();
             final WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
             random.setDecorationSeed(level.getSeed(), corner.getX(), corner.getZ());
@@ -96,10 +97,14 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
     }
 
     /**
-     * Takes away whatever another mod put in this chunk of the void. Nothing of ours can be in it yet: this is a step in the making of
-     * a chunk, and an island only grows in finished ones.
+     * Takes away whatever another mod put in this chunk of the void, so that it is as the noise settings make it: their fluid below
+     * the sea level (lava in the Nether, nothing in the overworld) and air above. Nothing of ours can be in it yet: this is a step in
+     * the making of a chunk, and an island only grows in finished ones.
      */
-    private static void empty(ChunkAccess chunk) {
+    private void clear(ChunkAccess chunk) {
+        final int seaLevel = generatorSettings().value().seaLevel();
+        final BlockState sea = generatorSettings().value().defaultFluid();
+        final BlockState air = Blocks.AIR.defaultBlockState();
         final LevelChunkSection[] sections = chunk.getSections();
         final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int section = sections.length - 1; section >= 0; section--) {
@@ -108,13 +113,14 @@ public final class SkyseedVoidChunkGenerator extends NoiseBasedChunkGenerator {
             }
             final BlockPos corner = chunk.getPos().getWorldPosition().atY(SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(section)));
             for (int y = 15; y >= 0; y--) { // from the top, so that the height maps don't have to search
+                final BlockState own = corner.getY() + y < seaLevel ? sea : air;
                 for (int x = 0; x < 16; x++) {
                     for (int z = 0; z < 16; z++) {
-                        if (!sections[section].getBlockState(x, y, z).isAir()) {
+                        if (sections[section].getBlockState(x, y, z) != own) {
                             //? if >=26.1.2 {
-                            /*chunk.setBlockState(at.setWithOffset(corner, x, y, z), Blocks.AIR.defaultBlockState(), 0);*/
+                            /*chunk.setBlockState(at.setWithOffset(corner, x, y, z), own, 0);*/
                             //?} else {
-                            chunk.setBlockState(at.setWithOffset(corner, x, y, z), Blocks.AIR.defaultBlockState(), false);
+                            chunk.setBlockState(at.setWithOffset(corner, x, y, z), own, false);
                             //?}
                         }
                     }

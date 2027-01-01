@@ -209,7 +209,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Scatter** — A block that is mixed into the surface, with its chance.
 - **ShaftPlanner** — The ladder down through a Ladder island. → DebugForce, LadderShaft
 - **ShapeBuilder** — The ground: outline, dome, layers and the drop-shaped underside, or the columns of a shape filled with the same layers. → IslandShape, Pond, PondCarver, RimNoise, Scatter, Shape, ShapedGround, TerrainBuffers
-- **SkyseedVoidChunkGenerator** — Keeps the empty worlds empty: no natural buildings anywhere, and no plants in the overworld and Nether.
+- **SkyseedVoidChunkGenerator** — Keeps the empty worlds empty: no natural buildings anywhere, and no plants or blocks of other mods in the overworld and Nether. The Nether keeps its sea of lava.
 - **SkyseedWorldData** — What is saved per world: the start island, which players had the guide, islands that are still growing, and which finds and rare buildings came when. → BuildingMemory, DebugForce, FindMemory, FindSite, PendingIsland
 - **StartIsland** — The first island of a world, built block by block so that nobody can get stuck.
 - **TerrainBuffers** — The blocks and columns that the steps of the plan pass on to each other.
