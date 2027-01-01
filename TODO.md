@@ -12,11 +12,11 @@ because the changelogs have it then._
 
 All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
 
-1. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
-   Immersive Petroleum. The changelog calls its pockets "walled", but `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the
+1. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. At first it looked like the crude oil of
+   Immersive Petroleum, but in a second picture, from nearby, they are blue-green, so it may well be water. If it is oil: the changelog calls its pockets "walled", but `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the
    outside of the core, and then it runs out. Rocky islands have oil 40 to 55% of the time, Ancient ones 15% when thrown low. The source stays, so
    nobody loses oil. Close the pockets with rock all around, and look at the lava veins (`theme/Lava.java`) too: they are placed the same way.
-   First make sure that it is oil. No hurry, it was only seen in passing: it may also go to the version after this one.
+   So first find out what it is, and where it comes from. No hurry, it was only seen in passing: it may also go to the version after this one.
 
 ## While somebody plays
 
