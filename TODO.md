@@ -3,62 +3,80 @@
 What is left for Skyseed and its modpacks, most urgent first. This is the list to follow. [PLANOFPLANS.md](PLANOFPLANS.md)
 says which plan holds the details, and has the decisions and rules that go for all of them.
 
+What stops somebody comes first, then what puts them on the wrong track, then what only looks wrong, and then what is new.
+
 _Last checked against `main` on 1 January 2027. Finished something? Move it to "Done" below. After a release that list starts again,
 because the changelogs have it then._
 
-## Next
+## First: repairs for the next small version
 
-**Release 0.234.0.** Skyseed itself is on CurseForge. Next come Grow Your Own World 0.234.0 with the new quest book, and SkySeed Vanilla 0.234.0 with
-the new Skyseed. After the merge, push their tags, see whether the uploads worked, and put the new texts on the CurseForge pages
-([modpack-tools/README.md](modpack-tools/README.md)).
+All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
 
-Found in the test run of 0.234.0:
+1. **Oil runs out of an island.** Of the long streams in Arie's pictures one was oil, of Immersive Petroleum. The changelog calls its pockets "walled", but
+   `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the outside of the core, and then it runs out. Rocky islands have oil 40 to 55%
+   of the time, Ancient ones 15% when thrown low. The source stays, so nobody loses oil. Close the pockets with rock all around, and look at the
+   lava veins (`theme/Lava.java`) too: they are placed the same way. No hurry, it may also go to the version after this one.
+   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean gets two waterfalls, a Large one three
+     (`DecorationPlanner.placeWaterfalls`). But it takes any place in the outer part of the island, not only the edge. Farther in, the water
+     goes straight through the ground and comes out at the bottom. Put them at the real edge, so that they fall down along the side.
 
-- Whoever starts a world gets "Quest completed!" 33 times, for every question in "Stuck?". Repaired, and right in a new world.
-- Growing your first island ticked nothing, because all of The Climb waited for the box "Begin" in "Welcome to the Void". That step ticks by
-  itself now, and it is right in a new world.
-- "Your First Seed" only took a Wild Skyseed. It takes a Forest one too now, and that is right in a new world.
-- **The lava sea of the Nether is gone in every part of a world that is new since 0.233.0.** The step in `SkyseedVoidChunkGenerator` that clears away
-  the rock of Biomes We've Gone, cleared the lava too. Found in the saved worlds: all older ones have lava up to height 31, the newest had none. Repaired, with a test
-  (`the_nether_keeps_its_lava_sea`), and the lava is there in a new world.
-- Of the corundum only the dark colours showed up. Nothing is wrong: every colour has a chance of 22% at its own height, in the lowest part of
-  the island's core, where you don't see it from outside. The saved world had a white vein too. The debug seed can't choose the heights from
-  9 to 69, so for blue and green you have to throw from there.
-- Seen and right: yucca, cracked sand, black ice and peat of Biomes We've Gone, myalite and azure silver in the End, and a Biplane that flies
-  on coal. The guide's three new pages, and in the quest book the links to guides, to the films of Create and
-  to the Almanac. That one opens without the book in your inventory too, which is fine.
-- Nothing lies at the bottom of the void in the Overworld and the End, read from the saved world. In the End only the ten pillars of the
-  dragon reach down to it, as they do in the ordinary game.
+## While somebody plays
 
-**Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
+This needs no code, only somebody in the game. It can go on beside everything else.
 
-- The way of the steam in the Large Distillery, and the worn signs in the large buildings.
-- The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
-- Most of the finds, and a server with two players.
-- The other new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)).
+1. **Can somebody who doesn't know the pack do without a wiki?** Our page promises that, and the quest book is built for it: 171 quests, with one road of
+   seven chapters, "Stuck?" and eight workshops. Let them write down every time they want to look something up. Every line is a gap in the
+   book. The design is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
+2. **A server with several players.** It is being tried now. Does everybody nearby see an island grow, and get its picture in the guide? Does a quest
+   tick for who didn't throw the seed? And what happens with two seeds at once?
+3. **Not looked at yet,** though the tests cover most of it. Whenever somebody comes past:
+   - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
+   - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
+   - Most of the finds.
+   - The other new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)).
+4. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.234.0 on them, if they aren't there yet, and see whether both packs show 0.234.0
+   ([modpack-tools/README.md](modpack-tools/README.md)).
+
+## At the start of the next big version
+
+The first two change what grows at every place, or under every building, the fixed islands of the tests included. So they come before anything else of that
+version, and together: then the tests need new islands only once.
+
+1. **Better dice.** Islands exactly 64 blocks apart from west to east mostly get the same kind, such as glacier after glacier (80% instead of
+   33%). `IslandSeedEntity.planAt` makes the dice from the world seed and the place, and those are too much alike for the first
+   throw. Mix them better, in `CrashRecovery` and `TwinPlacer` too. Every place then gets another island than before, the fixed
+   ones of the tests included, so at the start of a new version. Wherever you happen to throw, the chances are right.
+2. **Better ground under a building.** It is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
+   that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
+   Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
+   changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
+3. **Small finds less often** (Ceri's idea, from playing on the server): on one island in two, or perhaps one in three. Now every island that has room gets
+   one (`Finds`), so one without feels like bad luck. When they are rarer, nothing is normal and a find is special. Seeing all of them then takes two
+   or three times as many throws, so look at the table in [SURPRISEPLAN.md](SURPRISEPLAN.md) again, and at the tests in `FindRules`.
+4. **Water over a river or an ocean only now and then** (an idea from playing on the server): on one island in two, or one in three. Now it always comes, so
+   whoever looks for something else keeps away from those places. It is about two things:
+   - A Forest Skyseed of every size always gets a lake with waterfalls over an ocean, and a river over a river. A Large Frozen one gets a lake over
+     their frozen kinds. `Pond` has a `chance` already, so this is only a number in the theme files; the waterfalls have to go along with it.
+   - A Wild or an Explore Skyseed always becomes an Aquatic island there (`ExploreThemes`). Let it become another land the rest of the time; choose
+     which ones.
+   - The Aquatic Skyseed keeps its water, so that there is a sure way to get some. The other seeds get no extra water there. Correct the
+     guide and the quests where they say that it always comes.
+5. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
+   where a new problem comes from. The check says when an update makes a quest wrong
+   ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
+   packs by itself, too.
+6. **A biome finder** (Arie's idea). The world map only names biomes where somebody has been. The mod Nature's Compass does it: choose a biome, and it
+   points the way and says how far. It exists for NeoForge on 1.21.1 and 26.1. Take it along with the round of updates, try it in a void world first, and
+   give it a quest. One of our own is only worth it if it can do more, such as starting from what you want to find ("where does this grow?").
 
 ## Later
 
-1. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
-   chance that grows with the number of buildings. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   eight have the building chance, thirty-five finds and six island shapes. Next are the finds of the other eight terrains. Large and huge
-   islands then get several finds, and small houses too. At the end of it comes the Wool Carousel, a machine that runs in circles for ever
-   and that a world gets only once.
-   - Islands exactly 64 blocks apart from west to east mostly get the same kind, such as glacier after glacier (80% instead of
-     33%). `IslandSeedEntity.planAt` makes the dice from the world seed and the place, and those are too much alike for the first
-     throw. Mix them better, in `CrashRecovery` and `TwinPlacer` too. Every place then gets another island than before, the fixed
-     ones of the tests included, so at the start of a new version. Wherever you happen to throw, the chances are right.
-   - The dog with its kennel, the pet's grave and the trader's rest have one design each; nearly all other finds have three or
-     more. Two kennels on the same kind of ground only differ in the colour of the carpet and in the name. Give each of the three
-     two more designs, with a picture first. Found by Arie, who got three kennels in a row.
-2. **Bigger, better and more varied buildings.** More ideas, and what we learned from building, are in
+In this order. The first is there because a huge seed costs the most, and often gives the least.
+
+1. **Bigger, better and more varied buildings.** More ideas, and what we learned from building, are in
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
-   - The ground under a building is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
-     that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
-     Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
-     changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
    - **A huge seed always pays off** (Arie's idea): when a huge island gets a small building, it gets two or three different ones,
-     each in a place of its own. It belongs with the small houses above, and with the land that makes room below.
+     each in a place of its own. It belongs with the small houses of point 2, and with the land that makes room below.
      The test run showed that it is needed: six Huge Explore Skyseeds at one place gave three small buildings. The memory lets
      the big ones rest, and a Meadow has only three, the Aquatic island one. So choose the size first, and then which one.
      The Outpost counts as a big one in the weights, but it is more of a medium one.
@@ -69,6 +87,14 @@ Found in the test run of 0.234.0:
      `IslandGenerator`), so a Huge Explore Skyseed, which always brings a building, never has another shape. Start with the terraces
      and the hanging points, because they keep a solid middle. A crescent, a ring, a broken island and a spiral need the land to make
      room first. Found by Arie.
+2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
+   chance that grows with the number of buildings. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
+   eight have the building chance, thirty-five finds and six island shapes. Next are the finds of the other eight terrains. Large and huge
+   islands then get several finds, and small houses too. At the end of it comes the Wool Carousel, a machine that runs in circles for ever
+   and that a world gets only once.
+   - The dog with its kennel, the pet's grave and the trader's rest have one design each; nearly all other finds have three or
+     more. Two kennels on the same kind of ground only differ in the colour of the carpet and in the name. Give each of the three
+     two more designs, with a picture first. Found by Arie, who got three kennels in a row.
 3. **More variety in everything that is put together from pieces (jigsaw):** more kinds of pieces, in different sizes and with
    different looks.
    - It is built in batches, see "Progress" in [JIGSAWVARIETYPLAN.md](JIGSAWVARIETYPLAN.md). The Trial Chamber, the
@@ -77,7 +103,7 @@ Found in the test run of 0.234.0:
      and wait for a yes from Arie.
    - Less urgent: the dungeon complex (13 parts), and the villages and trading posts (12 buildings for an ordinary plot, but only
      3 kinds of street).
-   - Buildings that are one single piece belong to the point above: they need a second design instead of more pieces.
+   - Buildings that are one single piece belong to point 1: they need a second design instead of more pieces.
    - Six small gaps of half a block, found by `JigsawBuilding`, which has the list with their places. A chain under a high slab in the
      End City's `bridge_broken` and the Bastion's `core_vault`, `remnant_rampart` and `remnant_smithy`; stairs and gilded blackstone
      over a low slab in its `core_foundry` and `core_treasury`.
@@ -97,14 +123,12 @@ Found in the test run of 0.234.0:
 
    - **A landing strip island** (Arie's idea, from flying the Biplane): a long, flat island to take off from and land on. The Biplane needs a
      run-up, and most islands are too small or too hilly for that.
+     Use what makes the bridge (`BridgePlanner`): the same shape, but shorter, wider and flat.
    - **The Quark and bee quests,** see "Older open items" in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md). The bees need a mod that isn't
      in the pack yet.
    - The large versions of the six epic structures are there, each on two or more kinds of huge islands. What is left of
      [EPICSTRUCTUREPLAN.md](EPICSTRUCTUREPLAN.md) is a question for Arie: should the small ones come on more kinds of islands too?
-5. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
-   every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
-   languages still need somebody.
-6. **Decoration blocks from mods in our buildings.** Grow Your Own World is full of decoration blocks, and we use only a fraction of
+5. **Decoration blocks from mods in our buildings.** Grow Your Own World is full of decoration blocks, and we use only a fraction of
    them. Go through all buildings, villages and finds, and use those blocks where it makes sense. Without the mod the ordinary block
    is there, so that nothing is missing.
    - Today only the Biomes We've Gone villages and the few buildings made for a mod have blocks from other mods. Nothing of Quark,
@@ -113,15 +137,9 @@ Found in the test run of 0.234.0:
      single blocks, or make two versions of a building), and "Finds from mods" which blocks are worth using.
    - Start with an overview in pictures of what every mod has and where it fits. Then in batches, each with a picture first.
    - Best after the better buildings and the variety in pieces. Otherwise buildings that are about to change get done twice.
-7. **A quest book in Grow Your Own World that really replaces the wiki.** Our page promises that, but it isn't quite true yet. The
-   wrong quests are repaired ([#126](https://github.com/Gemberkoekje/Skyseed/pull/126)), and a check says when a mod update makes a
-   quest wrong again ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). JEI says on which islands something grows. The
-   one road of seven chapters is there, and so are "Stuck?" and the eight workshops. What is left is the real test: somebody who doesn't
-   know the pack plays it, and writes down every time they want to look something up.
-   - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Everything is built: batches 0 to 6, 171 quests. It goes out with Grow Your Own World 0.234.0. It needs Skyseed 0.234.0, for the advancements
-     `first_island` and `first_huge_island`, the Soulstone, the Reggarfonite and the other blocks that grew nowhere. `sync` has run with
-     that version, so the check of the modpack on GitHub is green again.
+6. **The illustrated guide in other languages.** It is about 11,000 words on 90 pages, and every later change would be needed in
+   every language. Best after native speakers have looked at the short texts. Arie has read the Dutch ones; the other five
+   languages still need somebody.
 
 ## Small and optional
 
@@ -138,6 +156,7 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **The Mangrove Hut** goes from Large to Huge Lush if it turns out not to fit in the game.
 - **Tests through `compat/`** (#56): both suites still call some things of the game directly.
 - **Another Minecraft version** (#59), when one is worth it. [How to](docs/developing.md#adding-a-minecraft-version).
+- **The debug seed can't choose a height from 9 to 69.** That is where the blue and green corundum grows, so for those you have to throw from there.
 
 **The modpack**
 
@@ -153,11 +172,19 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-Since 0.233.0:
+Since 0.234.0, and not released yet. All tests passed on 1 January 2027: 477 on 1.21.1 (usual, random
+14229, and with the other mods) and 457 on 26.1.2 (usual, random 68784).
 
-- **Every block of a mod has an island now,** or a reason why not: [the whole list](docs/blocks-of-other-mods.md). The check of the modpack finds
-  such blocks by itself, also what a mod places in code and what only lies in its own buildings. It is in the next Skyseed, like the quest
-  book. A quest may ask for the ores of Silent Gear now.
-- The new icons of the mod and both modpacks are on CurseForge.
-- The documentation is tidied. The README is short, [docs/](docs/developing.md) has the files of an island and how to build, test and publish,
-  the large plans are sorted by subject, and fourteen small finished plans are gone. What was still open in them is in this list.
+- **A Bridge island, small and Large** (Arie's idea; on the branch `claude/bridge-island`). The modpack has no quest for it yet: one belongs in the chapter
+  "land", after the Ladder island.
+- **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
+- **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
+- **Every flower makes a Meadow Skyseed,** also the tall ones, through the tag `skyseed:flowers`.
+- **Every terracotta makes a Badlands Skyseed, and every egg a Poultry one,** through the tags `skyseed:terracotta` and `skyseed:eggs`.
+- **The guide says on all 80 pages how you get the recipe,** and names everything you need. Look in the game whether the long pages, such as the End City, are still easy to read.
+- **No enemy with 60 health lives on a normal island any more.** The Archevoker is gone from the Wizard's Tower, the Magitech Workshop and the Evoker
+  Cell there. Large and Huge islands still have it.
+- **The guide and the quest "Into the Deep" say how low to throw an Ancient Skyseed,** with the numbers.
+- **The quest "Coke Oven" says what goes in which slot** (modpack only).
+- **A Witch guards the wizard's hut,** instead of a Cultist, which was far too strong for an island that people grow early. The brewing stand is worth
+  a guard (Arie). The chest is as it was.

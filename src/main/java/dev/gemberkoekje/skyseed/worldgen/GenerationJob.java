@@ -996,7 +996,7 @@ public final class GenerationJob {
         final int top = maxY + 16;                      // headroom above the tallest roof / tree canopy
         final int bottom = Math.max(minY, maxY - 24);   // a band near the top — covers sloped edges, skips the deep void
         PathSurfacer.snowCover(level, new BlockPos(minX, bottom, minZ), new BlockPos(maxX, top, maxZ),
-                (x, z) -> !path.contains(BlockPos.asLong(x, 0, z))
+                (x, z) -> !path.contains(BlockPos.asLong(x, 0, z)) && !plan.snowFree().contains(BlockPos.asLong(x, 0, z))
                         && (own.contains(BlockPos.asLong(x, 0, z)) || structures.covers(x, z)), plan.snow(), plan.random());
     }
 

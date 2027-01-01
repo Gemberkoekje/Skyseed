@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Ruined Portal Skyseed$() — $(item)two obsidian$() over two $(item)gold ingots$(). A broken portal with a chest of Nether spoils.$(br2)$(bold)Where to look$()$(br)Gold comes off a $(item)Badlands$() isle; obsidian forms where water floods a lava pool."
+      "text": "The $(item)Ruined Portal Skyseed$() — $(item)two obsidian$() over two $(item)gold ingots$(). A broken portal with a chest of Nether spoils.$(br2)$(bold)Where to look$()$(br)Gold comes off a $(item)Badlands$() isle; obsidian forms where water floods a lava pool.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

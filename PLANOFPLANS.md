@@ -44,6 +44,8 @@ where people look for it, and the plan is deleted. **Finished plans are in git;*
 - One roll of 5% per throw on every size, then a pick by weight, aimed at 50% common, 35% rare and 15% epic. The 5% is the least: every
   different building that can come adds 1.5%, up to 20%; see SURPRISEPLAN.
 - **Buildings with machines stay derelict** and never hold an item that a mod uses as a gate, such as the presses of Applied Energistics 2.
+- **A normal island is less dangerous than a larger one, and gives less** (Arie). No enemy there has 60 health or more, such as the mages of Iron's
+  Spells. The best loot is on Large and Huge islands. The gametest `no_normal_island_has_a_very_strong_enemy` checks the first part.
 - **An Explore seed never gives a building with nothing to win** (`explorable` in its entry).
 
 **The modpack**

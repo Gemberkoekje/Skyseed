@@ -10,7 +10,7 @@
     "D": "minecraft:dirt",
     "C": "minecraft:cobblestone",
     "S": "skyseed:ladder_small_skyseed",
-    "L": "minecraft:ladder"
+    "L": "#skyseed:ladders"
   },
   "result": {
     "id": "skyseed:ladder_large_skyseed"

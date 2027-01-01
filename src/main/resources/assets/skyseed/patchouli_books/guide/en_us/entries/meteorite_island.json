@@ -8,7 +8,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Meteorite Skyseed$() grows an ordinary overworld island — with a $(bold)meteor blasted into it$(). Its recipe is steep, and starts with the $(item)certus$() you've mined."
+      "text": "The $(item)Meteorite Skyseed$() grows an ordinary overworld island — with a $(bold)meteor blasted into it$(). Its recipe is steep, and starts with the $(item)certus$() you've mined.$(br2)$(bold)Want the recipe?$() Have smooth sky stone or certus quartz in your inventory, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

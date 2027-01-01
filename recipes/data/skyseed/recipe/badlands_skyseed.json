@@ -7,7 +7,7 @@
   ],
   "key": {
     "R": "minecraft:red_sand",
-    "T": "minecraft:terracotta"
+    "T": "#skyseed:terracotta"
   },
   "result": {
     "id": "skyseed:badlands_skyseed"

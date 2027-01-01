@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Desert Temple Skyseed$() — $(item)sandstone$() and $(item)TNT$() over two $(item)sand$(). Four chests around a trap.$(br2)$(bold)Where to look$()$(br)Sand off any $(item)Desert$() isle; the TNT wants gunpowder, a creeper's parting gift."
+      "text": "The $(item)Desert Temple Skyseed$() — $(item)sandstone$() and $(item)TNT$() over two $(item)sand$(). Four chests around a trap.$(br2)$(bold)Where to look$()$(br)Sand off any $(item)Desert$() isle; the TNT wants gunpowder, a creeper's parting gift.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

@@ -44,12 +44,23 @@ import java.util.Set;
  * @param finds what there is to find, in the order it came; already part of {@code blocks} (see
  *              {@link dev.gemberkoekje.skyseed.worldgen.find.Finds})
  * @param shape what the island looks like from afar
+ * @param snowFree the columns that {@code snow} leaves alone, for an island that lies over warm and cold land: a bridge
  */
 public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
                          List<BlockPos> hives, List<JigsawSite> jigsaws, List<AnimalSpawn> animals,
                          RandomSource random, Optional<Id> twinTheme, List<BlockPos> fluidTicks,
                          Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots,
-                         Ground ground, Optional<Id> building, List<PlacedFind> finds, IslandShape shape) {
+                         Ground ground, Optional<Id> building, List<PlacedFind> finds, IslandShape shape, Set<Long> snowFree) {
+
+    /** An island that is covered in snow everywhere, or nowhere. */
+    public IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
+                      List<BlockPos> hives, List<JigsawSite> jigsaws, List<AnimalSpawn> animals,
+                      RandomSource random, Optional<Id> twinTheme, List<BlockPos> fluidTicks,
+                      Set<BlockPos> scatterPositions, float snow, List<GrowSpot> growSpots,
+                      Ground ground, Optional<Id> building, List<PlacedFind> finds, IslandShape shape) {
+        this(blocks, trees, mobs, hives, jigsaws, animals, random, twinTheme, fluidTicks, scatterPositions, snow, growSpots,
+                ground, building, finds, shape, Set.of());
+    }
 
     /** An ordinary island without a rare building, on which nothing else will be put. */
     public IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List<MobSpawn> mobs,
@@ -72,7 +83,7 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
         });
         return new IslandPlan(newBlocks, trees, mobs, List.copyOf(allHives), jigsaws, animals, random, twinTheme, fluidTicks, newScatterPositions,
                 snow, growSpots.stream().filter(spot -> newScatterPositions.contains(spot.pos())).toList(), ground, building,
-                List.copyOf(all), shape);
+                List.copyOf(all), shape, snowFree);
     }
 
     /**

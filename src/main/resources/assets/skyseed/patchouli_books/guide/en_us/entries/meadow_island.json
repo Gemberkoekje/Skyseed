@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Meadow Skyseed$() — dirt and any flower. Pick flowers off a $(bold)Forest or flower-forest$() island."
+      "text": "The $(item)Meadow Skyseed$() — dirt and any flower. Pick flowers off a $(bold)Forest or flower-forest$() island.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

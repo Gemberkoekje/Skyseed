@@ -8,7 +8,9 @@ import dev.gemberkoekje.skyseed.compat.Players;
 import dev.gemberkoekje.skyseed.registry.ModEntities;
 import dev.gemberkoekje.skyseed.registry.ModItems;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
+import dev.gemberkoekje.skyseed.worldgen.BridgeRoute;
 import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
+import dev.gemberkoekje.skyseed.worldgen.Course;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
@@ -60,6 +62,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The thrown Skyseed. It arms for {@link #ARM_DURATION} ticks (~2 s) while flying — or resting, if it lands
@@ -109,6 +112,8 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     private double targetX;
     private double targetY;
     private double targetZ;
+    /** The way the thrower looked, for an island that runs away from them. */
+    private float heading = Course.UNKNOWN;
 
     public IslandSeedEntity(EntityType<? extends IslandSeedEntity> type, Level level) {
         super(type, level);
@@ -121,6 +126,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         //?} else {
         super(ModEntities.ISLAND_SEED.get(), thrower, level);
         //?}
+        setHeading(thrower.getYRot());
     }
 
     @Override
@@ -234,6 +240,11 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
     private Holder<Biome> biomeAt(ServerLevel level, BlockPos pos) {
         Holder<Biome> forced = forcedBiomeHolder(level);
         return forced != null ? forced : level.getBiome(pos);
+    }
+
+    /** The way the thrower looks. Only an island that runs away from them goes by it. */
+    public void setHeading(float yaw) {
+        this.heading = Course.angleOf(yaw);
     }
 
     /** Mark this a Precise-mode throw: it flies through everything and germinates at {@code target}. */
@@ -354,7 +365,22 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         }
         final Player owner = this.getOwner() instanceof Player player ? player : null;
         final IslandClearance clearance = new IslandClearance(level, owner);
-        final IslandPlan island = findClearSpot(level, theme, force, base, clearance, world.buildings());
+        final IslandPlan island;
+        if (theme.bridge().isPresent()) {
+            // A bridge doesn't move aside: it stays in the line of the throw, and ends where something is in the way.
+            final float angle = heading == Course.UNKNOWN ? Course.angleOf(level.getRandom().nextFloat() * 360f) : heading;
+            final Optional<BridgeRoute> route = BridgeRoute.find(level, theme.bridge().get(), base, angle, clearance);
+            if (route.isPresent()) {
+                final BlockPos start = route.get().start();
+                force = force.withCourse(route.get().course());
+                this.setPos(start.getX() + 0.5, start.getY() + 0.5, start.getZ() + 0.5);
+                island = planAt(level, theme, start, forcedBiomeHolder(level), force, world.buildings());
+            } else {
+                island = null;
+            }
+        } else {
+            island = findClearSpot(level, theme, force, base, clearance, world.buildings());
+        }
         if (island == null) {
             if (owner != null) {
                 Players.actionBar(owner, Component.translatable(
@@ -573,6 +599,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (!this.forcedShape.isEmpty()) {
             output.putString("ForcedShape", this.forcedShape);
         }
+        output.putFloat("Heading", this.heading);
         output.putBoolean("Precise", this.precise);
         if (this.precise) {
             output.putDouble("TX", this.targetX);
@@ -608,6 +635,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         if (!this.forcedShape.isEmpty()) {
             tag.putString("ForcedShape", this.forcedShape);
         }
+        tag.putFloat("Heading", this.heading);
         tag.putBoolean("Precise", this.precise);
         if (this.precise) {
             tag.putDouble("TX", this.targetX);
@@ -629,6 +657,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         this.forcedHeight = input.getIntOr("ForcedHeight", DebugForce.REAL_HEIGHT);
         this.forcedFind = input.getStringOr("ForcedFind", "");
         this.forcedShape = input.getStringOr("ForcedShape", DebugForce.SHAPE_BY_CHANCE);
+        this.heading = input.getFloatOr("Heading", Course.UNKNOWN);
         this.precise = input.getBooleanOr("Precise", false);
         if (this.precise) {
             this.targetX = input.getDoubleOr("TX", 0.0);
@@ -658,6 +687,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         }
         this.forcedFind = tag.getString("ForcedFind");
         this.forcedShape = tag.getString("ForcedShape");
+        this.heading = tag.contains("Heading") ? tag.getFloat("Heading") : Course.UNKNOWN;
         this.precise = tag.getBoolean("Precise");
         if (this.precise) {
             this.targetX = tag.getDouble("TX");

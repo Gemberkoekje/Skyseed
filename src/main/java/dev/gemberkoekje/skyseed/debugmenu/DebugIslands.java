@@ -48,7 +48,7 @@ public final class DebugIslands {
     private static final Map<String, List<String>> GROUPS = new LinkedHashMap<>();
     static {
         GROUPS.put("overworld", List.of("forest", "meadow", "rocky", "desert", "badlands", "frozen", "aquatic", "lush",
-                "mushroom", "ancient", "meteorite", "ladder", "explore"));
+                "mushroom", "ancient", "meteorite", "ladder", "bridge", "explore"));
         GROUPS.put("villages", List.of("hamlet", "trade_post", "village_center"));
         GROUPS.put("nether_end", List.of("nether_forest", "nether_rocky", "nether_soul", "nether_basalt", "nether_lava",
                 "chorus_forest"));
@@ -247,7 +247,7 @@ public final class DebugIslands {
         final String island = switch (size) {
             case 2 -> theme.substring("huge_".length());
             case 1 -> theme.substring(0, theme.length() - "_large".length());
-            default -> theme.equals("ladder_small") ? "ladder" : theme;
+            default -> theme.endsWith("_small") ? theme.substring(0, theme.length() - "_small".length()) : theme;
         };
         return new Place(GROUPS.entrySet().stream().filter(g -> g.getValue().contains(island)).map(Map.Entry::getKey)
                 .findFirst().orElse(OTHER), island, size);

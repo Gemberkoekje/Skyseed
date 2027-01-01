@@ -13,7 +13,7 @@
       "jigsaw": { "pool": "skyseed:cook_homestead/homestead", "target": "minecraft:bottom", "depth": 1, "pad": 5 } },
     { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "Small Wizard's Hut (inert without Iron's Spells).",
       "jigsaw": { "pool": "skyseed:wizard_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
-      "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:cultist", "adults": 1 } ] } ] },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1 } ] } ] },
     { "weight": 6,
       "jigsaw": { "pool": "skyseed:hunters_blind/blind", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },

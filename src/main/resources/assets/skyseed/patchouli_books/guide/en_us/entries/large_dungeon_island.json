@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Dungeon Skyseed$() — not a single spawner cube but a whole $(item)sprawling dungeon$(): cobblestone rooms and corridors, mob spawners, prison cells, a flooded vault and a lava pit, all sunk into the island with one stepped stair down.$(br2)$(bold)The cost$()$(br)End-game, like the huge seeds: a $(item)Dungeon Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in cobblestone."
+      "text": "The $(item)Large Dungeon Skyseed$() — not a single spawner cube but a whole $(item)sprawling dungeon$(): cobblestone rooms and corridors, mob spawners, prison cells, a flooded vault and a lava pit, all sunk into the island with one stepped stair down.$(br2)$(bold)The cost$()$(br)End-game, like the huge seeds: a $(item)Dungeon Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in cobblestone.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Small Ladder Skyseed$() — dirt, cobblestone and a $(item)ladder$(). A small island with a ladder shaft punched straight down to mining level."
+      "text": "The $(item)Small Ladder Skyseed$() — dirt, cobblestone and a $(item)ladder$(). A small island with a ladder shaft punched straight down to mining level.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

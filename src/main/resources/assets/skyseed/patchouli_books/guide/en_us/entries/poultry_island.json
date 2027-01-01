@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Poultry Skyseed$() — a $(item)Feather$() and an $(item)Egg$() over two dirt. A walled coop of chickens.$(br2)$(bold)Where to look$()$(br)Chickens roam grassy isles; a feather or a dropped egg is enough to start the coop."
+      "text": "The $(item)Poultry Skyseed$() — a $(item)Feather$() and an $(item)Egg$() over two dirt. A walled coop of chickens.$(br2)$(bold)Where to look$()$(br)Chickens roam grassy isles; a feather or a dropped egg is enough to start the coop.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

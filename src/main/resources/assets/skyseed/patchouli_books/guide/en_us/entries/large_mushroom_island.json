@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Mushroom Skyseed$() — both mushrooms again, grown into a giant grove."
+      "text": "The $(item)Large Mushroom Skyseed$() — a $(item)Mushroom Skyseed$() packed in dirt and both mushrooms, grown into a giant grove.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Huge Mushroom Skyseed$() — a vast mycelium grove, far bigger than its Large form, its deep body honeycombed with $(item)caves$().$(br2)$(bold)The cost$()$(br)End-game, like all huge seeds: a $(item)Large Mushroom Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in mushroom blocks."
+      "text": "The $(item)Huge Mushroom Skyseed$() — a vast mycelium grove, far bigger than its Large form, its deep body honeycombed with $(item)caves$().$(br2)$(bold)The cost$()$(br)End-game, like all huge seeds: a $(item)Large Mushroom Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in mushroom blocks.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

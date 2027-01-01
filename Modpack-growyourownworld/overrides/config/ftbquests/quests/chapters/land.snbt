@@ -121,7 +121,7 @@
 					type: "item"
 				}
 				{
-					advancement: "skyseed:grown_ladder_small"
+					advancement: "gyow:any_ladder_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:ladder_small_skyseed"
@@ -167,7 +167,7 @@
 					type: "item"
 				}
 				{
-					advancement: "skyseed:grown_rocky"
+					advancement: "gyow:any_rocky_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:rocky_skyseed"
@@ -255,7 +255,7 @@
 			}]
 			tasks: [
 				{
-					advancement: "skyseed:grown_desert"
+					advancement: "gyow:any_desert_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:desert_skyseed"
@@ -264,7 +264,7 @@
 					type: "advancement"
 				}
 				{
-					advancement: "skyseed:grown_aquatic"
+					advancement: "gyow:any_aquatic_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:aquatic_skyseed"

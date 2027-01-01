@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Forest Skyseed$() — now $(bold)logs$() and dirt. Where the $(item)Wild Skyseed$() becomes whatever biome it lands on, this one $(bold)always$() grows a grassy, wooded island — the seed to reach for when you want trees no matter where you throw it."
+      "text": "The $(item)Forest Skyseed$() — now $(bold)logs$() and dirt. Where the $(item)Wild Skyseed$() becomes whatever biome it lands on, this one $(bold)always$() grows a grassy, wooded island — the seed to reach for when you want trees no matter where you throw it.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

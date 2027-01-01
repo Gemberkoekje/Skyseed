@@ -5,6 +5,30 @@ Notable changes to the **1.21.1** Skyseed build. Skyseed is one codebase built f
 version-number sequence, so a version can appear in one changelog and not the other — the 1.21.1 build often won't
 change when only the 26.1 build does. Format loosely based on [Keep a Changelog](https://keepachangelog.com/); SemVer.
 
+## [Unreleased]
+
+### Added
+- **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
+  Large one. Every part is made of the biome it lies over, with a lantern every so often. Throw it at your own island and it starts at the edge. It stops when it meets
+  another island. You make the Small one from dirt and any wooden fences.
+
+### Changed
+- **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
+  you so.
+- **A Witch guards the wizard's hut,** with Iron's Spells. It was a Cultist, far too strong for a Meadow or Forest island that you grow early.
+  Huts you already have stay as they are.
+- **Normal islands are less dangerous,** with Iron's Spells. No Archevoker lives in the Wizard's Tower, the Magitech Workshop or the Evoker Cell of a
+  normal island any more. The Evoker with the Totem is still there, and on Large and Huge islands nothing changed.
+- **The guide says how low to throw an Ancient Skyseed.** At 20 or lower four in five have redstone and three in ten have diamonds. At 96 or higher there
+  is no redstone at all.
+
+### Fixed
+- **Every kind of ladder makes a Ladder Skyseed,** also the birch ones and the other woods of Quark. Only the ordinary ladder counted.
+- **Every flower makes a Meadow Skyseed,** also the tall ones such as rose bushes, lilacs, peonies and sunflowers. Only the small ones counted.
+- **Terracotta of any colour makes a Badlands Skyseed,** in every size. Only the plain kind counted.
+- **The guide names everything you need.** Eleven Large pages left out the small Skyseed, so their recipe never came. The pages of the Large
+  Nether Wild, Large Wild, Large Mushroom, Trade Post and End City missed something too.
+
 ## [0.234.0] - 2027-01-01
 
 ### In short

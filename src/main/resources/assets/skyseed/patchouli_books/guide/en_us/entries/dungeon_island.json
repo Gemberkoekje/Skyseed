@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Dungeon Skyseed$() — cobblestone around a piece of $(item)rotten flesh$(). A sealed spawner cube with two loot chests.$(br2)$(bold)Where to look$()$(br)Rotten flesh is a zombie's drop — they spawn wherever it's dark."
+      "text": "The $(item)Dungeon Skyseed$() — cobblestone around a piece of $(item)rotten flesh$(). A sealed spawner cube with two loot chests.$(br2)$(bold)Where to look$()$(br)Rotten flesh is a zombie's drop — they spawn wherever it's dark.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

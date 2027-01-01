@@ -25,9 +25,10 @@ script can't see that. A pull request with a map that doesn't match the code can
    into the island that fits the biome. `Themes.resolve` reads that island's file and adds the `theme_override` files of other mods.
    `IslandGenerator.formValidFor` says whether it may grow in this dimension and biome.
 3. **Where.** `IslandSeedEntity.findClearSpot` looks for room with `IslandClearance` and `IslandPlacement`. No room or not allowed
-   means a fizzle: the player gets the seed back.
-4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. In this
-   order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out) and for water, the
+   means a fizzle: the player gets the seed back. A bridge doesn't move aside: `BridgeRoute` keeps it in the line of the throw, and it ends
+   where something is in the way.
+4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. A
+   bridge comes from `BridgePlanner`. Any other island in this order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out) and for water, the
    shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, a level pad for the building where `BuildingSpot` finds room
    (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
@@ -167,7 +168,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `entity/` — The seed in the air
 
-- **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BuildingMemory, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
+- **IslandSeedEntity** — The thrown seed: decides which island grows, finds a place for it and starts it, or fizzles. → BridgeRoute, BuildingMemory, Course, DebugForce, ExploreThemes, Finds, FizzleRule, GenerationJob, IslandClearance, IslandGenerator, IslandGrowth, IslandPlacement, IslandPlan, IslandTheme, ModEntities, ModItems, PendingIsland, Players, RareStructure, SkyseedCommonConfig, SkyseedRegistries, SkyseedWorldData, Themes, TwinPlacer
 - **StayUndisturbedGoal** — Keeps a fox on its log and a chicken on its scarecrow until somebody disturbs it; then it is a wild one. → Entities, WaitingAnimals
 - **WaitForFriendGoal** — Lets the cat or dog of a find sit and wait until somebody tames it.
 
@@ -181,20 +182,23 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 ### `worldgen/` — Working out an island and growing it in the world
 
+- **BridgePlanner** — Plans a bridge island: a narrow strip of land whose ground is that of the biome it is over, with lanterns and now and then a tree. → Bridge, Course, DebugForce, Decoration, DecorationPlanner, IslandGenerator, IslandPlan, IslandShape, IslandTheme, ShapeBuilder, TerrainBuffers
+- **BridgeRoute** — Where a bridge begins and how far it gets: at the edge of the island it was thrown at, until something is in the way. → Bridge, Course, IslandClearance
 - **BuildingMemory** — What a world remembers of its rare buildings, so that the same one doesn't come twice in a row. → RareStructure
 - **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. Takes away leaves that lose their wood. → IslandPlan, Jigsaw, PlacedFind
 - **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
+- **Course** — Which way a bridge runs and how far; kept with an island that is still growing.
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
 - **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
-- **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, a height, or a shape. Also holds how often rare buildings come, so an island comes out the same after a crash. → IslandShape
+- **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, a height, or a shape. Also holds how often rare buildings come, so an island comes out the same after a crash. → Course, IslandShape
 - **DecorationPlanner** — Trees, ground plants, waterfalls at the rim and what hangs under the island. → CustomTrees, Decoration, GroundEntry, IslandClearance, IslandPlan, MissingContent, TreeEntry
 - **FallenTrunk** — The bridge of an island that broke in two: the trunk of a tree that grows there, or a bar of its rock. → ShapedGround, TerrainBuffers, Variant
 - **Footprint** — Where the buildings of an island stand: the boxes around all their pieces. → IslandPlan, Jigsaw
 - **GenerationJob** — Puts one planned island into the world, a bit per tick: blocks, trees, buildings, what is in its finds, mobs, snow. → BlockEntities, BuildingSites, DecorationPlanner, Entities, FindGuests, FindSigns, Footprint, GrownIslands, GrowthLook, GrowthNews, GrowthStage, IslandClearance, IslandGrowingPayload, IslandPlan, Jigsaw, MissingContent, PathSurfacer, PendingIsland, PlacedFind, SkyseedCommonConfig, SkyseedWorldData, SleepingBags, Traps
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
-- **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
-- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, IntRange, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, BridgePlanner, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BridgePlanner, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, IntRange, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
 - **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → IslandShape, Jigsaw, PlacedFind
@@ -234,13 +238,14 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 - **AnimalPack** — A group of animals for an Animal island or a rare building.
 - **BiomeOverride** — What is different in some biomes, heights or dimensions. → GroundEntry, JigsawConfig, MobEntry, OreEntry, Pond, Shape, Variant
+- **Bridge** — A strip of land instead of a round island: how long it is, and how often it gets wider.
 - **Caves** — How many caves, how large, and how they open up. → IntRange
 - **Decoration** — Trees, ground plants and what hangs underneath. → GroundEntry, MobEntry, TreeEntry
 - **ExploreThemes** — Which island an Explore or Wild seed grows in which biome.
 - **FizzleRule** — Biomes where a seed refuses to grow.
 - **GroundEntry** — A plant or block on the ground, with its chance. → IntRange
 - **IntRange** — A lowest and a highest number, and a random one in between.
-- **IslandTheme** — The whole file of one island; brings all the others together. → AnimalPack, BiomeOverride, Caves, FizzleRule, JigsawConfig, LadderShaft, Lava, Meteor, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
+- **IslandTheme** — The whole file of one island; brings all the others together. → AnimalPack, BiomeOverride, Bridge, Caves, FizzleRule, JigsawConfig, LadderShaft, Lava, Meteor, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
 - **JigsawConfig** — The building of an island: which pool, how many pieces, how large a pad, and what its layout has to be like. → Jigsaw
 - **LadderShaft** — The ladder down: how deep, how large the landing is, and the chance of a waterfall instead.
 - **Lava** — Extra lava: veins and lakes, by height. → IntRange, Pond
@@ -453,6 +458,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `gametest_common/` — Tests for both versions
 
 - **BastionRules** — The bastion: every layout is whole, the treasure is where it belongs, the lava stays in its place, and you can walk everywhere and out again.
+- **BridgeRules** — The bridge islands: their direction, their ground, where they begin and end, and that one can walk them.
 - **BuildingMemoryRules** — That the same rare building doesn't come twice in a row, and that the memory is saved.
 - **DebugMenuRules** — The debug seed and its menu.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.

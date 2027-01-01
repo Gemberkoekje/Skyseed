@@ -88,7 +88,8 @@ public record ThemeOverride(Id target, Patch patch) {
                     ladderShaft.isPresent() ? ladderShaft : base.ladderShaft(),
                     fizzle.isPresent() ? fizzle : base.fizzle(),
                     caves.isPresent() ? caves : base.caves(),
-                    base.meteor()); // meteor is base-theme only — overrides never patch it
+                    base.meteor(), // meteor and bridge are base-theme only — overrides never patch them
+                    base.bridge());
         }
 
         private static <T> List<T> concat(List<T> a, List<T> b) {

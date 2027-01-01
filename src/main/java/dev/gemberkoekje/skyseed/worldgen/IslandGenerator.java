@@ -104,6 +104,9 @@ public final class IslandGenerator {
     static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
                                  RandomSource random, DebugForce force, BuildingMemory memory, Optional<String> building,
                                  boolean mayMove) {
+        if (theme.bridge().isPresent()) {
+            return BridgePlanner.plan(level, center, theme, theme.bridge().get(), biome, random, force);
+        }
         // Pass 0: resolve the per-island config (palette/shape/variant/snow…) from the theme + matching biome override.
         final int height = force.heightAt(center.getY());
         final Resolved cfg = resolveConfig(level, height, theme, biome, random);
@@ -256,7 +259,7 @@ public final class IslandGenerator {
     /** Whether islands of {@code theme} come in different shapes at all. */
     public static boolean mayHaveShape(IslandTheme theme) {
         return theme.jigsaw().isEmpty() && theme.ladderShaft().isEmpty() && theme.twin().isEmpty() && theme.meteor().isEmpty()
-                && theme.shape().clusterOffsets().isEmpty();
+                && theme.bridge().isEmpty() && theme.shape().clusterOffsets().isEmpty();
     }
 
     /**
@@ -285,7 +288,7 @@ public final class IslandGenerator {
     }
 
     /** The per-island config resolved from the theme + the matching biome override (see {@link #resolveConfig}). */
-    private record Resolved(BiomeOverride ov, boolean useBase, String dim, Shape shape, List<OreEntry> ores,
+    record Resolved(BiomeOverride ov, boolean useBase, String dim, Shape shape, List<OreEntry> ores,
                             Variant variant, BlockState surface, BlockState fill, BlockState core, float snow,
                             List<Scatter> scatter, List<BlockState> bands, int bandThickness, int baseFill) {
 
@@ -304,8 +307,8 @@ public final class IslandGenerator {
      * roll the variant, and turn the block ids into states. {@code useBase} is false off the theme's home dimension, so
      * an unset field falls to a neutral default rather than leaking overworld content across the portal.
      */
-    private static Resolved resolveConfig(ServerLevel level, int height, IslandTheme theme, Holder<Biome> biome,
-                                          RandomSource random) {
+    static Resolved resolveConfig(ServerLevel level, int height, IslandTheme theme, Holder<Biome> biome,
+                                  RandomSource random) {
         final String dim = Lookup.dimensionId(level.dimension());
         final boolean useBase = theme.baseValidIn(dim);
         final BiomeOverride ov = matchOverride(theme.biomeOverrides(), biome, height, dim, useBase);
@@ -483,7 +486,7 @@ public final class IslandGenerator {
      * unsupported (the block above it rests on the one below), so exactly that cell gets a base. Placement is
      * bottom-up ({@link #sortedBlocks}), so the base lands before the block it holds — nothing falls mid-grow.
      */
-    private static void supportFallingBlocks(Map<BlockPos, BlockState> blockMap) {
+    static void supportFallingBlocks(Map<BlockPos, BlockState> blockMap) {
         final List<BlockPos> unsupported = new ArrayList<>();
         for (final Map.Entry<BlockPos, BlockState> e : blockMap.entrySet()) {
             if (!isFallingType(e.getValue())) continue;

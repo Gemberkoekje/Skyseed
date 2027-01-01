@@ -20,7 +20,8 @@ import dev.gemberkoekje.skyseed.worldgen.shape.IslandShape;
  * {@link #NONE} forces nothing, and grows an ordinary island. Add a field here for each new
  * chance-based variant the debug scan ({@link dev.gemberkoekje.skyseed.registry.ThemeScanner}) learns to cover.
  */
-public record DebugForce(int rareIndex, boolean waterfall, int height, String find, float rareBuildings, String shape) {
+public record DebugForce(int rareIndex, boolean waterfall, int height, String find, float rareBuildings, String shape,
+                         Course course) {
     /** The {@code rareIndex} for the ordinary chance roll. */
     public static final int BY_CHANCE = -1;
     /** The {@code rareIndex} for an island without its chance-based building (or waterfall). */
@@ -44,8 +45,14 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, String fi
             Codec.INT.optionalFieldOf("ForcedHeight", REAL_HEIGHT).forGetter(DebugForce::height),
             Codec.STRING.optionalFieldOf("ForcedFind", "").forGetter(DebugForce::find),
             Codec.FLOAT.optionalFieldOf("RareBuildings", NORMAL_CHANCE).forGetter(DebugForce::rareBuildings),
-            Codec.STRING.optionalFieldOf("Shape", IslandShape.ORDINARY.code()).forGetter(DebugForce::shape)
+            Codec.STRING.optionalFieldOf("Shape", IslandShape.ORDINARY.code()).forGetter(DebugForce::shape),
+            Course.CODEC.optionalFieldOf("Course", Course.NONE).forGetter(DebugForce::course)
     ).apply(i, DebugForce::new));
+
+    /** All but the way a bridge runs. */
+    public DebugForce(int rareIndex, boolean waterfall, int height, String find, float rareBuildings, String shape) {
+        this(rareIndex, waterfall, height, find, rareBuildings, shape, Course.NONE);
+    }
 
     /** Force a rare structure, the waterfall, a height and/or a find, with the theme's own chances and an ordinary shape. */
     public DebugForce(int rareIndex, boolean waterfall, int height, String find) {
@@ -69,17 +76,22 @@ public record DebugForce(int rareIndex, boolean waterfall, int height, String fi
 
     /** The same, but with the rare structure at {@code index}, or {@link #BY_CHANCE}. */
     public DebugForce withRare(int index) {
-        return new DebugForce(index, waterfall, height, find, rareBuildings, shape);
+        return new DebugForce(index, waterfall, height, find, rareBuildings, shape, course);
     }
 
     /** The same, but with rare structures {@code rareBuildings} times as often. */
     public DebugForce withRareBuildings(float rareBuildings) {
-        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings, shape);
+        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings, shape, course);
     }
 
     /** The same, but with the shape with this code, or {@link #SHAPE_BY_CHANCE}. */
     public DebugForce withShape(String shape) {
-        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings, shape);
+        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings, shape, course);
+    }
+
+    /** The same, but for a bridge that runs this way. Not something a debug seed asks for: it is the way the player looked. */
+    public DebugForce withCourse(Course course) {
+        return new DebugForce(rareIndex, waterfall, height, find, rareBuildings, shape, course);
     }
 
     /** What the player's setting makes of the theme's own {@code chance}. A certainty isn't luck, so that stays one. */

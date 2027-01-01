@@ -11,7 +11,7 @@
             "items": "minecraft:cobblestone"
           },
           {
-            "items": "minecraft:ladder"
+            "items": "#skyseed:ladders"
           }
         ]
       }

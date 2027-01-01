@@ -8,7 +8,7 @@
             "items": "minecraft:feather"
           },
           {
-            "items": "minecraft:egg"
+            "items": "#skyseed:eggs"
           },
           {
             "items": "minecraft:dirt"

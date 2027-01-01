@@ -1,0 +1,280 @@
+{
+  "_comment": "Small Bridge Island — a strip of land, three blocks wide and 50 long, that runs away from the player. Every part of it is made of the biome it lies over. `shape` only says about how much ground there is, for the recipe viewer. See BridgePlanner.",
+  "dimensions": [
+    "minecraft:overworld"
+  ],
+  "bridge": {
+    "length": 50
+  },
+  "shape": {
+    "radius": {
+      "min": 7,
+      "max": 7
+    },
+    "rim_noise": 0.2,
+    "underside": "teardrop",
+    "top_dome": {
+      "min": 1,
+      "max": 1
+    },
+    "max_under_depth": 4
+  },
+  "palette": {
+    "surface": "minecraft:grass_block",
+    "fill": "minecraft:dirt",
+    "core": "minecraft:stone",
+    "fill_depth": 2
+  },
+  "ores": [],
+  "variants": [
+    {
+      "weight": 1,
+      "decoration": {
+        "trees": [
+          {
+            "feature": "minecraft:oak",
+            "tries": 3,
+            "spacing": 6
+          }
+        ],
+        "ground": [
+          {
+            "block": "minecraft:short_grass",
+            "chance": 0.3
+          },
+          {
+            "block": "minecraft:dandelion",
+            "chance": 0.04
+          },
+          {
+            "block": "minecraft:poppy",
+            "chance": 0.04
+          },
+          {
+            "block": "minecraft:cornflower",
+            "chance": 0.03
+          },
+          {
+            "block": "minecraft:azure_bluet",
+            "chance": 0.03
+          }
+        ]
+      }
+    }
+  ],
+  "biome_overrides": [
+    {
+      "_comment": "Nether: netherrack, with a nether brick fence under the lanterns.",
+      "dimension": "minecraft:the_nether",
+      "shape": {
+        "radius": {
+          "min": 7,
+          "max": 7
+        },
+        "rim_noise": 0.2,
+        "underside": "teardrop",
+        "top_dome": {
+          "min": 1,
+          "max": 1
+        },
+        "max_under_depth": 4
+      }
+    },
+    {
+      "_comment": "End: end stone.",
+      "dimension": "minecraft:the_end",
+      "shape": {
+        "radius": {
+          "min": 7,
+          "max": 7
+        },
+        "rim_noise": 0.2,
+        "underside": "teardrop",
+        "top_dome": {
+          "min": 1,
+          "max": 1
+        },
+        "max_under_depth": 4
+      }
+    },
+    {
+      "_comment": "Snow. Before the taigas and the beaches, because some of those are cold.",
+      "biomes": [
+        "minecraft:snowy_plains",
+        "minecraft:snowy_taiga",
+        "minecraft:ice_spikes",
+        "minecraft:snowy_slopes",
+        "minecraft:grove",
+        "minecraft:frozen_peaks",
+        "minecraft:jagged_peaks",
+        "minecraft:snowy_beach",
+        "minecraft:frozen_river",
+        "biomeswevegone:frosted_coniferous_forest",
+        "biomeswevegone:frosted_taiga",
+        "biomeswevegone:shattered_glacier",
+        "#c:is_snowy"
+      ],
+      "snow": 1.0,
+      "variants": [
+        {
+          "weight": 1,
+          "decoration": {
+            "trees": [
+              {
+                "feature": "minecraft:spruce",
+                "tries": 3,
+                "spacing": 6
+              }
+            ],
+            "ground": []
+          }
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "#minecraft:is_badlands",
+        "#c:is_badlands"
+      ],
+      "surface": "minecraft:red_sand",
+      "fill": "minecraft:red_sandstone",
+      "core": "minecraft:terracotta",
+      "variants": [
+        {
+          "weight": 1,
+          "decoration": {
+            "ground": [
+              {
+                "block": "minecraft:dead_bush",
+                "chance": 0.08
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "minecraft:desert",
+        "#minecraft:is_beach",
+        "#c:is_desert"
+      ],
+      "surface": "minecraft:sand",
+      "fill": "minecraft:sandstone",
+      "core": "minecraft:sandstone",
+      "variants": [
+        {
+          "weight": 1,
+          "decoration": {
+            "ground": [
+              {
+                "block": "minecraft:dead_bush",
+                "chance": 0.08
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "#minecraft:is_taiga"
+      ],
+      "variants": [
+        {
+          "weight": 1,
+          "decoration": {
+            "trees": [
+              {
+                "feature": "minecraft:spruce",
+                "tries": 3,
+                "spacing": 6
+              }
+            ],
+            "ground": [
+              {
+                "block": "minecraft:fern",
+                "chance": 0.25
+              },
+              {
+                "block": "minecraft:short_grass",
+                "chance": 0.1
+              },
+              {
+                "block": "minecraft:sweet_berry_bush",
+                "chance": 0.02
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "#minecraft:is_savanna"
+      ],
+      "variants": [
+        {
+          "weight": 1,
+          "decoration": {
+            "trees": [
+              {
+                "feature": "minecraft:acacia",
+                "tries": 3,
+                "spacing": 6
+              }
+            ],
+            "ground": [
+              {
+                "block": "minecraft:short_grass",
+                "chance": 0.4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "minecraft:birch_forest",
+        "minecraft:old_growth_birch_forest"
+      ],
+      "variants": [
+        {
+          "weight": 1,
+          "decoration": {
+            "trees": [
+              {
+                "feature": "minecraft:birch",
+                "tries": 3,
+                "spacing": 6
+              }
+            ],
+            "ground": [
+              {
+                "block": "minecraft:short_grass",
+                "chance": 0.3
+              },
+              {
+                "block": "minecraft:dandelion",
+                "chance": 0.04
+              },
+              {
+                "block": "minecraft:poppy",
+                "chance": 0.04
+              },
+              {
+                "block": "minecraft:cornflower",
+                "chance": 0.03
+              },
+              {
+                "block": "minecraft:azure_bluet",
+                "chance": 0.03
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

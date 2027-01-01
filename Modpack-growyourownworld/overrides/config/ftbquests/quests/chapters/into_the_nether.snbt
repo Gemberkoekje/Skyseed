@@ -69,7 +69,7 @@
 					type: "item"
 				}
 				{
-					advancement: "skyseed:grown_nether_rocky"
+					advancement: "gyow:any_nether_rocky_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:nether_rocky_skyseed"

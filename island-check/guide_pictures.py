@@ -28,12 +28,12 @@ SIZE, TEXTURE, COLOURS = 200, 256, 192
 # wastes, End highlands), then the seed, and the side it is seen from.
 ISLANDS = {name: ('', 1, 'SE') for name in '''ancient ancient_large aquarium aquatic aquatic_large bastion chorus_forest dragon_trophy
     dungeon dungeon_large end_city end_portal hamlet huge_ancient huge_aquatic huge_meteorite huge_rocky ladder_large ladder_small
-    meteorite meteorite_large nether_fortress nether_lava nether_lava_large nether_rocky nether_rocky_large outpost pasture
+    bridge_small meteorite meteorite_large nether_fortress nether_lava nether_lava_large nether_rocky nether_rocky_large outpost pasture
     piglin_trading_post poultry return_portal rocky rocky_large ruined_portal stable trade_post trial_chamber village_center
     wither_arena wool_farm'''.split()}
 for biome, names in {
         'badlands': 'badlands badlands_large huge_badlands', 'desert': 'desert desert_large huge_desert desert_temple',
-        'forest': 'forest forest_large huge_forest', 'snowy_plains': 'frozen frozen_large huge_frozen', 'jungle': 'jungle_temple',
+        'forest': 'forest forest_large huge_forest', 'snowy_plains': 'frozen frozen_large huge_frozen bridge_large', 'jungle': 'jungle_temple',
         'lush_caves': 'lush lush_large huge_lush', 'meadow': 'meadow meadow_large huge_meadow', 'swamp': 'witch_hut',
         'mushroom_fields': 'mushroom mushroom_large huge_mushroom', 'basalt_deltas': 'nether_basalt nether_basalt_large',
         'crimson_forest': 'nether_forest', 'warped_forest': 'nether_forest_large', 'soul_sand_valley': 'nether_soul nether_soul_large',
@@ -41,7 +41,7 @@ for biome, names in {
     for name in names.split():
         ISLANDS[name] = ('minecraft:' + biome, 1, 'SE')
 # Where seed 1 happens to be a dull one.
-for name, seed in {'badlands_large': 2, 'forest_large': 3, 'meadow_large': 2, 'rocky_large': 2, 'village_center': 3}.items():
+for name, seed in {'badlands_large': 2, 'bridge_large': 2, 'forest_large': 3, 'meadow_large': 2, 'rocky_large': 2, 'village_center': 3}.items():
     ISLANDS[name] = (ISLANDS[name][0], seed, ISLANDS[name][2])
 
 # Colours from the top of the sky to the bottom, the glow behind the island and how strong that is.

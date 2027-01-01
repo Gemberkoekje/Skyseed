@@ -8,7 +8,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Meteorite Skyseed$() — a $(item)Meteorite Skyseed$() ringed in $(item)smooth sky stone$(). A bigger overworld island, and a $(bold)bigger meteor$()."
+      "text": "The $(item)Large Meteorite Skyseed$() — a $(item)Meteorite Skyseed$() ringed in $(item)smooth sky stone$(). A bigger overworld island, and a $(bold)bigger meteor$().$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

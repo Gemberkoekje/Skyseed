@@ -4,7 +4,7 @@
   "pattern": [ "FE", "DD" ],
   "key": {
     "F": "minecraft:feather",
-    "E": "minecraft:egg",
+    "E": "#skyseed:eggs",
     "D": "minecraft:dirt"
   },
   "result": { "id": "skyseed:poultry_skyseed" }

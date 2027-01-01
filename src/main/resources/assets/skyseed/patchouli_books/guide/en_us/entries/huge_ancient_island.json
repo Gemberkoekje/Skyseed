@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Huge Ancient Skyseed$() — a vast deepslate slab, far bigger than its Large form, its deep body honeycombed with $(item)caves$().$(br2)$(bold)The cost$()$(br)End-game, like all huge seeds: a $(item)Large Ancient Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in deepslate."
+      "text": "The $(item)Huge Ancient Skyseed$() — a vast deepslate slab, far bigger than its Large form, its deep body honeycombed with $(item)caves$().$(br2)$(bold)The cost$()$(br)End-game, like all huge seeds: a $(item)Large Ancient Skyseed$() ringed between an $(item)Ender Pearl$() and $(item)Blaze Powder$(), packed in deepslate.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",
@@ -25,6 +25,11 @@
     {
       "type": "patchouli:text",
       "text": "$(bold)What you get$()$(br)A huge deepslate slab to build on and an ore-rich body to mine, with an internal $(item)cave system$() — sometimes sealed (mine in), sometimes opened by a $(o)sinkhole$() or a daylit $(o)gash$().",
+      "advancement": "skyseed:craft_huge_ancient"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Throw it low!$()$(br)The height it grows at decides what is inside:$(br)$(li)$(bold)20 or lower:$() four in five have $(item)redstone$(), three in ten have $(item)diamond$(), and lapis and emerald come more often.$(li)$(bold)21 to 95:$() half of them have redstone, and one in seven has diamond.$(li)$(bold)96 or higher:$() mostly coal and iron. No redstone, no lapis, and hardly ever a diamond.$(br2)Your starter island is much too high for it. Climb down a few $(item)Ladder islands$() before you throw.",
       "advancement": "skyseed:craft_huge_ancient"
     }
   ]

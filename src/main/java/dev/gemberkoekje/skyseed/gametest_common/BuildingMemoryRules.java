@@ -1,8 +1,10 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
 import dev.gemberkoekje.skyseed.Skyseed;
+import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.registry.ModItems;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
@@ -11,6 +13,7 @@ import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
 import dev.gemberkoekje.skyseed.worldgen.SkyseedWorldData;
+import dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -19,6 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
@@ -46,6 +50,7 @@ public final class BuildingMemoryRules {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("the_same_building_never_comes_twice_in_a_row", BuildingMemoryRules::theSameBuildingNeverComesTwiceInARow);
         tests.put("a_building_gets_its_chance_back", BuildingMemoryRules::aBuildingGetsItsChanceBack);
+        tests.put("no_normal_island_has_a_very_strong_enemy", BuildingMemoryRules::noNormalIslandHasAVeryStrongEnemy);
         tests.put("huge_islands_get_big_buildings", BuildingMemoryRules::hugeIslandsGetBigBuildings);
         tests.put("the_world_remembers_its_buildings", BuildingMemoryRules::theWorldRemembersItsBuildings);
         tests.put("a_building_chosen_from_memory_survives_a_crash", BuildingMemoryRules::aBuildingChosenFromMemorySurvivesACrash);
@@ -137,6 +142,22 @@ public final class BuildingMemoryRules {
      * A huge Skyseed costs a lot, so at least four out of five buildings on a huge island are big ones, whatever mods there are. A
      * building is big if it needs a plot of eight blocks round its middle, or if it has more rooms than one plot can hold.
      */
+    /** A normal island is less dangerous than a larger one, and gives less (Arie). So nobody with the health of a mage of Iron's Spells. */
+    public static void noNormalIslandHasAVeryStrongEnemy(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        ModItems.SEEDS.keySet().stream().filter(name -> !name.startsWith("huge_") && !name.endsWith("_large")).map(name -> Id.of("skyseed:" + name))
+                .filter(theme -> !ExploreThemes.isAdaptive(theme)).forEach(theme -> Themes.resolve(level.registryAccess(), theme).rareStructures().stream()
+                        .flatMap(rare -> rare.mobs().stream()).flatMap(pack -> pack.entries().stream()).filter(entry -> Lookup.hasEntityType(entry.entity()))
+                        .forEach(entry -> {
+                            if (Entities.create(Lookup.entityType(entry.entity()), level) instanceof Mob mob && mob.getMaxHealth() >= 60) {
+                                wrong.add(entry.entity() + " on " + theme.path());
+                            }
+                        }));
+        helper.assertTrue(wrong.isEmpty(), "too strong for a normal island: " + wrong);
+        helper.succeed();
+    }
+
     public static void hugeIslandsGetBigBuildings(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Set<String> wrong = new TreeSet<>();

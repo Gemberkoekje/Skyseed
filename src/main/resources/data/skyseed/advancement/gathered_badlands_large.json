@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:terracotta"
+            "items": "#skyseed:terracotta"
           },
           {
             "items": "minecraft:red_sand"

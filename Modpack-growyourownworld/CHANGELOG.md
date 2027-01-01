@@ -4,6 +4,16 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [Unreleased]
+
+### Changed
+- **"Into the Deep" says how low to throw an Ancient Skyseed.** From the height where you start it has no redstone at all.
+- **"Coke Oven" says what goes in which slot,** also for the bucket of creosote.
+
+### Fixed
+- **A Large or Huge island counts too.** A quest that asks you to grow a Rocky, Desert, Aquatic, Ancient, Ladder, Meteorite, Nether Rocky or
+  Dungeon island only took the small one. Did you grow a larger one before? Then the step ticks by itself.
+
 ## [0.234.0]
 
 The whole quest book is new: 171 quests, and all of them were compared with the real recipes.

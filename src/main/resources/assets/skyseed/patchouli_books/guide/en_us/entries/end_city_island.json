@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)End City Skyseed$() — the End's grand prize, the way the Mansion and Bastion crown their chapters. A $(o)purpur tower$() of up to three floors, bridges over the void, and an $(o)End ship$() in its harbour. No two are the same, and $(item)shulkers$() live around them.$(br2)$(bold)Where it grows$()$(br)Only in its native biomes — the End $(o)highlands$() or $(o)midlands$(), where real End Cities form. It fizzles in the central End, the barrens, and the small outer islands.$(br2)$(bold)Where to look$()$(br)Work up from chorus islands — a $(item)Forest$()/$(item)Lush$() seed's End form, or your $(item)Chorus Forest$(): smelt chorus to $(item)purpur$(), and the rare $(item)shulker$() drops the $(item)shells$()."
+      "text": "The $(item)End City Skyseed$() — the End's grand prize, the way the Mansion and Bastion crown their chapters. A $(o)purpur tower$() of up to three floors, bridges over the void, and an $(o)End ship$() in its harbour. No two are the same, and $(item)shulkers$() live around them.$(br2)$(bold)Where it grows$()$(br)Only in its native biomes — the End $(o)highlands$() or $(o)midlands$(), where real End Cities form. It fizzles in the central End, the barrens, and the small outer islands.$(br2)$(bold)Where to look$()$(br)Work up from chorus islands — a $(item)Forest$()/$(item)Lush$() seed's End form, or your $(item)Chorus Forest$(): smelt chorus to $(item)purpur$(), and the rare $(item)shulker$() drops the $(item)shells$(). $(item)End stone$() is all around you there.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:text",

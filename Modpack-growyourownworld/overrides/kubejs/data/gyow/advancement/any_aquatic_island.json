@@ -1,0 +1,51 @@
+{
+  "__comment": "A Large or Huge island counts for the quest too. A step can only ask for one advancement.",
+  "criteria": {
+    "aquatic": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_aquatic": true
+            }
+          }
+        }
+      }
+    },
+    "aquatic_large": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_aquatic_large": true
+            }
+          }
+        }
+      }
+    },
+    "huge_aquatic": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_huge_aquatic": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "aquatic",
+      "aquatic_large",
+      "huge_aquatic"
+    ]
+  ]
+}

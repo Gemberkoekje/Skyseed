@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Nether Lava Skyseed$() — a $(item)Nether Lava Skyseed$() centred in basalt + lava buckets. A broad lagoon (and a Large lava island topside).$(br2)$(bold)Where to look$()$(br)Basalt and lava from any Nether isle, or the lava sea below."
+      "text": "The $(item)Large Nether Lava Skyseed$() — a $(item)Nether Lava Skyseed$() centred in basalt + lava buckets. A broad lagoon (and a Large lava island topside).$(br2)$(bold)Where to look$()$(br)Basalt and lava from any Nether isle, or the lava sea below.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",
