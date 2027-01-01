@@ -12,7 +12,13 @@ because the changelogs have it then._
 
 All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
 
-1. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
+1. **The wizard's hut is too dangerous for what you get** (found on the server; it came on a friend's island). One Cultist of Iron's Spells lives
+   there, with 60 health and blood magic, also on the small Meadow and Forest that people grow early. The chest
+   (`chests/irons_wizard`) has books, paper, lapis and gold nuggets, with a little Arcane Essence and ink. All that is worth having comes from the
+   Cultist itself: a blood scroll, ink, and up to eight Arcane Essence. So whoever can't beat it gets nothing. Put a weaker guard in the
+   hut, or nobody, and something in the chest that is worth the walk, such as a scroll for a beginner. Keep the Cultists for the War Barrow, the
+   Catacombs and the Pyromancer Tower. Arie chooses who lives there.
+2. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
    Immersive Petroleum. The changelog calls its pockets "walled", but `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the
    outside of the core, and then it runs out. Rocky islands have oil 40 to 55% of the time, Ancient ones 15% when thrown low. The source stays, so
    nobody loses oil. Close the pockets with rock all around, and look at the lava veins (`theme/Lava.java`) too: they are placed the same way.
