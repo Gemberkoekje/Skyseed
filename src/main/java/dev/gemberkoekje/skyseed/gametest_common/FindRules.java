@@ -140,6 +140,7 @@ final class FindRules {
         out.putAll(QuietFindRules.tests());
         out.putAll(ForestFindRules.tests());
         out.putAll(MeadowFindRules.tests());
+        out.putAll(RockyFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45

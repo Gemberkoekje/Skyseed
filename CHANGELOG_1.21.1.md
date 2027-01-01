@@ -12,12 +12,17 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 - **The guide says how you get every recipe.**
 - **More of what you find counts:** every kind of ladder, every flower, terracotta of any colour.
 - **Less danger on normal islands.** Hoglins, ghasts and the strongest enemies of Iron's Spells only live on larger ones now.
+- **Buildings fit their island.** The ground under them follows their shape, with a gentle way up to the entrance.
+- **Five new things to find on Rocky islands,** among them a goat on a ledge and a mine cart.
 - **More surprise in every throw.** Neighbouring islands differ more, a small find is special again, and over water you get dry land half of the time.
 
 ### Added
 - **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
   Large one. Every part is made of the biome it lies over, with a lantern every so often. Throw it at your own island and it starts at the edge. It stops when it meets
   another island. You make the Small one from dirt and any wooden fences.
+
+- **Five new small things to find on Rocky islands.** A mine cart on ten blocks of rail, a boulder with an old drawing, a stone that balances on another, a goat on a
+  ledge that only comes down for wheat, and a rack of worn pickaxes that you can take. Each comes in three versions.
 
 ### Changed
 - **Something small to find on about one island in three.** Every island that had room got one, so one without felt like bad luck. Now a find is something special.
@@ -26,6 +31,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   water too. An Aquatic Skyseed always brings its water.
 - **Every place grows another island than before.** Islands close to each other often came out as the same kind, above all in a neat row 64 blocks apart. The chances
   themselves are as they were, and islands you already have stay as they are.
+- **The ground under a building follows its shape.** It was a perfect circle with rings around it, which you saw best on Rocky islands. Now the slope is steep in one
+  place and gentle in another, and most gentle in front of the entrance. Islands you already have stay as they are.
+- **A broken bridge, now and then.** Where the entrance of a building looks out over the edge of its island, you sometimes find what is left of a bridge.
 - **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
   you so.
 - **A Witch guards the wizard's hut,** with Iron's Spells. It was a Cultist, far too strong for a Meadow or Forest island that you grow early.

@@ -31,7 +31,8 @@ _To understand this, start by reading "What a throw becomes" below, then
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | [#132](https://github.com/Gemberkoekje/Skyseed/pull/132) |
 | 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
 | 8 | The meadow: hay bales, scarecrow in a small field, beehives in a row, shepherd's bench, sunflower maze | built | [#134](https://github.com/Gemberkoekje/Skyseed/pull/134) |
-| 9-16 | Five finds for each of the other eight terrains, one terrain at a time | | |
+| 9 | The rocks: mine cart on ten blocks of rail, boulder with a drawing, balanced stone, goat on a ledge, pickaxe rack | built, for 0.235.0 | |
+| 10-16 | Five finds for each of the other seven terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
 | after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
 
@@ -204,7 +205,7 @@ is a side step, not a step up.
 
 ### The first 75
 
-Built: all of Anywhere, Forest and Meadow. The other eight terrains are batches 9 to 16.
+Built: all of Anywhere, Forest, Meadow and Rocky. The other seven terrains are batches 10 to 16.
 
 | Where | Finds |
 |---|---|
@@ -596,6 +597,7 @@ three a huge island with three._
   Ours is now the first in the list. Only the game's own sleep can wake a fox, and running away can start before that, so ours wakes it.
 - **An animal on a high perch can't come down by itself:** animals don't walk down more than three blocks. The chicken gets a small hop when it is
   disturbed. It sits on the head of the scarecrow, because an arm is a fence, and that is higher than a block.
+- **A goat doesn't look at goals:** it decides in its brain. `StayUndisturbedGoal` makes it forget where it wanted to go, and puts off its leaps.
 - Loading an animal from a few lines of NBT puts everything else back to zero: a llama would always be creamy and weak. `Entities.change` puts the
   lines on top of what the animal already is.
 - The game looks at the biome of the world for the coat of a wolf. A debug seed can grow a savanna island in any biome, so `FindGuests.suited`

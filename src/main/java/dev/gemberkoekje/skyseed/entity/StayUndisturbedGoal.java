@@ -7,12 +7,14 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.Animal;
 //? if >=26.1.2 {
 /*import net.minecraft.world.entity.animal.fox.Fox;*/
 //?} else {
 import net.minecraft.world.entity.animal.Fox;
 //?}
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -23,12 +25,15 @@ import java.util.List;
  * A fox that belongs to a find stays on its log until somebody disturbs it, and a chicken on the scarecrow that should keep it
  * away. In the game a fox wakes up for every cow and chicken nearby, so on an island it would be gone before anybody saw it.
  * This one only minds a player who comes close without sneaking, and being hurt. From then on it is a wild fox like any other:
- * it runs away, and hunts at night. A chicken only minds being hurt, and somebody who comes with seeds.
+ * it runs away, and hunts at night. A chicken only minds being hurt, and somebody who comes with seeds. So does a goat on its
+ * ledge, with wheat.
  */
 public final class StayUndisturbedGoal extends Goal {
     /** How close somebody can come. The game's own foxes run from sixteen blocks, but then nobody would ever see this one. */
     private static final double CLOSE = 6;
     private static final double HOP = 0.3;
+    /** Until when a goat puts off its next leap, in ticks. It is told again every tick. */
+    private static final int LATER = 600;
 
     private final Animal animal;
 
@@ -88,6 +93,12 @@ public final class StayUndisturbedGoal extends Goal {
     @Override
     public void tick() {
         animal.setDeltaMovement(0, animal.getDeltaMovement().y, 0);
+        if (animal instanceof Goat goat) {
+            // A goat doesn't look at goals: it decides where it goes in its brain.
+            goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            goat.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, LATER);
+            goat.getBrain().setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, LATER);
+        }
         if (animal instanceof Fox fox && !fox.isSleeping() && !fox.isSitting()) {
             fox.setSitting(true);
         }

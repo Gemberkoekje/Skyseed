@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:bread", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "min": 1, "max": 3 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:baked_potato", "functions": [ { "function": "minecraft:set_count", "count": { "min": 1, "max": 3 } } ] }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:rail", "weight": 3, "functions": [ { "function": "minecraft:set_count", "count": { "min": 4, "max": 8 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:torch", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "min": 4, "max": 8 } } ] }
+      ]
+    },
+    {
+      "rolls": { "min": 1, "max": 3 },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:coal", "weight": 3, "functions": [ { "function": "minecraft:set_count", "count": { "min": 2, "max": 6 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:raw_iron", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "min": 1, "max": 3 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:raw_copper", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "min": 2, "max": 5 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:flint", "weight": 2, "functions": [ { "function": "minecraft:set_count", "count": { "min": 1, "max": 3 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:string", "functions": [ { "function": "minecraft:set_count", "count": { "min": 1, "max": 3 } } ] }
+      ]
+    }
+  ]
+}

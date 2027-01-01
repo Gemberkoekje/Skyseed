@@ -1,0 +1,16 @@
+{
+  "size": "small",
+  "terrains": ["rocky"],
+  "designs": [
+    { "structure": "skyseed:find/drawn_boulder/animal", "weight": 2 },
+    { "structure": "skyseed:find/drawn_boulder/hunter", "weight": 2 },
+    { "structure": "skyseed:find/drawn_boulder/sun", "weight": 2 }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:red_terracotta": "minecraft:brown_terracotta", "minecraft:yellow_terracotta": "minecraft:orange_terracotta", "minecraft:black_terracotta": "minecraft:red_terracotta" } },
+      { "swap": { "minecraft:red_terracotta": "minecraft:black_terracotta", "minecraft:yellow_terracotta": "minecraft:white_terracotta", "minecraft:black_terracotta": "minecraft:brown_terracotta", "minecraft:white_terracotta": "minecraft:yellow_terracotta" } }
+    ]
+  ]
+}

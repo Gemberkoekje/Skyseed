@@ -58,18 +58,12 @@ find ("where does this grow?").
 
 ## At the start of the next big version
 
-The first one changes every island with a building, those of the tests included. So it comes before anything else of that version.
-
-1. **Better ground under a building.** It is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
-   that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
-   Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
-   changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
-2. **Two mods of Grow Your Own World that can't simply be updated.** The eleven small updates go out with the pack after Skyseed 0.235.0.
+1. **Two mods of Grow Your Own World that can't simply be updated.** The eleven small updates go out with the pack after Skyseed 0.235.0.
    - **Iron's Spells 4.0.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: our KubeJS addon and Reliquified have no version for it
      either. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it
      splits up. Look again when all three addons have a version for it.
    - **Create: Complete Immersive Aircraft 2.0.0** has a plan, see the next point.
-3. **The aircraft from Create parts, 2.0.0** (Arie asked for it on 1 January 2027). Only the modpack. After the pack update that follows Skyseed 0.235.0.
+2. **The aircraft from Create parts, 2.0.0** (Arie asked for it on 1 January 2027). Only the modpack. After the pack update that follows Skyseed 0.235.0.
 
    *What we know.* Version 1.0.7 changes the parts (a hull of andesite casing) through recipe files. It also has a script for KubeJS with all seven aircraft in it, made in
    Mechanical Crafters, but nothing loads that, so today you make the aircraft on a crafting table. Version 2 is "completely re-written, with all working recipes", and
@@ -85,7 +79,7 @@ The first one changes every island with a building, those of the tests included.
       new recipes in our own data as files.
    6. Go through "First Flight", "Build an Engine", "Take to the Skies", "The Airship", "Aviation Fuel" and the "Stuck?" page about aircraft: what they ask for, their order, and their texts.
    7. Try it in the game: make the first aircraft from nothing, and fly. Then a pull request and a tag, and ask Arie before each of them.
-4. **Let `pack.py sync` leave Arie's photo settings** (distance, field of view, fog) out of the packs by itself.
+3. **Let `pack.py sync` leave Arie's photo settings** (distance, field of view, fog) out of the packs by itself.
 
 ## Later
 
@@ -107,7 +101,7 @@ In this order. The first is there because a huge seed costs the most, and often 
      room first. Found by Arie.
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   eight have the building chance, thirty-five finds and six island shapes. Next are the finds of the other eight terrains. Large and huge
+   nine have the building chance, forty finds and six island shapes. Next are the finds of the other seven terrains. Large and huge
    islands then get several finds, and small houses too. At the end of it comes the Wool Carousel, a machine that runs in circles for ever
    and that a world gets only once.
    - The dog with its kennel, the pet's grave and the trader's rest have one design each; nearly all other finds have three or
@@ -203,6 +197,10 @@ Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own Wo
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Better dice** (`IslandDice`). Of islands 64 blocks apart one in three is alike now, as it should be, instead of four in five. An island that was growing during the update
   is finished with its old dice.
+- **Five finds on Rocky islands** (Arie asked for one more batch): mine cart, boulder with a drawing, balanced stone, goat on a ledge, pickaxe rack. Look in the game how the pickaxes stand
+  against the wall, and whether the cart goes round if you push it: a picture can't show that.
+- **Better ground under a building** (`Groundwork`; the entrance and the bridge are Arie's ideas). A building says in its theme which side its front is (`front`, north if it doesn't). The
+  test on the old round ground is gone, `GroundRules` came in its place. Not seen in the game yet.
 - **Small finds on one island in three** (Ceri's idea; Arie chose the number), `Finds.CHANCE`.
 - **Water over an ocean or a river half of the time** (an idea from playing on the server): in the Forest Skyseeds together with the waterfalls, and a Wild or Explore Skyseed becomes a Meadow or a
   Frozen island there as often as an Aquatic one. The ice lake of a Large Frozen island stayed.

@@ -422,7 +422,7 @@ final class ForestFindRules {
         });
     }
 
-    private static List<Display.ItemDisplay> axes(ServerLevel level, PlacedFind find) {
+    static List<Display.ItemDisplay> axes(ServerLevel level, PlacedFind find) {
         return level.getEntitiesOfClass(Display.ItemDisplay.class, AABB.of(find.box()).inflate(3), axe -> !axe.isRemoved());
     }
 
