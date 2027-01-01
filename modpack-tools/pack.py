@@ -377,7 +377,8 @@ def check(pack):
         except ValueError as e:
             errors.append(f'overrides/{path} can\'t be read: {e}')
     for path, line in pack.settings.get('mustStay', {}).items():
-        if line not in (content(pack.overrides / path) or b'').decode('utf-8-sig', 'replace').splitlines():
+        text = (content(pack.overrides / path) or b'').decode('utf-8-sig', 'replace')
+        if line not in map(str.strip, text.splitlines()):   # a setting under a [heading] is indented
             errors.append(f'overrides/{path} must say "{line}" (mustStay in pack.json); '
                           'change it in the profile too, or the next sync brings the old value back')
     errors += look_problems(pack, files)

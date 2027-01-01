@@ -14,6 +14,7 @@ because the changelogs have it then._
 - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
 - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
 - Most of the finds, and a server with two players.
+- The new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)), and the three pages about them in the guide.
 
 ## Later
 
@@ -95,9 +96,9 @@ because the changelogs have it then._
    one road of seven chapters is there, and so are "Stuck?" and the eight workshops. What is left is the real test: somebody who doesn't
    know the pack plays it, and writes down every time they want to look something up.
    - The design, with three pictures and the list of wrong quests, is in [QUESTPLAN.md](Modpack-growyourownworld/QUESTPLAN.md).
-   - Everything is built: batches 0 to 6, 171 quests. It goes out together with the next Skyseed, because it needs its advancements `first_island`
-     and `first_huge_island`, its Soulstone, its Reggarfonite and the other blocks that grew nowhere. Until that Skyseed, FTB XMod Compat and AE2 JEI Integration are in the
-     profile and `sync` has run, the check of the modpack on GitHub is red.
+   - Everything is built: batches 0 to 6, 171 quests. It goes out together with the next Skyseed, because it needs its advancements
+     `first_island` and `first_huge_island`, its Soulstone, its Reggarfonite and the other blocks that grew nowhere. Until that Skyseed,
+     FTB XMod Compat and AE2 JEI Integration are in the profile and `sync` has run, the check of the modpack on GitHub is red.
 
 ## Small and optional
 

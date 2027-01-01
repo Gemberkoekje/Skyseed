@@ -490,6 +490,8 @@ class PackTest(unittest.TestCase):
         self.assertEqual(self.run_pack('sync'), 0, self.output)
         self.write(self.profile / 'config/throw.toml', '# mode\nprecise = false\n')     # the player pressed a key
         self.fails('config/throw.toml must say "precise = true"', 'sync')
+        self.write(self.profile / 'config/throw.toml', '[general]\n\tprecise = true\n')     # under a heading, so indented
+        self.assertEqual(self.run_pack('sync'), 0, self.output)
 
     def test_check_finds_files_that_must_not_be_public(self):
         self.write(self.repo('config/web.json'), '{"auth": "abcdefghijklmnopqrstuvwxyz123456"}')
