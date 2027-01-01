@@ -245,7 +245,7 @@
   "config/ftbquests/quests/chapters/storage.snbt": "74fc594770afc9b8",
   "config/ftbquests/quests/chapters/tools.snbt": "0371ec99133d6b40",
   "config/ftbquests/quests/data.snbt": "9c6061cc910b7433",
-  "config/ftbquests/quests/lang/en_us.snbt": "55a5b278b4f03972",
+  "config/ftbquests/quests/lang/en_us.snbt": "7497f1f0c5144e68",
   "config/ftbquests/quests/reward_tables/5C00000000005001.snbt": "a686977ddec8e6c4",
   "config/ftbquests/quests/reward_tables/5C00000000005002.snbt": "961b43863794a7b6",
   "config/ftbteams-server.snbt": "9bd37cc28e987156",
@@ -375,7 +375,7 @@
   "config/ftbquests/quests/chapters/building.snbt": "890c6ab01c12649f",
   "config/ftbquests/quests/chapters/first_machines.snbt": "f936071cea12b9db",
   "config/ftbquests/quests/chapters/into_the_nether.snbt": "bc4b184a4c610ce5",
-  "config/ftbquests/quests/chapters/land.snbt": "e6c4fea5a3a8fafa",
+  "config/ftbquests/quests/chapters/land.snbt": "47c4b2b07030b084",
   "config/ftbquests/quests/chapters/no_limits.snbt": "9dad0fddaad7efcd",
   "config/ftbquests/quests/chapters/one_network.snbt": "ef207763002f0cdc",
   "config/ftbquests/quests/chapters/stuck.snbt": "6bf5eedf41ec4456",
@@ -392,6 +392,7 @@
   "kubejs/data/gyow/advancement/any_relic.json": "e0c63c37fba11736",
   "kubejs/data/gyow/advancement/planted_sapling.json": "6ccb7d49a2d26739",
   "kubejs/data/gyow/advancement/potted_sapling.json": "409a7b2878bd7db2",
-  "kubejs/data/gyow/tags/item/wild_flowers.json": "9dbed5a326e459a7"
+  "kubejs/data/gyow/tags/item/wild_flowers.json": "9dbed5a326e459a7",
+  "kubejs/data/gyow/advancement/first_seed.json": "5afd6abf67db4a30"
  }
 }
