@@ -49,7 +49,10 @@ version, and together: then the tests need new islands only once.
    that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
    Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
    changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
-3. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
+3. **Small finds less often** (Ceri's idea, from playing on the server): on one island in two, or perhaps one in three. Now every island that has room gets
+   one (`Finds`), so one without feels like bad luck. When they are rarer, nothing is normal and a find is special. Seeing all of them then takes two
+   or three times as many throws, so look at the table in [SURPRISEPLAN.md](SURPRISEPLAN.md) again, and at the tests in `FindRules`.
+4. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
    where a new problem comes from. The check says when an update makes a quest wrong
    ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
    packs by itself, too.
