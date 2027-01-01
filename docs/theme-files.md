@@ -185,7 +185,8 @@ How a building is put together from the pieces in a `worldgen/template_pool`, as
 | `pool` | id | required | The list with the first piece |
 | `target` | id | `minecraft:bottom` | The name of the connector in that piece that comes in the middle |
 | `depth` | number | `1` | How many pieces it may go on from there. 1 is only the first |
-| `pad` | number | `6` | The radius of the ground that is made level. It is a disc, so it has to reach the corners |
+| `pad` | number | `6` | How much room it needs, as a radius that has to reach the corners. It stands where there is so much fairly level ground. Under it and right around it the ground is made level, in the shape of the building |
+| `front` | `north`, `east`, `south` or `west` | `north` | The side of the first piece where you go in, as that piece was built. The ground slopes most gently there |
 | `reach` | number | `0` | How far the pieces go from the middle; needed for a village or anything with paths |
 | `sink` | number | `0` | How many blocks it lies in the ground |
 | `encase` | number | `0` | At least so much rock round every piece in the ground; the island grows where it is too thin |

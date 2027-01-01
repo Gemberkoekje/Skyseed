@@ -45,7 +45,7 @@
     { "weight": 6,
       "jigsaw": { "pool": "skyseed:desert_temple/chamber", "target": "minecraft:bottom", "depth": 1, "pad": 6, "sink": 1, "traps": true } },
     { "weight": 5,
-      "jigsaw": { "pool": "skyseed:outpost/tower", "target": "minecraft:bottom", "depth": 1, "pad": 8, "iron_golems": 1 },
+      "jigsaw": { "pool": "skyseed:outpost/tower", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 8, "iron_golems": 1 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:pillager", "adults": 3 } ] } ] },
     { "weight": 5,
       "jigsaw": { "pool": "skyseed:trail_ruins/ruins", "target": "minecraft:bottom", "depth": 1, "pad": 4, "sink": 3 } },

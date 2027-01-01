@@ -76,7 +76,7 @@ final class DecorationPlanner {
                 feature = resolved.get();
             }
             final int spacingSq = tree.spacing() * tree.spacing();
-            for (int i = 0; i < tree.tries(); i++) {
+            for (int i = 0; i < tree.tries() && !treeGround.isEmpty(); i++) {
                 final BlockPos base = treeGround.get(random.nextInt(treeGround.size()));
                 boolean tooClose = false;
                 for (BlockPos t : treeBases) {

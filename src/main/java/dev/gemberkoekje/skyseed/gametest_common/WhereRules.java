@@ -77,11 +77,12 @@ public final class WhereRules {
     private static final int LARGE = 10;
     /**
      * Blocks that come with something on the list: the rest of the plant, the ground that a cactus or a mushroom needs, and
-     * the stone under sand that would fall.
+     * the stone under sand that would fall. And a broken bridge, which belongs to a building.
      */
     private static final Set<String> COMES_ALONG = Set.of("minecraft:cave_vines_plant", "minecraft:kelp_plant", "minecraft:tall_seagrass",
             "minecraft:weeping_vines_plant", "minecraft:twisting_vines_plant", "minecraft:podzol", "minecraft:red_sand",
-            "minecraft:stone", "minecraft:sandstone", "minecraft:red_sandstone");
+            "minecraft:stone", "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:oak_planks", "minecraft:oak_slab", "minecraft:oak_fence",
+            "minecraft:crimson_planks", "minecraft:crimson_slab", "minecraft:crimson_fence");
     /** What the generator puts at the bottom of every pool. */
     private static final Set<String> BED = Set.of("minecraft:sand", "minecraft:gravel", "minecraft:clay");
 

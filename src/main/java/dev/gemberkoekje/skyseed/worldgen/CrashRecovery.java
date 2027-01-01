@@ -127,11 +127,17 @@ public final class CrashRecovery {
         // saved progress indices line up with the blocks already on disk from the last world-save.
         final RandomSource random = IslandDice.of(level, p);
         IslandPlan island = IslandGenerator.planIsland(level, center, theme, biome, random, p.force(), BuildingMemory.EMPTY,
-                p.building(), p.building().isPresent()); // an island saved before that was kept has its building in the middle
+                p.building(), planned(p));
         for (final FindSite find : p.finds()) {
             island = Finds.again(level, island, new Finds.Where(Id.of(p.themeId()), theme, biome, center), find);
         }
         return Optional.of(island);
+    }
+
+    /** An island saved before its building was kept has that in the middle. The new ground came with the new dice. */
+    private static IslandGenerator.Planned planned(PendingIsland p) {
+        return p.building().isEmpty() ? IslandGenerator.Planned.WITH_BUILDINGS_IN_THE_MIDDLE
+                : p.dice() == IslandDice.UNMIXED ? IslandGenerator.Planned.SINCE_BUILDINGS_MOVE : IslandGenerator.Planned.NOW;
     }
 
     /** The {@link ServerLevel} for a persisted dimension id string, or null if that dimension is absent. */

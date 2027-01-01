@@ -5,6 +5,7 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.where.WhereFinder;
 import dev.gemberkoekje.skyseed.where.WhereItGrows;
+import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.IslandDice;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -88,7 +90,8 @@ public final class DiceRules {
             final BlockPos center = WorldRules.farAway(helper, 3).offset(0, 0, 80 * n);
             final var theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:forest"));
             final var plains = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains"));
-            final IslandPlan old = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE);
+            final IslandPlan old = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE,
+                    BuildingMemory.EMPTY, Optional.empty(), IslandGenerator.Planned.SINCE_BUILDINGS_MOVE);
             final IslandPlan now = IslandGenerator.planIsland(level, center, theme, plains, IslandDice.at(level, center), DebugForce.NONE);
             final PendingIsland growing = PendingIsland.fresh("minecraft:overworld", "skyseed:forest", center, "minecraft:plains", DebugForce.NONE);
             final SkyseedWorldData data = new SkyseedWorldData();
@@ -100,6 +103,32 @@ public final class DiceRules {
         }
         helper.assertTrue(changed >= 8, "the test needs islands that are different with the new dice, not " + changed);
         helper.succeed();
+    }
+
+    /** The ground under a building was a circle before it followed the building. That came in the same version as the new dice. */
+    public static void anIslandFromBeforeKeepsItsRoundGround(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos center = WorldRules.farAway(helper, 15);
+        final var theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:stable"));
+        final var plains = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains"));
+        final IslandPlan plan = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE,
+                BuildingMemory.EMPTY, Optional.empty(), IslandGenerator.Planned.SINCE_BUILDINGS_MOVE);
+        final IslandPlan now = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE);
+        final SkyseedWorldData data = new SkyseedWorldData();
+        data.putPendingIsland(PendingIsland.fresh("minecraft:overworld", "skyseed:stable", center, "minecraft:plains", DebugForce.NONE).of(plan));
+        final IslandPlan.JigsawSite site = plan.jigsaws().get(0);
+        helper.assertTrue(isRound(plan.blocks(), site), "the ground of an island from before should be a circle");
+        helper.assertTrue(again(level, data, true).equals(plan.blocks()), "an island with round ground comes back different");
+        helper.assertTrue(!now.blocks().equals(plan.blocks()), "an island that is thrown now should have other ground");
+        helper.succeed();
+    }
+
+    /** Whether the whole round plot of {@code site} is level. */
+    private static boolean isRound(List<IslandPlan.BlockPlacement> blocks, IslandPlan.JigsawSite site) {
+        final Set<BlockPos> there = blocks.stream().map(IslandPlan.BlockPlacement::pos).collect(Collectors.toSet());
+        final BlockPos middle = site.origin().below();
+        return BlockPos.betweenClosedStream(middle.offset(-site.pad(), 0, -site.pad()), middle.offset(site.pad(), 0, site.pad()))
+                .filter(p -> p.distSqr(middle) <= site.pad() * site.pad()).allMatch(there::contains);
     }
 
     /** The blocks of the one island in {@code data} after a stop. If {@code before}, as a version that didn't say which dice it used saved it. */

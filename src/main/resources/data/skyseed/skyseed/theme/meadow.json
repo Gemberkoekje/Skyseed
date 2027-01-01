@@ -18,7 +18,7 @@
     { "weight": 3, "requires": ["farmersdelight"], "_comment": "Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
       "jigsaw": { "pool": "skyseed:cook_homestead/homestead", "target": "minecraft:bottom", "depth": 1, "pad": 5 } },
     { "weight": 3, "requires": ["mysticalagriculture"], "_comment": "Abandoned Inferium Plot (inert without Mystical Agriculture).",
-      "jigsaw": { "pool": "skyseed:inferium_plot/plot", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "jigsaw": { "pool": "skyseed:inferium_plot/plot", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 1 } ] } ] },
     { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "Small Wizard's Hut (inert without Iron's Spells).",
       "jigsaw": { "pool": "skyseed:wizard_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 4 },

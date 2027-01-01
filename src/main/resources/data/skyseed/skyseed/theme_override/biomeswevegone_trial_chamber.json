@@ -5,7 +5,7 @@
     { "biomes": ["biomeswevegone:pale_bog"],
       "surface": "minecraft:grass_block",
       "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.18 }, { "block": "minecraft:moss_block", "chance": 0.10 } ],
-      "jigsaw": { "pool": "biomeswevegone:bog_trial", "target": "", "depth": 1, "pad": 14, "sink": 1 },
+      "jigsaw": { "pool": "biomeswevegone:bog_trial", "front": "west", "target": "", "depth": 1, "pad": 14, "sink": 1 },
       "variants": [ { "weight": 1, "name": "pale_bog", "decoration": {
         "ground": [ { "block": "minecraft:brown_mushroom", "chance": 0.06 }, { "block": "minecraft:red_mushroom", "chance": 0.04 }, { "block": "minecraft:moss_carpet", "chance": 0.08 } ] } } ] }
   ]

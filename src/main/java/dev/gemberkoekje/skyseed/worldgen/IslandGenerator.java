@@ -63,8 +63,6 @@ public final class IslandGenerator {
     /** How much every different building that can come adds to the chance of one, and the most that adds up to. */
     private static final float CHANCE_PER_BUILDING = 0.015f;
     private static final float MOST_BUILDINGS = 0.2f;
-    /** Blocks of headroom cleared above a structure pad, so an assembled building isn't clipped by island terrain. */
-    private static final int PAD_CLEAR_HEIGHT = 10;
     /** The fixed rotation forced on a Ruined-Portal frame so both sides of a cross-dimension pair share an axis and
      *  link. Any single value works — the point is that source and twin agree. */
     private static final Rotation PORTAL_ROTATION = Rotation.NONE;
@@ -90,7 +88,14 @@ public final class IslandGenerator {
     /** As above, for a world that remembers which rare buildings came before: the last one doesn't come again right away. */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
                                         RandomSource random, DebugForce force, BuildingMemory memory) {
-        return planIsland(level, center, theme, biome, random, force, memory, Optional.empty(), true);
+        return planIsland(level, center, theme, biome, random, force, memory, Optional.empty(), Planned.NOW);
+    }
+
+    /** How an island places its building, by the version of the mod that planned it. */
+    public enum Planned {
+        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS;
+
+        static final Planned NOW = SINCE_THE_GROUND_FITS;
     }
 
     /**
@@ -99,11 +104,11 @@ public final class IslandGenerator {
      * @param building the pool of the rare building it got then, or an empty string for none. The chance of one follows from
      *                 the mods that are there and from the buildings that came before, and those can change while an island is
      *                 waiting to be finished
-     * @param mayMove  whether its building may stand somewhere else than in the middle
+     * @param planned  how buildings were placed then
      */
-    static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
-                                 RandomSource random, DebugForce force, BuildingMemory memory, Optional<String> building,
-                                 boolean mayMove) {
+    public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
+                                        RandomSource random, DebugForce force, BuildingMemory memory, Optional<String> building,
+                                        Planned planned) {
         if (theme.bridge().isPresent()) {
             return BridgePlanner.plan(level, center, theme, theme.bridge().get(), biome, random, force);
         }
@@ -189,12 +194,12 @@ public final class IslandGenerator {
 
         // Curated structure: a jigsaw building/cluster on a levelled pad (assembled later by GenerationJob), or a rare
         // structure's jigsaw + animal packs in its place.
-        final StructurePlan structure = planStructure(level, buffers, cfg, theme, rare, center, topDome, baseRadius, random, mayMove);
+        final StructurePlan structure = planStructure(level, buffers, cfg, theme, rare, center, topDome, baseRadius, random, planned);
         final List<IslandPlan.JigsawSite> jigsaws = structure.jigsaws();
         final List<IslandPlan.AnimalSpawn> animals = structure.animals();
 
         // Decoration: the variant's trees + ground cover, then any rim waterfalls.
-        final Decor decor = planDecoration(level, buffers, treeGround, cfg, center, baseRadius, wet.waterfalls(), random);
+        final Decor decor = planDecoration(level, buffers, treeGround, structure.treeless(), cfg, center, baseRadius, wet.waterfalls(), random);
 
         // Mobs: theme/override + variant sprinkles, plus pond/river mobs for a carved pool.
         final List<IslandPlan.MobSpawn> mobs = planMobs(cfg, theme, buffers, center, water, random);
@@ -659,7 +664,7 @@ public final class IslandGenerator {
     }
 
     /** The curated structure pass's output: the jigsaw site(s) to assemble and any guaranteed animal spawns. */
-    private record StructurePlan(List<IslandPlan.JigsawSite> jigsaws, List<IslandPlan.AnimalSpawn> animals) {}
+    private record StructurePlan(List<IslandPlan.JigsawSite> jigsaws, List<IslandPlan.AnimalSpawn> animals, Set<Long> treeless) {}
 
     /**
      * Curated structure: level a pad and reserve a jigsaw building (or cluster) somewhere on the island, assembled later
@@ -670,9 +675,10 @@ public final class IslandGenerator {
      */
     private static StructurePlan planStructure(ServerLevel level, TerrainBuffers buffers, Resolved cfg,
                                                IslandTheme theme, RareStructure rare, BlockPos center, int topDome,
-                                               int baseRadius, RandomSource random, boolean mayMove) {
+                                               int baseRadius, RandomSource random, Planned planned) {
         final List<IslandPlan.JigsawSite> jigsaws = new ArrayList<>();
         final List<IslandPlan.AnimalSpawn> animals = new ArrayList<>();
+        final Set<Long> treeless = new HashSet<>();
         final JigsawConfig jcBase = (cfg.ov() != null && cfg.ov().jigsaw().isPresent()) ? cfg.ov().jigsaw().get()
                 : theme.jigsaw().orElse(null);
         final JigsawConfig jcRaw = rare != null ? rare.jigsaw() : jcBase;
@@ -692,7 +698,7 @@ public final class IslandGenerator {
                     jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
                     jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty(), jc.pillars(), jc.layout());
             // Both sides of a portal have to line up, and a ladder shaft comes up in the middle.
-            final boolean anywhere = mayMove && BuildingSpot.mayMove(jc) && theme.ladderShaft().isEmpty() && theme.twin().isEmpty()
+            final boolean anywhere = planned != Planned.WITH_BUILDINGS_IN_THE_MIDDLE && BuildingSpot.mayMove(jc) && theme.ladderShaft().isEmpty() && theme.twin().isEmpty()
                     && (rare == null || rare.twin().isEmpty()) && cfg.shape().clusterOffsets().isEmpty();
             // Dice of its own, so that the rest of the island comes out the same wherever the building stands.
             final BlockPos move = !anywhere ? BlockPos.ZERO : BuildingSpot.choose(level, buffers, inTheMiddle, middle.getY(),
@@ -724,7 +730,16 @@ public final class IslandGenerator {
                 // sinking it would fill that courtyard with the pad's surface layer. `excavate` instead drops the whole
                 // pad to the sunk floor level, setting the structure into the ground with its interior left clear.
                 final int padY = jc.excavate() ? gy - jc.sink() : gy;
-                levelStructurePad(buffers.blockMap(), buffers.surfaceList(), spot, padY, jc.pad(), cfg.surface(), cfg.fill());
+                if (planned.compareTo(Planned.SINCE_THE_GROUND_FITS) < 0) {
+                    Groundwork.layRound(buffers, spot, padY, jc.pad(), cfg.surface(), cfg.fill());
+                } else {
+                    // A village's lanes bring their own ground, and which way a portal faces isn't known yet.
+                    final boolean round = jc.reach() > 0 || jc.excavate() || jc.pad() == 0 || theme.twin().isPresent()
+                            || rare != null && rare.twin().isPresent();
+                    treeless.addAll(Groundwork.lay(buffers, spot, padY, jc, round ? List.of() : Footprint.of(level, site).pieces(),
+                            round ? Optional.empty() : Groundwork.Front.of(level, site, jc.front()), cfg.surface(), cfg.fill(),
+                            level.dimension() == Level.NETHER, IslandDice.at(level, center, "ground")));
+                }
             }
             casing.ifPresent(c -> c.cover(cfg.scatter(), RandomSource.create(spot.asLong())));
             jigsaws.add(site);
@@ -733,7 +748,7 @@ public final class IslandGenerator {
                 MobPlanner.rollAnimals(animalPacks, spot, animals, random);
             }
         }
-        return new StructurePlan(jigsaws, animals);
+        return new StructurePlan(jigsaws, animals, treeless);
     }
 
     /** The decoration pass's output: the planned trees, the surface-scatter positions reserved from later passes, and
@@ -745,8 +760,8 @@ public final class IslandGenerator {
      * any rim waterfalls. Both are no-ops when the variant/override doesn't ask for them. On an island with a shape of its own,
      * trees only stand on {@code treeGround}, and no water runs over the edge.
      */
-    private static Decor planDecoration(ServerLevel level, TerrainBuffers buffers, List<BlockPos> treeGround, Resolved cfg, BlockPos center,
-                                        int baseRadius, int waterfalls, RandomSource random) {
+    private static Decor planDecoration(ServerLevel level, TerrainBuffers buffers, List<BlockPos> treeGround, Set<Long> treeless,
+                                        Resolved cfg, BlockPos center, int baseRadius, int waterfalls, RandomSource random) {
         final List<TreeSite> trees = new ArrayList<>();
         final Set<BlockPos> scatterPositions = new HashSet<>();
         final List<IslandPlan.GrowSpot> growSpots = new ArrayList<>();
@@ -754,8 +769,9 @@ public final class IslandGenerator {
             if (treeGround != buffers.surfaceList()) {
                 treeGround.retainAll(Set.copyOf(buffers.surfaceList())); // where the ground is still as it was
             }
-            DecorationPlanner.planDecoration(level, buffers.blockMap(), trees, buffers.surfaceList(),
-                    treeGround.isEmpty() ? buffers.surfaceList() : treeGround, buffers.bottomList(), cfg.variant().decoration(), scatterPositions, growSpots, random);
+            final List<BlockPos> forTrees = treeGround.isEmpty() ? buffers.surfaceList() : treeGround;
+            DecorationPlanner.planDecoration(level, buffers.blockMap(), trees, buffers.surfaceList(), treeless.isEmpty() ? forTrees
+                    : forTrees.stream().filter(p -> !treeless.contains(Groundwork.column(p.getX(), p.getZ()))).toList(), buffers.bottomList(), cfg.variant().decoration(), scatterPositions, growSpots, random);
         }
         // Waterfalls: short static cascades off the rim (block placements, no flow physics).
         if (waterfalls > 0) {
@@ -793,67 +809,6 @@ public final class IslandGenerator {
                      boolean useBase, Supplier<T> base, T neutral) {
         final Optional<T> overridden = ov != null ? field.apply(ov) : Optional.empty();
         return overridden.orElseGet(() -> useBase ? base.get() : neutral);
-    }
-
-    /** Flatten a {@code pad}-radius disc to {@code gy} for a building: clear above, solid down to the island, no decoration. */
-    private static void levelStructurePad(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList,
-                                          BlockPos center, int gy, int pad, BlockState surface, BlockState fill) {
-        final int pad2 = pad * pad;
-        // A disc, not a square: the village footprints are plus-shaped (corners empty), so a round pad
-        // covers them while staying inside a round island's rim — square corners would float past the edge.
-        for (int dx = -pad; dx <= pad; dx++) {
-            for (int dz = -pad; dz <= pad; dz++) {
-                if (dx * dx + dz * dz > pad2) {
-                    continue;
-                }
-                final int wx = center.getX() + dx;
-                final int wz = center.getZ() + dz;
-                for (int y = gy + 1; y <= gy + PAD_CLEAR_HEIGHT; y++) {
-                    blockMap.remove(new BlockPos(wx, y, wz));
-                }
-                blockMap.put(new BlockPos(wx, gy, wz), surface);
-                blockMap.put(new BlockPos(wx, gy - 1, wz), fill);
-                blockMap.put(new BlockPos(wx, gy - 2, wz), fill);
-            }
-        }
-        surfaceList.removeIf(p -> {
-            final int dx = p.getX() - center.getX();
-            final int dz = p.getZ() - center.getZ();
-            if (dx * dx + dz * dz > pad2) {
-                return false;
-            }
-            // The pad is three blocks thick. Where the island lies lower, the gap would be a dark cave under the building.
-            for (int y = p.getY(); y < gy - 2; y++) {
-                blockMap.put(new BlockPos(p.getX(), y, p.getZ()), fill);
-            }
-            return true;
-        });
-        bankPad(blockMap, surfaceList, center, gy, pad, fill);
-    }
-
-    /**
-     * Bank the ground up against a pad, one block down for every block out, until it meets the island. The pad is level
-     * with the island's top, so on a domed island its edge was a ledge three to five blocks high: you could not walk up
-     * to the building. Ground that lies high enough already is left alone, and so is a column something stands on.
-     */
-    private static void bankPad(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList, BlockPos center,
-                                int gy, int pad, BlockState fill) {
-        for (int i = 0; i < surfaceList.size(); i++) {
-            final BlockPos p = surfaceList.get(i);
-            final int dx = p.getX() - center.getX();
-            final int dz = p.getZ() - center.getZ();
-            final int top = gy - (int) Math.ceil(Math.sqrt(dx * dx + dz * dz) - pad);
-            final BlockState ground = blockMap.get(p);
-            if (p.getY() >= top || ground == null || blockMap.containsKey(p.above())) {
-                continue;
-            }
-            for (int y = p.getY(); y < top; y++) {
-                blockMap.put(new BlockPos(p.getX(), y, p.getZ()), fill);
-            }
-            final BlockPos raised = new BlockPos(p.getX(), top, p.getZ());
-            blockMap.put(raised, ground);
-            surfaceList.set(i, raised);
-        }
     }
 
     /** The ore list with a one-off lava vein appended (rolled last, so it doesn't shift the real ores' RNG). */

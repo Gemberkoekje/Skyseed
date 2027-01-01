@@ -46,7 +46,7 @@ import java.util.function.ToDoubleFunction;
  * through the same steps as {@link IslandGenerator}: a step there that places something new belongs in here too. The test
  * {@code where_it_grows_is_what_really_grows} grows islands and compares.
  *
- * <p>Left out: what is inside buildings, and the small things to find.
+ * <p>Left out: what is inside buildings, the bridge that can start at one, and the small things to find.
  */
 public final class IslandContents {
     /** Where on an island something is, in the order in which a list of everything on an island shows it. */
@@ -345,10 +345,10 @@ public final class IslandContents {
         return wet * chance;
     }
 
-    /** How much of the ground the island's building takes: nothing else grows there. */
+    /** How much of the ground the island's building takes, with the row of blocks around it: nothing else grows there. */
     private double building() {
         final Optional<JigsawConfig> building = override != null && override.jigsaw().isPresent() ? override.jigsaw() : theme.jigsaw();
-        return building.map(b -> b.stiltHeight() > 0 ? Double.MAX_VALUE : Math.PI * b.pad() * b.pad()).orElse(0.0);
+        return building.map(b -> b.stiltHeight() > 0 ? Double.MAX_VALUE : Math.PI * (b.pad() + 0.5) * (b.pad() + 0.5)).orElse(0.0);
     }
 
     private void trees(Map<Thing, Found> out, List<TreeEntry> trees, double ground) {

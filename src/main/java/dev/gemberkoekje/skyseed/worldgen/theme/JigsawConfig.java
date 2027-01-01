@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Jigsaw;
+import net.minecraft.core.Direction;
 
 import java.util.Optional;
 
@@ -12,7 +13,8 @@ import java.util.Optional;
  * A theme's jigsaw building config: the generator levels a pad and assembles a structure from the
  * {@code pool} (a vanilla {@code worldgen/template_pool}) on the island, exactly like a vanilla
  * village. {@code target} is the start piece's anchor jigsaw name, {@code depth} the jigsaw recursion
- * limit (1 = just the start piece), {@code pad} the half-width of the levelled foundation,
+ * limit (1 = just the start piece), {@code pad} the half-width of the room it needs (the ground is levelled in the shape of the building, see {@code Groundwork}),
+ * {@code front} the side of the start piece where one goes in, as the piece was built: the ground slopes most gently there,
  * {@code ironGolems} how many golems to spawn at the centre once assembled (the Village Center's guard), and
  * {@code sink} how many blocks below the levelled surface to seat the structure (0 = flush on the pad; 1 buries
  * it one block under the island's own surface, so e.g. a temple roof hides under the sand and only its hole
@@ -42,14 +44,14 @@ import java.util.Optional;
 public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolems,
                            int sink, int reach, String capPrefix, int capCount, int capMin, String capFiller,
                            Optional<Id> centerpiece, boolean trestles, int stiltHeight, boolean excavate,
-                           boolean traps, int encase, boolean pillars, Jigsaw.Layout layout) {
+                           boolean traps, int encase, boolean pillars, Jigsaw.Layout layout, Direction front) {
     public static final Codec<JigsawConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Id.CODEC.fieldOf("pool").forGetter(JigsawConfig::pool),
             Id.CODEC.optionalFieldOf("target", Id.of("minecraft:bottom")).forGetter(JigsawConfig::target),
             Codec.INT.optionalFieldOf("depth", 1).forGetter(JigsawConfig::depth),
             Codec.INT.optionalFieldOf("pad", 6).forGetter(JigsawConfig::pad),
             Codec.INT.optionalFieldOf("iron_golems", 0).forGetter(JigsawConfig::ironGolems),
-            Ground.CODEC.forGetter(jc -> new Ground(jc.sink, jc.encase, jc.trestles, jc.pillars)),
+            Ground.CODEC.forGetter(jc -> new Ground(jc.sink, jc.encase, jc.trestles, jc.pillars, jc.front)),
             Codec.INT.optionalFieldOf("reach", 0).forGetter(JigsawConfig::reach),
             Codec.STRING.optionalFieldOf("cap_prefix", "").forGetter(JigsawConfig::capPrefix),
             Codec.INT.optionalFieldOf("cap_count", 0).forGetter(JigsawConfig::capCount),
@@ -75,24 +77,25 @@ public record JigsawConfig(Id pool, Id target, int depth, int pad, int ironGolem
     ).apply(i, (pool, target, depth, pad, ironGolems, ground, reach, capPrefix, capCount, capMin, capFiller, centerpiece,
                 layout, stiltHeight, excavate, traps) -> new JigsawConfig(pool, target, depth, pad, ironGolems, ground.sink(),
                 reach, capPrefix, capCount, capMin, capFiller, centerpiece, ground.trestles(), stiltHeight, excavate, traps,
-                ground.encase(), ground.pillars(), layout)));
+                ground.encase(), ground.pillars(), layout, ground.front())));
 
     /** How the building stands on its island, combined into one slot because a group can't have more than 16. All of them
      *  stay ordinary fields in the JSON. */
-    private record Ground(int sink, int encase, boolean trestles, boolean pillars) {
+    private record Ground(int sink, int encase, boolean trestles, boolean pillars, Direction front) {
         static final MapCodec<Ground> CODEC = RecordCodecBuilder.mapCodec(c -> c.group(
                 Codec.INT.optionalFieldOf("sink", 0).forGetter(Ground::sink),
                 Codec.INT.optionalFieldOf("encase", 0).forGetter(Ground::encase),
                 // When set, a {@code reach}-bounded floor left over the void gets WOODEN trestle legs (a mineshaft running
                 // off the island edge) instead of the village's dirt foundation. See PathSurfacer.supportTrestles.
                 Codec.BOOL.optionalFieldOf("trestles", false).forGetter(Ground::trestles),
-                Codec.BOOL.optionalFieldOf("pillars", false).forGetter(Ground::pillars)
+                Codec.BOOL.optionalFieldOf("pillars", false).forGetter(Ground::pillars),
+                Direction.CODEC.optionalFieldOf("front", Direction.NORTH).forGetter(Ground::front)
         ).apply(c, Ground::new));
     }
 
     /** A copy with a different {@code pool}, every other field preserved — for swapping in a dimension's pool variant. */
     public JigsawConfig withPool(Id newPool) {
         return new JigsawConfig(newPool, target, depth, pad, ironGolems, sink, reach,
-                capPrefix, capCount, capMin, capFiller, centerpiece, trestles, stiltHeight, excavate, traps, encase, pillars, layout);
+                capPrefix, capCount, capMin, capFiller, centerpiece, trestles, stiltHeight, excavate, traps, encase, pillars, layout, front);
     }
 }
