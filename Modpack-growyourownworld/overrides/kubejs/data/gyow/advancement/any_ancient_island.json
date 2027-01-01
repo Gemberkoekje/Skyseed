@@ -1,0 +1,51 @@
+{
+  "__comment": "A Large or Huge island counts for the quest too. A step can only ask for one advancement.",
+  "criteria": {
+    "ancient": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_ancient": true
+            }
+          }
+        }
+      }
+    },
+    "ancient_large": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_ancient_large": true
+            }
+          }
+        }
+      }
+    },
+    "huge_ancient": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_huge_ancient": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ancient",
+      "ancient_large",
+      "huge_ancient"
+    ]
+  ]
+}

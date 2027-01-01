@@ -42,7 +42,7 @@
 					type: "item"
 				}
 				{
-					advancement: "skyseed:grown_dungeon"
+					advancement: "gyow:any_dungeon_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:dungeon_skyseed"

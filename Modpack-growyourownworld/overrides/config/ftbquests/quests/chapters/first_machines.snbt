@@ -227,7 +227,7 @@
 					type: "item"
 				}
 				{
-					advancement: "skyseed:grown_ancient"
+					advancement: "gyow:any_ancient_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:ancient_skyseed"

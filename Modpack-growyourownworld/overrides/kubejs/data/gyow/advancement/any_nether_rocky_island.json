@@ -1,0 +1,37 @@
+{
+  "__comment": "A Large or Huge island counts for the quest too. A step can only ask for one advancement.",
+  "criteria": {
+    "nether_rocky": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_nether_rocky": true
+            }
+          }
+        }
+      }
+    },
+    "nether_rocky_large": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_nether_rocky_large": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "nether_rocky",
+      "nether_rocky_large"
+    ]
+  ]
+}

@@ -161,7 +161,7 @@
 					type: "item"
 				}
 				{
-					advancement: "skyseed:grown_meteorite"
+					advancement: "gyow:any_meteorite_island"
 					criterion: ""
 					icon: {
 						id: "skyseed:meteorite_skyseed"

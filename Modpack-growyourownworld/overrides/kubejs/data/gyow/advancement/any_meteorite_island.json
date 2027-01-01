@@ -1,0 +1,51 @@
+{
+  "__comment": "A Large or Huge island counts for the quest too. A step can only ask for one advancement.",
+  "criteria": {
+    "meteorite": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_meteorite": true
+            }
+          }
+        }
+      }
+    },
+    "meteorite_large": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_meteorite_large": true
+            }
+          }
+        }
+      }
+    },
+    "huge_meteorite": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_huge_meteorite": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "meteorite",
+      "meteorite_large",
+      "huge_meteorite"
+    ]
+  ]
+}

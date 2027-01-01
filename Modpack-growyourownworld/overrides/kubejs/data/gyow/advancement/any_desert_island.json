@@ -1,0 +1,51 @@
+{
+  "__comment": "A Large or Huge island counts for the quest too. A step can only ask for one advancement.",
+  "criteria": {
+    "desert": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_desert": true
+            }
+          }
+        }
+      }
+    },
+    "desert_large": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_desert_large": true
+            }
+          }
+        }
+      }
+    },
+    "huge_desert": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "minecraft:player",
+            "advancements": {
+              "skyseed:grown_huge_desert": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "desert",
+      "desert_large",
+      "huge_desert"
+    ]
+  ]
+}
