@@ -4,7 +4,12 @@ Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built f
 [docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
 
-## [Unreleased]
+## [0.235.0] - 2027-01-01
+
+### In short
+- **A new island that runs away from you: the Bridge.** Look where you want to go, throw, and walk there. There is a Small and a Large one.
+- **The guide says how you get every recipe.**
+- **More of what you find counts:** every kind of ladder, every flower, terracotta of any colour, every egg.
 
 ### Added
 - **A Bridge island, in two sizes.** Look where you want to go and throw: a narrow strip of land runs away from you, 50 blocks long for the Small one and 100 for the
