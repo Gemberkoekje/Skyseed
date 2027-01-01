@@ -17,10 +17,10 @@ Found in the test run of 0.234.0:
 - Whoever starts a world gets "Quest completed!" 33 times, for every question in "Stuck?". Repaired, and right in a new world.
 - Growing your first island ticked nothing, because all of The Climb waited for the box "Begin" in "Welcome to the Void". That step ticks by
   itself now, and it is right in a new world.
-- "Your First Seed" only took a Wild Skyseed. It takes a Forest one too now. Not seen in the game yet.
+- "Your First Seed" only took a Wild Skyseed. It takes a Forest one too now, and that is right in a new world.
 - **The lava sea of the Nether is gone in every part of a world that is new since 0.233.0.** The step in `SkyseedVoidChunkGenerator` that clears away
   the rock of Biomes We've Gone, cleared the lava too. Found in the saved worlds: all older ones have lava up to height 31, the newest had none. Repaired, with a test
-  (`the_nether_keeps_its_lava_sea`). Not seen in the game yet.
+  (`the_nether_keeps_its_lava_sea`), and the lava is there in a new world.
 - Of the corundum only the dark colours showed up. Nothing is wrong: every colour has a chance of 22% at its own height, in the lowest part of
   the island's core, where you don't see it from outside. The saved world had a white vein too. The debug seed can't choose the heights from
   9 to 69, so for blue and green you have to throw from there.
