@@ -122,9 +122,10 @@ In this order. The first is there because a huge seed costs the most, and often 
      | all of them | a few endermen |
 
    - **A bridge island** (Arie's idea): a very long, thin strip of land that begins where the seed lands and runs away from the player in a straight line.
-     First a picture. A proposal, which Arie hasn't seen in a picture or agreed to yet:
+     A small and a Large one, like the ladder (Arie). The rest is a proposal; the picture is made and waits for a yes:
      - Small 50 blocks long and Large 100, about three wide, of earth and rock with a ragged underside, in exactly the direction the player looks, not
        only north, east, south or west. From fences and dirt, so that it is cheap.
+     - Every 18 blocks or so it is a bit wider, with a lantern on a fence, and sometimes a tree beside the path. The path itself stays free.
      - Its ground changes along the way with the biome it runs over: sand over a desert, snow over the cold. So it shows where a biome begins.
      - It stops just before whatever is in the way, so it ties two islands together. Other islands move aside when there is no room
        (`IslandSeedEntity.findClearSpot`); this one has to stay where it began.
