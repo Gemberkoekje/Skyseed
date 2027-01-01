@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -189,8 +190,11 @@ public final class GroundRules {
                     those[1]++;
                     for (final BlockPos p : planks) {
                         final int out = (p.getX() - front.at().getX()) * front.side().getStepX() + (p.getZ() - front.at().getZ()) * front.side().getStepZ();
-                        if (out < 1 || out > 12 || blocks.containsKey(p.below()) || blocks.containsKey(p.above())) {
-                            wrong.add(building.pool().path() + " on " + id.path() + ": a plank " + out + " blocks from the entrance");
+                        final BlockState above = blocks.getOrDefault(p.above(), Blocks.AIR.defaultBlockState());
+                        // The crown of a tree that stands beside it may hang over it.
+                        if (out < 1 || out > 12 || blocks.containsKey(p.below()) || !above.isAir() && !above.is(BlockTags.LEAVES)) {
+                            wrong.add(building.pool().path() + " on " + id.path() + ": a plank " + out + " blocks from the entrance, between "
+                                    + blocks.get(p.below()) + " and " + above);
                         }
                     }
                 }
