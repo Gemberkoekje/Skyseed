@@ -4,7 +4,18 @@ Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built f
 [docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
 
-## [Unreleased]
+## [0.234.0] - 2027-01-01
+
+### In short
+- **Watch your island grow.** Small ones also take about two seconds now, with petals, snow or embers flying around them.
+- **Pictures of the islands in the guide.** You see each one once you have thrown that Skyseed.
+- **A guard room with Wither Skeletons** in one Nether Fortress in four.
+- **New icons for nearly every item,** in the colours you know.
+- **Less searching:** the Bastion Relic takes two or three Bastions instead of about eighteen, and every second Chorus Forest has a
+  shulker.
+- **The game no longer stands still for seconds** when an island gets a large building.
+
+Islands you already have stay as they are. All details are below.
 
 ### Added
 - **Skyseed has its own picture in the list of mods.** It shows the Forest Skyseed with a seedling growing out of it.

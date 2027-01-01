@@ -3,10 +3,14 @@
 What is left for Skyseed and its modpacks, most urgent first. This is the list to follow. [PLANOFPLANS.md](PLANOFPLANS.md)
 says which plan holds the details, and has the decisions and rules that go for all of them.
 
-_Last checked against `main` on 31 December 2026. Finished something? Move it to "Done" below. After a release that list starts again,
+_Last checked against `main` on 1 January 2027. Finished something? Move it to "Done" below. After a release that list starts again,
 because the changelogs have it then._
 
 ## Next
+
+**Release 0.234.0.** The version number and both changelogs are ready. After the merge, push the tag `v0.234.0` and see whether both files are
+on CurseForge. Then comes Grow Your Own World 0.234.0 with the new quest book, following [modpack-tools/README.md](modpack-tools/README.md),
+and the texts of the CurseForge pages. Whether SkySeed Vanilla gets the new Skyseed too is a question for Arie.
 
 **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
 
