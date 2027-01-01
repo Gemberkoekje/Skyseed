@@ -10,6 +10,8 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ### Changed
 - **The guide says how you get a recipe.** It appears when you have one of each material in your inventory at the same time, and now every page tells
   you so.
+- **Nobody is home in the wizard's hut any more,** with Iron's Spells. A Cultist lived there, far too strong for a Meadow or Forest island that you grow
+  early. Huts you already have stay as they are.
 - **The guide says how low to throw an Ancient Skyseed.** At 20 or lower four in five have redstone and three in ten have diamonds. At 96 or higher there
   is no redstone at all.
 

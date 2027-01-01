@@ -4160,8 +4160,8 @@ public final class SkyseedTests {
     }
 
     static void wizardHutAssembles(GameTestHelper helper) {
-        // The Iron's Spells Small Wizard's Hut (all-vanilla; the mage comes from the theme
-        // mobs pack). Assert the arcane kit + the pointed witch-hat spire: a bookshelf, the brewing stand, the chest, and
+        // The Iron's Spells Small Wizard's Hut (all-vanilla, and nobody is home).
+        // Assert the arcane kit + the pointed witch-hat spire: a bookshelf, the brewing stand, the chest, and
         // the spruce-stair roof. Loads dev-generated .nbt.
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = helper.absolutePos(new BlockPos(24, 4, 24));

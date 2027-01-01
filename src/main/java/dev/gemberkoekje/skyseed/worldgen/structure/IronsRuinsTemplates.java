@@ -51,8 +51,8 @@ public final class IronsRuinsTemplates {
      * a cobble foot with white walls between, glowing windows with shutters, and a roof with a wide brim, a purple band with a
      * lit buckle and a tip that has bent over and carries a lantern. Vines climb the walls and mushrooms grow by the door.
      * Inside, a bookshelf wall, a brewing stand beside a water cauldron, a lectern, an amethyst focus, a rug, candles, a cobweb
-     * and the wizard's chest, with the lantern behind the buckle overhead. All vanilla. Fits Forest / Meadow; the theme's
-     * {@code mobs} pack (an apprentice mage) keeps it. Laid out round its anchor at (0, 0).
+     * and the wizard's chest, with the lantern behind the buckle overhead. All vanilla. Fits Forest / Meadow. Nobody is
+     * home: people find it early, and a Cultist was far too strong for them. Laid out round its anchor at (0, 0).
      */
     private static Built wizardHut() {
         final Map<BlockPos, BlockState> m = new HashMap<>();

@@ -12,13 +12,7 @@ because the changelogs have it then._
 
 All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
 
-1. **The wizard's hut is too dangerous for what you get** (found on the server; it came on a friend's island). One Cultist of Iron's Spells lives
-   there, with 60 health and blood magic, also on the small Meadow and Forest that people grow early. The chest
-   (`chests/irons_wizard`) has books, paper, lapis and gold nuggets, with a little Arcane Essence and ink. All that is worth having comes from the
-   Cultist itself: a blood scroll, ink, and up to eight Arcane Essence. So whoever can't beat it gets nothing. Put a weaker guard in the
-   hut, or nobody, and something in the chest that is worth the walk, such as a scroll for a beginner. Keep the Cultists for the War Barrow, the
-   Catacombs and the Pyromancer Tower. Arie chooses who lives there.
-2. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
+1. **Long dark streams run from the bottom of islands down to the void,** some ten of them in one picture. It is almost certainly the crude oil of
    Immersive Petroleum. The changelog calls its pockets "walled", but `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the
    outside of the core, and then it runs out. Rocky islands have oil 40 to 55% of the time, Ancient ones 15% when thrown low. The source stays, so
    nobody loses oil. Close the pockets with rock all around, and look at the lava veins (`theme/Lava.java`) too: they are placed the same way.
@@ -157,6 +151,7 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **The Mangrove Hut** goes from Large to Huge Lush if it turns out not to fit in the game.
 - **Tests through `compat/`** (#56): both suites still call some things of the game directly.
 - **Another Minecraft version** (#59), when one is worth it. [How to](docs/developing.md#adding-a-minecraft-version).
+- **A better chest in the wizard's hut,** such as a scroll for a beginner. The good loot came from the Cultist, and it is gone.
 - **The debug seed can't choose a height from 9 to 69.** That is where the blue and green corundum grows, so for those you have to throw from there.
 
 **The modpack**
@@ -178,3 +173,4 @@ Since 0.234.0, and not released yet. The tests still have to run: usual and rand
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **The guide says on all 80 pages how you get the recipe,** and names everything you need. Look in the game whether the long pages, such as the End City, are still easy to read.
 - **The guide and the quest "Into the Deep" say how low to throw an Ancient Skyseed,** with the numbers.
+- **Nobody is home in the wizard's hut any more.** Its Cultist was far too strong for an island that people grow early. The chest is as it was.
