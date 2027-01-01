@@ -37,6 +37,22 @@ This needs no code, only somebody in the game. It can go on beside everything el
 4. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.234.0 on them, if they aren't there yet, and see whether both packs show 0.234.0
    ([modpack-tools/README.md](modpack-tools/README.md)).
 
+## Right after Skyseed 0.235.0: the modpacks
+
+Grow Your Own World gets Skyseed 0.235.0, the changed quests and **a biome finder** (Arie's idea; it goes well with the bridge: one says where to, the other
+takes you there). The mod Nature's Compass does it: choose a biome, and it points the way and says how far. SkySeed Vanilla only gets Skyseed 0.235.0.
+
+1. Wait until CurseForge has approved Skyseed 0.235.0.
+2. Arie, with the game closed: update Skyseed in both profiles, and add Nature's Compass to Grow Your Own World.
+3. Arie, in a world for one player: make the compass, choose a biome, go there, and see whether it is right. Nobody has tried it in a void world yet. Stay off the
+   server with it until the server has the mod too.
+4. `pack.py apply` for the quests, then `pack.py sync` and the check. Write the mod in the changelog and on the page of the pack. Keep Arie's photo settings out.
+5. A pull request, and a tag for each pack. Ask Arie before each of them.
+6. The server and everybody on it get the new pack at the same time.
+
+Its quest comes later, and so does one for the Bridge island. A biome finder of our own is only worth it if it can do more, such as starting from what you want to
+find ("where does this grow?").
+
 ## At the start of the next big version
 
 The first two change what grows at every place, or under every building, the fixed islands of the tests included. So they come before anything else of that
@@ -65,9 +81,6 @@ version, and together: then the tests need new islands only once.
    where a new problem comes from. The check says when an update makes a quest wrong
    ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
    packs by itself, too.
-6. **A biome finder** (Arie's idea). The world map only names biomes where somebody has been. The mod Nature's Compass does it: choose a biome, and it
-   points the way and says how far. It exists for NeoForge on 1.21.1 and 26.1. Take it along with the round of updates, try it in a void world first, and
-   give it a quest. One of our own is only worth it if it can do more, such as starting from what you want to find ("where does this grow?").
 
 ## Later
 
