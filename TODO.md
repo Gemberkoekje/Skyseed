@@ -14,9 +14,12 @@ and the texts of the CurseForge pages. Whether SkySeed Vanilla gets the new Skys
 
 Found in the test run of 0.234.0:
 
-- Whoever starts a world gets "Quest completed!" 33 times, for every question in "Stuck?". Repaired, but not seen in a new world yet.
+- Whoever starts a world gets "Quest completed!" 33 times, for every question in "Stuck?". Repaired, and right in a new world.
 - Growing your first island ticked nothing, because all of The Climb waited for the box "Begin" in "Welcome to the Void". That step ticks by
-  itself now. Not seen in a new world yet either.
+  itself now, and it is right in a new world.
+- "Your First Seed" only took a Wild Skyseed. It takes a Forest one too now. Not seen in the game yet.
+- **The lava sea of the Nether is gone in every part of a world that is new since 0.233.0.** `SkyseedVoidChunkGenerator.empty`, which clears away
+  the rock of Biomes We've Gone, clears the lava too. Found in the saved worlds: all older ones have lava up to height 31, the newest has none.
 - Of the corundum only the dark colours showed up. Nothing is wrong: every colour has a chance of 22% at its own height, in the lowest part of
   the island's core, where you don't see it from outside. The saved world had a white vein too. The debug seed can't choose the heights from
   9 to 69, so for blue and green you have to throw from there.
@@ -28,7 +31,6 @@ Found in the test run of 0.234.0:
 
 **Not looked at in the game yet,** though the tests cover most of it. Whenever somebody comes past:
 
-- The Nether in a new world of Grow Your Own World: nothing at the bottom of the void. The Overworld and the End are right.
 - The way of the steam in the Large Distillery, and the worn signs in the large buildings.
 - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
 - Most of the finds, and a server with two players.

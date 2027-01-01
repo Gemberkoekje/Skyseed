@@ -213,7 +213,7 @@ time. The tables below are the short version of the texts; the real ones are in 
 | Quest | Steps | What it has to say | Reward |
 | --- | --- | --- | --- |
 | Welcome to the Void (B001) | Arrive, which ticks by itself. All of The Climb waits for it, so with a box to tick nobody saw that their first island counted | The key I opens this book | 8 bread |
-| Your First Seed (B101) | Make a Wild Skyseed | Planks and dirt, both from the start island | 16 bone meal |
+| Your First Seed (B101) | Make a Wild or a Forest Skyseed | Planks or logs, and dirt, all from the start island | 16 bone meal |
 | Grow Your World (B102) | See your first island grow | How to throw. Cobblestone comes from the stone inside an island | 6 string, 10 sand |
 | **Aim Your Throw (B117, new)** | Make a Small Ladder Skyseed; grow it | Height and biome decide what is inside. How far you throw, and the key J. Every Ladder island takes you 20 blocks lower | 8 cobblestone |
 | **Goal:** Grow a Rocky Island (B104) | Make the seed; grow it; mine copper; mine zinc | Grow it between height 9 and 69, and not over snow, or there may be no copper | 32 andesite, 2 Ladder seeds |
