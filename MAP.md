@@ -362,7 +362,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 - **PlayerEvents** — A player's first time in a world: the guide and a place on the start island. Also opens pages of the guide. → GrownIslands, ModonomiconCompat, Players, SkyseedCommands, SkyseedCommonConfig, SkyseedGuide, SkyseedWorldData
 - **StuckTools** — An axe that sticks in the wood falls out when the wood goes. → Entities
-- **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. → Entities, SkyseedWorldData
+- **TotemShrineEvents** — Lifts Quark's Totem of Holding out of the void after a fatal fall, and builds a small shrine for it. Who dies on an island finds it there. → Entities, SkyseedWorldData
 - **WaitingAnimals** — Tells the animals of a find to wait, and one that can't be tamed to stay, again every time they are loaded. → Entities, StayUndisturbedGoal, WaitForFriendGoal
 
 ### `registry/` — Makes our things known to the game
@@ -473,6 +473,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **Sheet** — A sheet to draw the menu on without a game.
 - **SpotRules** — Where buildings stand on their island.
 - **TestPlaces** — Gives every test its own fixed place in the world, so each run grows the same islands; `-PtestStart=random` grows others.
+- **TotemRules** — Where your things are after you died: on a deep island they stay with you, after a fall they come up in their shrine.
 - **TrialChamberRules** — The trial chamber: every layout is whole, it lies in the rock, and you can walk in, everywhere and out again.
 - **Walk** — Walks a player's box from the open air into a building, cell by cell, and says where there is no way back. Or a mob's box, to see where it can get to. It also knows the openings beside the void.
 - **WhereRules** — What JEI says about where things grow is what really grows, and it fits on the page.

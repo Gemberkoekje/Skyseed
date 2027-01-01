@@ -42,6 +42,9 @@ the version-number sequence, so a version can appear in one changelog and not th
   more like 1 in 67, but 1 in 5 with an Explore Skyseed. And it said that the Wither can't break its arena. It can, when you hit it.
 - **The guide warns you about the Desert Temple.** It told you to come in from above. But the hole in the roof is right above a pressure plate
   with TNT under it.
+- **Your things stay with you when you die on a deep island.** With Quark, everybody who died below height 50 was taken for somebody who fell
+  into the void. So the Totem of Holding went up to the height of your first island, some ninety blocks above the island you died on. Now it
+  only comes up when you really fell.
 
 ## [0.233.0] - 2026-12-30
 

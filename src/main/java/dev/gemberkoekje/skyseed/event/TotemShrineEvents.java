@@ -20,12 +20,14 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 /**
  * Makes Quark's Totem of Holding usable in a void skyblock. On a normal death the totem spawns at the death spot and
  * hangs there; but when a player falls into the void, that spot is at the bottom of the world (~y-64, lower in the
- * End) — floating in empty space, unreachable without flight. So when a freshly-spawned {@code quark:totem} lands
- * below {@link #VOID_DEATH_MAX_Y} we treat it as a void death: keep its x/z (so it stays where the player fell, and
- * Xaero's death waypoint still points at it), raise its y to the island band — rising to the first clear cell above
- * if that spot happens to sit inside an island directly under the death point, so the totem never lands embedded —
- * and build a small lit shrine under it. The shrine only ever ADDS blocks (fills air cells); it never overwrites an
- * island it happens to land beside.
+ * End) — floating in empty space, unreachable without flight. So when a freshly-spawned {@code quark:totem} is out of
+ * reach ({@link #isOutOfReach}): keep its x/z (so it stays where the player fell, and Xaero's death waypoint still
+ * points at it), raise its y to the island band — rising to the first clear cell above if that spot happens to sit
+ * inside an island directly under the death point, so the totem never lands embedded — and build a small lit shrine
+ * under it. The shrine only ever ADDS blocks (fills air cells); it never overwrites an island it happens to land beside.
+ *
+ * <p>Who dies on an island finds the totem right there, also on a deep one: the best Rocky islands lie at height 8 or
+ * lower.
  *
  * <p>Decoupled from Quark: the totem is matched by its registry id via {@link Lookup}, so with Quark Oddities absent
  * the id simply doesn't resolve and this no-ops. Only runs on Skyseed worlds (a curated start island exists).
@@ -34,8 +36,15 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 public final class TotemShrineEvents {
     /** Quark registers the Totem of Holding entity as {@code quark:totem} (lang key {@code entity.quark.totem}). */
     private static final Id QUARK_TOTEM = Id.of("quark:totem");
-    /** Below this y a totem must have come from a void plunge, not a death on/near an island (band ≈ y100). */
+    /** From this y up a totem always stays where Quark put it (the island band is at about y100). */
     private static final int VOID_DEATH_MAX_Y = 50;
+    /**
+     * Quark never puts a totem lower than this above the bottom of the world, and who fell out of the world is lower still.
+     * Who stands in the lowest three blocks can't be told apart from that, so that totem comes up as well.
+     */
+    private static final int QUARK_LOWEST = 3;
+    /** How far under a totem there has to be something to stand on. Quark puts it one block above the player's feet. */
+    private static final int GROUND_WITHIN = 5;
     private static final int FLAGS = Block.UPDATE_CLIENTS;
 
     /** Resolved once from the frozen entity registry; {@code null} when Quark Oddities isn't installed. */
@@ -57,7 +66,7 @@ public final class TotemShrineEvents {
         if (totem == null || entity.getType() != totem) {
             return; // not a Quark totem (or Quark Oddities absent)
         }
-        if (entity.getY() >= VOID_DEATH_MAX_Y) {
+        if (!isOutOfReach(level, entity)) {
             return; // died somewhere already reachable — leave the totem where Quark put it
         }
 
@@ -65,13 +74,38 @@ public final class TotemShrineEvents {
         if (band == null) {
             return; // not a Skyseed world — don't relocate totems in a vanilla-generated world
         }
+        raise(level, entity, band.getY());
+    }
 
+    /**
+     * Whether nobody can get to {@code totem}: its player fell out of the world, or died on the way down with nothing
+     * around to stand on. Everything that isn't air counts as ground, so also the water or lava somebody died in, and the
+     * edge of an island that somebody hung over.
+     */
+    public static boolean isOutOfReach(ServerLevel level, Entity totem) {
+        if (totem.getY() >= VOID_DEATH_MAX_Y) {
+            return false;
+        }
+        if (totem.getY() <= level.dimensionType().minY() + QUARK_LOWEST) {
+            return true;
+        }
+        final BlockPos pos = totem.blockPosition();
+        for (final BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -GROUND_WITHIN, -1), pos.offset(1, 0, 1))) {
+            if (!level.getBlockState(near).isAir()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Bring {@code entity} straight up to height {@code bandY}, or to the first free place above it, and build its shrine. */
+    public static void raise(ServerLevel level, Entity entity, int bandY) {
         final BlockPos death = entity.blockPosition();
         final int cx = death.getX();
         final int cz = death.getZ();
         // The band height may sit inside an island if the player fell straight down one — rise to the first cell
         // where the totem (and the block above it) is clear, so it's never embedded.
-        final int totemY = firstClearY(level, cx, band.getY(), cz);
+        final int totemY = firstClearY(level, cx, bandY, cz);
         buildShrine(level, cx, totemY, cz);
         // Sit the totem on the shrine floor, keeping its facing.
         Entities.place(entity, cx + 0.5, totemY, cz + 0.5, entity.getYRot(), entity.getXRot());
