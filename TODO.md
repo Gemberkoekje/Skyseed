@@ -175,7 +175,7 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 Since 0.234.0, and not released yet. All tests passed on 1 January 2027: 477 on 1.21.1 (usual, random
 14229, and with the other mods) and 457 on 26.1.2 (usual, random 68784).
 
-- **A Bridge island, small and Large** (Arie's idea; on the branch `claude/bridge-island`). Its tests haven't run yet. The modpack has no quest for it yet: one belongs in the chapter
+- **A Bridge island, small and Large** (Arie's idea; on the branch `claude/bridge-island`). The modpack has no quest for it yet: one belongs in the chapter
   "land", after the Ladder island.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
