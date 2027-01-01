@@ -52,7 +52,15 @@ version, and together: then the tests need new islands only once.
 3. **Small finds less often** (Ceri's idea, from playing on the server): on one island in two, or perhaps one in three. Now every island that has room gets
    one (`Finds`), so one without feels like bad luck. When they are rarer, nothing is normal and a find is special. Seeing all of them then takes two
    or three times as many throws, so look at the table in [SURPRISEPLAN.md](SURPRISEPLAN.md) again, and at the tests in `FindRules`.
-4. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
+4. **Water over a river or an ocean only now and then** (an idea from playing on the server): on one island in two, or one in three. Now it always comes, so
+   whoever looks for something else keeps away from those places. It is about two things:
+   - A Forest Skyseed of every size always gets a lake with waterfalls over an ocean, and a river over a river. A Large Frozen one gets a lake over
+     their frozen kinds. `Pond` has a `chance` already, so this is only a number in the theme files; the waterfalls have to go along with it.
+   - A Wild or an Explore Skyseed always becomes an Aquatic island there (`ExploreThemes`). Let it become another land the rest of the time; choose
+     which ones.
+   - The Aquatic Skyseed keeps its water, so that there is a sure way to get some. The other seeds get no extra water there. Correct the
+     guide and the quests where they say that it always comes.
+5. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
    where a new problem comes from. The check says when an update makes a quest wrong
    ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
    packs by itself, too.
