@@ -39,7 +39,7 @@ public final class SmallIslandRules {
     private static final List<String> TINY_ISLANDS = List.of("ancient", "ancient_large", "badlands_large", "desert", "desert_large", "forest", "forest_large");
     private static final List<String> NORMAL_ISLANDS = List.of("nether_basalt", "nether_forest", "nether_rocky", "nether_soul");
     private static final List<String> LARGE_ISLANDS = List.of("nether_basalt_large", "nether_forest_large", "nether_rocky_large", "nether_soul_large");
-    private static final int ISLANDS = 10;
+    private static final int ISLANDS = 25;
 
     private SmallIslandRules() {}
 
@@ -87,7 +87,7 @@ public final class SmallIslandRules {
         final Set<String> wrong = new TreeSet<>();
         TINY_ISLANDS.stream().filter(island -> rooms.get(island).stream().anyMatch(room -> room >= WildMobs.NORMAL)).forEach(wrong::add);
         NORMAL_ISLANDS.stream().filter(island -> rooms.get(island).stream().anyMatch(room -> room < WildMobs.NORMAL || room >= WildMobs.LARGE)).forEach(wrong::add);
-        LARGE_ISLANDS.stream().filter(island -> rooms.get(island).stream().filter(room -> room >= WildMobs.LARGE).count() < ISLANDS * 3 / 4).forEach(wrong::add);
+        LARGE_ISLANDS.stream().filter(island -> rooms.get(island).stream().filter(room -> room >= WildMobs.LARGE).count() < ISLANDS).forEach(wrong::add);
         helper.assertTrue(wrong.isEmpty(), "wrong on " + wrong + ": " + rooms);
 
         final BlockPos tiny = WorldRules.farAway(helper, 74);

@@ -20,10 +20,10 @@ import java.util.function.Predicate;
  */
 @EventBusSubscriber(modid = Skyseed.MODID)
 public final class WildMobs {
-    /** More blocks of ground than a tiny island has: what an Overworld seed makes of itself in the Nether. */
+    /** More blocks of ground than a tiny island has (up to about 60): what an Overworld seed makes of itself in the Nether. */
     public static final int NORMAL = 100;
-    /** More than a normal island has. */
-    public static final int LARGE = 380;
+    /** More than a normal island has (150 to 270). A Large one has 380 or more. */
+    public static final int LARGE = 320;
     /** How much ground there has to be around a monster that comes by itself. Any other monster comes everywhere. */
     private static final Map<EntityType<?>, Integer> ROOM = Map.of(EntityType.HOGLIN, LARGE, EntityType.GHAST, LARGE,
             EntityType.SKELETON, NORMAL, EntityType.MAGMA_CUBE, NORMAL);
