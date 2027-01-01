@@ -39,11 +39,13 @@ This needs no code, only somebody in the game. It can go on beside everything el
 
 ## Right after Skyseed 0.235.0: the modpacks
 
-Grow Your Own World gets Skyseed 0.235.0, the changed quests and **a biome finder** (Arie's idea; it goes well with the bridge: one says where to, the other
+Grow Your Own World gets Skyseed 0.235.0, the changed quests, eleven updated mods and **a biome finder** (Arie's idea; it goes well with the bridge: one says where to, the other
 takes you there). The mod Nature's Compass does it: choose a biome, and it points the way and says how far. SkySeed Vanilla only gets Skyseed 0.235.0.
 
 1. Wait until CurseForge has approved Skyseed 0.235.0.
-2. Arie, with the game closed: update Skyseed in both profiles, and add Nature's Compass to Grow Your Own World.
+2. Arie, with the game closed: update Skyseed in the two profiles that are to be released, and nothing else. Nature's Compass 3.4.0 and the eleven updates are in Grow Your Own World
+   already: Advanced Core Info, Advanced Loot Info, Silent Gear JEI, Farmer's Delight, Iron's Lib, Papyrus, Quark, the three Sophisticated mods and Visual Health. With
+   them all 171 quests still work and need the same things (checked on 1 January 2027).
 3. Arie tried it in a void world on 1 January 2027, and it is right. But a biome also has a height: the map shows the one at the very bottom (-64), so over an Allium
    Shrubland it can say "Deep Dark". Say so in the changelog of the pack, and later in the quest: fly up, and look at the biome in F3. Stay off the server with it until
    the server has the mod too.
@@ -62,17 +64,13 @@ The first one changes every island with a building, those of the tests included.
    that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
    Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
    changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
-2. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. The check says when an update makes a quest wrong
-   ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Looked up what changed in each:
-   - **Eleven are small:** Advanced Core Info 1.8.0 and Advanced Loot Info 3.1.0 (together, and with Silent Gear JEI 1.2.8), Farmer's Delight 1.3.5, Iron's Lib 2.5.1 (it
-     removes two parts that no mod in the pack uses), Papyrus 1.1.0, Quark 4.1-492, the three Sophisticated mods (together; they repair a double chest that loses its
-     items) and Visual Health 2.1.0.
-   - **Not Iron's Spells 4.0 yet.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: also our KubeJS addon and Reliquified have no version
-     for it. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it splits up.
-     Look again when Create: Wizardry has a version for it.
-   - **Not Create: Complete Immersive Aircraft 2.0.0 either.** It is written anew with KubeJS, needs KubeJS Create, and our four aircraft quests and two repaired recipes are
-     made for 1.0.7. 1.0.7 works.
-   - Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the packs by itself, too.
+2. **Two mods of Grow Your Own World that can't simply be updated.** The eleven small updates go out with the pack after Skyseed 0.235.0.
+   - **Iron's Spells 4.0.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: our KubeJS addon and Reliquified have no version for it
+     either. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it
+     splits up. Look again when all three addons have a version for it.
+   - **Create: Complete Immersive Aircraft 2.0.0.** It is written anew with KubeJS, needs KubeJS Create, and our four aircraft quests and two repaired recipes are made for
+     1.0.7. 1.0.7 works, so there is no hurry.
+3. **Let `pack.py sync` leave Arie's photo settings** (distance, field of view, fog) out of the packs by itself.
 
 ## Later
 
