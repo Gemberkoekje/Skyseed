@@ -68,9 +68,24 @@ The first one changes every island with a building, those of the tests included.
    - **Iron's Spells 4.0.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: our KubeJS addon and Reliquified have no version for it
      either. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it
      splits up. Look again when all three addons have a version for it.
-   - **Create: Complete Immersive Aircraft 2.0.0.** It is written anew with KubeJS, needs KubeJS Create, and our four aircraft quests and two repaired recipes are made for
-     1.0.7. 1.0.7 works, so there is no hurry.
-3. **Let `pack.py sync` leave Arie's photo settings** (distance, field of view, fog) out of the packs by itself.
+   - **Create: Complete Immersive Aircraft 2.0.0** has a plan, see the next point.
+3. **The aircraft from Create parts, 2.0.0** (Arie asked for it on 1 January 2027). Only the modpack. After the pack update that follows Skyseed 0.235.0.
+
+   *What we know.* Version 1.0.7 changes the parts (a hull of andesite casing) through recipe files. It also has a script for KubeJS with all seven aircraft in it, made in
+   Mechanical Crafters, but nothing loads that, so today you make the aircraft on a crafting table. Version 2 is "completely re-written, with all working recipes", and
+   needs KubeJS Create beside the KubeJS and Rhino that we have (on Modrinth 2101.3.1-build.18, from November 2025). So most likely every aircraft then needs Mechanical Crafters.
+   Nobody has looked inside 2.0.0 yet.
+
+   1. Arie: make a copy of the to-be-released profile, and in the copy update the mod and add KubeJS Create. Is KubeJS Create on CurseForge for 1.21.1? Without that it can't be in the
+      pack, and the plan stops here. Start the game once, and see whether it loads.
+   2. Read the recipes in the copy, and write the old and the new ones beside each other: what does each part and each aircraft need, and what must you have built before it?
+   3. **Arie chooses:** does the first flight come later, after the Mechanical Crafters, or do we keep one simple aircraft for the crafting table (the Gyrodyne, with a recipe of our own)?
+   4. Take away our own `rotary_cannon` and `telescope` (`kubejs/data/create_completeimmersiveaircraft`) if 2.0.0 makes them itself, or there are two recipes for each.
+   5. The quest check reads recipe files, not scripts, so it would call the aircraft quests impossible. Let it read a list of all recipes that the game writes, or put the
+      new recipes in our own data as files.
+   6. Go through "First Flight", "Build an Engine", "Take to the Skies", "The Airship", "Aviation Fuel" and the "Stuck?" page about aircraft: what they ask for, their order, and their texts.
+   7. Try it in the game: make the first aircraft from nothing, and fly. Then a pull request and a tag, and ask Arie before each of them.
+4. **Let `pack.py sync` leave Arie's photo settings** (distance, field of view, fog) out of the packs by itself.
 
 ## Later
 
