@@ -8,7 +8,7 @@
   "key": {
     "D": "minecraft:dirt",
     "C": "minecraft:cobblestone",
-    "L": "minecraft:ladder"
+    "L": "#skyseed:ladders"
   },
   "result": {
     "id": "skyseed:ladder_small_skyseed"

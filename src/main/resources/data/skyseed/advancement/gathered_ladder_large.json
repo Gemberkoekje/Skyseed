@@ -14,7 +14,7 @@
             "items": "skyseed:ladder_small_skyseed"
           },
           {
-            "items": "minecraft:ladder"
+            "items": "#skyseed:ladders"
           }
         ]
       }

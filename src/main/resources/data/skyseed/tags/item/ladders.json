@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:ladder",
+    {
+      "id": "#c:ladders",
+      "required": false
+    },
+    {
+      "id": "#quark:ladders",
+      "required": false
+    }
+  ]
+}
