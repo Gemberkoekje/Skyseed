@@ -100,12 +100,28 @@ because the changelogs have it then._
    - "Stuck?" and the workshops, batch 6, are [designed](Modpack-growyourownworld/QUESTPLAN.md#batch-6-the-design). Arie said yes to all of
      it on 31 December 2026, and it is being built.
 8. **Blocks of mods that nobody can get.** Skyseed makes no ordinary world, so a block that a mod only puts in the world itself has to come from
-   one of our islands. Soulstone was forgotten that way for half a year. Do this after batch 6 of the quest book:
+   one of our islands. Soulstone was forgotten that way for half a year. Go through this list one by one: does it really come nowhere, and is
+   that a pity? Then give it an island we have. It needs a new Skyseed, and then its line goes out of `nowhereYet` in `pack.json`.
    - **Silent Gear:** Azure Silver, Bort, wild flax and wild fluffy plants grow nowhere, and Crimson Iron only comes as ingots from chests in the
      Nether. So nobody can make Azure Electrum, Tyrian Steel, a Metal Press, a Refabricator or a Recrystallizer. The idea: Crimson Iron on a
-     Nether island, Bort on Rocky or Ancient, Azure Silver in the End, the two plants on Meadow. It needs a new Skyseed.
-   - **Biomes We've Gone:** 62 plants and blocks came out of the same search. Look at each of them: does it really come nowhere, and is
-     that a pity? Then give it a biome on an island we have.
+     Nether island, Bort on Rocky or Ancient, Azure Silver in the End, the two plants on Meadow.
+   - **Biomes We've Gone,** 62 plants and blocks, in groups:
+     - *Flowers:* blue rose, crocus, daffodil, frosted fairy slipper, horseweed, snowdrops, green, magenta and purple tulip, peach and violet
+       leather flower, pink, white and yellow asphodel (also the tall ones), winter cyclamen, rose, scilla and succulent, and the cyan and magenta
+       pitcher plant.
+     - *Bushes and ground cover:* hydrangea bush and hedge, shrub, clover patch, flower patch, leaf pile, olive moss (block and carpet), vetal fruit.
+     - *Cactuses:* barrel (also flowering), golden spined, mini and prickly pear.
+     - *Water plants:* tiny lily pads (also flowering) and water silk.
+     - *Trees:* palisade (log and hanging leaves), frosted fir (log, branch and cone), fir branch and cone, Tuscany cypress sapling, the four jacaranda
+       bushes, ironwood glow cherries, white and yellow sakura petals, white and brown mushroom stem.
+     - *Ground:* borealis ice (also packed), windswept sand and windswept sandstone.
+   - **What the check can't see yet.** It only reads what a mod scatters over the land in its data files. It misses what a mod puts there in code, and
+     what only lies in the mod's own buildings. A first search for those gives the list below. We haven't looked at them one by one, and some may have
+     a way that the search doesn't know. Teach the check both kinds first, so that a new mod can't bring such a gap again.
+     - *Quark:* eight of the nine colours of Corundum (only blue grows), Permafrost, Dusky Myalite, Chorus Weeds and Chorus Twist, and azalea wood.
+     - *Biomes We've Gone:* White Dacite, Lush Grass and Lush Dirt, Peat, Frosted Grass, Overgrown Stone, Quicksand and Cracked Sand (also the red
+       ones), and the Pale Pumpkin.
+   - Not missing: the glowing mushrooms of Quark are switched off on purpose, and for the coloured stones of Create there are other ways.
 
 ## Small and optional
 
