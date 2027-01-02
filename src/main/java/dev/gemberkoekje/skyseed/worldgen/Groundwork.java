@@ -87,6 +87,8 @@ public final class Groundwork {
     private final Set<Long> island = new HashSet<>();
     /** The columns under the building itself. */
     private final Set<Long> under = new HashSet<>();
+    /** The columns beside water, which stay as they are. */
+    private final Set<Long> banks = new HashSet<>();
     /** How far the ground has gone down in each column, and how far from the building that is. Down by less than one is level. */
     private final Map<Long, Step> steps = new HashMap<>();
     private final long noise;
@@ -141,11 +143,15 @@ public final class Groundwork {
      *               under a building that is let down into it
      * @param front  where the entrance is, if there is one
      * @param nether whether a bridge there is made of the wood of the Nether
+     * @param banks  whether the bank of a pond stays, also where the level ground would reach it. An island from before 0.236.0 is finished without
      * @return the columns where no tree may stand
      */
     static Set<Long> lay(TerrainBuffers buffers, BlockPos spot, int floor, JigsawConfig building, List<BoundingBox> pieces,
-                         Optional<Front> front, BlockState top, BlockState fill, boolean nether, RandomSource dice) {
+                         Optional<Front> front, BlockState top, BlockState fill, boolean nether, boolean banks, RandomSource dice) {
         final Groundwork ground = new Groundwork(buffers, spot, floor, building.pad(), front, dice);
+        if (banks) {
+            ground.findBanks();
+        }
         ground.outline(pieces);
         ground.slope();
         ground.level(top, fill);
@@ -153,6 +159,15 @@ public final class Groundwork {
         ground.bridge(nether ? Blocks.CRIMSON_PLANKS : Blocks.OAK_PLANKS, nether ? Blocks.CRIMSON_SLAB : Blocks.OAK_SLAB,
                 nether ? Blocks.CRIMSON_FENCE : Blocks.OAK_FENCE, dice);
         return ground.treeless();
+    }
+
+    /** What holds water in that stands higher than the floor. */
+    private void findBanks() {
+        blocks.forEach((p, state) -> {
+            if (p.getY() > floor && !state.getFluidState().isEmpty()) {
+                Direction.Plane.HORIZONTAL.forEach(side -> banks.add(column(p.getX() + side.getStepX(), p.getZ() + side.getStepZ())));
+            }
+        });
     }
 
     private void outline(List<BoundingBox> pieces) {
@@ -261,15 +276,19 @@ public final class Groundwork {
     }
 
     private boolean isLevel(BlockPos p) {
-        final Step step = steps.get(column(p.getX(), p.getZ()));
-        return step != null && step.down() < 1;
+        final long c = column(p.getX(), p.getZ());
+        return steps.containsKey(c) && isLevel(c, steps.get(c));
+    }
+
+    private boolean isLevel(long c, Step step) {
+        return step.down() < 1 && !banks.contains(c);
     }
 
     /** Level under the building and beside it: free above, and solid down to the island. */
     private void level(BlockState top, BlockState fill) {
         steps.forEach((c, step) -> {
             final BlockPos was = tops.get(c);
-            final boolean level = step.down() < 1;
+            final boolean level = isLevel(c, step);
             if (was != null && level) {
                 // Beside the building the island keeps its own ground, the odd patch of gravel included.
                 final BlockState own = under.contains(c) ? top : blocks.getOrDefault(was, top);

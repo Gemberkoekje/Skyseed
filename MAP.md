@@ -597,7 +597,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | trade_post_desert | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_savanna | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_spruce | TradePostTemplates | hamlet, trade_post, village_center | – | – |
-| trail_ruins | TrailRuinsTemplates | – | ancient_large, huge_ancient, badlands_large, huge_badlands, huge_desert, explore, forest, huge_forest, frozen_large, huge_frozen, lush (all sizes), huge_meadow, meadow_large, huge_mushroom, mushroom_large, huge_rocky, rocky | – |
+| trail_ruins | TrailRuinsTemplates | – | ancient_large, huge_ancient, badlands_large, explore, forest, frozen_large, lush, lush_large, meadow_large, mushroom_large, rocky | – |
 | train_shed | CreateRuinsTemplates | – | rocky (all sizes) | create |
 | trial_chamber | TrialChamberTemplates | trial_chamber | huge_badlands | – |
 | vault_cell | RareStructureTemplates | – | ancient, huge_ancient | – |

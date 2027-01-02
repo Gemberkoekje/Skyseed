@@ -142,6 +142,7 @@ public final class CrashRecovery {
         return switch (p.dice()) {
             case IslandDice.UNMIXED -> IslandGenerator.Planned.SINCE_BUILDINGS_MOVE;
             case IslandDice.MIXED -> IslandGenerator.Planned.SINCE_THE_GROUND_FITS;
+            case IslandDice.LIQUIDS_STAY -> IslandGenerator.Planned.SINCE_LIQUIDS_STAY;
             default -> IslandGenerator.Planned.NOW;
         };
     }

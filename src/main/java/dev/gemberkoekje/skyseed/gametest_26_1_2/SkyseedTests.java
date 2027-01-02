@@ -4056,10 +4056,10 @@ public final class SkyseedTests {
         // parity). Create is not on the gametest classpath, so a requires:["create"] build must report NOT present,
         // while a no-requires build is always eligible.
         final var gated = new dev.gemberkoekje.skyseed.worldgen.theme.RareStructure(
-                0.05f, 3, null, java.util.List.of(), false, java.util.List.of(),
+                0.05f, 3, null, java.util.List.of(), false, java.util.Optional.empty(), java.util.List.of(),
                 java.util.Optional.empty(), java.util.Optional.empty(), java.util.List.of("create"), true);
         final var plain = new dev.gemberkoekje.skyseed.worldgen.theme.RareStructure(
-                0.05f, 6, null, java.util.List.of(), false, java.util.List.of(),
+                0.05f, 6, null, java.util.List.of(), false, java.util.Optional.empty(), java.util.List.of(),
                 java.util.Optional.empty(), java.util.Optional.empty(), java.util.List.of(), true);
         helper.assertTrue(!gated.requiresPresent(), "a requires:[create] build must be filtered out when Create is absent");
         helper.assertTrue(plain.requiresPresent(), "a no-requires build must always be eligible");

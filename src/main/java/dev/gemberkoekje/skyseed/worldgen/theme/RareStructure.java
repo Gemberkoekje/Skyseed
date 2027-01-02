@@ -33,7 +33,7 @@ import java.util.Optional;
  * it from the Explore seed's guaranteed pick while it still shows as an ordinary surprise.
  */
 public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<AnimalPack> mobs,
-                            boolean suppressPond, List<String> biomes, Optional<Id> twin, Optional<String> dimension,
+                            boolean suppressPond, Optional<Integer> pondRadius, List<String> biomes, Optional<Id> twin, Optional<String> dimension,
                             List<String> requires, boolean explorable) {
     public static final Codec<RareStructure> CODEC = RecordCodecBuilder.create(i -> i.group(
             // Legacy-model spawn chance (per-entry). Optional now: the weighted-gate model ignores it, and a migrated
@@ -45,6 +45,8 @@ public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<
             JigsawConfig.CODEC.fieldOf("jigsaw").forGetter(RareStructure::jigsaw),
             AnimalPack.CODEC.listOf().optionalFieldOf("mobs", List.of()).forGetter(RareStructure::mobs),
             Codec.BOOL.optionalFieldOf("suppress_pond", false).forGetter(RareStructure::suppressPond),
+            // A pond, but no larger than this, so that there is ground beside it to stand on.
+            Codec.INT.optionalFieldOf("pond_radius").forGetter(RareStructure::pondRadius),
             Codec.STRING.listOf().optionalFieldOf("biomes", List.of()).forGetter(RareStructure::biomes),
             // If present, a roll of this rare structure also grows the named theme at the dimension-linked
             // coordinate in the other dimension — so a ruined portal rolled on a big island gets its twin too.

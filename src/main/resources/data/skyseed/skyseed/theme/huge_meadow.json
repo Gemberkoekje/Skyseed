@@ -315,8 +315,6 @@
           ]
         }
       ]
-    },
-    { "weight": 5,
-      "jigsaw": { "pool": "skyseed:trail_ruins/ruins", "target": "minecraft:bottom", "depth": 1, "pad": 4, "sink": 3 } }
+    }
   ]
 }

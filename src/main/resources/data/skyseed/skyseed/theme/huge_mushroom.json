@@ -34,14 +34,12 @@
     { "weight": 6, "_comment": "Fills the huge-mushroom rare slot so huge_explore finds a building here — a Sprawling Dungeon complex buried beneath the fungal isle (pad 0 / sink 10 = fully buried, no bald pad). Reused from huge_rocky. Migrated chance->weight to the weighted-gate model.",
       "jigsaw": { "pool": "skyseed:dungeon_complex/start", "target": "minecraft:bottom", "depth": 4, "pad": 0, "sink": 10 },
       "mobs": [] },
-    { "weight": 6, "suppress_pond": true,
+    { "weight": 6,
       "jigsaw": { "pool": "skyseed:overgrown_well/well", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
     { "weight": 6,
       "jigsaw": { "pool": "skyseed:witch_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
-      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1, "height": 3 } ] } ] },
-    { "weight": 5, "suppress_pond": true,
-      "jigsaw": { "pool": "skyseed:trail_ruins/ruins", "target": "minecraft:bottom", "depth": 1, "pad": 4, "sink": 3 } }
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:witch", "adults": 1, "height": 3 } ] } ] }
   ],
   "mobs": [
     {

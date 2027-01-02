@@ -27,6 +27,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.Arrays;
@@ -216,6 +217,9 @@ public final class BuildingMemoryRules {
                 final List<RareStructure> can = theme.rareStructures().stream().filter(one -> one.requiresPresent() && one.biomes().isEmpty()
                         && Lookup.hasTemplatePool(level.registryAccess(), one.jigsaw().pool())).toList();
                 final List<RareStructure> size = can.stream().filter(one -> one.isBig() == (n == 0)).toList();
+                if (size.isEmpty()) {
+                    continue; // without other mods a huge Desert island has no big building
+                }
                 final RareStructure first = size.get(n % size.size());
                 final DebugForce force = DebugForce.NONE.withRare(theme.rareStructures().indexOf(first));
                 final PendingIsland fresh = PendingIsland.fresh("minecraft:overworld", island.value(), center, "minecraft:" + biome, force);
@@ -240,6 +244,15 @@ public final class BuildingMemoryRules {
                             wrong.add(what + ": they stand in each other");
                         }
                     }
+                }
+                final Set<BlockPos> water = plan.blocks().stream().filter(block -> block.state().is(Blocks.WATER)).map(block -> block.pos().atY(0)).collect(Collectors.toSet());
+                plan.jigsaws().forEach(one -> {
+                    if (Footprint.of(level, one).pieces().stream().anyMatch(box -> BlockPos.betweenClosedStream(box.minX(), 0, box.minZ(), box.maxX(), 0, box.maxZ()).anyMatch(water::contains))) {
+                        wrong.add(what + ": " + one.pool() + " stands in the water");
+                    }
+                });
+                if (name.equals("aquatic") && water.isEmpty()) {
+                    wrong.add(what + ": an Aquatic island without water");
                 }
                 final Optional<IslandPlan> again = CrashRecovery.replan(level, fresh.of(plan));
                 if (again.isEmpty() || !again.get().blocks().equals(plan.blocks()) || !again.get().jigsaws().equals(plan.jigsaws())) {

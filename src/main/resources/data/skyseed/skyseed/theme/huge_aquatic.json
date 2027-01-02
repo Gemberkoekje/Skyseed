@@ -54,7 +54,7 @@
   "rare_structure_chance": 0.05,
   "small_buildings": { "min": 2, "max": 3 },
   "rare_structures": [
-    { "weight": 3, "requires": ["create"], "suppress_pond": true, "_comment": "Derelict Watermill (Create-gated; brings its own water).",
+    { "weight": 3, "requires": ["create"], "pond_radius": 12, "_comment": "Derelict Watermill (Create-gated; brings its own water).",
       "jigsaw": { "pool": "skyseed:watermill/mill", "front": "west", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
     {
@@ -96,10 +96,10 @@
         }
       ]
     },
-    { "weight": 6, "suppress_pond": true,
+    { "weight": 6, "pond_radius": 12,
       "jigsaw": { "pool": "skyseed:fishing_camp/camp", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
-    { "weight": 5, "suppress_pond": true,
+    { "weight": 5, "pond_radius": 12,
       "jigsaw": { "pool": "skyseed:ocean_ruin/ruin", "target": "minecraft:bottom", "depth": 1, "pad": 5, "sink": 2 } }
   ],
   "pond": {

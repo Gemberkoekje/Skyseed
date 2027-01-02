@@ -10,7 +10,7 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ### Changed
 - **A building on a huge island always pays off.** Four out of five buildings on a huge island are big ones, also when you throw many huge seeds. And is it a small one? Then two or three
   different ones stand there together, each in a place of its own.
-- **More buildings on huge islands.** They now also get small ones that only came on smaller islands, such as the collapsed cabin, the overgrown well and the trail ruins.
+- **More buildings on huge islands.** They now also get small ones that only came on smaller islands, such as the collapsed cabin, the jungle temple and the fishing camp.
 - **A bridge goes to an island that is close by.** With less than 8 blocks of room you got the seed back. Now the bridge runs to that island, however near it is.
 - **You can walk off a bridge onto the island at its end.** The path climbs or goes down a few blocks if that island lies higher or lower. Is it much higher, and close
   by? Then you still have to build the last bit.
@@ -18,6 +18,9 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
 ### Fixed
 - **Oil and lava no longer run out of an island.** A pocket could lie at the outside of the rock, and then it ran down into the void. Now there is rock all around
   every pocket, also where a cave or a crater comes close. A pool of lava no longer runs over the edge either. Islands you already have stay as they are.
+- **A pond no longer runs out beside a building.** The ground around a building was made level, and that could take away the bank of a pond. Then the water ran out
+  over the land. Now the bank stays.
+- **A watermill on a huge Aquatic island has a lake beside it.** There was no lake at all.
 - **A waterfall runs down the side of its island.** It could also start farther in. Then the water went straight through the ground and came out at the bottom.
 
 ## [0.235.0] - 2027-01-02

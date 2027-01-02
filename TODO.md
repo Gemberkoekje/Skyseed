@@ -203,6 +203,10 @@ For the next big version, on the branch `claude/bigger-buildings`:
 - **A huge seed always pays off** (Arie's idea). On a huge island the size comes first (`BuildingMemory.choose`): four out of five buildings are big, also while the big ones
   rest. Instead of one small building there are two or three different ones (`Company`, and `small_buildings` in the theme). Huge islands also got small buildings that
   only their smaller versions had. An ordinary huge seed still has a building only now and then, but that chance went up with the number of buildings.
+- **Trail ruins stay something of Ancient islands.** On the first pictures they stood on nearly every huge island, because they fit everywhere.
+- **A building can ask for a smaller lake** (`pond_radius` in the theme) instead of none. A fishing camp on a dry huge Aquatic island looked odd.
+- **The ground of a building leaves the bank of a pond alone** (`Groundwork.findBanks`, for islands planned since `IslandDice.NOW`). It was already wrong in 0.235.0, most often on a
+  Large Desert island. Islands that exist stay as they are.
 
 Since 0.235.0; these go out with the next small version. Not seen in the game yet. All tests passed on 2 January 2027: 511 on 1.21.1 (usual, random 689307, and with the
 other mods) and 491 on 26.1.2 (usual, random 503073).
@@ -212,7 +216,7 @@ other mods) and 491 on 26.1.2 (usual, random 503073).
   The top of a wall doesn't count as land.
 - **Oil and lava stay in the island.** Pockets only grow where there is rock all around, and `OrePlanner.shutIn` closes what a cave, a crater or a shaft opens later. A
   pool of lava at the very edge is closed too; water may still run over there. A cellar of a building comes after all that, and could still open a pocket. Nobody has seen that.
-- **Waterfalls start at the very edge** and run down the side. An island that was growing during the update is finished as it was begun (`IslandDice.NOW`).
+- **Waterfalls start at the very edge** and run down the side. An island that was growing during the update is finished as it was begun (`IslandDice.LIQUIDS_STAY`).
 
 Went out with Skyseed 0.235.0 and both packs. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
 719501, 425000 and 45192, and with the other mods) and 487 on 26.1.2 (usual, random 90881 and 266261).

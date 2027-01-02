@@ -95,9 +95,9 @@ public final class IslandGenerator {
 
     /** How an island places its building, and its water, oil and lava, by the version of the mod that planned it. */
     public enum Planned {
-        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS, SINCE_LIQUIDS_STAY;
+        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS, SINCE_LIQUIDS_STAY, SINCE_BANKS_HOLD;
 
-        static final Planned NOW = SINCE_LIQUIDS_STAY;
+        static final Planned NOW = SINCE_BANKS_HOLD;
     }
 
     /**
@@ -593,7 +593,8 @@ public final class IslandGenerator {
         final Optional<Pond> lake = lava == null || suppressed ? Optional.empty()
                 : lava.lakes().stream().filter(lk -> lk.matches(height)).findFirst().filter(lk -> random.nextFloat() < lk.chance())
                         .map(Lava.Lake::toPond);
-        final Optional<Pond> pond = lake.isPresent() ? Optional.empty() : rollPond(cfg, theme, random).filter(p -> !suppressed);
+        final Optional<Pond> pond = lake.isPresent() ? Optional.empty() : rollPond(cfg, theme, random).filter(p -> !suppressed)
+                .map(p -> rare == null ? p : rare.pondRadius().map(p::noLargerThan).orElse(p));
         // The waterfalls are the water of the pond, so an island that could have one and hasn't got it stays dry.
         return new WaterRoll(lake, pond, pond.isPresent() || pondOf(cfg, theme).isEmpty() ? cfg.waterfalls() : 0);
     }
@@ -802,7 +803,7 @@ public final class IslandGenerator {
                 final boolean round = jc.reach() > 0 || jc.excavate() || jc.pad() == 0 || portal;
                 treeless.addAll(Groundwork.lay(buffers, spot, padY, jc, round ? List.of() : Footprint.of(level, site).pieces(),
                         round ? Optional.empty() : Groundwork.Front.of(level, site, jc.front()), cfg.surface(), cfg.fill(),
-                        level.dimension() == Level.NETHER, dice));
+                        level.dimension() == Level.NETHER, planned.compareTo(Planned.SINCE_BANKS_HOLD) >= 0, dice));
             }
         }
         casing.ifPresent(c -> c.cover(cfg.scatter(), RandomSource.create(spot.asLong())));

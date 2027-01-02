@@ -220,6 +220,7 @@ The game leaves out a piece that doesn't fit, without a word. With a `layout` th
 | `requires` | text[] | `[]` | The mods that have to be there. Without them it is as if this entry didn't exist |
 | `mobs` | [Animal pack](#animal-pack)[] | `[]` | Who lives there, instead of the theme's `animals` |
 | `suppress_pond` | yes/no | `false` | No pond and no lava lake. Needed for anything with a cellar |
+| `pond_radius` | number | none | A pond, but no larger than this, so that there is room beside it |
 | `explorable` | yes/no | `true` | `false` keeps it away from the Explore seed, for a building with nothing to win |
 | `twin` | id | none | As in the theme |
 
