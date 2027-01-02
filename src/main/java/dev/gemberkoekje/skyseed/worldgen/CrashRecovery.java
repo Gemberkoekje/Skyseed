@@ -127,7 +127,7 @@ public final class CrashRecovery {
         // saved progress indices line up with the blocks already on disk from the last world-save.
         final RandomSource random = IslandDice.of(level, p);
         IslandPlan island = IslandGenerator.planIsland(level, center, theme, biome, random, p.force(), BuildingMemory.EMPTY,
-                p.building(), planned(p));
+                p.building(), Optional.of(p.company()), planned(p));
         for (final FindSite find : p.finds()) {
             island = Finds.again(level, island, new Finds.Where(Id.of(p.themeId()), theme, biome, center), find);
         }

@@ -50,15 +50,16 @@
       "depth": "core"
     }
   ],
-  "_comment_rare": "The big buildings weigh 3 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). Flat 5% gate; per-entry chances → weights (round chance×100). Biome gates preserved.",
+  "_comment_rare": "The size comes first: four out of five are big buildings, and instead of one small one there are two or three (small_buildings). The weights only count among those of the same size. Flat 5% gate; per-entry chances → weights (round chance×100). Biome gates preserved.",
   "rare_structure_chance": 0.05,
+  "small_buildings": { "min": 2, "max": 3 },
   "rare_structures": [
     { "weight": 3, "requires": ["create"], "suppress_pond": true, "_comment": "Derelict Watermill (Create-gated; brings its own water).",
       "jigsaw": { "pool": "skyseed:watermill/mill", "front": "west", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
     {
       "_comment": "Iron's Spells (experimental) — 1:1 reuse of the mod's full Impaled Icebreaker ship. This is the huge-tier home the oversized ship needs (radius ~28-32 holds it; on aquatic_large it overhung into the void). Cold/frozen-ocean gated so it only germinates as a frozen-sea wreck (the 'cold/icy huge aquatic'). Pond KEPT (no suppress): the ship sits over the big lake, its own blue-ice spikes providing the ice. INERT without Iron's Spells (rollRare hasTemplatePool guard); empty target reuses the mod pool's default start. Playtest the fit; tune pad if the hull clips the rim.",
-      "weight": 15,
+      "weight": 5,
       "biomes": [ "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean" ],
       "jigsaw": {
         "pool": "irons_spellbooks:impaled_icebreaker_pool",
@@ -70,7 +71,7 @@
     },
     {
       "_comment": "5% — a bigger (19x19) Ocean Monument in the centre, lake suppressed; an elder guardian + pack.",
-      "weight": 15,
+      "weight": 5,
       "suppress_pond": true,
       "jigsaw": {
         "pool": "skyseed:ocean_monument/grand",
@@ -94,7 +95,12 @@
           ]
         }
       ]
-    }
+    },
+    { "weight": 6, "suppress_pond": true,
+      "jigsaw": { "pool": "skyseed:fishing_camp/camp", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
+    { "weight": 5, "suppress_pond": true,
+      "jigsaw": { "pool": "skyseed:ocean_ruin/ruin", "target": "minecraft:bottom", "depth": 1, "pad": 5, "sink": 2 } }
   ],
   "pond": {
     "block": "minecraft:water",

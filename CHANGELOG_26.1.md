@@ -7,6 +7,9 @@ the version-number sequence, so a version can appear in one changelog and not th
 ## [Unreleased]
 
 ### Changed
+- **A building on a huge island always pays off.** Four out of five buildings on a huge island are big ones, also when you throw many huge seeds. And is it a small one? Then two or three
+  different ones stand there together, each in a place of its own.
+- **More buildings on huge islands.** They now also get small ones that only came on smaller islands, such as the collapsed cabin, the overgrown well and the trail ruins.
 - **A bridge goes to an island that is close by.** With less than 8 blocks of room you got the seed back. Now the bridge runs to that island, however near it is.
 - **You can walk off a bridge onto the island at its end.** The path climbs or goes down a few blocks if that island lies higher or lower. Is it much higher, and close
   by? Then you still have to build the last bit.

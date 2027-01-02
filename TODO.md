@@ -101,12 +101,9 @@ In this order. The first is there because a huge seed costs the most, and often 
 
 1. **Bigger, better and more varied buildings.** More ideas, and what we learned from building, are in
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
-   - **A huge seed always pays off** (Arie's idea): when a huge island gets a small building, it gets two or three different ones,
-     each in a place of its own. It belongs with the small houses of point 2, and with the land that makes room below.
-     The test run showed that it is needed: six Huge Explore Skyseeds at one place gave three small buildings. The memory lets
-     the big ones rest, and a Meadow has only three, the Aquatic island one. So choose the size first, and then which one.
-     The Outpost counts as a big one in the weights, but it is more of a medium one.
-   - Together with that: **let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
+   - **A second design for the small buildings that come most.** Each of them is one single piece, so every Hunter's Blind is the same. The pictures come first.
+   - The Outpost counts as a big building, but it is more of a medium one.
+   - **Let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
      it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
      large one moves ten blocks at most. Cut a terrace in the slope, and let the island grow a bit where the plot is over the edge.
    - And then: **a shape for islands with a building too.** Now they are always the ordinary round hill (`rollShape` in
@@ -200,6 +197,12 @@ None of these has to happen. The numbers are the ones older notes and changelogs
   with a logo and a picture for the main menu (#54).
 
 ## Done
+
+For the next big version, on the branch `claude/bigger-buildings`:
+
+- **A huge seed always pays off** (Arie's idea). On a huge island the size comes first (`BuildingMemory.choose`): four out of five buildings are big, also while the big ones
+  rest. Instead of one small building there are two or three different ones (`Company`, and `small_buildings` in the theme). Huge islands also got small buildings that
+  only their smaller versions had. An ordinary huge seed still has a building only now and then, but that chance went up with the number of buildings.
 
 Since 0.235.0; these go out with the next small version. Not seen in the game yet. All tests passed on 2 January 2027: 511 on 1.21.1 (usual, random 689307, and with the
 other mods) and 491 on 26.1.2 (usual, random 503073).

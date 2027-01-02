@@ -23,6 +23,7 @@
   },
   "ores": [],
   "rare_structure_chance": 0.05,
+  "small_buildings": { "min": 2, "max": 3 },
   "rare_structures": [
     { "weight": 1, "_comment": "Ruined Chapel (vanilla epic; the thin theme's explorable Explore-floor).",
       "jigsaw": { "pool": "skyseed:ruined_chapel/chapel", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
@@ -32,7 +33,14 @@
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 2 } ] } ] },
     { "weight": 6, "_comment": "Fills the huge-lush rare slot so huge_explore finds a building here — an Abandoned Mineshaft carved beneath the overgrown isle (pad 0 / sink 10 = fully buried below the surface pond, no bald pad, no pond conflict). Reused from huge_rocky. Migrated chance->weight to the weighted-gate model.",
       "jigsaw": { "pool": "skyseed:mineshaft/start", "target": "minecraft:bottom", "depth": 4, "pad": 0, "sink": 10, "reach": 24 },
-      "mobs": [] }
+      "mobs": [] },
+    { "weight": 6, "suppress_pond": true,
+      "jigsaw": { "pool": "skyseed:overgrown_well/well", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 2 } ] } ] },
+    { "weight": 6, "suppress_pond": true,
+      "jigsaw": { "pool": "skyseed:jungle_temple/temple", "target": "minecraft:bottom", "depth": 1, "pad": 6, "traps": true } },
+    { "weight": 5, "suppress_pond": true,
+      "jigsaw": { "pool": "skyseed:trail_ruins/ruins", "target": "minecraft:bottom", "depth": 1, "pad": 4, "sink": 3 } }
   ],
   "pond": {
     "block": "minecraft:water",

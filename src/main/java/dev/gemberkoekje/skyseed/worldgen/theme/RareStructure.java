@@ -40,7 +40,7 @@ public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<
             // entry omits it. Default keeps an old { "jigsaw": … } with no chance parseable.
             Codec.FLOAT.optionalFieldOf("chance", 0.05f).forGetter(RareStructure::chance),
             // Weighted-model relative weight (common ≈ 6, rare ≈ 3, epic ≈ 1). Ignored by the legacy model. On a huge island
-            // the big buildings weigh several times that, so that they are at least four out of five there.
+            // it only counts among buildings of the same size, because the size comes first there (BuildingMemory.choose).
             Codec.INT.optionalFieldOf("weight", 1).forGetter(RareStructure::weight),
             JigsawConfig.CODEC.fieldOf("jigsaw").forGetter(RareStructure::jigsaw),
             AnimalPack.CODEC.listOf().optionalFieldOf("mobs", List.of()).forGetter(RareStructure::mobs),
@@ -60,6 +60,14 @@ public record RareStructure(float chance, int weight, JigsawConfig jigsaw, List<
             // seed's guaranteed pick but still eligible for the ordinary per-seed roll.
             Codec.BOOL.optionalFieldOf("explorable", true).forGetter(RareStructure::explorable)
     ).apply(i, RareStructure::new));
+
+    /**
+     * Whether it fills a huge island by itself: on a large plot, sprawling over the island, or dug through it. A smaller one gets company
+     * there, see {@link IslandTheme#smallBuildings}.
+     */
+    public boolean isBig() {
+        return jigsaw.pad() >= 8 || jigsaw.pad() == 0 || jigsaw.reach() > 0;
+    }
 
     /** True if every mod this rare structure {@code requires} is loaded (empty = always true). Checked BEFORE any RNG
      *  so an absent-mod structure never consumes a roll — the inert-without-the-mod / determinism-parity invariant. */

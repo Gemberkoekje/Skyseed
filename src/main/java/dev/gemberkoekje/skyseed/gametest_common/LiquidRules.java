@@ -137,7 +137,7 @@ public final class LiquidRules {
             final PendingIsland now = PendingIsland.fresh("minecraft:overworld", "skyseed:forest", center, "minecraft:ocean", DebugForce.NONE);
             final IslandPlan fresh = CrashRecovery.replan(level, now.of(IslandGenerator.planIsland(level, center, theme, ocean, RandomSource.create(n), DebugForce.NONE))).orElseThrow();
             final IslandPlan before = CrashRecovery.replan(level, new PendingIsland(now.dimId(), now.themeId(), now.centerX(), now.centerY(), now.centerZ(), now.forcedBiome(),
-                    now.force().withShape(fresh.shape().code()), 0, 0, 0, 0, 0, Optional.of(""), List.of(), 1)).orElseThrow(); // 1: as 0.235.0 saved it
+                    now.force().withShape(fresh.shape().code()), 0, 0, 0, 0, 0, Optional.of(""), List.of(), 1, List.of())).orElseThrow(); // 1: as 0.235.0 saved it
             if (blocks(fresh).values().stream().anyMatch(LiquidRules::isFalling)) {
                 helper.assertTrue(blocks(before).values().stream().anyMatch(LiquidRules::isFalling), "the island from before lost its waterfalls");
                 helper.assertTrue(!before.blocks().equals(fresh.blocks()), "the island from before got the new waterfalls, which don't fit what is there already");

@@ -56,6 +56,7 @@ This is the form of Minecraft 1.21.1. Skyseed's own recipes are in `recipes/`, i
 | `jigsaw` | [Building](#building) | none | The island's own building |
 | `rare_structures` | [Rare building](#rare-building)[] | `[]` | Buildings that come now and then |
 | `rare_structure_chance` | chance | none | See [Rare building](#rare-building) |
+| `small_buildings` | range | none | For a huge island: how many small buildings come together. See [Rare building](#rare-building) |
 | `dimensions` | id[] | the Overworld | Where the seed works. Somewhere else it fizzles, unless a biome override covers that dimension |
 | `twin` | id | none | The theme that grows at the linked place in the other dimension, as with the Ruined Portal |
 | `ladder_shaft` | [Ladder shaft](#ladder-shaft) | none | A way down through the middle of the island |
@@ -222,12 +223,15 @@ The game leaves out a piece that doesn't fit, without a word. With a `layout` th
 | `explorable` | yes/no | `true` | `false` keeps it away from the Explore seed, for a building with nothing to win |
 | `twin` | id | none | As in the theme |
 
-An island gets at most one.
+An island gets at most one, unless it has `small_buildings`.
 
 - **With `rare_structure_chance`** there is one roll for all of them, and then a pick by weight. The number is the least it can be:
   every different building that can come here adds 1.5%, up to 20%. The building that came last in this world is left out, and
   gets its weight back while eight others come.
 - **Without it** each has its own `chance`, and the first one that comes up is it.
+- **With `small_buildings`,** which the huge islands have, the size is chosen first: four out of five are big. A building is big with a `pad` of 8 or more, without
+  one, or with a `reach`. So a `weight` only counts among buildings of the same size. Is it a small one? Then so many different small ones
+  come together, each in a place of its own. One that finds no room stays away.
 
 ### Ladder shaft
 
