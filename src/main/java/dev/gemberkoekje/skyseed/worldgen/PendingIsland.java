@@ -24,7 +24,7 @@ import java.util.Optional;
  * @param building the pool of its rare building, an empty string for an island without one, and nothing for an island
  *                 that was saved before this was kept
  * @param finds what there is to find on it, in the order it came
- * @param dice which dice it was planned with, see {@link IslandDice}
+ * @param dice which dice it was planned with, and by which version of the mod, see {@link IslandDice}
  */
 public record PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ,
                             String forcedBiome, DebugForce force,
@@ -35,7 +35,7 @@ public record PendingIsland(String dimId, String themeId, int centerX, int cente
     public PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ, String forcedBiome, DebugForce force,
                          int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
         this(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force, blockIndex, treeIndex, treesPlaced, scatterIndex,
-                finalizeStep, Optional.empty(), List.of(), IslandDice.MIXED);
+                finalizeStep, Optional.empty(), List.of(), IslandDice.NOW);
     }
 
     /** This descriptor with what came by chance on {@code plan}. */

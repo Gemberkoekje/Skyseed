@@ -7104,7 +7104,7 @@ public final class SkyseedTests {
     private static final java.util.Map<String, String> GOLDEN = java.util.Map.of(
             "gametest/island#1", "213/-3285534759166012883/1/2/0/0/23",
             "gametest/water#4", "1233/-93296134425698814/0/1/0/0/0",
-            "gametest/features#4", "1356/2766402466658160625/0/0/0/0/0",
+            "gametest/features#4", "1359/-7322000760092622928/0/0/0/0/0",
             "gametest/structure#11", "618/3272774780938265738/0/0/2/1/0",
             "gametest/bad#4", "220/7947537082761437433/0/0/0/1/0"
     );

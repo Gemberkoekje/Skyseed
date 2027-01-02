@@ -28,10 +28,12 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * Plants a variant's surface decoration onto an island: trees (vanilla configured features deferred to
@@ -45,6 +47,10 @@ final class DecorationPlanner {
     //?} else {
     private static final TagKey<Block> MUSHROOM_SOIL = BlockTags.MUSHROOM_GROW_BLOCK;
     //?}
+
+    /** How far the falling water of a waterfall is put down. From there on it falls by itself. */
+    private static final int WATERFALL = 6;
+    private static final int WATERFALLS_APART = 5;
 
     private DecorationPlanner() {}
 
@@ -308,8 +314,43 @@ final class DecorationPlanner {
                 || state.is(Blocks.GLOW_LICHEN) && state.getValue(BlockStateProperties.UP);
     }
 
-    /** Short static cascades off the rim — a spring at the lip + a falling-water column down the side. */
-    static void placeWaterfalls(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList,
+    /**
+     * Short cascades over the edge: a spring at the lip, and falling water down the side. They only come where the water has one way to go: with
+     * ground on the other sides and below it, and nothing at all below the side where it falls.
+     *
+     * @param ground the surface where one may come
+     */
+    static void placeWaterfalls(Map<BlockPos, BlockState> blockMap, List<BlockPos> ground, int count, RandomSource random) {
+        final int lowest = blockMap.keySet().stream().mapToInt(BlockPos::getY).min().orElse(0);
+        final Map<BlockPos, Direction> lips = new LinkedHashMap<>();
+        for (final BlockPos p : ground) {
+            if (blockMap.containsKey(p.above()) || !holdsWater(blockMap, p.below())) {
+                continue; // something grows here, or the water would go straight down
+            }
+            final List<Direction> open = Direction.Plane.HORIZONTAL.stream().filter(side -> !holdsWater(blockMap, p.relative(side))).toList();
+            if (open.size() == 1 && IntStream.rangeClosed(lowest, p.getY()).noneMatch(y -> blockMap.containsKey(p.relative(open.get(0)).atY(y)))) {
+                lips.put(p, open.get(0));
+            }
+        }
+        for (int n = 0; n < count && !lips.isEmpty(); n++) {
+            final List<BlockPos> choice = List.copyOf(lips.keySet());
+            final BlockPos lip = choice.get(random.nextInt(choice.size()));
+            final BlockPos beside = lip.relative(lips.get(lip));
+            blockMap.put(lip, Blocks.WATER.defaultBlockState());
+            for (int down = 0; down <= WATERFALL; down++) {
+                blockMap.put(beside.below(down), Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8));
+            }
+            lips.keySet().removeIf(other -> other.distManhattan(lip) < WATERFALLS_APART);
+        }
+    }
+
+    private static boolean holdsWater(Map<BlockPos, BlockState> blockMap, BlockPos pos) {
+        final BlockState state = blockMap.get(pos);
+        return state != null && state.blocksMotion();
+    }
+
+    /** The waterfalls from before 0.235.1, for the islands that were growing when the mod was updated. Farther in they went through the ground. */
+    static void placeWaterfallsAnywhere(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList,
                                 BlockPos center, int baseRadius, int count, RandomSource random) {
         final BlockState source = Blocks.WATER.defaultBlockState();
         final BlockState falling = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8);

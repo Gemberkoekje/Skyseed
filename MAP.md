@@ -26,11 +26,11 @@ script can't see that. A pull request with a map that doesn't match the code can
    `IslandGenerator.formValidFor` says whether it may grow in this dimension and biome.
 3. **Where.** `IslandSeedEntity.findClearSpot` looks for room with `IslandClearance` and `IslandPlacement`. No room or not allowed
    means a fizzle: the player gets the seed back. A bridge doesn't move aside: `BridgeRoute` keeps it in the line of the throw, and it ends
-   where something is in the way.
+   where something is in the way. If that is land, the bridge climbs or goes down to it.
 4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. A
    bridge comes from `BridgePlanner`. Any other island in this order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out) and for water, the
    shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, the building where `BuildingSpot` finds room, on ground that `Groundwork` lays for it
-   (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall. Nearly all of
+   (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall or run out. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
    a few islands with a stored result. The first number comes from the world's seed and the place of the island (`IslandDice`), so the same throw in
    the same world always gives the same island. `BuildingSpot` and the shapes have random numbers of their own, and so has `Finds.forThrow`,
@@ -183,12 +183,12 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `worldgen/` — Working out an island and growing it in the world
 
 - **BridgePlanner** — Plans a bridge island: a narrow strip of land whose ground is that of the biome it is over, with lanterns and now and then a tree. → Bridge, Course, DebugForce, Decoration, DecorationPlanner, IslandGenerator, IslandPlan, IslandShape, IslandTheme, ShapeBuilder, TerrainBuffers
-- **BridgeRoute** — Where a bridge begins and how far it gets: at the edge of the island it was thrown at, until something is in the way. → Bridge, Course, IslandClearance
+- **BridgeRoute** — Where a bridge begins and how far it gets: at the edge of the island it was thrown at, until something is in the way, and up or down to land. → Bridge, Course, IslandClearance
 - **BuildingMemory** — What a world remembers of its rare buildings, so that the same one doesn't come twice in a row. → RareStructure
 - **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. Takes away leaves that lose their wood. → IslandPlan, Jigsaw, PlacedFind
 - **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
-- **Course** — Which way a bridge runs and how far; kept with an island that is still growing.
+- **Course** — Which way a bridge runs, how far and how steep; kept with an island that is still growing.
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandDice, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
 - **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
 - **DebugForce** — What a debug seed forces: a rare building or none, a find or none, the waterfall of a Ladder island, a height, or a shape. Also holds how often rare buildings come, so an island comes out the same after a crash. → Course, IslandShape
@@ -207,7 +207,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **MeteorPlacer** — A crater with a meteor of Applied Energistics 2 in it. → MeteoriteCoreBlock, ModBlocks
 - **MissingContent** — Says once which blocks, mobs and trees in the island files this game doesn't have: a warning if the mod is there, otherwise only in the debug log.
 - **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MissingContent, MobEntry, Pond
-- **OrePlanner** — Ore veins through the inside of an island. → MissingContent, OreDepth, OreEntry
+- **OrePlanner** — Ore veins through the inside of an island. Pockets of oil and lava stay shut on all sides. → MissingContent, OreDepth, OreEntry
 - **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandDice, IslandPlan, PlacedFind
 - **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
 - **RimNoise** — The irregular edge of an island or pond.
@@ -475,6 +475,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **HomelyFindRules** — Those finds on grown islands: signs that fit in every language, a path in sand and snow, the right name on a grave, food in one pot, and a kite one can see and fetch.
 - **JigsawBuilding** — What the tests ask of every building that is put together from pieces: no gaps between the blocks in its files, a whole layout, the room it asks for, and a walk over islands that really grew.
 - **LargeBuildingRules** — The large buildings of the huge islands: every look holds together, every floor can be reached, water stays in, machines run, signs can be read, and they stand well on their island.
+- **LiquidRules** — Water, oil and lava stay where they belong: no pocket is open to a side, and a waterfall runs down the side of its island.
 - **LivingFindRules** — Who belongs to a find: whether the animals wait, the trader keeps his llama, the hives have bees and the armour stands wear what they should.
 - **MeadowFindRules** — Tests the meadow finds: the way into a maze and up its lookout, the chicken, the field, the bees, the sheep and the cart.
 - **NetherFortressRules** — The Nether fortress: every layout is whole and asks for its own room, you can walk everywhere and out again, and Wither Skeletons come in the guard room and stay there.

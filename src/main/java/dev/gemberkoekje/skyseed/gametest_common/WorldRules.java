@@ -169,6 +169,7 @@ public final class WorldRules {
         TESTS.put("a_bridge_runs_the_way_one_looks", BridgeRules::aBridgeRunsTheWayOneLooks);
         TESTS.put("a_bridge_is_made_of_the_land_below", BridgeRules::aBridgeIsMadeOfTheLandBelow);
         TESTS.put("a_bridge_stops_at_an_island", BridgeRules::aBridgeStopsAtAnIsland);
+        TESTS.put("a_bridge_goes_to_land_however_near", BridgeRules::aBridgeGoesToLandHoweverNear);
         TESTS.put("a_bridge_starts_at_the_edge", BridgeRules::aBridgeStartsAtTheEdge);
         TESTS.put("a_bridge_survives_a_crash", BridgeRules::aBridgeSurvivesACrash);
         TESTS.put("a_thrown_bridge_grows", BridgeRules::aThrownBridgeGrows);
@@ -197,6 +198,7 @@ public final class WorldRules {
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(BuildingMemoryRules.tests());
         TESTS.putAll(ShapeRules.tests());
+        TESTS.putAll(LiquidRules.tests());
         TESTS.putAll(SpotRules.tests());
         TESTS.putAll(GroundRules.tests());
         TESTS.putAll(TrialChamberRules.tests());

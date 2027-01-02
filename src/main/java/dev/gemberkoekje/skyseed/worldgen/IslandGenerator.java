@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,6 +47,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Computes an island (the steps are in {@code MAP.md}) from an {@link IslandTheme}, with the theme's base config overlaid
@@ -91,11 +93,11 @@ public final class IslandGenerator {
         return planIsland(level, center, theme, biome, random, force, memory, Optional.empty(), Planned.NOW);
     }
 
-    /** How an island places its building, by the version of the mod that planned it. */
+    /** How an island places its building, and its water, oil and lava, by the version of the mod that planned it. */
     public enum Planned {
-        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS;
+        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS, SINCE_LIQUIDS_STAY;
 
-        static final Planned NOW = SINCE_THE_GROUND_FITS;
+        static final Planned NOW = SINCE_LIQUIDS_STAY;
     }
 
     /**
@@ -104,7 +106,7 @@ public final class IslandGenerator {
      * @param building the pool of the rare building it got then, or an empty string for none. The chance of one follows from
      *                 the mods that are there and from the buildings that came before, and those can change while an island is
      *                 waiting to be finished
-     * @param planned  how buildings were placed then
+     * @param planned  how buildings and liquids were placed then
      */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
                                         RandomSource random, DebugForce force, BuildingMemory memory, Optional<String> building,
@@ -134,8 +136,10 @@ public final class IslandGenerator {
         // island; an adaptation supplies its own lava (e.g. Aquatic's lava pond), so the field is home-dimension only.
         final Lava lava = useBase ? theme.lava().orElse(null) : null;
         final List<OreEntry> oreList = (lava != null && lava.veinChance() > 0f) ? withLavaVein(ores, lava) : ores;
+        final boolean liquidsStay = planned.compareTo(Planned.SINCE_LIQUIDS_STAY) >= 0;
+        final Optional<Set<BlockPos>> pockets = liquidsStay ? Optional.of(new LinkedHashSet<>()) : Optional.empty();
         if (!coreList.isEmpty()) {
-            OrePlanner.planOres(blockMap, oreList, coreList, sh.minCoreY(), sh.maxCoreY(), random);
+            OrePlanner.planOres(blockMap, oreList, coreList, sh.minCoreY(), sh.maxCoreY(), pockets, random);
         }
 
         // Rare structures: at most one germinates in place of the usual island. Rolled here, before the pond, so a
@@ -157,14 +161,17 @@ public final class IslandGenerator {
             final RandomSource dice = RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L ^ level.getSeed() ^ shape.code().hashCode());
             final double deepShare = OrePlanner.deepShare(coreList, sh.minCoreY(), sh.maxCoreY());
             buffers.clear();
+            pockets.ifPresent(Set::clear);
             final ShapeBuilder.Shaped shaped = ShapeBuilder.buildShaped(center, shape, sh, cfg.layers(), wet.pool(),
                     center.getY() - level.dimensionType().minY(), dice, buffers);
             sh = shaped.result();
             treeGround = shaped.treeGround();
             if (!coreList.isEmpty()) {
-                OrePlanner.planOres(blockMap, oreList, coreList, deepShare, dice);
-                // Lava that came to lie in a cliff would run down it.
-                blockMap.replaceAll((p, state) -> !state.getFluidState().isEmpty() && PondCarver.isOpen(blockMap, p) ? cfg.core() : state);
+                OrePlanner.planOres(blockMap, oreList, coreList, deepShare, pockets, dice);
+                if (!liquidsStay) {
+                    // Lava that came to lie in a cliff would run down it.
+                    blockMap.replaceAll((p, state) -> !state.getFluidState().isEmpty() && PondCarver.isOpen(blockMap, p) ? cfg.core() : state);
+                }
             }
             shaped.bridge().ifPresent(bridge -> FallenTrunk.lay(buffers, treeGround, center, bridge, cfg.variant(), cfg.core()));
         }
@@ -199,7 +206,7 @@ public final class IslandGenerator {
         final List<IslandPlan.AnimalSpawn> animals = structure.animals();
 
         // Decoration: the variant's trees + ground cover, then any rim waterfalls.
-        final Decor decor = planDecoration(level, buffers, treeGround, structure.treeless(), cfg, center, baseRadius, wet.waterfalls(), random);
+        final Decor decor = planDecoration(level, buffers, treeGround, structure.treeless(), cfg, center, baseRadius, wet.waterfalls(), liquidsStay, random);
 
         // Mobs: theme/override + variant sprinkles, plus pond/river mobs for a carved pool.
         final List<IslandPlan.MobSpawn> mobs = planMobs(cfg, theme, buffers, center, water, random);
@@ -209,6 +216,9 @@ public final class IslandGenerator {
         // carved last so it cuts cleanly through the finished terrain.
         final List<BlockPos> fluidTicks = new ArrayList<>();
         theme.ladderShaft().ifPresent(shaft -> ShaftPlanner.carve(blockMap, center, shaft, random, fluidTicks, force));
+
+        // Standing rule: no oil or lava may run out of the island. Anything above may have opened a pocket of it.
+        pockets.ifPresent(all -> OrePlanner.shutPockets(blockMap, all, cfg.core()));
 
         // Standing rule: no sugar cane may be left where it would pop. The banks are planted with the pond, and any pass
         // since (meteor crater, structure pad, mangrove roots, waterfall) may have taken a cane's soil or its water.
@@ -761,7 +771,7 @@ public final class IslandGenerator {
      * trees only stand on {@code treeGround}, and no water runs over the edge.
      */
     private static Decor planDecoration(ServerLevel level, TerrainBuffers buffers, List<BlockPos> treeGround, Set<Long> treeless,
-                                        Resolved cfg, BlockPos center, int baseRadius, int waterfalls, RandomSource random) {
+                                        Resolved cfg, BlockPos center, int baseRadius, int waterfalls, boolean atTheEdge, RandomSource random) {
         final List<TreeSite> trees = new ArrayList<>();
         final Set<BlockPos> scatterPositions = new HashSet<>();
         final List<IslandPlan.GrowSpot> growSpots = new ArrayList<>();
@@ -774,8 +784,12 @@ public final class IslandGenerator {
                     : forTrees.stream().filter(p -> !treeless.contains(Groundwork.column(p.getX(), p.getZ()))).toList(), buffers.bottomList(), cfg.variant().decoration(), scatterPositions, growSpots, random);
         }
         // Waterfalls: short static cascades off the rim (block placements, no flow physics).
-        if (waterfalls > 0) {
-            DecorationPlanner.placeWaterfalls(buffers.blockMap(), buffers.surfaceList(), center, baseRadius, waterfalls, random);
+        if (waterfalls > 0 && atTheEdge) {
+            final Set<BlockPos> taken = trees.stream().map(tree -> tree.pos().below()).collect(Collectors.toSet());
+            DecorationPlanner.placeWaterfalls(buffers.blockMap(), buffers.surfaceList().stream().filter(p -> !taken.contains(p)
+                    && !treeless.contains(Groundwork.column(p.getX(), p.getZ()))).toList(), waterfalls, random);
+        } else if (waterfalls > 0) {
+            DecorationPlanner.placeWaterfallsAnywhere(buffers.blockMap(), buffers.surfaceList(), center, baseRadius, waterfalls, random);
         }
         return new Decor(trees, scatterPositions, growSpots);
     }

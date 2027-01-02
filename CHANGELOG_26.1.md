@@ -4,6 +4,18 @@ Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built f
 [docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
 
+## [Unreleased]
+
+### Changed
+- **A bridge goes to an island that is close by.** With less than 8 blocks of room you got the seed back. Now the bridge runs to that island, however near it is.
+- **You can walk off a bridge onto the island at its end.** The path climbs or goes down a few blocks if that island lies higher or lower. Is it much higher, and close
+  by? Then you still have to build the last bit.
+
+### Fixed
+- **Lava no longer runs out of an island.** A pocket could lie at the outside of the rock, and then it ran down into the void. Now there is rock all around
+  every pocket, also where a cave or a crater comes close. Islands you already have stay as they are.
+- **A waterfall runs down the side of its island.** It could also start farther in. Then the water went straight through the ground and came out at the bottom.
+
 ## [0.235.0] - 2027-01-02
 
 ### In short

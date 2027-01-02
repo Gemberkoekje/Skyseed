@@ -136,8 +136,14 @@ public final class CrashRecovery {
 
     /** An island saved before its building was kept has that in the middle. The new ground came with the new dice. */
     private static IslandGenerator.Planned planned(PendingIsland p) {
-        return p.building().isEmpty() ? IslandGenerator.Planned.WITH_BUILDINGS_IN_THE_MIDDLE
-                : p.dice() == IslandDice.UNMIXED ? IslandGenerator.Planned.SINCE_BUILDINGS_MOVE : IslandGenerator.Planned.NOW;
+        if (p.building().isEmpty()) {
+            return IslandGenerator.Planned.WITH_BUILDINGS_IN_THE_MIDDLE;
+        }
+        return switch (p.dice()) {
+            case IslandDice.UNMIXED -> IslandGenerator.Planned.SINCE_BUILDINGS_MOVE;
+            case IslandDice.MIXED -> IslandGenerator.Planned.SINCE_THE_GROUND_FITS;
+            default -> IslandGenerator.Planned.NOW;
+        };
     }
 
     /** The {@link ServerLevel} for a persisted dimension id string, or null if that dimension is absent. */

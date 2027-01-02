@@ -10,8 +10,9 @@ import net.minecraft.util.Mth;
  *
  * @param angle  the way the player looked, from 0 to 360 as the game counts: 0 is south, 90 is west
  * @param length how many blocks there is room for, or {@link #WHOLE}
+ * @param climb  how much higher the land at the end is than where it begins, or less than nothing if that lies lower
  */
-public record Course(float angle, int length) {
+public record Course(float angle, int length, int climb) {
     /** The {@code length} of a bridge that nothing stands in the way of. */
     public static final int WHOLE = 0;
     /** The {@code angle} when nobody looked anywhere. */
@@ -20,8 +21,14 @@ public record Course(float angle, int length) {
 
     public static final Codec<Course> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.FLOAT.optionalFieldOf("Angle", UNKNOWN).forGetter(Course::angle),
-            Codec.INT.optionalFieldOf("Length", WHOLE).forGetter(Course::length)
+            Codec.INT.optionalFieldOf("Length", WHOLE).forGetter(Course::length),
+            Codec.INT.optionalFieldOf("Climb", 0).forGetter(Course::climb)
     ).apply(i, Course::new));
+
+    /** A level one. */
+    public Course(float angle, int length) {
+        this(angle, length, 0);
+    }
 
     /** The angle of somebody who looks this way. */
     public static float angleOf(float yaw) {

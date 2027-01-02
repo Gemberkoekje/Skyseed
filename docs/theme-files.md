@@ -135,7 +135,7 @@ Every field in it then takes the place of the same field of the theme.
 | `dimension` | Only in this dimension |
 | `surface`, `fill`, `core`, `fill_depth`, `surface_scatter`, `fill_bands`, `snow` | As in the [palette](#palette) |
 | `shape`, `ores`, `variants`, `pond`, `mobs`, `jigsaw` | As in the theme. An empty list means none |
-| `waterfalls` | How many small waterfalls run off the rim. With a `pond` they only come when that comes |
+| `waterfalls` | How many small waterfalls run off the rim. They only come where the water can fall straight down. With a `pond` they only come when that comes |
 
 - **A list is replaced as a whole.** An override with one ore has only that ore, so repeat the others.
 - **In another dimension nothing comes along from the theme.** What the override doesn't say is left out there, so write it out in full.

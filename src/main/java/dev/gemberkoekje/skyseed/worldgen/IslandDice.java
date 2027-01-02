@@ -18,8 +18,10 @@ public final class IslandDice {
 
     /** The dice from before 0.235.0, for the islands that were growing when the mod was updated. */
     static final int UNMIXED = 0;
-    /** The dice of every island that is thrown now. */
+    /** The dice since 0.235.0. */
     static final int MIXED = 1;
+    /** The same ones, since 0.235.1: water, oil and lava stay where they belong, see {@link IslandGenerator.Planned#SINCE_LIQUIDS_STAY}. */
+    static final int NOW = 2;
 
     /** The dice of an island that is thrown at {@code center}. */
     public static RandomSource at(ServerLevel level, BlockPos center) {

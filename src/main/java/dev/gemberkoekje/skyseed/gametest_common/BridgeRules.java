@@ -135,6 +135,78 @@ public final class BridgeRules {
         helper.succeed();
     }
 
+    /** Land right in front of the seed is no reason to give it back, also if it lies higher or lower. One can walk on to it, all the way. */
+    public static void aBridgeGoesToLandHoweverNear(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        int place = 0;
+        for (final int angle : List.of(270, 300, 315)) { // to the east, and up to halfway north of that
+            for (final int gap : List.of(2, 5, 7, 20)) {
+                for (final int higher : List.of(-2, 0, 1, 3, 7)) {
+                    final BlockPos from = WorldRules.farAway(helper, 76).offset(0, 0, 90 * place++);
+                    island(level, from.offset(gap + 1, higher, 0), 9);
+                    final String name = "land " + higher + " higher after " + gap + " blocks at " + angle;
+                    final Optional<BridgeRoute> route = route(helper, "small", from, angle);
+                    final boolean reachable = Math.abs(higher) <= gap / 2 + 1;
+                    if (route.isEmpty() || !reachable && route.get().course().climb() == 0) {
+                        if (reachable) {
+                            wrong.add(name + " gives the seed back");
+                        }
+                        continue; // too steep: it ends against the side of it, if it is long enough
+                    }
+                    final Course course = route.get().course();
+                    final Map<BlockPos, BlockState> blocks = blocks(plan(helper, "small", "minecraft:plains", from, course));
+                    blocks.forEach((pos, state) -> {
+                        if (level.getBlockState(pos).canBeReplaced()) {
+                            level.setBlock(pos, state, 2 | 16);
+                        }
+                    });
+                    walk(level, from, course, higher, name, wrong);
+                }
+            }
+        }
+        done(helper, wrong);
+    }
+
+    /** From where the seed landed until on the land, along the middle of the path. */
+    private static void walk(ServerLevel level, BlockPos from, Course course, int higher, String name, Set<String> wrong) {
+        int height = from.getY();
+        for (int along = 1; along <= course.length() + 2; along++) {
+            final BlockPos column = new BlockPos((int) Math.round(from.getX() - Math.sin(Math.toRadians(course.angle())) * along), 0,
+                    (int) Math.round(from.getZ() + Math.cos(Math.toRadians(course.angle())) * along));
+            final int before = height;
+            final var next = List.of(0, 1, -1).stream().filter(up -> isGround(level, column.atY(before + up))).findFirst();
+            if (next.isEmpty()) {
+                wrong.add(name + ": no way on after " + along + " of " + course.length() + " blocks, climbing " + course.climb());
+                return;
+            }
+            height += next.get();
+        }
+        if (height != from.getY() + higher) {
+            wrong.add(name + " ends " + (height - from.getY()) + " higher");
+        }
+    }
+
+    private static boolean isGround(ServerLevel level, BlockPos pos) {
+        return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+                && level.getBlockState(pos.above(2)).getCollisionShape(level, pos.above(2)).isEmpty();
+    }
+
+    /** A round island that is smaller farther down. Its edge is at {@code edge}, for somebody who comes from the west. */
+    private static void island(ServerLevel level, BlockPos edge, int radius) {
+        final BlockPos middle = edge.offset(radius, 0, 0);
+        for (int down = 0; down < radius; down++) {
+            final int wide = radius - down;
+            for (int x = -wide; x <= wide; x++) {
+                for (int z = -wide - 30; z <= wide + 30; z++) { // long, so that one meets it at every angle
+                    if (x * x <= wide * wide) {
+                        level.setBlock(middle.offset(x, -down, z), Blocks.STONE.defaultBlockState(), 2 | 16);
+                    }
+                }
+            }
+        }
+    }
+
     /** Whoever throws it at the ground of their own island gets a bridge that starts at the edge, level with that ground. */
     public static void aBridgeStartsAtTheEdge(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -199,6 +271,11 @@ public final class BridgeRules {
 
     private static Optional<BridgeRoute> route(GameTestHelper helper, String size, BlockPos landed, int angle) {
         return BridgeRoute.find(helper.getLevel(), theme(helper, size).bridge().orElseThrow(), landed, angle, new IslandClearance(helper.getLevel(), null));
+    }
+
+    private static IslandPlan plan(GameTestHelper helper, String size, String biome, BlockPos center, Course course) {
+        return IslandGenerator.planIsland(helper.getLevel(), center, theme(helper, size), Lookup.biomeHolder(helper.getLevel().registryAccess(), Id.of(biome)),
+                RandomSource.create(center.asLong()), DebugForce.NONE.withCourse(course));
     }
 
     private static IslandPlan plan(GameTestHelper helper, String size, String biome, BlockPos center, int angle, long seed, int length) {
