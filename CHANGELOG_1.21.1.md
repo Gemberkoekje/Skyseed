@@ -15,6 +15,10 @@ change when only the 26.1 build does. Format loosely based on [Keep a Changelog]
   - the overgrown well can be a fountain that still runs;
   - the Witch Hut can be a house in a giant mushroom;
   - the Desert Temple can be a step pyramid with one corner gone.
+- **A Wild Skyseed knows the caves.** Climb down and throw it in a cave biome, and the island looks like it. It has the same ores as other islands at that height.
+  - Deep Dark: a rocky island with sculk.
+  - Dripstone Caves: a rocky island with dripstone.
+  - Lush Caves: a forest island with azalea trees, big dripleaves and glow berries.
 
 ### Changed
 - **A building on a huge island always pays off.** Four out of five buildings on a huge island are big ones, also when you throw many huge seeds. And is it a small one? Then two or three

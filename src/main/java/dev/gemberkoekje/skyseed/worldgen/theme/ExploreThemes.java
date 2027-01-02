@@ -77,6 +77,12 @@ public final class ExploreThemes {
             // Quark's glimmering_weald is an underground glow biome in no surface tag, so the
             // adaptive seed fell to the Forest fallback. Route it to Lush (the glow-berry / moss family). Inert without Quark.
             new Rule("quark:glimmering_weald", "lush"),
+            // The cave biomes, for somebody who climbs down. Each grows an island that this seed also gives elsewhere at that
+            // height, with the same ores and another look, so that nobody skips a step: not the Ancient or the Lush island,
+            // and nothing that opens a next step (moss, amethyst, pointed dripstone, which gives endless lava).
+            new Rule("minecraft:deep_dark", "rocky"),
+            new Rule("minecraft:dripstone_caves", "rocky"),
+            new Rule("minecraft:lush_caves", "forest"),
             new Rule("minecraft:snowy_plains", "frozen"),
             new Rule("minecraft:snowy_taiga", "frozen"),
             new Rule("minecraft:ice_spikes", "frozen"),

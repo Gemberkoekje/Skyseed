@@ -107,14 +107,17 @@ public record BiomeOverride(
      * patch would prepend, and — being ore-only — its {@code ores} list would then REPLACE the base ores for those
      * biomes, so the island loses its base ore set entirely. Subset-absorb lets the patch merge without
      * the author mirroring our internal biome additions. An empty {@code biomes} ("any biome") only pairs with an
-     * equally-empty band, so a Y-only band never swallows a biome-scoped patch and vice-versa.
+     * equally-empty band, so a Y-only band never swallows a biome-scoped patch and vice-versa. The one exception is a band
+     * with a height <em>and</em> biomes (the Deep Dark form of the deep band): that one takes a patch for its height as well,
+     * or the ores of other mods would be missing there.
      */
     public boolean canAbsorb(BiomeOverride patch) {
         if (!minY.equals(patch.minY) || !maxY.equals(patch.maxY) || !dimension.equals(patch.dimension)) {
             return false;
         }
-        // An "any biome" patch (empty list) merges only with an equally-empty base band — never into a biome-scoped one.
-        return patch.biomes.isEmpty() ? biomes.isEmpty() : biomes.containsAll(patch.biomes);
+        // An "any biome" patch (empty list) merges only with an equally-empty base band — never into a biome-scoped one,
+        // unless both are about the same height.
+        return patch.biomes.isEmpty() ? biomes.isEmpty() || minY.isPresent() || maxY.isPresent() : biomes.containsAll(patch.biomes);
     }
 
     /**

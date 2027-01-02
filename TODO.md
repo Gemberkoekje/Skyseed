@@ -101,7 +101,7 @@ In this order. The first is there because a huge seed costs the most, and often 
 
 1. **Bigger, better and more varied buildings.** More ideas, and what we learned from building, are in
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
-   - **A second design for the small buildings that come most.** Each of them is one single piece, so every Hunter's Blind is the same. The pictures come first.
+   - **A second design for more small buildings.** Six have one now (see Done). Next are the Hunter's Blind, the collapsed cabin and the fishing camp. The pictures come first.
    - The Outpost counts as a big building, but it is more of a medium one.
    - **Let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
      it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
@@ -203,6 +203,11 @@ For the next big version, on the branch `claude/bigger-buildings`:
 - **A huge seed always pays off** (Arie's idea). On a huge island the size comes first (`BuildingMemory.choose`): four out of five buildings are big, also while the big ones
   rest. Instead of one small building there are two or three different ones (`Company`, and `small_buildings` in the theme). Huge islands also got small buildings that
   only their smaller versions had. An ordinary huge seed still has a building only now and then, but that chance went up with the number of buildings.
+- **A second design for six small buildings** (`SecondDesignTemplates`, and `pyramid()` in `DesertTempleTemplates`): bell tower, gate, standing stones, fountain, mushroom house and step
+  pyramid. The pool of each building has both with the same weight, and `SecondDesignRules` checks that the loot is the same.
+- **A Wild Skyseed knows the caves** (Arie, 2 January 2027). Deep Dark and Dripstone Caves give the Rocky island, Lush Caves the Forest island, each with another look and the same ores
+  (`ExploreThemes`, `CaveIslandRules`). An Explore Skyseed follows the same table. Left out on purpose: moss, amethyst, pointed dripstone, sculk catalysts and shriekers, because those
+  come from the Ancient or the Lush island.
 - **Trail ruins stay something of Ancient islands.** On the first pictures they stood on nearly every huge island, because they fit everywhere.
 - **A building can ask for a smaller lake** (`pond_radius` in the theme) instead of none. A fishing camp on a dry huge Aquatic island looked odd.
 - **The ground of a building leaves the bank of a pond alone** (`Groundwork.findBanks`, for islands planned since `IslandDice.NOW`). It was already wrong in 0.235.0, most often on a
