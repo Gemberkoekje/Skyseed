@@ -209,7 +209,8 @@ For the next big version, on the branch `claude/bigger-buildings`:
   (`ExploreThemes`, `CaveIslandRules`). An Explore Skyseed follows the same table. Left out on purpose: moss, amethyst, pointed dripstone, sculk catalysts and shriekers, because those
   come from the Ancient or the Lush island.
 - **No Wild or Explore Skyseed gives a Lush island any more** (Arie): over both swamps, and in Quark's Glimmering Weald, it is a Forest island. Moss comes from the Ancient island, and that
-  way one could skip it. What is left: a Large Aquatic Skyseed over a swamp has moss in its ground, and a few buildings have some, such as the cairn.
+  way one could skip it. The ground of a Large Aquatic island over a swamp and of a Witch Hut island had moss blocks too, and has mud and moss carpet now. Left as they are: the few moss
+  blocks in buildings, such as the cairn, and the ground of islands in the mossy biomes of Biomes We've Gone.
 - **Trail ruins stay something of Ancient islands.** On the first pictures they stood on nearly every huge island, because they fit everywhere.
 - **A building can ask for a smaller lake** (`pond_radius` in the theme) instead of none. A fishing camp on a dry huge Aquatic island looked odd.
 - **The ground of a building leaves the bank of a pond alone** (`Groundwork.findBanks`, for islands planned since `IslandDice.NOW`). It was already wrong in 0.235.0, most often on a

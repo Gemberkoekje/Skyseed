@@ -2,8 +2,10 @@ package dev.gemberkoekje.skyseed.gametest_common;
 
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.theme.BiomeOverride;
 import dev.gemberkoekje.skyseed.worldgen.theme.ExploreThemes;
+import dev.gemberkoekje.skyseed.worldgen.theme.GroundEntry;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.OreEntry;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
@@ -34,8 +36,9 @@ final class CaveIslandRules {
             new Cave("minecraft:mangrove_swamp", "forest", "minecraft:forest", Set.of("minecraft:water", "minecraft:mangrove_log"), 90));
     private static final Map<Id, String> SEEDS = Map.of(ExploreThemes.WILD, "%s", ExploreThemes.WILD_LARGE, "%s_large", ExploreThemes.WILD_HUGE, "huge_%s",
             ExploreThemes.MARKER, "%s", ExploreThemes.MARKER_LARGE, "%s_large", ExploreThemes.MARKER_HUGE, "huge_%s");
+    private static final String MOSS = "minecraft:moss_block";
     /** These come from an Ancient or a Lush island and lead to a next step: moss to the Lush island, pointed dripstone to endless lava. */
-    private static final Set<String> NOT_YET = Set.of("minecraft:moss_block", "minecraft:pointed_dripstone", "minecraft:amethyst_block",
+    private static final Set<String> NOT_YET = Set.of(MOSS, "minecraft:pointed_dripstone", "minecraft:amethyst_block",
             "minecraft:budding_amethyst", "minecraft:sculk_catalyst", "minecraft:sculk_shrieker");
     private static final String DRIPSTONE = "minecraft:pointed_dripstone";
 
@@ -45,6 +48,7 @@ final class CaveIslandRules {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("a_wild_seed_knows_the_caves", CaveIslandRules::aWildSeedKnowsTheCaves);
         tests.put("a_wild_seed_never_grows_a_later_island", CaveIslandRules::aWildSeedNeverGrowsALaterIsland);
+        tests.put("moss_grows_on_later_islands_only", CaveIslandRules::mossGrowsOnLaterIslandsOnly);
         tests.put("a_cave_island_has_the_ores_of_an_ordinary_one", CaveIslandRules::aCaveIslandHasTheOresOfAnOrdinaryOne);
         tests.put("a_cave_island_skips_no_step", CaveIslandRules::aCaveIslandSkipsNoStep);
         return tests;
@@ -69,6 +73,33 @@ final class CaveIslandRules {
         }
         helper.assertTrue(wrong.isEmpty(), "too early: " + wrong);
         helper.succeed();
+    }
+
+    /**
+     * The ground of every other island has no moss blocks. Moss carpet is fine, because nobody can make a block of that. Nor does this look at the
+     * bits of moss in buildings, and at the few biomes of Biomes We've Gone that are mossy themselves.
+     */
+    private static void mossGrowsOnLaterIslandsOnly(GameTestHelper helper) {
+        final var access = helper.getLevel().registryAccess();
+        final Set<String> mossy = new TreeSet<>();
+        final Set<String> later = new TreeSet<>();
+        for (final var key : Lookup.registry(access, SkyseedRegistries.THEME).keySet()) {
+            final IslandTheme theme = Themes.resolve(access, Id.of(key.toString()));
+            final boolean isLater = key.getPath().contains("lush") || key.getPath().contains("ancient");
+            if (isMossy(theme.palette().surface(), theme.palette().surfaceScatter())) {
+                (isLater ? later : mossy).add(key.toString());
+            }
+            theme.biomeOverrides().stream().filter(band -> isMossy(band.surface().orElse(theme.palette().fill()), band.surfaceScatter().orElse(List.of())))
+                    .filter(band -> !isLater && (band.biomes().isEmpty() || !band.biomes().stream().allMatch(biome -> biome.contains("biomeswevegone:"))))
+                    .forEach(band -> mossy.add(key + " in " + band.biomes()));
+        }
+        helper.assertTrue(mossy.isEmpty(), "moss too early: " + mossy);
+        helper.assertTrue(later.size() == 6, "the three Ancient and the three Lush islands should have moss, and these do: " + later);
+        helper.succeed();
+    }
+
+    private static boolean isMossy(Id surface, List<GroundEntry> scatter) {
+        return MOSS.equals(surface.value()) || scatter.stream().anyMatch(entry -> MOSS.equals(entry.block().value()));
     }
 
     /** At every height, also with the ores that other mods add. */
