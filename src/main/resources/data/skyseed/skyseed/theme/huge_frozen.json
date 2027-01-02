@@ -21,7 +21,18 @@
     "core": "minecraft:stone",
     "fill_depth": 3
   },
-  "biome_overrides": [],
+  "biome_overrides": [
+    { "_comment": "The biome chooses the look, as on the Large island: bare ice with spikes, or snow with spruces.",
+      "biomes": [ "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:ice_spikes", "minecraft:snowy_slopes", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:frozen_river" ],
+      "pond": { "block": "minecraft:ice", "radius": 10, "depth": 2 },
+      "variants": [
+        { "weight": 2, "name": "glacier", "surface_override": "minecraft:packed_ice", "snow": 0.3, "decoration": { "trees": [ { "feature": "skyseed:ice_spike", "tries": 16, "spacing": 3 } ] } },
+        { "weight": 1, "name": "deep_freeze", "surface_override": "minecraft:blue_ice", "snow": 0.2, "decoration": { "trees": [ { "feature": "skyseed:ice_spike", "tries": 24, "spacing": 3 } ] } }
+      ] },
+
+    { "biomes": [ "minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:snowy_beach", "minecraft:grove" ],
+      "variants": [ { "weight": 3, "name": "snowy", "snow": 0.85, "decoration": { "trees": [ { "feature": "minecraft:spruce", "tries": 32, "spacing": 2 } ] } } ] }
+  ],
   "ores": [
     {
       "block": "minecraft:packed_ice",
@@ -102,11 +113,12 @@
       "depth": "core"
     }
   ],
-  "_comment_rare": "The big buildings weigh 5 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). Flat 5% gate (was ~11%); per-entry chances → weights (round chance×100).",
+  "_comment_rare": "The size comes first: four out of five are big buildings, and instead of one small one there are two or three (small_buildings). The weights only count among those of the same size. Flat 5% gate (was ~11%); per-entry chances → weights (round chance×100).",
   "rare_structure_chance": 0.05,
+  "small_buildings": { "min": 2, "max": 3 },
   "rare_structures": [
     { "_comment": "Frozen Warren — skyseed's home-curated rebuild of Iron's Spells' Ice Spider Den (the mod's own jigsaw sprawled a deep cavern hanging under the island — owner playtest). One bounded piece: surface ice-fort mouth + ladder shaft + a single ice cavern carved into the island body (sink 10; the island's max_under_depth was deepened to 22 to hold it). A cave-spider spawner + cobweb nests inside; the mod's cryomancer + ice-spiders come from the mobs pack (inert-safe). Not a mod pool — always present.",
-      "weight": 25,
+      "weight": 5,
       "jigsaw": { "pool": "skyseed:frozen_warren/warren", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 8, "sink": 10 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:cryomancer", "adults": 1 }, { "entity": "irons_spellbooks:ice_spider", "adults": 2 } ] } ] },
     {
@@ -132,9 +144,14 @@
         }
       ]
     },
-    { "weight": 15, "suppress_pond": true, "requires": ["immersiveengineering", "ae2"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Substation, as on huge_rocky.",
+    { "weight": 3, "suppress_pond": true, "requires": ["immersiveengineering", "ae2"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Substation, as on huge_rocky.",
       "jigsaw": { "pool": "skyseed:substation/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
-      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:creeper", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] }
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:creeper", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
+    { "weight": 6,
+      "jigsaw": { "pool": "skyseed:collapsed_cabin/cabin", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:stray", "adults": 1 } ] } ] },
+    { "weight": 5,
+      "jigsaw": { "pool": "skyseed:impaled_boat/wreck", "target": "minecraft:bottom", "depth": 1, "pad": 6 } }
   ],
   "mobs": [
     {

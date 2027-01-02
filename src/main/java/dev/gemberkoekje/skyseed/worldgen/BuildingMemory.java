@@ -34,6 +34,9 @@ public record BuildingMemory(int buildings, Map<String, Integer> last) {
     /** After so many other buildings one has its full chance again. */
     public static final int REST = 8;
 
+    /** How many of the buildings on a huge island are big ones, if both sizes can come. */
+    public static final float BIG = 0.8f;
+
     /** What a building counts as: {@code skyseed:distillery} for both {@code skyseed:distillery/distillery} and its large version. */
     public static String kind(Id pool) {
         final int slash = pool.value().indexOf('/');
@@ -42,8 +45,14 @@ public record BuildingMemory(int buildings, Map<String, Integer> last) {
 
     /** This memory after an island that got the building {@code pool}. */
     public BuildingMemory after(Id pool) {
+        return after(pool, List.of());
+    }
+
+    /** This memory after an island that got the building {@code pool} and its {@code company}. Together they count as one. */
+    public BuildingMemory after(Id pool, List<Id> company) {
         final Map<String, Integer> came = new TreeMap<>(last);
         came.put(kind(pool), buildings + 1);
+        company.forEach(one -> came.put(kind(one), buildings + 1));
         return new BuildingMemory(buildings + 1, came);
     }
 
@@ -69,6 +78,26 @@ public record BuildingMemory(int buildings, Map<String, Integer> last) {
             out[i] = (float) weight.applyAsDouble(choices.get(i));
         }
         return out;
+    }
+
+    /**
+     * The place in the row of the building that comes, or -1 if there are none.
+     *
+     * @param sizeFirst whether the size is chosen before the building: {@link #BIG} of them are big. So the big ones come as often as they
+     *                  should, also while most of them rest. Is there nothing of one size but what came last, then it is the other size
+     * @param roll      a number from 0 to 1
+     */
+    public int choose(List<RareStructure> choices, ToDoubleFunction<RareStructure> weight, boolean sizeFirst, float roll) {
+        final float[] now = weights(choices, weight);
+        final float[] big = now.clone();
+        final float[] small = now.clone();
+        for (int i = 0; i < now.length; i++) {
+            (choices.get(i).isBig() ? small : big)[i] = 0f;
+        }
+        if (!sizeFirst || pick(big, 0f) < 0 || pick(small, 0f) < 0) {
+            return pick(now, roll);
+        }
+        return roll < BIG ? pick(big, roll / BIG) : pick(small, (roll - BIG) / (1f - BIG));
     }
 
     /**

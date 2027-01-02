@@ -90,14 +90,14 @@ public final class IslandGenerator {
     /** As above, for a world that remembers which rare buildings came before: the last one doesn't come again right away. */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
                                         RandomSource random, DebugForce force, BuildingMemory memory) {
-        return planIsland(level, center, theme, biome, random, force, memory, Optional.empty(), Planned.NOW);
+        return planIsland(level, center, theme, biome, random, force, memory, Optional.empty(), Optional.empty(), Planned.NOW);
     }
 
     /** How an island places its building, and its water, oil and lava, by the version of the mod that planned it. */
     public enum Planned {
-        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS, SINCE_LIQUIDS_STAY;
+        WITH_BUILDINGS_IN_THE_MIDDLE, SINCE_BUILDINGS_MOVE, SINCE_THE_GROUND_FITS, SINCE_LIQUIDS_STAY, SINCE_BANKS_HOLD;
 
-        static final Planned NOW = SINCE_LIQUIDS_STAY;
+        static final Planned NOW = SINCE_BANKS_HOLD;
     }
 
     /**
@@ -106,11 +106,12 @@ public final class IslandGenerator {
      * @param building the pool of the rare building it got then, or an empty string for none. The chance of one follows from
      *                 the mods that are there and from the buildings that came before, and those can change while an island is
      *                 waiting to be finished
+     * @param company  the pools of the small buildings that came along with it then
      * @param planned  how buildings and liquids were placed then
      */
     public static IslandPlan planIsland(ServerLevel level, BlockPos center, IslandTheme theme, Holder<Biome> biome,
                                         RandomSource random, DebugForce force, BuildingMemory memory, Optional<String> building,
-                                        Planned planned) {
+                                        Optional<List<String>> company, Planned planned) {
         if (theme.bridge().isPresent()) {
             return BridgePlanner.plan(level, center, theme, theme.bridge().get(), biome, random, force);
         }
@@ -201,7 +202,9 @@ public final class IslandGenerator {
 
         // Curated structure: a jigsaw building/cluster on a levelled pad (assembled later by GenerationJob), or a rare
         // structure's jigsaw + animal packs in its place.
-        final StructurePlan structure = planStructure(level, buffers, cfg, theme, rare, center, topDome, baseRadius, random, planned);
+        final Company others = company.map(pools -> Company.again(theme.rareStructures(), pools))
+                .orElseGet(() -> rollCompany(level, theme, biome, cfg, rare, memory, center));
+        final StructurePlan structure = planStructure(level, buffers, cfg, theme, rare, others, center, topDome, baseRadius, random, planned);
         final List<IslandPlan.JigsawSite> jigsaws = structure.jigsaws();
         final List<IslandPlan.AnimalSpawn> animals = structure.animals();
 
@@ -406,7 +409,7 @@ public final class IslandGenerator {
         }
         final Optional<Float> gate = theme.rareStructureChance();
         return gate.isPresent()
-                ? rollWeighted(level, declared, biome, cfg, random, force, gate.get(), memory, before)
+                ? rollWeighted(level, declared, biome, cfg, random, force, gate.get(), theme.smallBuildings().isPresent(), memory, before)
                 : rollLegacy(level, declared, biome, cfg, random, force, memory, before);
     }
 
@@ -437,7 +440,7 @@ public final class IslandGenerator {
     /**
      * Weighted-gate model: one per-seed roll against {@link #buildingChance} and the
      * player's setting, then a pick among the eligible candidates weighted by {@code weight} and by how long ago each of them
-     * came ({@link BuildingMemory#weights}). To hold the
+     * came ({@link BuildingMemory#choose}). To hold the
      * inert-without-the-mod / determinism-parity invariant, the gate float is drawn whenever the theme <em>declares</em>
      * rares (not per eligibility), and on a hit exactly one selection float is drawn regardless of how many candidates are
      * eligible — so an absent mod changes only which structure is picked, never the RNG stream. Zero eligible on a hit →
@@ -445,7 +448,7 @@ public final class IslandGenerator {
      */
     private static RareStructure rollWeighted(ServerLevel level, List<RareStructure> rares, Holder<Biome> biome,
                                               Resolved cfg, RandomSource random, DebugForce force, float gate,
-                                              BuildingMemory memory, Optional<String> before) {
+                                              boolean sizeFirst, BuildingMemory memory, Optional<String> before) {
         if (rares.isEmpty()) {
             return null;
         }
@@ -459,8 +462,18 @@ public final class IslandGenerator {
         if (before.isPresent()) {
             return named(rares, before.get());
         }
-        final int chosen = BuildingMemory.pick(memory.weights(candidates, rs -> Math.max(1, rs.weight())), pick);
+        final int chosen = memory.choose(candidates, rs -> Math.max(1, rs.weight()), sizeFirst, pick);
         return chosen < 0 ? null : candidates.get(chosen); // null: no eligible candidate
+    }
+
+    /** The small buildings that come along with {@code rare}: only on an island whose file says how many there are together. */
+    private static Company rollCompany(ServerLevel level, IslandTheme theme, Holder<Biome> biome, Resolved cfg, RareStructure rare,
+                                       BuildingMemory memory, BlockPos center) {
+        if (rare == null || theme.smallBuildings().isEmpty()) {
+            return Company.NONE;
+        }
+        return Company.of(rare, theme.smallBuildings().get(), theme.rareStructures().stream()
+                .filter(rs -> eligible(level, rs, biome, cfg.dim(), cfg.useBase())).toList(), memory, IslandDice.at(level, center, "company"));
     }
 
     /** The one of {@code rares} with this pool, or null if it isn't there any more. */
@@ -580,7 +593,8 @@ public final class IslandGenerator {
         final Optional<Pond> lake = lava == null || suppressed ? Optional.empty()
                 : lava.lakes().stream().filter(lk -> lk.matches(height)).findFirst().filter(lk -> random.nextFloat() < lk.chance())
                         .map(Lava.Lake::toPond);
-        final Optional<Pond> pond = lake.isPresent() ? Optional.empty() : rollPond(cfg, theme, random).filter(p -> !suppressed);
+        final Optional<Pond> pond = lake.isPresent() ? Optional.empty() : rollPond(cfg, theme, random).filter(p -> !suppressed)
+                .map(p -> rare == null ? p : rare.pondRadius().map(p::noLargerThan).orElse(p));
         // The waterfalls are the water of the pond, so an island that could have one and hasn't got it stays dry.
         return new WaterRoll(lake, pond, pond.isPresent() || pondOf(cfg, theme).isEmpty() ? cfg.waterfalls() : 0);
     }
@@ -682,10 +696,10 @@ public final class IslandGenerator {
      * by {@link GenerationJob}. {@link BuildingSpot} chooses where. A village, a portal and whatever shares its island with
      * a ladder shaft always stand in the middle. A rolled rare structure replaces the theme's jigsaw + animal packs;
      * otherwise a matching biome override may swap the jigsaw build. The shop/lot cap is rolled here from the island RNG so
-     * it's reproducible.
+     * it's reproducible. After that {@code company} comes, where there is room for it.
      */
     private static StructurePlan planStructure(ServerLevel level, TerrainBuffers buffers, Resolved cfg,
-                                               IslandTheme theme, RareStructure rare, BlockPos center, int topDome,
+                                               IslandTheme theme, RareStructure rare, Company company, BlockPos center, int topDome,
                                                int baseRadius, RandomSource random, Planned planned) {
         final List<IslandPlan.JigsawSite> jigsaws = new ArrayList<>();
         final List<IslandPlan.AnimalSpawn> animals = new ArrayList<>();
@@ -705,9 +719,7 @@ public final class IslandGenerator {
             // floor flush on it; `sink` buries it further. A stilted (bayou) build seats stilt_height blocks ABOVE the pad, so
             // its floors clear the swamp water and PathSurfacer.supportStilts can hang the legs down to the bed.
             final BlockPos middle = center.above(topDome);
-            final IslandPlan.JigsawSite inTheMiddle = new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(),
-                    jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
-                    jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty(), jc.pillars(), jc.layout());
+            final IslandPlan.JigsawSite inTheMiddle = inTheMiddle(jc, middle, cap);
             // Both sides of a portal have to line up, and a ladder shaft comes up in the middle.
             final boolean anywhere = planned != Planned.WITH_BUILDINGS_IN_THE_MIDDLE && BuildingSpot.mayMove(jc) && theme.ladderShaft().isEmpty() && theme.twin().isEmpty()
                     && (rare == null || rare.twin().isEmpty()) && cfg.shape().clusterOffsets().isEmpty();
@@ -715,51 +727,87 @@ public final class IslandGenerator {
             final BlockPos move = !anywhere ? BlockPos.ZERO : BuildingSpot.choose(level, buffers, inTheMiddle, middle.getY(),
                     RandomSource.create(center.asLong() * 0x9E3779B97F4A7C15L ^ jc.pool().value().hashCode()));
             final BlockPos spot = middle.offset(move);
-            final int gy = spot.getY();
             final IslandPlan.JigsawSite site = inTheMiddle.at(inTheMiddle.origin().offset(move));
-            // A building in the ground that asks for it gets rock on all sides. Before the pad: what the pad has to fill up
-            // is all one kind of block, and it would show in a cliff.
-            final Optional<RockCasing> casing = jc.encase() <= 0 ? Optional.empty() : Optional.of(new RockCasing(buffers,
-                    Footprint.of(level, site).room(), gy, jc.encase(), new RockCasing.Rock(cfg.surface(), cfg.fill(), cfg.core(),
-                    cfg.baseFill(), cfg.bands(), cfg.bandThickness())));
-            casing.ifPresent(RockCasing::grow);
-            // A stilted (bayou) build skips the levelled pad entirely — no solid "footing" disc under the centre that
-            // would displace the swamp water; the village stands on stilts over the open pond instead. But it must still
-            // drop the island's surface decoration: the village is LIFTED, so a tree/plant rooted on the surface below
-            // would grow straight up into a house (killing its villager). Clear every surface column on the island so no
-            // trees/ground cover/ambient mobs are planned under the elevated village (the pond banks are already placed).
-            // Everything else levels a pad.
-            if (jc.stiltHeight() > 0) {
-                final int clear2 = (baseRadius + 2) * (baseRadius + 2);
-                buffers.surfaceList().removeIf(pp -> {
-                    final int dx = pp.getX() - center.getX(), dz = pp.getZ() - center.getZ();
-                    return dx * dx + dz * dz <= clear2;
-                });
-            } else {
-                // Normally the pad levels at the island surface (gy) and `sink` buries the structure below it (a temple
-                // hidden under the sand). But a reused MOD structure with an open courtyard doesn't carve its own air, so
-                // sinking it would fill that courtyard with the pad's surface layer. `excavate` instead drops the whole
-                // pad to the sunk floor level, setting the structure into the ground with its interior left clear.
-                final int padY = jc.excavate() ? gy - jc.sink() : gy;
-                if (planned.compareTo(Planned.SINCE_THE_GROUND_FITS) < 0) {
-                    Groundwork.layRound(buffers, spot, padY, jc.pad(), cfg.surface(), cfg.fill());
-                } else {
-                    // A village's lanes bring their own ground, and which way a portal faces isn't known yet.
-                    final boolean round = jc.reach() > 0 || jc.excavate() || jc.pad() == 0 || theme.twin().isPresent()
-                            || rare != null && rare.twin().isPresent();
-                    treeless.addAll(Groundwork.lay(buffers, spot, padY, jc, round ? List.of() : Footprint.of(level, site).pieces(),
-                            round ? Optional.empty() : Groundwork.Front.of(level, site, jc.front()), cfg.surface(), cfg.fill(),
-                            level.dimension() == Level.NETHER, IslandDice.at(level, center, "ground")));
-                }
-            }
-            casing.ifPresent(c -> c.cover(cfg.scatter(), RandomSource.create(spot.asLong())));
+            treeless.addAll(makeGround(level, buffers, cfg, jc, site, spot, theme.twin().isPresent() || rare != null && rare.twin().isPresent(),
+                    center, baseRadius, planned, IslandDice.at(level, center, "ground")));
             jigsaws.add(site);
             // An Animal Island (or a rare structure's mobs): roll one weighted pack onto the pad, a block above its floor.
             if (!animalPacks.isEmpty()) {
                 MobPlanner.rollAnimals(animalPacks, spot, animals, random);
             }
+            final List<BuildingSpot.Plot> taken = new ArrayList<>(List.of(new BuildingSpot.Plot(spot, jc.pad())));
+            for (final RareStructure other : company.choices()) {
+                if (taken.size() > company.most()) {
+                    break;
+                }
+                // Dice of its own, so that it comes out the same whoever was tried before it.
+                final RandomSource dice = IslandDice.at(level, center, other.jigsaw().pool().value());
+                final IslandPlan.JigsawSite there = inTheMiddle(other.jigsaw(), middle, other.jigsaw().capCount());
+                BuildingSpot.besides(level, buffers, there, middle.getY(), taken, dice).ifPresent(away -> {
+                    final BlockPos place = middle.offset(away);
+                    final IslandPlan.JigsawSite built = there.at(there.origin().offset(away));
+                    treeless.addAll(makeGround(level, buffers, cfg, other.jigsaw(), built, place, false, center, baseRadius, planned, dice));
+                    jigsaws.add(built);
+                    MobPlanner.rollAnimals(other.mobs(), place, animals, dice);
+                    taken.add(new BuildingSpot.Plot(place, other.jigsaw().pad()));
+                });
+            }
         }
         return new StructurePlan(jigsaws, animals, treeless);
+    }
+
+    private static IslandPlan.JigsawSite inTheMiddle(JigsawConfig jc, BlockPos middle, int cap) {
+        return new IslandPlan.JigsawSite(jc.pool(), jc.target(), jc.depth(), jc.pad(),
+                jc.ironGolems(), middle.above(1 - jc.sink() + jc.stiltHeight()), jc.reach(), jc.capPrefix(), cap, jc.capFiller(),
+                jc.centerpiece(), jc.trestles(), jc.stiltHeight(), jc.traps(), Optional.empty(), jc.pillars(), jc.layout());
+    }
+
+    /**
+     * The ground for one building: rock around it if it lies in the ground, and a level plot.
+     *
+     * @param portal whether it faces a way that isn't known yet, because the other side of a portal decides that
+     * @return the columns where no tree may stand
+     */
+    private static Set<Long> makeGround(ServerLevel level, TerrainBuffers buffers, Resolved cfg, JigsawConfig jc, IslandPlan.JigsawSite site, BlockPos spot,
+                                        boolean portal, BlockPos center, int baseRadius, Planned planned, RandomSource dice) {
+        final Set<Long> treeless = new HashSet<>();
+        final int gy = spot.getY();
+        // A building in the ground that asks for it gets rock on all sides. Before the pad: what the pad has to fill up
+        // is all one kind of block, and it would show in a cliff.
+        final Optional<RockCasing> casing = jc.encase() <= 0 ? Optional.empty() : Optional.of(new RockCasing(buffers,
+                Footprint.of(level, site).room(), gy, jc.encase(), new RockCasing.Rock(cfg.surface(), cfg.fill(), cfg.core(),
+                cfg.baseFill(), cfg.bands(), cfg.bandThickness())));
+        casing.ifPresent(RockCasing::grow);
+        // A stilted (bayou) build skips the levelled pad entirely — no solid "footing" disc under the centre that
+        // would displace the swamp water; the village stands on stilts over the open pond instead. But it must still
+        // drop the island's surface decoration: the village is LIFTED, so a tree/plant rooted on the surface below
+        // would grow straight up into a house (killing its villager). Clear every surface column on the island so no
+        // trees/ground cover/ambient mobs are planned under the elevated village (the pond banks are already placed).
+        // Everything else levels a pad.
+        if (jc.stiltHeight() > 0) {
+            final int clear2 = (baseRadius + 2) * (baseRadius + 2);
+            buffers.surfaceList().removeIf(pp -> {
+                final int dx = pp.getX() - center.getX(), dz = pp.getZ() - center.getZ();
+                return dx * dx + dz * dz <= clear2;
+            });
+        } else {
+            // Normally the pad levels at the island surface (gy) and `sink` buries the structure below it (a temple
+            // hidden under the sand). But a reused MOD structure with an open courtyard doesn't carve its own air, so
+            // sinking it would fill that courtyard with the pad's surface layer. `excavate` instead drops the whole
+            // pad to the sunk floor level, setting the structure into the ground with its interior left clear.
+            final int padY = jc.excavate() ? gy - jc.sink() : gy;
+            if (planned.compareTo(Planned.SINCE_THE_GROUND_FITS) < 0) {
+                Groundwork.layRound(buffers, spot, padY, jc.pad(), cfg.surface(), cfg.fill());
+            } else {
+                // A village's lanes bring their own ground, and which way a portal faces isn't known yet.
+                final boolean round = jc.reach() > 0 || jc.excavate() || jc.pad() == 0 || portal;
+                treeless.addAll(Groundwork.lay(buffers, spot, padY, jc, round ? List.of() : Footprint.of(level, site).pieces(),
+                        round ? Optional.empty() : Groundwork.Front.of(level, site, jc.front()), cfg.surface(), cfg.fill(),
+                        level.dimension() == Level.NETHER, planned.compareTo(Planned.SINCE_BANKS_HOLD) >= 0, dice));
+            }
+        }
+        casing.ifPresent(c -> c.cover(cfg.scatter(), RandomSource.create(spot.asLong())));
+        return treeless;
     }
 
     /** The decoration pass's output: the planned trees, the surface-scatter positions reserved from later passes, and
@@ -894,7 +942,7 @@ public final class IslandGenerator {
         List<Scatter> out = new ArrayList<>(cfg.size());
         for (GroundEntry g : cfg) {
             if (Lookup.hasBlock(g.block())) {
-                out.add(new Scatter(Lookup.blockState(g.block()), g.chance()));
+                out.add(new Scatter(Lookup.blockState(g.block()), g.chance(), g.strips()));
             } else {
                 MissingContent.say("surface_scatter block", g.block(), "skipping");
             }

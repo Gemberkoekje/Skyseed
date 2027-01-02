@@ -16,7 +16,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A Wild Skyseed $(bold)becomes the land it lands on$(): sand and cactus over a desert, bare stone over the mountains, snow over a snowfield, trees over a forest. Over an ocean or a river it is a lake island half of the time, and dry land the other half. It grows the very island that biome's own dedicated seed would — no two throws quite alike.",
+      "text": "A Wild Skyseed $(bold)becomes the land it lands on$(): sand and cactus over a desert, bare stone over the mountains or a stony shore, snow over a snowfield, trees over a forest. Over an ocean or a river it is a lake island half of the time, and dry land the other half. Deep down it even knows the $(bold)caves$(): sculk in the Deep Dark, dripstone in Dripstone Caves, azaleas in Lush Caves. It grows the very island that biome's own dedicated seed would — no two throws quite alike.",
       "advancement": "skyseed:craft_wild"
     },
     {

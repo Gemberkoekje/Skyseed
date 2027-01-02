@@ -2,7 +2,7 @@
   "dimensions": ["minecraft:overworld"],
   "shape": { "radius": { "min": 6, "max": 7 }, "rim_noise": 0.18, "underside": "teardrop", "top_dome": { "min": 1, "max": 1 } },
   "palette": { "surface": "minecraft:grass_block", "fill": "minecraft:dirt", "core": "minecraft:stone", "fill_depth": 3,
-    "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.22 }, { "block": "minecraft:moss_block", "chance": 0.10 } ] },
+    "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.32 } ] },
   "ores": [],
   "jigsaw": { "pool": "skyseed:witch_hut/hut", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
   "animals": [
@@ -10,6 +10,6 @@
   ],
   "variants": [
     { "weight": 1, "name": "swamp", "decoration": {
-      "ground": [ { "block": "minecraft:brown_mushroom", "chance": 0.05 }, { "block": "minecraft:short_grass", "chance": 0.15 } ] } }
+      "ground": [ { "block": "minecraft:moss_carpet", "chance": 0.10 }, { "block": "minecraft:brown_mushroom", "chance": 0.05 }, { "block": "minecraft:short_grass", "chance": 0.15 } ] } }
   ]
 }

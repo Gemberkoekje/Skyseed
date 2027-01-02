@@ -71,6 +71,11 @@ public record IslandPlan(List<BlockPlacement> blocks, List<TreeSite> trees, List
                 Ground.NONE, Optional.empty(), List.of(), IslandShape.ORDINARY);
     }
 
+    /** The pools of the small buildings that came along with {@link #building}, see {@link Company}. */
+    public List<Id> company() {
+        return building.isEmpty() ? List.of() : jigsaws.stream().skip(1).map(JigsawSite::pool).toList();
+    }
+
     /** This plan with one more find, worked into its blocks. Bees move into the hives of it. */
     public IslandPlan with(List<BlockPlacement> newBlocks, Set<BlockPos> newScatterPositions, PlacedFind placed) {
         final List<PlacedFind> all = new ArrayList<>(finds);

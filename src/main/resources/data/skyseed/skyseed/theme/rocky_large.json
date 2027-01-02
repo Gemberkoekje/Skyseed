@@ -110,6 +110,40 @@
         { "entity": "minecraft:piglin", "chance": 0.15, "count": { "min": 1, "max": 1 } }
       ] },
 
+    { "_comment": "The Deep Dark: the deep form below with sculk on top. The same ores (also those of other mods, see BiomeOverride.canAbsorb), so that a Wild Skyseed there skips no step. No catalyst and no shrieker: those are for the Ancient island. Keep the ores equal to the deep band.",
+      "biomes": [ "minecraft:deep_dark" ], "max_y": 8,
+      "surface": "minecraft:deepslate", "fill": "minecraft:cobbled_deepslate", "core": "minecraft:deepslate",
+      "surface_scatter": [ { "block": "minecraft:sculk", "chance": 0.55 } ], "mobs": [],
+      "variants": [ { "weight": 1, "name": "deep_dark", "decoration": { "ground": [ { "block": "minecraft:sculk_sensor", "chance": 0.03 } ] } } ],
+      "ores": [
+        { "block": "minecraft:deepslate_diamond_ore", "chance": 0.80, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_redstone_ore", "chance": 0.90, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_lapis_ore", "chance": 0.60, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" },
+        { "block": "minecraft:deepslate_gold_ore", "chance": 0.55, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_iron_ore", "chance": 0.75, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:deepslate_coal_ore", "chance": 0.25, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_copper_ore", "chance": 0.30, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" }
+      ] },
+
+    { "_comment": "Dripstone Caves, deep: the deep form below between dripstone. Dripstone blocks only: pointed dripstone gives endless lava, and that is for the Ancient island. Keep the ores equal to the deep band.",
+      "biomes": [ "minecraft:dripstone_caves" ], "max_y": 8,
+      "surface": "minecraft:deepslate", "fill": "minecraft:cobbled_deepslate", "core": "minecraft:deepslate",
+      "surface_scatter": [ { "block": "minecraft:dripstone_block", "chance": 0.45 } ], "mobs": [], "variants": [],
+      "ores": [
+        { "block": "minecraft:deepslate_diamond_ore", "chance": 0.80, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_redstone_ore", "chance": 0.90, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_lapis_ore", "chance": 0.60, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" },
+        { "block": "minecraft:deepslate_gold_ore", "chance": 0.55, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_iron_ore", "chance": 0.75, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:deepslate_coal_ore", "chance": 0.25, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_copper_ore", "chance": 0.30, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" }
+      ] },
+
+    { "_comment": "Dripstone Caves, higher up: an ordinary Rocky island with its own ores, between dripstone.",
+      "biomes": [ "minecraft:dripstone_caves" ], "max_y": 69,
+      "surface_scatter": [ { "block": "minecraft:dripstone_block", "chance": 0.45 } ], "mobs": [],
+      "variants": [ { "weight": 3, "name": "stone" }, { "weight": 1, "name": "dripstone", "surface_override": "minecraft:dripstone_block", "fill_override": "minecraft:dripstone_block" } ] },
+
     { "_comment": "Deep-throw reward — placed BEFORE the biome bands so a low germination (y<=8) grows a DEEPSLATE island regardless of surface biome (a frozen-ocean deep throw still yields deepslate, not the snowy form).",
       "max_y": 8,
       "surface": "minecraft:deepslate", "fill": "minecraft:cobbled_deepslate", "core": "minecraft:deepslate",
@@ -148,6 +182,63 @@
         { "block": "minecraft:iron_ore", "chance": 0.75, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
         { "block": "minecraft:emerald_ore", "chance": 0.55, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
       ] },
+
+    { "_comment": "Stony Shore: rock and gravel, with tide pools. Two heights, each with its own ores: keep those equal to the layer for 70 and higher.",
+      "biomes": [ "minecraft:stony_shore" ],
+      "min_y": 70,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.28 }, { "block": "minecraft:andesite", "chance": 0.14 }, { "block": "minecraft:cobblestone", "chance": 0.08 } ],
+      "variants": [ { "weight": 1, "name": "stony_shore", "decoration": { "ground": [ { "block": "minecraft:water", "chance": 0.03 } ] } } ],
+      "ores": [
+        { "block": "minecraft:coal_ore", "chance": 0.95, "count": { "min": 3, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:iron_ore", "chance": 0.8, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:copper_ore", "chance": 0.4, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "minecraft:emerald_ore", "chance": 0.5, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
+      ] },
+
+    { "biomes": [ "minecraft:stony_shore" ],
+      "max_y": 69,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.28 }, { "block": "minecraft:andesite", "chance": 0.14 }, { "block": "minecraft:cobblestone", "chance": 0.08 } ],
+      "variants": [ { "weight": 1, "name": "stony_shore", "decoration": { "ground": [ { "block": "minecraft:water", "chance": 0.03 } ] } } ] },
+
+    { "_comment": "Stony Peaks: bands of calcite. Two heights, each with its own ores: keep those equal to the layer for 70 and higher.",
+      "biomes": [ "minecraft:stony_peaks" ],
+      "min_y": 70,
+      "fill": "minecraft:stone",
+      "fill_depth": 5,
+      "fill_bands": [ "minecraft:calcite", "minecraft:stone", "minecraft:stone" ],
+      "surface_scatter": [ { "block": "minecraft:calcite", "chance": 0.35, "strips": true } ],
+      "variants": [ { "weight": 1, "name": "calcite", "decoration": { "ground": [] } } ],
+      "ores": [
+        { "block": "minecraft:coal_ore", "chance": 0.95, "count": { "min": 3, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:iron_ore", "chance": 0.8, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:copper_ore", "chance": 0.4, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "minecraft:emerald_ore", "chance": 0.5, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
+      ] },
+
+    { "biomes": [ "minecraft:stony_peaks" ],
+      "max_y": 69,
+      "fill": "minecraft:stone",
+      "fill_depth": 5,
+      "fill_bands": [ "minecraft:calcite", "minecraft:stone", "minecraft:stone" ],
+      "surface_scatter": [ { "block": "minecraft:calcite", "chance": 0.35, "strips": true } ],
+      "variants": [ { "weight": 1, "name": "calcite", "decoration": { "ground": [] } } ] },
+
+    { "_comment": "Windswept Gravelly Hills. Two heights, each with its own ores: keep those equal to the layer for 70 and higher.",
+      "biomes": [ "minecraft:windswept_gravelly_hills" ],
+      "min_y": 70,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.65 } ],
+      "variants": [ { "weight": 1, "name": "gravel", "decoration": { "ground": [ { "block": "minecraft:short_grass", "chance": 0.03 } ] } } ],
+      "ores": [
+        { "block": "minecraft:coal_ore", "chance": 0.95, "count": { "min": 3, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:iron_ore", "chance": 0.8, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:copper_ore", "chance": 0.4, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "minecraft:emerald_ore", "chance": 0.5, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
+      ] },
+
+    { "biomes": [ "minecraft:windswept_gravelly_hills" ],
+      "max_y": 69,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.65 } ],
+      "variants": [ { "weight": 1, "name": "gravel", "decoration": { "ground": [ { "block": "minecraft:short_grass", "chance": 0.03 } ] } } ] },
 
     { "min_y": 70,
       "ores": [

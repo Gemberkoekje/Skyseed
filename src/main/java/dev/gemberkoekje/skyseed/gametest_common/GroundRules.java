@@ -13,6 +13,7 @@ import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.JigsawConfig;
+import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -183,17 +184,21 @@ public final class GroundRules {
                     if (there.isEmpty()) {
                         continue; // a building of a mod that isn't here
                     }
-                    final Groundwork.Front front = there.get();
+                    // On a huge island a small building has company, and each of those can have a bridge.
+                    final List<Groundwork.Front> fronts = plan.jigsaws().stream().flatMap(site -> Groundwork.Front.of(level, site,
+                            site == plan.jigsaws().get(0) ? building.front() : theme.rareStructures().stream().map(RareStructure::jigsaw)
+                                    .filter(one -> one.pool().equals(site.pool())).findFirst().orElseThrow().front()).stream()).toList();
                     final List<BlockPos> planks = blocks.keySet().stream().filter(p -> blocks.get(p).is(Blocks.OAK_SLAB)).toList();
                     final int[] those = count.computeIfAbsent(id.path().startsWith("huge") ? "huge" : id.path().endsWith("_large") ? "large" : "small", k -> new int[2]);
                     those[0] += planks.isEmpty() ? 0 : 1;
                     those[1]++;
                     for (final BlockPos p : planks) {
-                        final int out = (p.getX() - front.at().getX()) * front.side().getStepX() + (p.getZ() - front.at().getZ()) * front.side().getStepZ();
+                        final List<Integer> away = fronts.stream().map(front -> (p.getX() - front.at().getX()) * front.side().getStepX()
+                                + (p.getZ() - front.at().getZ()) * front.side().getStepZ()).toList();
                         final BlockState above = blocks.getOrDefault(p.above(), Blocks.AIR.defaultBlockState());
                         // The crown of a tree that stands beside it may hang over it.
-                        if (out < 1 || out > 12 || blocks.containsKey(p.below()) || !above.isAir() && !above.is(BlockTags.LEAVES)) {
-                            wrong.add(building.pool().path() + " on " + id.path() + ": a plank " + out + " blocks from the entrance, between "
+                        if (away.stream().noneMatch(out -> out >= 1 && out <= 12) || blocks.containsKey(p.below()) || !above.isAir() && !above.is(BlockTags.LEAVES)) {
+                            wrong.add(building.pool().path() + " on " + id.path() + ": a plank " + away + " blocks from the entrance, between "
                                     + blocks.get(p.below()) + " and " + above);
                         }
                     }

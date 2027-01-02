@@ -182,12 +182,14 @@ public final class IslandExport {
         island.name = part[0].replace('/', '_') + "-" + biomeId.substring(biomeId.indexOf(':') + 1) + "-" + part[2]
                 + (part[3].isEmpty() ? "" : "-" + part[3].replaceAll("[^a-z0-9_]", "_"))
                 + (part[4].isEmpty() ? "" : "-" + part[4].replaceAll("[^a-z0-9_]", "_"))
-                + (part[5].isEmpty() ? "" : "-" + part[5]);
+                + (part[5].isEmpty() ? "" : "-" + part[5])
+                + (part.length > 6 ? "-at" + part[6] : "");
         island.level = levelFor(overworld, biome);
         final boolean open = island.level == overworld;
         final int hash = request.hashCode();
         // Far apart, and above the Nether's roof and the End's islands.
-        island.center = new BlockPos(4096 + (hash & 0x3FF) * 512, open ? 120 : 180, 4096 + (hash >>> 10 & 0x3FF) * 512);
+        final int height = part.length > 6 ? Integer.parseInt(part[6]) : 120;
+        island.center = new BlockPos(4096 + (hash & 0x3FF) * 512, open ? height : 180, 4096 + (hash >>> 10 & 0x3FF) * 512);
 
         final String dimension = Lookup.dimensionId(island.level.dimension());
         if (!IslandGenerator.formValidFor(theme, biome, island.center.getY(), dimension)) {
@@ -282,7 +284,9 @@ public final class IslandExport {
     private static void measure(Island island) {
         final int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
                 Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
-        for (final BlockPos p : BlockPos.betweenClosed(island.center.offset(-island.reach, -BELOW, -island.reach),
+        // The test world has a floor of grass at -61. An island that grows deep down is not part of it.
+        final int below = Math.min(BELOW, island.center.getY() + 59);
+        for (final BlockPos p : BlockPos.betweenClosed(island.center.offset(-island.reach, -below, -island.reach),
                 island.center.offset(island.reach, ABOVE, island.reach))) {
             if (!island.level.getBlockState(p).isAir()) {
                 b[0] = Math.min(b[0], p.getX());

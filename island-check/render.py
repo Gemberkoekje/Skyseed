@@ -229,6 +229,11 @@ class Blocks:
             self.textures[name] = image
         return self.textures[name]
 
+    @staticmethod
+    def _grey(image):
+        seen = image[image[..., 3] > 0][:, :3]
+        return not len(seen) or np.ptp(seen, axis=1).mean() < 12
+
     def _model(self, name):
         if name not in self.models:
             model, textures, elements = self._json('models', name) or {}, {}, None
@@ -328,6 +333,8 @@ class Blocks:
                     uv, spin = [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], face.get('rotation', 0) // 90
                     uv = [(uv[(i + spin) % 4][0] / 16, uv[(i + spin) % 4][1] / 16) for i in range(4)]
                     tint = TINTS.get(block, LEAVES if 'leaves' in block else GRASS) if 'tintindex' in face else None
+                    if tint and 'leaves' in block and not self._grey(texture):
+                        tint = None    # cherry leaves are pink already: the game only colours grey ones
                     if tint and isinstance(tint[0], tuple):
                         tint = tint[min(face['tintindex'], len(tint) - 1)]
                     hidden = None

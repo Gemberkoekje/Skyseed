@@ -206,7 +206,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
      * is actually registered (an absent mod structure is skipped, staying inert), and that is {@code explorable} (a
      * rewardless filler is barred — the premium Explore seed is guaranteed, so it must never land
      * junk). Weighting is by {@code weight} for a weighted-gate theme, else the legacy {@code chance}, and by how long ago each
-     * of them came: never the one that came last, if there is another ({@link BuildingMemory#weights}). Returns -1 when none
+     * of them came: never the one that came last, if there is another ({@link BuildingMemory#choose}). Returns -1 when none
      * fit, so the island still grows via the usual roll — usually a plain, biome-adapted island.
      */
     private static int pickFittingRare(ServerLevel level, IslandTheme theme, Holder<Biome> biome, BlockPos base,
@@ -218,7 +218,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
                 .filter(rs -> rs.explorable() && rs.rollsIn(dim, baseValidHere) && rs.matchesBiome(biome) && rs.requiresPresent()
                         && Lookup.hasTemplatePool(level.registryAccess(), rs.jigsaw().pool())).toList();
         final RandomSource rng = RandomSource.create(level.getSeed() ^ base.asLong() ^ 0x5EED_E5CA9EL);
-        final int chosen = BuildingMemory.pick(memory.weights(fitting, rs -> weight(rs, weighted)), rng.nextFloat());
+        final int chosen = memory.choose(fitting, rs -> weight(rs, weighted), theme.smallBuildings().isPresent(), rng.nextFloat());
         return chosen < 0 ? -1 : theme.rareStructures().indexOf(fitting.get(chosen));
     }
 
@@ -418,7 +418,7 @@ public class IslandSeedEntity extends ThrowableItemProjectile {
         // Likewise its building, whether it came by chance or an Explore Skyseed chose it. One that a debug seed asked for says
         // nothing about the game, so that doesn't count.
         if (getForcedRare() == DebugForce.BY_CHANCE) {
-            plan.building().ifPresent(building -> world.setBuildings(world.buildings().after(building)));
+            plan.building().ifPresent(building -> world.setBuildings(world.buildings().after(building, plan.company())));
         }
 
         // Cross-dimension twin (the Ruined Portal): grow the plan's twin theme at the vanilla-linked coordinate in

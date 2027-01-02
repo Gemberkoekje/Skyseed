@@ -101,12 +101,9 @@ In this order. The first is there because a huge seed costs the most, and often 
 
 1. **Bigger, better and more varied buildings.** More ideas, and what we learned from building, are in
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
-   - **A huge seed always pays off** (Arie's idea): when a huge island gets a small building, it gets two or three different ones,
-     each in a place of its own. It belongs with the small houses of point 2, and with the land that makes room below.
-     The test run showed that it is needed: six Huge Explore Skyseeds at one place gave three small buildings. The memory lets
-     the big ones rest, and a Meadow has only three, the Aquatic island one. So choose the size first, and then which one.
-     The Outpost counts as a big one in the weights, but it is more of a medium one.
-   - Together with that: **let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
+   - **A second design for more small buildings.** Six have one now (see Done). Next are the Hunter's Blind, the collapsed cabin and the fishing camp. The pictures come first.
+   - The Outpost counts as a big building, but it is more of a medium one.
+   - **Let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
      it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
      large one moves ten blocks at most. Cut a terrace in the slope, and let the island grow a bit where the plot is over the edge.
    - And then: **a shape for islands with a building too.** Now they are always the ordinary round hill (`rollShape` in
@@ -201,6 +198,30 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
+For the next big version, on the branch `claude/bigger-buildings`. All tests passed on 2 January 2027 on commit 720e66e6: 26.1.2 505 (usual, and random 577428), 1.21.1 525 (usual, random 416541, and
+with the content mods). Not seen in the game yet. To understand it, start by reading `BuildingMemory`, `SecondDesignTemplates`, `CaveIslandRules` and `BiomeLookRules`.
+
+- **A huge seed always pays off** (Arie's idea). On a huge island the size comes first (`BuildingMemory.choose`): four out of five buildings are big, also while the big ones
+  rest. Instead of one small building there are two or three different ones (`Company`, and `small_buildings` in the theme). Huge islands also got small buildings that
+  only their smaller versions had. An ordinary huge seed still has a building only now and then, but that chance went up with the number of buildings.
+- **A second design for six small buildings** (`SecondDesignTemplates`, and `pyramid()` in `DesertTempleTemplates`): bell tower, gate, standing stones, fountain, mushroom house and step
+  pyramid. The pool of each building has both with the same weight, and `SecondDesignRules` checks that the loot is the same.
+- **A Wild Skyseed knows the caves** (Arie, 2 January 2027). Deep Dark and Dripstone Caves give the Rocky island, Lush Caves the Forest island, each with another look and the same ores
+  (`ExploreThemes`, `CaveIslandRules`). An Explore Skyseed follows the same table. Left out on purpose: moss, amethyst, pointed dripstone, sculk catalysts and shriekers, because those
+  come from the Ancient or the Lush island.
+- **No Wild or Explore Skyseed gives a Lush island any more** (Arie): over both swamps, and in Quark's Glimmering Weald, it is a Forest island. Moss comes from the Ancient island, and that
+  way one could skip it. The ground of a Large Aquatic island over a swamp and of a Witch Hut island had moss blocks too, and has mud and moss carpet now. Left as they are: the few moss
+  blocks in buildings, such as the cairn, and the ground of islands in the mossy biomes of Biomes We've Gone.
+- **The biome decides the look** (Arie asked which biomes should be special, 2 January 2027). New bands in the themes of Rocky, Aquatic, Meadow, Badlands and Frozen, in three sizes, and in
+  the patches for Biomes We've Gone. `BiomeLookRules` has the list. New in the code: `water` as a ground plant is a tide pool (`DecorationPlanner.digPool`), and `ice` as a water plant is a
+  floe. Coral only grows over warm oceans now. Every Minecraft biome has a form with at least one seed. `strips` on a block in `surface_scatter` makes
+  the calcite lie in strips. Known and left alone: in a swamp of Biomes We've Gone one or two lily pads pop off, because a tree that is planted later puts its roots in the pond. The picture
+  tool no longer paints cherry and azalea leaves green.
+- **Trail ruins stay something of Ancient islands.** On the first pictures they stood on nearly every huge island, because they fit everywhere.
+- **A building can ask for a smaller lake** (`pond_radius` in the theme) instead of none. A fishing camp on a dry huge Aquatic island looked odd.
+- **The ground of a building leaves the bank of a pond alone** (`Groundwork.findBanks`, for islands planned since `IslandDice.NOW`). It was already wrong in 0.235.0, most often on a
+  Large Desert island. Islands that exist stay as they are.
+
 Since 0.235.0; these go out with the next small version. Not seen in the game yet. All tests passed on 2 January 2027: 511 on 1.21.1 (usual, random 689307, and with the
 other mods) and 491 on 26.1.2 (usual, random 503073).
 
@@ -209,7 +230,7 @@ other mods) and 491 on 26.1.2 (usual, random 503073).
   The top of a wall doesn't count as land.
 - **Oil and lava stay in the island.** Pockets only grow where there is rock all around, and `OrePlanner.shutIn` closes what a cave, a crater or a shaft opens later. A
   pool of lava at the very edge is closed too; water may still run over there. A cellar of a building comes after all that, and could still open a pocket. Nobody has seen that.
-- **Waterfalls start at the very edge** and run down the side. An island that was growing during the update is finished as it was begun (`IslandDice.NOW`).
+- **Waterfalls start at the very edge** and run down the side. An island that was growing during the update is finished as it was begun (`IslandDice.LIQUIDS_STAY`).
 
 Went out with Skyseed 0.235.0 and both packs. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
 719501, 425000 and 45192, and with the other mods) and 487 on 26.1.2 (usual, random 90881 and 266261).

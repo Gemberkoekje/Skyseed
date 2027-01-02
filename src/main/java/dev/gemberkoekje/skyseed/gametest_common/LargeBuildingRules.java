@@ -355,7 +355,7 @@ final class LargeBuildingRules {
 
     /** The same on both islands, except for its weight: that depends on what else can come there. */
     private static boolean sameBuilding(RareStructure one, RareStructure other) {
-        return new RareStructure(one.chance(), other.weight(), one.jigsaw(), one.mobs(), one.suppressPond(), one.biomes(), one.twin(),
+        return new RareStructure(one.chance(), other.weight(), one.jigsaw(), one.mobs(), one.suppressPond(), one.pondRadius(), one.biomes(), one.twin(),
                 one.dimension(), one.requires(), one.explorable()).equals(other);
     }
 

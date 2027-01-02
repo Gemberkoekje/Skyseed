@@ -80,6 +80,7 @@ public final class DevStructureGenerator {
         PiglinTradingPostTemplates.generateInto(base.resolve("piglin_trading_post"));
         WitherArenaTemplates.generateInto(base.resolve("wither_arena"));
         DesertTempleTemplates.generateInto(base.resolve("desert_temple"));
+        SecondDesignTemplates.generateInto(base);
         JungleTempleTemplates.generateInto(base.resolve("jungle_temple"));
         WitchHutTemplates.generateInto(base.resolve("witch_hut"));
         OutpostTemplates.generateInto(base.resolve("outpost"));

@@ -50,15 +50,16 @@
       "depth": "core"
     }
   ],
-  "_comment_rare": "The big buildings weigh 3 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). Flat 5% gate; per-entry chances → weights (round chance×100). Biome gates preserved.",
+  "_comment_rare": "The size comes first: four out of five are big buildings, and instead of one small one there are two or three (small_buildings). The weights only count among those of the same size. Flat 5% gate; per-entry chances → weights (round chance×100). Biome gates preserved.",
   "rare_structure_chance": 0.05,
+  "small_buildings": { "min": 2, "max": 3 },
   "rare_structures": [
-    { "weight": 3, "requires": ["create"], "suppress_pond": true, "_comment": "Derelict Watermill (Create-gated; brings its own water).",
+    { "weight": 3, "requires": ["create"], "pond_radius": 12, "_comment": "Derelict Watermill (Create-gated; brings its own water).",
       "jigsaw": { "pool": "skyseed:watermill/mill", "front": "west", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
     {
       "_comment": "Iron's Spells (experimental) — 1:1 reuse of the mod's full Impaled Icebreaker ship. This is the huge-tier home the oversized ship needs (radius ~28-32 holds it; on aquatic_large it overhung into the void). Cold/frozen-ocean gated so it only germinates as a frozen-sea wreck (the 'cold/icy huge aquatic'). Pond KEPT (no suppress): the ship sits over the big lake, its own blue-ice spikes providing the ice. INERT without Iron's Spells (rollRare hasTemplatePool guard); empty target reuses the mod pool's default start. Playtest the fit; tune pad if the hull clips the rim.",
-      "weight": 15,
+      "weight": 5,
       "biomes": [ "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean" ],
       "jigsaw": {
         "pool": "irons_spellbooks:impaled_icebreaker_pool",
@@ -70,7 +71,7 @@
     },
     {
       "_comment": "5% — a bigger (19x19) Ocean Monument in the centre, lake suppressed; an elder guardian + pack.",
-      "weight": 15,
+      "weight": 5,
       "suppress_pond": true,
       "jigsaw": {
         "pool": "skyseed:ocean_monument/grand",
@@ -94,7 +95,12 @@
           ]
         }
       ]
-    }
+    },
+    { "weight": 6, "pond_radius": 12,
+      "jigsaw": { "pool": "skyseed:fishing_camp/camp", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:drowned", "adults": 1 } ] } ] },
+    { "weight": 5, "pond_radius": 12,
+      "jigsaw": { "pool": "skyseed:ocean_ruin/ruin", "target": "minecraft:bottom", "depth": 1, "pad": 5, "sink": 2 } }
   ],
   "pond": {
     "block": "minecraft:water",
@@ -263,142 +269,29 @@
       ],
       "variants": []
     },
-    {
-      "_comment": "Cold/frozen ocean form — and the home of the full Impaled Icebreaker rare (above). A snowy, ice-spiked sea island: snow surface, the big lake kept as cold water with kelp/seagrass and cold fish, polar bears on the ice. Ordered BEFORE the warm is_ocean override so a frozen throw doesn't come up tropical (coral + sand). This is the 'add ice' backdrop the ship sits in.",
-      "biomes": [ "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean" ],
+    { "_comment": "Cold/frozen ocean form — and the home of the full Impaled Icebreaker rare (above). A snowy, ice-spiked sea island: snow surface, the big lake kept as cold water with kelp/seagrass and cold fish, polar bears on the ice. Ordered BEFORE the warm is_ocean override so a frozen throw doesn't come up tropical (coral + sand). This is the 'add ice' backdrop the ship sits in.",
+      "biomes": [ "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean", "minecraft:snowy_beach" ],
       "surface": "minecraft:snow_block",
       "fill": "minecraft:sand",
-      "pond": {
-        "block": "minecraft:water", "radius": 26, "extent": 0.8, "depth": 6, "slope": true,
-        "plants": [ { "block": "minecraft:kelp", "chance": 0.10 }, { "block": "minecraft:seagrass", "chance": 0.12 } ],
-        "water_mobs": [
-          { "entity": "minecraft:cod", "chance": 0.5, "count": { "min": 2, "max": 4 } },
-          { "entity": "minecraft:salmon", "chance": 0.5, "count": { "min": 2, "max": 4 } },
-          { "entity": "minecraft:squid", "chance": 0.4, "count": { "min": 1, "max": 3 } }
-        ]
-      },
+      "pond": { "block": "minecraft:water", "radius": 26, "extent": 0.8, "depth": 6, "slope": true, "plants": [ { "block": "minecraft:ice", "chance": 0.3 }, { "block": "minecraft:kelp", "chance": 0.1 }, { "block": "minecraft:seagrass", "chance": 0.12 } ], "water_mobs": [ { "entity": "minecraft:cod", "chance": 0.5, "count": { "min": 2, "max": 4 } }, { "entity": "minecraft:salmon", "chance": 0.5, "count": { "min": 2, "max": 4 } }, { "entity": "minecraft:squid", "chance": 0.4, "count": { "min": 1, "max": 3 } } ] },
       "mobs": [ { "entity": "minecraft:polar_bear", "chance": 0.12, "count": { "min": 1, "max": 1 } } ],
-      "variants": [
-        { "weight": 1, "name": "pack_ice", "snow": 0.85, "decoration": {
-          "trees": [ { "feature": "skyseed:ice_spike", "tries": 6, "spacing": 3 } ] } }
-      ]
-    },
-    {
-      "biomes": [
-        "#minecraft:is_ocean",
-        "#minecraft:is_deep_ocean"
-      ],
+      "variants": [ { "weight": 1, "name": "pack_ice", "snow": 0.85, "decoration": { "trees": [ { "feature": "skyseed:ice_spike", "tries": 6, "spacing": 3 } ] } } ] },
+    { "_comment": "Coral only where it is warm.",
+      "biomes": [ "minecraft:warm_ocean", "minecraft:lukewarm_ocean", "minecraft:deep_lukewarm_ocean" ],
       "surface": "minecraft:sand",
       "fill": "minecraft:sand",
-      "pond": {
-        "block": "minecraft:water",
-        "radius": 26,
-        "depth": 6,
-        "plants": [
-          {
-            "block": "minecraft:tube_coral_block",
-            "chance": 0.05
-          },
-          {
-            "block": "minecraft:brain_coral_block",
-            "chance": 0.04
-          },
-          {
-            "block": "minecraft:bubble_coral_block",
-            "chance": 0.03
-          },
-          {
-            "block": "minecraft:fire_coral_block",
-            "chance": 0.03
-          },
-          {
-            "block": "minecraft:horn_coral_block",
-            "chance": 0.03
-          },
-          {
-            "block": "minecraft:tube_coral_fan",
-            "chance": 0.025
-          },
-          {
-            "block": "minecraft:brain_coral_fan",
-            "chance": 0.025
-          },
-          {
-            "block": "minecraft:bubble_coral_fan",
-            "chance": 0.025
-          },
-          {
-            "block": "minecraft:fire_coral_fan",
-            "chance": 0.025
-          },
-          {
-            "block": "minecraft:horn_coral_fan",
-            "chance": 0.025
-          },
-          {
-            "block": "minecraft:tube_coral",
-            "chance": 0.02
-          },
-          {
-            "block": "minecraft:brain_coral",
-            "chance": 0.02
-          },
-          {
-            "block": "minecraft:bubble_coral",
-            "chance": 0.02
-          },
-          {
-            "block": "minecraft:fire_coral",
-            "chance": 0.02
-          },
-          {
-            "block": "minecraft:horn_coral",
-            "chance": 0.02
-          },
-          {
-            "block": "minecraft:sea_pickle",
-            "chance": 0.06
-          },
-          {
-            "block": "minecraft:kelp",
-            "chance": 0.1
-          },
-          {
-            "block": "minecraft:seagrass",
-            "chance": 0.12
-          }
-        ],
-        "water_mobs": [
-          {
-            "entity": "minecraft:tropical_fish",
-            "chance": 0.4,
-            "count": {
-              "min": 1,
-              "max": 3
-            }
-          }
-        ],
-        "extent": 0.8,
-        "slope": true
-      },
-      "mobs": [
-        {
-          "entity": "minecraft:turtle",
-          "chance": 0.1,
-          "count": {
-            "min": 1,
-            "max": 1
-          }
-        }
-      ],
-      "variants": [
-        {
-          "weight": 1,
-          "name": "warm",
-          "decoration": {}
-        }
-      ]
-    },
+      "pond": { "block": "minecraft:water", "radius": 26, "depth": 6, "plants": [ { "block": "minecraft:tube_coral_block", "chance": 0.05 }, { "block": "minecraft:brain_coral_block", "chance": 0.04 }, { "block": "minecraft:bubble_coral_block", "chance": 0.03 }, { "block": "minecraft:fire_coral_block", "chance": 0.03 }, { "block": "minecraft:horn_coral_block", "chance": 0.03 }, { "block": "minecraft:tube_coral_fan", "chance": 0.025 }, { "block": "minecraft:brain_coral_fan", "chance": 0.025 }, { "block": "minecraft:bubble_coral_fan", "chance": 0.025 }, { "block": "minecraft:fire_coral_fan", "chance": 0.025 }, { "block": "minecraft:horn_coral_fan", "chance": 0.025 }, { "block": "minecraft:tube_coral", "chance": 0.02 }, { "block": "minecraft:brain_coral", "chance": 0.02 }, { "block": "minecraft:bubble_coral", "chance": 0.02 }, { "block": "minecraft:fire_coral", "chance": 0.02 }, { "block": "minecraft:horn_coral", "chance": 0.02 }, { "block": "minecraft:sea_pickle", "chance": 0.06 }, { "block": "minecraft:kelp", "chance": 0.1 }, { "block": "minecraft:seagrass", "chance": 0.12 } ], "water_mobs": [ { "entity": "minecraft:tropical_fish", "chance": 0.4, "count": { "min": 1, "max": 3 } } ], "extent": 0.8, "slope": true },
+      "mobs": [ { "entity": "minecraft:turtle", "chance": 0.1, "count": { "min": 1, "max": 1 } } ],
+      "variants": [ { "weight": 1, "name": "warm", "decoration": {} } ] },
+
+    { "_comment": "Every other ocean: kelp and seagrass, no coral.",
+      "biomes": [ "#minecraft:is_ocean", "#minecraft:is_deep_ocean" ],
+      "surface": "minecraft:sand",
+      "fill": "minecraft:sand",
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.25 } ],
+      "pond": { "block": "minecraft:water", "radius": 26, "depth": 6, "extent": 0.8, "slope": true, "plants": [ { "block": "minecraft:kelp", "chance": 0.26 }, { "block": "minecraft:seagrass", "chance": 0.22 } ], "water_mobs": [ { "entity": "minecraft:cod", "chance": 0.5, "count": { "min": 2, "max": 4 } }, { "entity": "minecraft:salmon", "chance": 0.5, "count": { "min": 2, "max": 4 } }, { "entity": "minecraft:squid", "chance": 0.4, "count": { "min": 1, "max": 3 } }, { "entity": "minecraft:nautilus", "chance": 0.3, "count": { "min": 1, "max": 2 } } ] },
+      "mobs": [ { "entity": "minecraft:turtle", "chance": 0.1, "count": { "min": 1, "max": 1 } } ],
+      "variants": [ { "weight": 1, "name": "kelp_forest", "decoration": {} } ] },
     {
       "biomes": [
         "#minecraft:is_river"
@@ -593,6 +486,21 @@
           }
         }
       ]
-    }
+    },
+
+    { "_comment": "Beach: sand all around the lake of the ordinary island.",
+      "biomes": [ "#minecraft:is_beach" ],
+      "surface": "minecraft:sand",
+      "fill": "minecraft:sand",
+      "mobs": [ { "entity": "minecraft:turtle", "chance": 0.3, "count": { "min": 1, "max": 4 } } ],
+      "variants": [ { "weight": 1, "name": "beach", "decoration": { "ground": [ { "block": "minecraft:dead_bush", "chance": 0.02 }, { "block": "minecraft:short_dry_grass", "chance": 0.05 } ] } } ] },
+
+    { "_comment": "Stony Shore: the lake lies between rocks and gravel, with tide pools.",
+      "biomes": [ "minecraft:stony_shore" ],
+      "surface": "minecraft:stone",
+      "fill": "minecraft:stone",
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.3 }, { "block": "minecraft:andesite", "chance": 0.14 } ],
+      "pond": { "block": "minecraft:water", "radius": 26, "depth": 6, "extent": 0.8, "slope": true, "plants": [ { "block": "minecraft:kelp", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.16 } ], "water_mobs": [ { "entity": "minecraft:cod", "chance": 0.5, "count": { "min": 2, "max": 4 } }, { "entity": "minecraft:salmon", "chance": 0.5, "count": { "min": 2, "max": 4 } }, { "entity": "minecraft:squid", "chance": 0.4, "count": { "min": 1, "max": 3 } } ] },
+      "variants": [ { "weight": 1, "name": "stony_shore", "decoration": { "ground": [ { "block": "minecraft:water", "chance": 0.006 } ] } } ] }
   ]
 }

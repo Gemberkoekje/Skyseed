@@ -3349,7 +3349,7 @@ public final class SkyseedGameTests {
         // Every theme the resolver can pick (dedicated targets + the explore fallback) must actually resolve, so the
         // seed never dead-ends into a null theme.
         for (final String t : new String[]{"skyseed:desert", "skyseed:aquatic", "skyseed:frozen", "skyseed:badlands",
-                "skyseed:mushroom", "skyseed:meadow", "skyseed:forest", "skyseed:rocky", "skyseed:lush", "skyseed:explore"}) {
+                "skyseed:mushroom", "skyseed:meadow", "skyseed:forest", "skyseed:rocky", "skyseed:explore"}) {
             helper.assertTrue(Themes.resolve(helper.getLevel().registryAccess(), Id.of(t)) != null,
                     "Explore target theme must resolve: " + t);
         }
@@ -4422,10 +4422,10 @@ public final class SkyseedGameTests {
         // parity). Create is normally not on the gametest classpath (the guard above skips this under -PwithCreate), so a
         // requires:["create"] build must report NOT present, while a no-requires build is always eligible.
         final var gated = new dev.gemberkoekje.skyseed.worldgen.theme.RareStructure(
-                0.05f, 3, null, java.util.List.of(), false, java.util.List.of(),
+                0.05f, 3, null, java.util.List.of(), false, java.util.Optional.empty(), java.util.List.of(),
                 java.util.Optional.empty(), java.util.Optional.empty(), java.util.List.of("create"), true);
         final var plain = new dev.gemberkoekje.skyseed.worldgen.theme.RareStructure(
-                0.05f, 6, null, java.util.List.of(), false, java.util.List.of(),
+                0.05f, 6, null, java.util.List.of(), false, java.util.Optional.empty(), java.util.List.of(),
                 java.util.Optional.empty(), java.util.Optional.empty(), java.util.List.of(), true);
         helper.assertTrue(!gated.requiresPresent(), "a requires:[create] build must be filtered out when Create is absent");
         helper.assertTrue(plain.requiresPresent(), "a no-requires build must always be eligible");
@@ -5088,7 +5088,7 @@ public final class SkyseedGameTests {
     @GameTest(template = REGION)
     public static void blockFrontsFaceOpenSpace(GameTestHelper helper) {
         // Wool in the desert temple is a stand-in for its pressure plate.
-        final var exempt = java.util.Set.of("desert_temple/chamber");
+        final var exempt = java.util.Set.of("desert_temple/chamber", "desert_temple/pyramid");
         final var expected = java.util.Map.of(Blocks.FURNACE, 15, Blocks.CHEST, 60, Blocks.CHISELED_BOOKSHELF, 30);
         final var found = new java.util.HashMap<net.minecraft.world.level.block.Block, Integer>();
         final var blocked = new java.util.TreeSet<String>();
@@ -5171,6 +5171,7 @@ public final class SkyseedGameTests {
     private static final java.util.List<String> REBUILT_BUILDINGS = java.util.List.of(
             "animal/stable", "abandoned/cottage", "wizard_tower/tower",
             "witch_hut/hut", "wither_arena/arena",
+            "ruined_chapel/bell_tower", "trail_ruins/gate", "cairn/stones", "overgrown_well/fountain", "witch_hut/mushroom", "desert_temple/pyramid",
             "animal/poultry_coop", "bandit_camp/camp", "prospectors_camp/camp", "desert_temple/chamber",
             "end_city/heart_keep", "end_city/heart_hall", "end_city/heart_gate", "end_city/heart_drum", "end_city/tier_library",
             "end_city/tier_hothouse", "end_city/tier_loggia", "end_city/tier_sail_loft", "end_city/tier_kitchen", "end_city/crown_ziggurat",
@@ -5271,7 +5272,7 @@ public final class SkyseedGameTests {
                 continue;
             }
             final var cells = BlockPos.betweenClosed(corner, corner.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
-            final int ground = name.equals("fossil_dig/dig") ? 2 : name.equals("trail_ruins/ruins") ? 3 : name.equals("frozen_warren/warren") ? 10 : 0; // starts below the surface
+            final int ground = name.equals("fossil_dig/dig") ? 2 : name.startsWith("trail_ruins/") ? 3 : name.equals("frozen_warren/warren") ? 10 : 0; // starts below the surface
             for (final BlockPos p : BlockPos.betweenClosed(corner.below(), corner.offset(size.getX() - 1, ground, size.getZ() - 1))) {
                 level.setBlock(p, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); // the island's pad
             }
@@ -5775,6 +5776,9 @@ public final class SkyseedGameTests {
                 new Way("outpost/tower", 0, 7, 1, 14, 13, 1, 7),
                 new Way("cook_homestead/homestead", 0, 4, 1, 9, 4, 1, 4),
                 new Way("ruined_chapel/chapel", 0, 5, 1, -1, 5, 1, 7),
+                new Way("ruined_chapel/bell_tower", 0, 5, 1, -1, 4, 1, 5),
+                new Way("witch_hut/mushroom", 0, 4, 1, -1, 4, 1, 4),
+                new Way("desert_temple/pyramid", 6, 4, 7, -1, 4, 7, 3),
                 new Way("magitech_workshop/workshop", 0, 4, 1, 10, 5, 1, 4),
                 new Way("magitech_workshop/workshop", 0, 4, 1, 10, 3, 1, 5),
                 new Way("substation/substation", 0, 4, 1, -1, 3, 1, 3),
@@ -5837,12 +5841,18 @@ public final class SkyseedGameTests {
     public static void mobsNeverStartInsideABlock(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final var mobs = new java.util.TreeMap<String, java.util.Set<AnimalPack.Entry>>();
+        final var mobs2 = new java.util.TreeMap<String, java.util.Set<AnimalPack.Entry>>(); // those of the second designs
         for (final IslandTheme theme : Lookup.registry(level.registryAccess(), SkyseedRegistries.THEME)) {
             theme.jigsaw().filter(j -> j.sink() == 0).ifPresent(j -> theme.animals().forEach(pack ->
                     mobs.computeIfAbsent(j.pool().path(), k -> new java.util.HashSet<>()).addAll(pack.entries())));
             theme.rareStructures().stream().filter(r -> r.jigsaw().sink() == 0).forEach(r -> r.mobs().forEach(pack ->
                     mobs.computeIfAbsent(r.jigsaw().pool().path(), k -> new java.util.HashSet<>()).addAll(pack.entries())));
         }
+        dev.gemberkoekje.skyseed.gametest_common.SecondDesignRules.SECOND.forEach((first, second) -> mobs.computeIfPresent(first, (k, those) -> {
+            mobs2.put(second, those);
+            return those;
+        }));
+        mobs.putAll(mobs2);
         mobs.keySet().retainAll(REBUILT_BUILDINGS);
         mobs.remove("animal/aquarium"); // its animals go through submergedSpot
         helper.assertTrue(mobs.size() >= 8, "expected more buildings with mobs (got " + mobs.keySet() + ")");

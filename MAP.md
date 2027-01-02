@@ -28,8 +28,8 @@ script can't see that. A pull request with a map that doesn't match the code can
    means a fizzle: the player gets the seed back. A bridge doesn't move aside: `BridgeRoute` keeps it in the line of the throw, and it ends
    where something is in the way. If that is land, the bridge climbs or goes down to it.
 4. **The plan.** `IslandGenerator.planIsland` works out the whole island as an `IslandPlan`, without touching the world. A
-   bridge comes from `BridgePlanner`. Any other island in this order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out) and for water, the
-   shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, the building where `BuildingSpot` finds room, on ground that `Groundwork` lays for it
+   bridge comes from `BridgePlanner`. Any other island in this order: settings for the biome and height, `ShapeBuilder` (ground), `OrePlanner`, the roll for a rare building (`BuildingMemory` keeps the last one out, and chooses the size first on a huge island) and for water, the
+   shape (`IslandShape`; any but the ordinary one is built once more, by `ShapedGround`, with ores of its own), `PondCarver` (water or lava), `CaveCarver`, `MeteorPlacer`, the building where `BuildingSpot` finds room (on a huge island a small one gets `Company`), on ground that `Groundwork` lays for it
    (with `RockCasing` round a building in the ground), `DecorationPlanner` (trees and plants), `MobPlanner`, `ShaftPlanner` (ladder), and then tidying up what would fall or run out. Nearly all of
    them share one source of random numbers, so another order or one roll more gives other islands for the same seed; a test compares
    a few islands with a stored result. The first number comes from the world's seed and the place of the island (`IslandDice`), so the same throw in
@@ -184,10 +184,11 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 
 - **BridgePlanner** — Plans a bridge island: a narrow strip of land whose ground is that of the biome it is over, with lanterns and now and then a tree. → Bridge, Course, DebugForce, Decoration, DecorationPlanner, IslandGenerator, IslandPlan, IslandShape, IslandTheme, ShapeBuilder, TerrainBuffers
 - **BridgeRoute** — Where a bridge begins and how far it gets: at the edge of the island it was thrown at, until something is in the way, and up or down to land. → Bridge, Course, IslandClearance
-- **BuildingMemory** — What a world remembers of its rare buildings, so that the same one doesn't come twice in a row. → RareStructure
+- **BuildingMemory** — What a world remembers of its rare buildings, so that the same one doesn't come twice in a row, and the choice of the next one. → RareStructure
 - **BuildingSites** — Keeps an island's own plants out of its buildings, and its trees away from its finds. Takes away leaves that lose their wood. → IslandPlan, Jigsaw, PlacedFind
 - **BuildingSpot** — Chooses where on its island a building stands: anywhere with enough dry and level ground. → Footprint, IslandPlan, JigsawConfig, TerrainBuffers
 - **CaveCarver** — Hollows out caves in huge islands. → Caves, DecorationPlanner, GroundEntry
+- **Company** — The small buildings that come along with a small one on a huge island: which, and how many at most. → BuildingMemory, BuildingSpot, IntRange, RareStructure
 - **Course** — Which way a bridge runs, how far and how steep; kept with an island that is still growing.
 - **CrashRecovery** — Finishes islands that were still growing when the server crashed. → BuildingMemory, Finds, FindSite, GenerationJob, IslandDice, IslandGenerator, IslandGrowth, IslandPlan, IslandTheme, PendingIsland, SkyseedWorldData, Themes
 - **CustomTrees** — Trees built block by block, for kinds that the game won't plant on a fresh island, such as mangroves and ice spikes.
@@ -200,7 +201,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **IslandClearance** — Tells whether there is room for a new island: blocks, players, islands that are still growing, and land where the thrower may not build. → Footprint, IslandGrowth, IslandPlacement, IslandPlan
 - **IslandContents** — What there can be on an island, how likely and how much, without growing one: the same steps as `IslandGenerator`, on paper. → AnimalPack, BiomeOverride, BridgePlanner, CaveCarver, Caves, Decoration, GroundEntry, IntRange, IslandGenerator, IslandTheme, JigsawConfig, Lava, MeteoriteCoreBlock, MeteorPlacer, MobEntry, ModBlocks, OreEntry, OrePlanner, Palette, Pond, PondCarver, Shape, ShapeBuilder, TerrainBuffers, TreeBlocks, TreeEntry, Variant
 - **IslandDice** — The dice of an island: the same ones for one place in one world, and quite other ones a few blocks away. Also the old dice, for islands that were growing during an update. → PendingIsland
-- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BridgePlanner, BuildingMemory, BuildingSpot, CaveCarver, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, Groundwork, IntRange, IslandDice, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
+- **IslandGenerator** — The heart of it: turns an island's file into a complete plan, step by step. → AnimalPack, BiomeOverride, BridgePlanner, BuildingMemory, BuildingSpot, CaveCarver, Company, DebugForce, DecorationPlanner, FallenTrunk, Footprint, GroundEntry, Groundwork, IntRange, IslandDice, IslandPlan, IslandShape, IslandTheme, JigsawConfig, Lava, MeteorPlacer, MissingContent, MobEntry, MobPlanner, OreDepth, OreEntry, OrePlanner, Palette, Pond, PondCarver, RareStructure, RockCasing, Scatter, ShaftPlanner, Shape, ShapeBuilder, SkyseedCommonConfig, TerrainBuffers, Underside, Variant
 - **IslandGrowth** — Keeps all growing islands and gives each its turn every tick. → GenerationJob
 - **IslandPlacement** — Tests one spot: would the island run into blocks or bury a player? → Footprint, IslandPlan
 - **IslandPlan** — A finished plan: every block, tree, mob and building, not yet in the world. → IslandShape, Jigsaw, PlacedFind
@@ -248,7 +249,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **FizzleRule** — Biomes where a seed refuses to grow.
 - **GroundEntry** — A plant or block on the ground, with its chance. → IntRange
 - **IntRange** — A lowest and a highest number, and a random one in between.
-- **IslandTheme** — The whole file of one island; brings all the others together. → AnimalPack, BiomeOverride, Bridge, Caves, FizzleRule, JigsawConfig, LadderShaft, Lava, Meteor, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
+- **IslandTheme** — The whole file of one island; brings all the others together. → AnimalPack, BiomeOverride, Bridge, Caves, FizzleRule, IntRange, JigsawConfig, LadderShaft, Lava, Meteor, MobEntry, OreEntry, Palette, Pond, RareStructure, Shape, Variant
 - **JigsawConfig** — The building of an island: which pool, how many pieces, how much room, which side is its front, and what its layout has to be like. → Jigsaw
 - **LadderShaft** — The ladder down: how deep, how large the landing is, and the chance of a waterfall instead.
 - **Lava** — Extra lava: veins and lakes, by height. → IntRange, Pond
@@ -288,7 +289,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **CommonRuinsTemplates** — The small, common finds without other mods, such as a tool shed, a graveyard and a fishing camp.
 - **CreateRuinsTemplates** — Windmill, watermill, train shed and drill rig, with Create.
 - **DebugStreetTemplates** — Test pieces for streets that connect by themselves; can be picked in the debug menu. → PathSurfacer
-- **DesertTempleTemplates** — The desert temple, buried under the sand. → StructureWriter
+- **DesertTempleTemplates** — The desert temple, buried under the sand.
 - **DevStructureGenerator** — Has every building written to its file during development. → every *Templates class, StructureWriter
 - **DragonTrophyTemplates** — The Dragon Monument, a place for the dragon egg. → ReturnPortalTemplates
 - **DungeonComplexTemplates** — The sprawling dungeon: many rooms and corridors.
@@ -344,6 +345,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **RockyFindTemplates** — The finds of the rocks: mine cart on ten blocks of rail, boulder with a drawing, balanced stone, goat on a ledge, rack of pickaxes. → FindTemplates, ForestFindTemplates, LivingFindTemplates
 - **Round** — The middle of something round: how far and in which direction the cells round it lie.
 - **RuinedPortalTemplates** — The ruined Nether portal.
+- **SecondDesignTemplates** — The second design of the small buildings that come most: a bell tower, a gate, standing stones, a fountain and a mushroom house. The pyramid is in DesertTempleTemplates.
 - **StructureParts** — Shared parts for all buildings: the anchor, connections, chests, spawners and roofs. → StructureWriter
 - **StructureWriter** — Writes a building as a file that the game can read.
 - **TradePostTemplates** — The Trade Post, a small village with streets, in four styles. The Village Center grows from the same pieces. → BwgVillageTemplates, PathSurfacer, VillageLandmarks, VillageLots, VillageShop
@@ -462,8 +464,10 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 ### `gametest_common/` — Tests for both versions
 
 - **BastionRules** — The bastion: every layout is whole, the treasure is where it belongs, the lava stays in its place, and you can walk everywhere and out again.
+- **BiomeLookRules** — the biome decides what an island looks like: what it must have there and what not, and that a tide pool keeps its water.
 - **BridgeRules** — The bridge islands: their direction, their ground, where they begin and end, and that one can walk them.
 - **BuildingMemoryRules** — That the same rare building doesn't come twice in a row, and that the memory is saved.
+- **CaveIslandRules** — what a Wild Skyseed grows in a cave biome or a swamp: the right look, the same ores as elsewhere at that height, and nothing that skips a step.
 - **DebugMenuRules** — The debug seed and its menu.
 - **DiceRules** — What comes by chance: whether neighbouring islands differ, how often there is something to find, and how often water over water.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.
@@ -482,6 +486,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **QuietFindRules** — Those finds on grown islands: what lies under the moss, the missing stones of a wall, who sits on the seesaw, and a ladder one can climb down and up again.
 - **RockyFindRules** — The cart stands on its rails, the goat stays on its ledge until there is wheat, and the pickaxes can be taken.
+- **SecondDesignRules** — The buildings with two designs: both have the same loot and come equally often.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **ShapeRules** — The shapes of islands: one whole piece, no trees at the edge, no water that runs off, as much ground, rock and ore as an ordinary one, how often they come, and what comes back after a crash.
 - **Sheet** — A sheet to draw the menu on without a game.
@@ -545,14 +550,14 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | animal | AnimalTemplates | aquarium, pasture, poultry, stable, wool_farm | – | – |
 | bandit_camp | CommonRuinsTemplates | – | badlands (all sizes) | – |
 | bastion | BastionTemplates | bastion | nether_forest_large, nether_rocky_large, nether_soul_large | – |
-| cairn | CommonRuinsTemplates | – | ancient, ancient_large, rocky (all sizes) | – |
+| cairn | CommonRuinsTemplates, SecondDesignTemplates | – | ancient (all sizes), rocky (all sizes) | – |
 | catacombs | CatacombsTemplates | – | huge_ancient | – |
 | citadel | CitadelTemplates | – | huge_rocky | – |
-| collapsed_cabin | CommonRuinsTemplates | – | frozen, frozen_large | – |
+| collapsed_cabin | CommonRuinsTemplates | – | frozen (all sizes) | – |
 | cook_homestead | FarmersRuinsTemplates | – | forest (all sizes), meadow (all sizes) | farmersdelight |
 | cursed_obelisk | IronsRuinsTemplates | – | ancient (all sizes), badlands (all sizes) | irons_spellbooks |
 | debug_streets | DebugStreetTemplates | debug_streets | – | – |
-| desert_temple | DesertTempleTemplates | desert_temple | badlands, badlands_large, desert (all sizes) | – |
+| desert_temple | DesertTempleTemplates | desert_temple | badlands (all sizes), desert (all sizes) | – |
 | distillery | GrandDistilleryTemplates, MultiModRuinsTemplates | – | badlands (all sizes), huge_desert | immersiveengineering and irons_spellbooks |
 | dragon_trophy | DragonTrophyTemplates | dragon_trophy | – | – |
 | drill_rig | CreateRuinsTemplates | – | badlands (all sizes), desert (all sizes) | create |
@@ -563,7 +568,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | essence_farm | GrandFarmTemplates, MultiModRuinsTemplates | – | huge_forest, meadow (all sizes) | create and mysticalagriculture |
 | evoker_cell | RareStructureTemplates | – | forest, meadow, meadow_large | – |
 | farmstead | CommonRuinsTemplates | – | meadow (all sizes) | – |
-| fishing_camp | CommonRuinsTemplates | – | aquatic, aquatic_large | – |
+| fishing_camp | CommonRuinsTemplates | – | aquatic (all sizes) | – |
 | fossil_dig | CommonRuinsTemplates | – | badlands (all sizes), desert (all sizes) | – |
 | freight_depot | GrandDepotTemplates, MultiModRuinsTemplates | – | huge_badlands, rocky (all sizes) | create and immersiveengineering |
 | frozen_warren | FrozenWarrenTemplates | – | huge_frozen | – |
@@ -572,23 +577,23 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | hunters_blind | CommonRuinsTemplates | – | forest (all sizes) | – |
 | ie_factory | IeRuinsTemplates | – | badlands (all sizes), rocky (all sizes) | immersiveengineering |
 | igloo | RareStructureTemplates | – | frozen (all sizes) | – |
-| impaled_boat | RareStructureTemplates | – | aquatic_large, frozen_large | – |
+| impaled_boat | RareStructureTemplates | – | aquatic_large, frozen_large, huge_frozen | – |
 | inferium_plot | MysticalRuinsTemplates | – | hamlet, meadow (all sizes) | mysticalagriculture |
-| jungle_temple | JungleTempleTemplates | jungle_temple | forest_large, lush_large | – |
+| jungle_temple | JungleTempleTemplates | jungle_temple | forest_large, huge_lush, lush_large | – |
 | magitech_workshop | GrandWorkshopTemplates, MultiModRuinsTemplates | – | huge_ancient, rocky (all sizes) | create and irons_spellbooks |
 | mine_head | CommonRuinsTemplates | – | rocky (all sizes) | – |
 | mineshaft | MineshaftTemplates | – | huge_lush, huge_rocky | – |
 | mineshaft_mesa | MineshaftTemplates | – | huge_badlands | – |
 | nether_fortress | NetherFortressTemplates | nether_fortress | nether_basalt_large, nether_forest_large, nether_lava_large, nether_rocky_large, nether_soul_large | – |
 | ocean_monument | OceanMonumentTemplates | ocean_monument | aquatic_large, huge_aquatic | – |
-| ocean_ruin | RareStructureTemplates | – | aquatic | – |
+| ocean_ruin | RareStructureTemplates | – | aquatic, huge_aquatic | – |
 | outpost | OutpostTemplates | outpost | badlands_large, huge_meadow, meadow_large, trade_post | – |
-| overgrown_well | CommonRuinsTemplates | – | lush, lush_large, mushroom, mushroom_large | – |
+| overgrown_well | CommonRuinsTemplates, SecondDesignTemplates | – | lush (all sizes), mushroom (all sizes) | – |
 | piglin_trading_post | PiglinTradingPostTemplates | piglin_trading_post | – | – |
 | powerline | IeRuinsTemplates | – | desert (all sizes), meadow (all sizes) | immersiveengineering |
 | prospectors_camp | CommonRuinsTemplates | – | desert (all sizes) | – |
 | return_portal | ReturnPortalTemplates | return_portal | – | – |
-| ruined_chapel | GrandChapelTemplates, RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
+| ruined_chapel | GrandChapelTemplates, RareStructureTemplates, SecondDesignTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
 | ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
 | substation | GrandSubstationTemplates, MultiModRuinsTemplates | – | huge_frozen, rocky (all sizes) | immersiveengineering and ae2 |
 | tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |
@@ -596,10 +601,10 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | trade_post_desert | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_savanna | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_spruce | TradePostTemplates | hamlet, trade_post, village_center | – | – |
-| trail_ruins | TrailRuinsTemplates | – | ancient_large, badlands_large, explore, forest, frozen_large, lush, lush_large, meadow_large, mushroom_large, rocky | – |
+| trail_ruins | SecondDesignTemplates, TrailRuinsTemplates | – | ancient_large, huge_ancient, badlands_large, explore, forest, frozen_large, lush, lush_large, meadow_large, mushroom_large, rocky | – |
 | train_shed | CreateRuinsTemplates | – | rocky (all sizes) | create |
 | trial_chamber | TrialChamberTemplates | trial_chamber | huge_badlands | – |
-| vault_cell | RareStructureTemplates | – | ancient | – |
+| vault_cell | RareStructureTemplates | – | ancient, huge_ancient | – |
 | village_center | VillageCenterTemplates | none, not in use | – | – |
 | village_forgotten | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
 | village_pumpkin_patch | BwgVillageTemplates | hamlet, trade_post, village_center | – | biomeswevegone |
@@ -610,7 +615,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | war_barrow | WarBarrowTemplates | – | huge_badlands | – |
 | watermill | CreateRuinsTemplates | – | aquatic (all sizes) | create |
 | windmill | CreateRuinsTemplates | – | hamlet, meadow (all sizes) | create |
-| witch_hut | WitchHutTemplates | witch_hut | aquatic_large, forest_large, mushroom, mushroom_large | – |
+| witch_hut | SecondDesignTemplates, WitchHutTemplates | witch_hut | aquatic_large, forest_large, mushroom (all sizes) | – |
 | wither_arena | WitherArenaTemplates | wither_arena | – | – |
 | wizard_hut | IronsRuinsTemplates | – | forest (all sizes), meadow (all sizes) | irons_spellbooks |
 | wizard_tower | IronsRuinsTemplates | – | ancient (all sizes), rocky (all sizes) | irons_spellbooks |

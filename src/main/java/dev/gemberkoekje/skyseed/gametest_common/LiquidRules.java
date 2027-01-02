@@ -1,13 +1,17 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
+import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
+import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
+import dev.gemberkoekje.skyseed.worldgen.theme.RareStructure;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -49,6 +54,7 @@ public final class LiquidRules {
         tests.put("oil_and_lava_stay_in_the_island", LiquidRules::oilAndLavaStayInTheIsland);
         tests.put("waterfalls_run_down_the_side", LiquidRules::waterfallsRunDownTheSide);
         tests.put("an_island_from_before_keeps_its_waterfalls", LiquidRules::anIslandFromBeforeKeepsItsWaterfalls);
+        tests.put("a_building_leaves_the_bank_of_a_pond", LiquidRules::aBuildingLeavesTheBankOfAPond);
         return tests;
     }
 
@@ -127,6 +133,48 @@ public final class LiquidRules {
         helper.succeed();
     }
 
+    /**
+     * However near a building stands to a pond, and however low: the water doesn't run out over the land. Only on larger islands, because on a
+     * small one the building takes the place of the pond.
+     */
+    public static void aBuildingLeavesTheBankOfAPond(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        final Map<String, Integer> before = new TreeMap<>();
+        for (final List<String> island : List.of(List.of("desert_large", "minecraft:desert"), List.of("lush_large", "minecraft:swamp"), List.of("huge_forest", "minecraft:forest"),
+                List.of("huge_lush", "minecraft:swamp"), List.of("huge_aquatic", "minecraft:ocean"))) {
+            final IslandTheme theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:" + island.get(0)));
+            final Holder<Biome> biome = Lookup.biomeHolder(level.registryAccess(), Id.of(island.get(1)));
+            final List<RareStructure> buildings = theme.rareStructures().stream().filter(one -> !one.suppressPond() && one.requiresPresent() && one.matchesBiome(biome)
+                    && one.jigsaw().pad() > 0 && one.jigsaw().reach() == 0 && Lookup.hasTemplatePool(level.registryAccess(), one.jigsaw().pool())).toList();
+            final int enough = island.get(0).startsWith("huge") ? 6 : 15;
+            int seen = 0;
+            for (int n = 0; seen < enough && n < 200; n++) {
+                final BlockPos center = WorldRules.farAway(helper, 78).offset(n * 97, 0, n * 61);
+                final DebugForce force = DebugForce.NONE.withRare(theme.rareStructures().indexOf(buildings.get(n % buildings.size())));
+                final IslandPlan plan = IslandGenerator.planIsland(level, center, theme, biome, IslandDice.at(level, center), force);
+                final List<BlockPos> spills = spills(blocks(plan));
+                seen += plan.blocks().stream().anyMatch(block -> isSpring(block.state())) ? 1 : 0;
+                if (!spills.isEmpty()) {
+                    wrong.add(island.get(0) + " " + n + " " + plan.building().map(Id::path).orElse("") + ": " + spills.size() + ", such as " + spills.get(0).subtract(center).toShortString());
+                }
+                before.merge(island.get(0), spills(blocks(IslandGenerator.planIsland(level, center, theme, biome, IslandDice.at(level, center), force, BuildingMemory.EMPTY,
+                        Optional.of(plan.building().map(Id::value).orElse("")), Optional.of(plan.company().stream().map(Id::value).toList()),
+                        IslandGenerator.Planned.SINCE_LIQUIDS_STAY))).isEmpty() ? 0 : 1, Integer::sum);
+            }
+            helper.assertTrue(seen == enough, "only " + seen + " islands with a pond in " + island.get(0));
+        }
+        Skyseed.LOGGER.info("[skyseed] islands where the pond ran out beside a building before 0.236.0: {}", before);
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " ponds run out: " + wrong.stream().limit(8).toList() + ", before " + before);
+        helper.succeed();
+    }
+
+    /** Where still water has nothing beside it and land not far below that. Over the edge of the island it may run. */
+    private static List<BlockPos> spills(Map<BlockPos, BlockState> blocks) {
+        return blocks.entrySet().stream().filter(block -> isSpring(block.getValue())).flatMap(block -> Direction.Plane.HORIZONTAL.stream().map(block.getKey()::relative))
+                .filter(beside -> !blocks.containsKey(beside) && (blocks.containsKey(beside.below()) || blocks.containsKey(beside.below(2)) || blocks.containsKey(beside.below(3)))).toList();
+    }
+
     /** An island that was growing while the mod was updated is finished as it was begun. */
     public static void anIslandFromBeforeKeepsItsWaterfalls(GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -137,7 +185,7 @@ public final class LiquidRules {
             final PendingIsland now = PendingIsland.fresh("minecraft:overworld", "skyseed:forest", center, "minecraft:ocean", DebugForce.NONE);
             final IslandPlan fresh = CrashRecovery.replan(level, now.of(IslandGenerator.planIsland(level, center, theme, ocean, RandomSource.create(n), DebugForce.NONE))).orElseThrow();
             final IslandPlan before = CrashRecovery.replan(level, new PendingIsland(now.dimId(), now.themeId(), now.centerX(), now.centerY(), now.centerZ(), now.forcedBiome(),
-                    now.force().withShape(fresh.shape().code()), 0, 0, 0, 0, 0, Optional.of(""), List.of(), 1)).orElseThrow(); // 1: as 0.235.0 saved it
+                    now.force().withShape(fresh.shape().code()), 0, 0, 0, 0, 0, Optional.of(""), List.of(), 1, List.of())).orElseThrow(); // 1: as 0.235.0 saved it
             if (blocks(fresh).values().stream().anyMatch(LiquidRules::isFalling)) {
                 helper.assertTrue(blocks(before).values().stream().anyMatch(LiquidRules::isFalling), "the island from before lost its waterfalls");
                 helper.assertTrue(!before.blocks().equals(fresh.blocks()), "the island from before got the new waterfalls, which don't fit what is there already");

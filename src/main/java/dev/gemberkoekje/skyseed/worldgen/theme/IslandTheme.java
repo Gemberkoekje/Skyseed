@@ -27,7 +27,7 @@ import java.util.Optional;
 public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, List<Variant> variants,
                           List<BiomeOverride> biomeOverrides, Optional<Pond> pond, List<MobEntry> mobs,
                           Optional<JigsawConfig> jigsaw, List<AnimalPack> animals, List<RareStructure> rareStructures,
-                          Optional<Float> rareStructureChance, Optional<Lava> lava, List<String> dimensions,
+                          Optional<Float> rareStructureChance, Optional<IntRange> smallBuildings, Optional<Lava> lava, List<String> dimensions,
                           Optional<Id> twin, Optional<LadderShaft> ladderShaft, Optional<FizzleRule> fizzle,
                           Optional<Caves> caves, Optional<Meteor> meteor, Optional<Bridge> bridge) {
 
@@ -53,7 +53,7 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
             AnimalPack.CODEC.listOf().optionalFieldOf("animals", List.of()).forGetter(IslandTheme::animals),
             // The rare-structure table + its optional single per-seed gate, folded into ONE codec slot so the group
             // stays within DFU's 16-field limit (both stay top-level in the JSON). See {@link Rares}.
-            Rares.CODEC.forGetter(t -> new Rares(t.rareStructures(), t.rareStructureChance())),
+            Rares.CODEC.forGetter(t -> new Rares(t.rareStructures(), t.rareStructureChance(), t.smallBuildings())),
             Lava.CODEC.optionalFieldOf("lava").forGetter(IslandTheme::lava),
             Codec.STRING.listOf().optionalFieldOf("dimensions", List.of("minecraft:overworld")).forGetter(IslandTheme::dimensions),
             // If present, germinating this island also grows the named theme at the vanilla 8:1 dimension-linked
@@ -81,18 +81,20 @@ public record IslandTheme(Shape shape, Palette palette, List<OreEntry> ores, Lis
                                     Optional<Id> twin, Optional<LadderShaft> ladderShaft, Optional<FizzleRule> fizzle,
                                     Carve carve) {
         return new IslandTheme(shape, palette, ores, variants, biomeOverrides, pond, mobs, jigsaw, animals,
-                rares.structures(), rares.chance(), lava, dimensions, twin, ladderShaft, fizzle,
+                rares.structures(), rares.chance(), rares.small(), lava, dimensions, twin, ladderShaft, fizzle,
                 carve.caves(), carve.meteor(), carve.bridge());
     }
 
     /** The rare-structure table + its optional single per-seed gate ({@code rare_structure_chance}), combined into
      *  one {@link #CODEC} slot to keep the group within DFU's 16-field limit (both stay top-level in the JSON). When
      *  {@code chance} is present the generator uses the weighted-gate model; absent, the legacy per-entry model — so
-     *  an unmigrated theme (Nether/End) stays byte-identical. */
-    private record Rares(List<RareStructure> structures, Optional<Float> chance) {
+     *  an unmigrated theme (Nether/End) stays byte-identical. {@code small} ({@code small_buildings}) is for huge islands: the size of
+     *  the building is chosen first, and if it is a small one, so many different ones come together. */
+    private record Rares(List<RareStructure> structures, Optional<Float> chance, Optional<IntRange> small) {
         static final MapCodec<Rares> CODEC = RecordCodecBuilder.mapCodec(c -> c.group(
                 RareStructure.CODEC.listOf().optionalFieldOf("rare_structures", List.of()).forGetter(Rares::structures),
-                Codec.FLOAT.optionalFieldOf("rare_structure_chance").forGetter(Rares::chance)
+                Codec.FLOAT.optionalFieldOf("rare_structure_chance").forGetter(Rares::chance),
+                IntRange.CODEC.optionalFieldOf("small_buildings").forGetter(Rares::small)
         ).apply(c, Rares::new));
     }
 

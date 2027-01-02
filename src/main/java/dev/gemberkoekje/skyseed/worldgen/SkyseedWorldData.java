@@ -3,9 +3,9 @@ package dev.gemberkoekje.skyseed.worldgen;
 import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.worldgen.find.FindMemory;
 import dev.gemberkoekje.skyseed.worldgen.find.FindSite;
+import com.mojang.serialization.Codec;
 //? if >=26.1.2 {
-/*import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+/*import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.gemberkoekje.skyseed.compat.Ids;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -93,7 +93,8 @@ public final class SkyseedWorldData extends SavedData {
             Codec.INT.optionalFieldOf("FinalizeStep", 0).forGetter(PendingIsland::finalizeStep),
             Codec.STRING.optionalFieldOf("Building").forGetter(PendingIsland::building),
             FindSite.CODEC.listOf().optionalFieldOf("Finds", List.of()).forGetter(PendingIsland::finds),
-            Codec.INT.optionalFieldOf("Dice", IslandDice.UNMIXED).forGetter(PendingIsland::dice)
+            Codec.INT.optionalFieldOf("Dice", IslandDice.UNMIXED).forGetter(PendingIsland::dice),
+            Codec.STRING.listOf().optionalFieldOf("Company", List.of()).forGetter(PendingIsland::company)
     ).apply(p, PendingIsland::new));
 
     public static final Codec<SkyseedWorldData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -226,6 +227,9 @@ public final class SkyseedWorldData extends SavedData {
             t.put("Finds", FindSite.CODEC.listOf().encodeStart(NbtOps.INSTANCE, p.finds()).getOrThrow());
         }
         t.putInt("Dice", p.dice());
+        if (!p.company().isEmpty()) {
+            t.put("Company", Codec.STRING.listOf().encodeStart(NbtOps.INSTANCE, p.company()).getOrThrow());
+        }
         return t;
     }
 
@@ -237,7 +241,8 @@ public final class SkyseedWorldData extends SavedData {
                 t.getInt("ScatterIndex"), t.getInt("FinalizeStep"),
                 t.contains("Building") ? Optional.of(t.getString("Building")) : Optional.empty(),
                 t.contains("Finds") ? FindSite.CODEC.listOf().parse(NbtOps.INSTANCE, t.get("Finds")).result().orElse(List.of()) : List.of(),
-                t.getInt("Dice")); // not there in an older save: IslandDice.UNMIXED
+                t.getInt("Dice"), // not there in an older save: IslandDice.UNMIXED
+                t.contains("Company") ? Codec.STRING.listOf().parse(NbtOps.INSTANCE, t.get("Company")).result().orElse(List.of()) : List.of());
     }
     //?}
 

@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A snow-and-ice isle. Snowy, glacier, and deep-freeze looks; spruce trees on the snowy kind. Mind the hidden $(item)powder snow$() pockets.",
+      "text": "A snow-and-ice isle. Snowy, glacier, and deep-freeze looks; spruce trees on the snowy kind. Over Ice Spikes it is always ice. Mind the hidden $(item)powder snow$() pockets.",
       "advancement": "skyseed:craft_frozen"
     },
     {

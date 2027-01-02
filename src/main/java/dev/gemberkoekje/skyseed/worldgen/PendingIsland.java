@@ -24,25 +24,26 @@ import java.util.Optional;
  * @param building the pool of its rare building, an empty string for an island without one, and nothing for an island
  *                 that was saved before this was kept
  * @param finds what there is to find on it, in the order it came
+ * @param company the pools of the small buildings that came along with its rare building, in the order they came
  * @param dice which dice it was planned with, and by which version of the mod, see {@link IslandDice}
  */
 public record PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ,
                             String forcedBiome, DebugForce force,
                             int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep,
-                            Optional<String> building, List<FindSite> finds, int dice) {
+                            Optional<String> building, List<FindSite> finds, int dice, List<String> company) {
 
     /** An island nothing more is known of than what it grows from. */
     public PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ, String forcedBiome, DebugForce force,
                          int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
         this(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force, blockIndex, treeIndex, treesPlaced, scatterIndex,
-                finalizeStep, Optional.empty(), List.of(), IslandDice.NOW);
+                finalizeStep, Optional.empty(), List.of(), IslandDice.NOW, List.of());
     }
 
     /** This descriptor with what came by chance on {@code plan}. */
     public PendingIsland of(IslandPlan plan) {
         return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force.withShape(plan.shape().code()),
                 blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, Optional.of(plan.building().map(Id::value).orElse("")),
-                plan.finds().stream().map(PlacedFind::site).toList(), dice);
+                plan.finds().stream().map(PlacedFind::site).toList(), dice, plan.company().stream().map(Id::value).toList());
     }
 
     /** A fresh descriptor at progress 0. {@code forcedBiome} is {@code ""} for the normal planting biome. */
@@ -55,7 +56,7 @@ public record PendingIsland(String dimId, String themeId, int centerX, int cente
     /** A copy with updated progress indices, every input field preserved — written each tick as the grow advances. */
     public PendingIsland withProgress(int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
         return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force,
-                blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, building, finds, dice);
+                blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, building, finds, dice, company);
     }
 
     public BlockPos center() {

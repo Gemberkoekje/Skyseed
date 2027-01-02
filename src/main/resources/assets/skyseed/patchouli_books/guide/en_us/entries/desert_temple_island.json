@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A buried sandstone chamber with four treasure chests. The only way in is a hole in the roof, and straight below it lies a $(item)pressure plate$() on a block of $(item)TNT$(). $(bold)Don't jump down$(): dig in beside the hole, then break the plate and take the TNT along.",
+      "text": "A buried sandstone chamber with four treasure chests, under a ruin or a step pyramid. The only way in is a hole in the roof, and straight below it lies a $(item)pressure plate$() on a block of $(item)TNT$(). $(bold)Don't jump down$(): dig in beside the hole, then break the plate and take the TNT along.",
       "advancement": "skyseed:craft_desert_temple"
     },
     {
