@@ -942,7 +942,7 @@ public final class IslandGenerator {
         List<Scatter> out = new ArrayList<>(cfg.size());
         for (GroundEntry g : cfg) {
             if (Lookup.hasBlock(g.block())) {
-                out.add(new Scatter(Lookup.blockState(g.block()), g.chance()));
+                out.add(new Scatter(Lookup.blockState(g.block()), g.chance(), g.strips()));
             } else {
                 MissingContent.say("surface_scatter block", g.block(), "skipping");
             }

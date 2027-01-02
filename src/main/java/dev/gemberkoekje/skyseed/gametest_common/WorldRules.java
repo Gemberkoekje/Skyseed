@@ -209,6 +209,7 @@ public final class WorldRules {
         TESTS.putAll(BastionRules.tests());
         TESTS.putAll(WhereRules.tests());
         TESTS.putAll(CaveIslandRules.tests());
+        TESTS.putAll(BiomeLookRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");

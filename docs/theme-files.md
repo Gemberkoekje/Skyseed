@@ -121,7 +121,9 @@ those of the game don't grow on a floating island. `tries` (3) is how many to tr
 **A ground plant** (`ground`, `underside`, and everywhere else this page says "ground plant") has a `block` and a `chance` per column.
 `grow`, a range, is how often it gets bone meal after the island has landed, so that not every plant is equally old.
 
+- `strips` (`false`), only in `surface_scatter`: the block lies in wavy strips that take `chance` of the ground, not as loose blocks.
 - A plant of two blocks high, such as a pitcher plant, gets both halves.
+- `minecraft:water` in `ground` digs a tide pool: two to five blocks of water, one block deep, and only where it can't run out.
 - What is under `underside` hangs from the bottom of the island. Dripstone and cave vines become longer strands.
 
 ### Biome override
@@ -156,7 +158,7 @@ diamonds. Rocky with `"dimension": "minecraft:the_nether"` is a small island of 
 | `river` | Pond | none | The river that comes instead of the pond half of the time |
 | `slope` | yes/no | `false` | Shallower toward the edge |
 | `contained` | yes/no | `false` | A wall where the land beside it is too low, for a lake that nearly fills the island |
-| `plants` | ground plant[] | `[]` | In the water: lily pads float, kelp grows up, the rest stands on the bottom |
+| `plants` | ground plant[] | `[]` | In the water: lily pads float, kelp grows up, `minecraft:ice` is a floe on top, the rest stands on the bottom |
 | `bank` | ground plant[] | `[]` | On the shore, such as sugar cane; only right beside the water |
 | `water_mobs` | [Mob](#mob)[] | `[]` | Animals in the water |
 

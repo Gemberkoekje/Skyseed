@@ -129,7 +129,18 @@
       }
     }
   ],
-  "biome_overrides": [],
+  "biome_overrides": [
+    { "_comment": "The biome chooses the look.",
+      "biomes": [ "minecraft:eroded_badlands" ],
+      "variants": [
+        { "weight": 2, "name": "eroded", "surface_override": "minecraft:terracotta", "decoration": { "ground": [ { "block": "minecraft:dead_bush", "chance": 0.1 }, { "block": "minecraft:cactus", "chance": 0.03 } ] } }
+      ] },
+
+    { "biomes": [ "minecraft:wooded_badlands" ],
+      "variants": [
+        { "weight": 1, "name": "wooded", "surface_override": "minecraft:coarse_dirt", "decoration": { "trees": [ { "feature": "minecraft:dark_oak", "tries": 12, "spacing": 6 } ], "ground": [ { "block": "minecraft:dead_bush", "chance": 0.06 }, { "block": "minecraft:short_grass", "chance": 0.04 } ] } }
+      ] }
+  ],
   "caves": {
     "rooms": {
       "min": 4,

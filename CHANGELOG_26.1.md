@@ -18,8 +18,18 @@ the version-number sequence, so a version can appear in one changelog and not th
   - Deep Dark: a rocky island with sculk.
   - Dripstone Caves: a rocky island with dripstone.
   - Lush Caves: a forest island with azalea trees, big dripleaves and glow berries.
+- **More biomes have a look of their own.** In all three sizes:
+  - Rocky Skyseed: gravel and tide pools at a Stony Shore, bands of white calcite in Stony Peaks, and lots of gravel in Windswept Gravelly Hills.
+  - Aquatic Skyseed: a sandy island with turtles at a beach, a lake between rocks at a Stony Shore, and snow and ice floes in a cold or frozen ocean.
+  - Meadow Skyseed: a dry meadow with acacias in a savanna.
+  - With Biomes We've Gone: a wood around a pond in the Bayou and the White Mangrove Marshes, a pond in the Cypress swamps and the Pale Bog, and autumn trees in the
+    Crimson Tundra.
 
 ### Changed
+- **The biome decides the look.** A Meadow Skyseed has cherry trees in a Cherry Grove and sunflowers in Sunflower Plains. A Badlands Skyseed has trees in Wooded Badlands, and is worn
+  down in Eroded Badlands. A Frozen Skyseed has ice spikes in Ice Spikes. Everywhere else it is still a surprise.
+- **Coral grows over warm oceans only:** Warm, Lukewarm and Deep Lukewarm Ocean. Over other oceans the lake of an Aquatic island has kelp, seagrass, cod and salmon.
+- **A Wild Skyseed at a Stony Shore grows a rocky island.** It was a forest island.
 - **A Wild Skyseed over a swamp grows a forest island with a pond.** It has swamp oaks, or mangroves over a mangrove swamp. It was a Lush island, and then you could skip the
   Ancient island. An Explore Skyseed does the same. Islands you already have stay as they are.
 - **Moss blocks come from the Ancient island.** The ground of a Large Aquatic island over a swamp had some, and so did that of a Witch Hut island. Now it has mud and moss

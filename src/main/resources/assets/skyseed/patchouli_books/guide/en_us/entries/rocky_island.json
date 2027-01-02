@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A bare stone isle with a cobblestone band — no trees, little grass. Built for mining.",
+      "text": "A bare stone isle with a cobblestone band — no trees, little grass. Built for mining.$(br2)Some biomes give it a look of their own: gravel and $(bold)tide pools$() at a Stony Shore, white $(item)calcite$() in Stony Peaks, $(item)gravel$() in Windswept Gravelly Hills.",
       "advancement": "skyseed:craft_rocky"
     },
     {

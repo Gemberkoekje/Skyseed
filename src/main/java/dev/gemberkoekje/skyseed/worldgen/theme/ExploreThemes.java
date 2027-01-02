@@ -77,6 +77,9 @@ public final class ExploreThemes {
             new Rule("minecraft:swamp", "forest"),
             new Rule("minecraft:mangrove_swamp", "forest"),
             new Rule("quark:glimmering_weald", "forest"),
+            new Rule("#biomeswevegone:swamp", "forest"),
+            // A rocky coast: in no tag, not even in #is_beach.
+            new Rule("minecraft:stony_shore", "rocky"),
             // The cave biomes, for somebody who climbs down. Each grows an island that this seed also gives elsewhere at that
             // height, with the same ores and another look, so that nobody skips a step: not the Ancient or the Lush island,
             // and nothing that opens a next step (moss, amethyst, pointed dripstone, which gives endless lava).

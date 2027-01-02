@@ -3,7 +3,24 @@
   "shape": { "radius": { "min": 6, "max": 9 }, "rim_noise": 0.40, "underside": "teardrop" },
   "palette": { "surface": "minecraft:grass_block", "fill": "minecraft:dirt", "core": "minecraft:stone", "fill_depth": 3 },
   "biome_overrides": [
-    { "_comment": "End form: a same-size, pure end-stone island (the overworld silhouette in end stone).", "dimension": "minecraft:the_end", "shape": { "radius": { "min": 6, "max": 9 }, "rim_noise": 0.40, "underside": "teardrop" } }
+    { "_comment": "End form: a same-size, pure end-stone island (the overworld silhouette in end stone).", "dimension": "minecraft:the_end", "shape": { "radius": { "min": 6, "max": 9 }, "rim_noise": 0.40, "underside": "teardrop" } },
+
+    { "_comment": "The biome chooses the look: cherry trees, sunflowers, or a dry meadow with acacias.",
+      "biomes": [ "minecraft:cherry_grove" ],
+      "variants": [
+        { "weight": 1, "name": "cherry", "decoration": { "trees": [ { "feature": "minecraft:cherry", "tries": 3, "spacing": 3 } ], "ground": [ { "block": "minecraft:pink_petals", "chance": 0.2 }, { "block": "minecraft:dandelion", "chance": 0.05 }, { "block": "minecraft:short_grass", "chance": 0.15 }, { "block": "minecraft:bee_nest", "chance": 0.02 } ] } }
+      ] },
+
+    { "biomes": [ "minecraft:sunflower_plains" ],
+      "variants": [
+        { "weight": 2, "name": "sunflower", "decoration": { "ground": [ { "block": "minecraft:sunflower", "chance": 0.28 }, { "block": "minecraft:short_grass", "chance": 0.15 }, { "block": "minecraft:dandelion", "chance": 0.04 }, { "block": "minecraft:wildflowers", "chance": 0.05 }, { "block": "minecraft:bush", "chance": 0.04 } ] } }
+      ] },
+
+    { "biomes": [ "#minecraft:is_savanna" ],
+      "surface_scatter": [ { "block": "minecraft:coarse_dirt", "chance": 0.12 } ],
+      "variants": [
+        { "weight": 1, "name": "savanna", "decoration": { "trees": [ { "feature": "minecraft:acacia", "tries": 3, "spacing": 4 } ], "ground": [ { "block": "minecraft:short_dry_grass", "chance": 0.12 }, { "block": "minecraft:tall_dry_grass", "chance": 0.08 }, { "block": "minecraft:short_grass", "chance": 0.28 }, { "block": "minecraft:tall_grass", "chance": 0.12 }, { "block": "minecraft:dandelion", "chance": 0.02 } ] } }
+      ] }
   ],
   "ores": [],
   "_comment_rare": "Weighted-gate model (5% gate): the common Ruined Farmstead + Tool Shed (w6 each) dominate; the epic Evoker Cell (w1) is diluted from 5% to ~0.4%. All three tiers are on the weighted model (flat 5%); mirror any change to meadow_large + huge_meadow.",

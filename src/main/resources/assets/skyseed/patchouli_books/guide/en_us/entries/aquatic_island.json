@@ -29,7 +29,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Waters$()$(br)Freshwater grows $(item)kelp$(), $(item)seagrass$(), and $(item)lily pads$(); over an ocean, a small reef of $(item)coral$(), sea pickles and seagrass. $(item)Squid$() swim the freshwater, $(item)tropical fish$() the reef, and $(item)salmon$() a river.",
+      "text": "$(bold)Waters$()$(br)Freshwater grows $(item)kelp$(), $(item)seagrass$(), and $(item)lily pads$(); over a $(bold)warm$() ocean, a small reef of $(item)coral$() and sea pickles; over a cold one, ice floes. Over a beach it is all sand, over a stony shore all rock. $(item)Squid$() swim the freshwater, $(item)tropical fish$() the reef, and $(item)salmon$() a river.",
       "advancement": "skyseed:craft_aquatic"
     },
     {

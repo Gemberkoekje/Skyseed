@@ -211,6 +211,11 @@ For the next big version, on the branch `claude/bigger-buildings`:
 - **No Wild or Explore Skyseed gives a Lush island any more** (Arie): over both swamps, and in Quark's Glimmering Weald, it is a Forest island. Moss comes from the Ancient island, and that
   way one could skip it. The ground of a Large Aquatic island over a swamp and of a Witch Hut island had moss blocks too, and has mud and moss carpet now. Left as they are: the few moss
   blocks in buildings, such as the cairn, and the ground of islands in the mossy biomes of Biomes We've Gone.
+- **The biome decides the look** (Arie asked which biomes should be special, 2 January 2027). New bands in the themes of Rocky, Aquatic, Meadow, Badlands and Frozen, in three sizes, and in
+  the patches for Biomes We've Gone. `BiomeLookRules` has the list. New in the code: `water` as a ground plant is a tide pool (`DecorationPlanner.digPool`), and `ice` as a water plant is a
+  floe. Coral only grows over warm oceans now. Every Minecraft biome has a form with at least one seed. `strips` on a block in `surface_scatter` makes
+  the calcite lie in strips. Known and left alone: in a swamp of Biomes We've Gone one or two lily pads pop off, because a tree that is planted later puts its roots in the pond. The picture
+  tool no longer paints cherry and azalea leaves green.
 - **Trail ruins stay something of Ancient islands.** On the first pictures they stood on nearly every huge island, because they fit everywhere.
 - **A building can ask for a smaller lake** (`pond_radius` in the theme) instead of none. A fishing camp on a dry huge Aquatic island looked odd.
 - **The ground of a building leaves the bank of a pond alone** (`Groundwork.findBanks`, for islands planned since `IslandDice.NOW`). It was already wrong in 0.235.0, most often on a

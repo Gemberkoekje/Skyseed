@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -108,8 +109,14 @@ final class DecorationPlanner {
         // snow layer can't claim a tree's spot and make the vanilla tree feature fail (which left a snowy Forest bare).
         // Hand-built trees are already in blockMap and skipped.
         if (!deco.ground().isEmpty()) {
+            final Set<BlockPos> dry = new HashSet<>(treeGround); // what may become a pool: not beside a building, and not under a tree
+            treeBases.forEach(base -> BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 0, 1)).forEach(dry::remove));
+            final Set<BlockPos> pools = new HashSet<>();
             for (BlockPos grass : surfaceList) {
                 final BlockPos above = grass.above();
+                if (pools.contains(grass)) {
+                    continue; // nothing stands on water
+                }
                 if (blockMap.containsKey(above)) {
                     continue; // already a trunk/leaf/etc. from a hand-built tree
                 }
@@ -117,7 +124,9 @@ final class DecorationPlanner {
                 for (GroundEntry g : deco.ground()) {
                     roll -= g.chance();
                     if (roll < 0) {
-                        if (Lookup.hasBlock(g.block())) {
+                        if (g.block().path().equals("water")) {
+                            digPool(blockMap, grass, dry, pools, random);
+                        } else if (Lookup.hasBlock(g.block())) {
                             placeGround(blockMap, above, Lookup.block(g.block()), scatter);
                             // A crop with `grow` is bonemealed to a varied stage once the island lands (the powdery cane,
                             // whose configured feature won't place directly): record the spot + a rolled boost count.
@@ -130,6 +139,31 @@ final class DecorationPlanner {
         }
 
         planUnderside(blockMap, bottomList, deco.underside(), random);
+    }
+
+    /**
+     * A tide pool: a few blocks of the ground become water, one block deep, with seagrass in some of them. Only where the water stays: every
+     * block of it has solid ground below it, and solid ground or more of the pool on all four sides.
+     */
+    private static void digPool(Map<BlockPos, BlockState> blockMap, BlockPos start, Set<BlockPos> dry, Set<BlockPos> pools, RandomSource random) {
+        final List<BlockPos> next = new ArrayList<>(List.of(start));
+        int left = 2 + random.nextInt(4);
+        while (left > 0 && !next.isEmpty()) {
+            final BlockPos at = next.remove(random.nextInt(next.size()));
+            if (pools.contains(at) || !dry.contains(at) || blockMap.containsKey(at.above()) || !isSolidAt(blockMap, at.below())
+                    || !Direction.Plane.HORIZONTAL.stream().map(at::relative).allMatch(side -> pools.contains(side) || isSolidAt(blockMap, side))) {
+                continue;
+            }
+            blockMap.put(at, (random.nextInt(4) == 0 ? Blocks.SEAGRASS : Blocks.WATER).defaultBlockState());
+            pools.add(at);
+            left--;
+            Direction.Plane.HORIZONTAL.stream().map(at::relative).forEach(next::add);
+        }
+    }
+
+    private static boolean isSolidAt(Map<BlockPos, BlockState> blockMap, BlockPos at) {
+        final BlockState state = blockMap.get(at);
+        return state != null && state.canOcclude() && state.getFluidState().isEmpty();
     }
 
     /** Place a ground plant, expanding two-tall plants (dripleaves, pitcher plant, tall flowers) into both halves. */

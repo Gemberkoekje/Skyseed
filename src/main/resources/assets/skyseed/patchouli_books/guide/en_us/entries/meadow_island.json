@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The flower isle — grass smothered in blooms. Wildflower, tulip, cornflower, and cherry-blossom looks, every dye-flower among them.",
+      "text": "The flower isle — grass smothered in blooms. Wildflower, tulip, cornflower, and cherry-blossom looks, every dye-flower among them.$(br2)The $(bold)biome$() can choose: cherry trees in a Cherry Grove, sunflowers in Sunflower Plains, and dry grass with acacias in a savanna.",
       "advancement": "skyseed:craft_meadow"
     },
     {

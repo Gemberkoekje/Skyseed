@@ -22,9 +22,9 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-/** What a Wild Skyseed grows in a cave biome or a swamp, and that it skips no step. Written once for both Minecraft versions, see {@link WorldRules#TESTS}. */
+/** What a Wild Skyseed grows in a cave, a swamp or on a rocky coast, and that it skips no step. Written once for both Minecraft versions, see {@link WorldRules#TESTS}. */
 final class CaveIslandRules {
-    /** A cave biome or a swamp: its island, a biome where that island is an ordinary one, the blocks that make its look, and a height. */
+    /** A biome with a form of its own: its island, a biome where that island is an ordinary one, the blocks that make its look, and a height. */
     private record Cave(String biome, String island, String ordinary, Set<String> look, int height) {}
 
     private static final List<Cave> CAVES = List.of(
@@ -33,7 +33,11 @@ final class CaveIslandRules {
             new Cave("minecraft:dripstone_caves", "rocky", "minecraft:windswept_hills", Set.of("minecraft:dripstone_block"), 40),
             new Cave("minecraft:lush_caves", "forest", "minecraft:forest", Set.of("minecraft:azalea_leaves", "minecraft:cave_vines"), 40),
             new Cave("minecraft:swamp", "forest", "minecraft:forest", Set.of("minecraft:water", "minecraft:blue_orchid"), 90),
-            new Cave("minecraft:mangrove_swamp", "forest", "minecraft:forest", Set.of("minecraft:water", "minecraft:mangrove_log"), 90));
+            new Cave("minecraft:mangrove_swamp", "forest", "minecraft:forest", Set.of("minecraft:water", "minecraft:mangrove_log"), 90),
+            new Cave("minecraft:stony_shore", "rocky", "minecraft:windswept_hills", Set.of("minecraft:water", "minecraft:gravel"), 40),
+            new Cave("minecraft:stony_shore", "rocky", "minecraft:windswept_hills", Set.of("minecraft:water", "minecraft:gravel"), 90),
+            new Cave("minecraft:stony_peaks", "rocky", "minecraft:windswept_hills", Set.of("minecraft:calcite"), 90),
+            new Cave("minecraft:windswept_gravelly_hills", "rocky", "minecraft:windswept_hills", Set.of("minecraft:gravel"), 90));
     private static final Map<Id, String> SEEDS = Map.of(ExploreThemes.WILD, "%s", ExploreThemes.WILD_LARGE, "%s_large", ExploreThemes.WILD_HUGE, "huge_%s",
             ExploreThemes.MARKER, "%s", ExploreThemes.MARKER_LARGE, "%s_large", ExploreThemes.MARKER_HUGE, "huge_%s");
     private static final String MOSS = "minecraft:moss_block";
