@@ -448,7 +448,7 @@ public final class WorldRules {
                 {"forest_large", "taiga"}, {"aquatic_large", "mangrove_swamp"}, {"witch_hut", "swamp"}, {"mushroom", "plains"}};
         for (final String[] island : islands) {
             int mushrooms = 0;
-            for (int n = 0; n < 6; n++) { // a small island may happen to have none
+            for (int n = 0; n < 6 || mushrooms == 0 && n < 60; n++) { // only one of the two variants in a taiga has them
                 final Map<BlockPos, BlockState> blocks = new HashMap<>();
                 plan(level, island[0], "minecraft:" + island[1], center.offset(16 * n, 0, 0)).blocks()
                         .forEach(bp -> blocks.put(bp.pos(), bp.state()));
