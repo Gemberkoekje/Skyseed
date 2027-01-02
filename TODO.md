@@ -25,6 +25,34 @@ All found while playing. They go out together, in a Skyseed and a Grow Your Own 
    - Is there land at the end? Then a shorter bridge is good too. Without land it stays as it is: a few loose blocks aren't worth a seed.
    - Look at the end as well. A bridge runs level, so it can end against the side of an island that lies higher. Can you step onto it?
    - `BridgeRules.aBridgeStopsAtAnIsland` also says that a wall right in front of you gives the seed back. Keep that for a wall, and add an island that is near.
+3. **Decide what every key does in Grow Your Own World** (Arie, 2 January 2027). Only the modpack: `overrides/options.txt`. 102 keys and combinations are in use, and 39 of them
+   do more than one thing. Another 115 actions have no key.
+   - *Most likely harmless:* the two belong to different screens, such as JEI, the editor of the quest book and the creative inventory.
+   - *In each other's way while you play*, going by their names, so look up in each mod when a key works:
+
+     | Key | What it does now |
+     |---|---|
+     | Left Alt | Create's toolbox and tool menu, the bogey and cycle menus of Steam 'n' Rails, Create Casing's material selector, the abilities of Relics, the spell bar, looking around in an aircraft |
+     | R | spell wheel, Quark's variant selector, getting out of an aircraft (and recipes in JEI) |
+     | B | backpack, new waypoint, aircraft boost |
+     | G | jetpack on and off, Curios (and the guide of an item) |
+     | K | shaders on and off, KubeJS's list, Quark's rotation lock |
+     | Z | large minimap, Quark's second hotbar, Silent Gear's previous part |
+     | C | Silent Gear's next part, using a backpack from the inventory |
+     | ` | vein mining, steering an aircraft with the mouse |
+     | N | reload the shaders, Rechiseled's chisel |
+     | M | world map, turning Immersive Petroleum's projector |
+     | U | list of waypoints (and uses in JEI) |
+     | End | FPS Reducer, the camera of an aircraft |
+     | Middle mouse button | pick a block, zoom of the railgun |
+
+   1. Make a list of every action: which mod, when it works (walking, flying, in a screen), and how often somebody needs it. What works only while flying may share a key with
+      something that works only on foot.
+   2. Propose one key for each, as a picture of the keyboard, and **let Arie choose** before anything changes. What nobody needs every day gets no key, and things that belong
+      together lie together (magic, flying, the map, storage).
+   3. Keep what the quests and the page say, or change it there too: they name B, E, G, H, I, J, M, R, U, V and W. J is there because V casts a spell.
+   4. Somebody who already has the pack may keep the old keys. Find out what the CurseForge app does with `options.txt` in an update, and say in the changelog what to change.
+   5. Let `pack.py check` say it when two actions that work at the same time get the same key, so that a new mod doesn't bring it back.
 
 ## While somebody plays
 
