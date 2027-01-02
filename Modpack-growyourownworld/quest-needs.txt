@@ -269,7 +269,6 @@ Something changed here after a mod update? Then a recipe changed: read the text 
 
 5C0000000000B117 Aim Your Throw (land)
   find:     cobblestone, dirt
-  make:     ladder
 
 5C0000000000B104 Grow a Rocky Island (land)
   find:     cobblestone, stone

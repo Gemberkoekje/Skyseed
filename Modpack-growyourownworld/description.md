@@ -6,7 +6,7 @@
 
 At the centre is **Skyseed**, a skyblock mod where you grow your world instead of mining it. You begin on one small floating island in an otherwise empty sky. Craft a seed, throw it into open air, and a couple of seconds later it sprouts a brand-new island: trees, ore, ponds, a village, a dungeon, all themed and generated fresh from whatever that seed grows. Island by island, you spread out across the sky, into the Nether, and on to the End.
 
-No two islands are the same. They come in seven shapes, and every one in the overworld has something small to find, like a lost cart or a dog waiting by its kennel. On huge islands you can run into large buildings where the machines still work: a windmill that grinds wheat, a train depot with a lift, a press driven by water wheels.
+No two islands are the same. They come in seven shapes, and about one in three in the overworld has something small to find, like a lost cart or a dog waiting by its kennel. On huge islands you can run into large buildings where the machines still work: a windmill that grinds wheat, a train depot with a lift, a press driven by water wheels.
 
 New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
 
@@ -62,6 +62,7 @@ Looking for something? Point at any item and press **R**. JEI shows which Skysee
 - **Sophisticated Backpacks & Storage** gives you upgradeable, filterable storage to keep your inventory under control.
 - **Quark** is a big grab-bag of building blocks, decoration and small quality-of-life tweaks.
 - **Waystones** and **Xaero's maps** cover fast travel and mapping, which you'll want once your archipelago spreads out.
+- **Nature's Compass** finds a biome for you. Choose one, and it points the way and says how far it is, so you know where to throw your next seed.
 - **Immersive Aircraft** lets you fly between your islands, from a simple airship to a biplane or a gyrodyne.
 - **Vein Mining** breaks a whole vein of ore or a whole tree at once.
 

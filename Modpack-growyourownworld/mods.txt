@@ -1,6 +1,6 @@
-# mods (143)
-AdvancedCoreInfo-neoforge-1.21.1-1.7.0.jar
-AdvancedLootInfo-neoforge-1.21.1-3.0.0.jar
+# mods (144)
+AdvancedCoreInfo-neoforge-1.21.1-1.8.0.jar
+AdvancedLootInfo-neoforge-1.21.1-3.1.0.jar
 AE2-Things-1.4.2-beta.jar
 ae2jeiintegration-1.2.1.jar
 ae2wtlib-19.6.1.jar
@@ -59,7 +59,7 @@ entity_texture_features-7.2.11-1.21-neoforge.jar
 entityculling-neoforge-1.12.3-mc1.21.1.jar
 EuphoriaPatcher-1.11.8-r5.10.1-neoforge.jar
 fallingleaves-1.21.1-2.6.0.jar
-FarmersDelight-1.21.1-1.3.4.jar
+FarmersDelight-1.21.1-1.3.5.jar
 farmersdelight_extended-1.21.1-0.2.2.jar
 fastleafdecay-35.jar
 ferritecore-7.0.3-neoforge.jar
@@ -80,7 +80,7 @@ ImmersiveEngineering-1.21.1-12.4.2-194.jar
 ImmersivePetroleum-1.21.1-4.5.0-39.jar
 interiors-0.6.1 v3.jar
 iris-neoforge-1.8.14-beta.1+mc1.21.1.jar
-irons_lib-1.21.1-2.5.0.jar
+irons_lib-1.21.1-2.5.1.jar
 irons_spellbooks-1.21.1-3.16.5.jar
 irons_spells_js-7.2-3.16-r2.jar
 Jade-1.21.1-NeoForge-15.11.0.jar
@@ -99,15 +99,16 @@ MyNethersDelight-1.21.1-1.10.4.1.jar
 MysticalAgradditions-1.21.1-8.0.16.jar
 MysticalAgriculture-1.21.1-8.0.30.jar
 MysticalCustomization-1.21.1-6.0.2.jar
+NaturesCompass-1.21.1-3.4.0-neoforge.jar
 oceansdelight-neoforge-1.0.4-1.21.1.jar
 OctoLib-NEOFORGE-0.6.3.3-1.21.jar
 Oh-The-Biomes-Weve-Gone-NeoForge-2.7.0.jar
 Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar
-papyrus-1.0.0-neoforge-mc1.21.jar
+papyrus-1.1.0-neoforge-mc1.21.jar
 Patchouli-1.21.1-93-NEOFORGE.jar
 player-animation-lib-forge-2.0.4+1.21.1.jar
 prickle-neoforge-1.21.1-21.1.11.jar
-Quark-4.1-491.jar
+Quark-4.1-492.jar
 QuarkEngineering-1.21.1-5.10.29.jar
 QuarkOddities-1.21.1.jar
 QuarkPonders-1.5.1_NeoForge-1.21.1.jar
@@ -123,19 +124,19 @@ Searchables-neoforge-1.21.1-1.0.2.jar
 silent-gear-1.21.1-neoforge-4.2.6.jar
 silent-lib-1.21.1-neoforge-10.6.0.jar
 silentgear_jade_tiers-1.11.2-1.21.1.jar
-silentgearjei-1.2.7.jar
-skyseed-1.21.1_0.234.0.jar
+silentgearjei-1.2.8.jar
+skyseed-1.21.1_0.235.0.jar
 sophisticated_jei_index-1.2.5-1.21.1.jar
-sophisticatedbackpacks-1.21.1-3.26.28.2310.jar
+sophisticatedbackpacks-1.21.1-3.26.30.2332.jar
 sophisticatedbackpackscreateintegration-1.21.1-0.2.3.194.jar
-sophisticatedcore-1.21.1-1.5.55.2561.jar
-sophisticatedstorage-1.21.1-1.6.32.2295.jar
-sophisticatedstoragecreateintegration-1.21.1-0.1.26.279.jar
+sophisticatedcore-1.21.1-1.5.56.2579.jar
+sophisticatedstorage-1.21.1-1.6.34.2313.jar
+sophisticatedstoragecreateintegration-1.21.1-0.1.27.286.jar
 sound-physics-remastered-neoforge-1.21.1-1.5.5.jar
 supermartijn642corelib-1.1.30-neoforge-mc1.21.jar
 TerraBlender-neoforge-1.21.1-4.1.0.8.jar
 veinmining-neoforge-5.0.0-beta.2+1.21.jar
-visualhealth-neoforge-1.21.1-2.0.4.jar
+visualhealth-neoforge-1.21.1-2.1.0.jar
 waystones-neoforge-1.21.1-21.1.48.jar
 xaerominimap-neoforge-1.21.1-26.6.0.jar
 xaeros_waystones_compatibility-NeoForge-1.21.1-2.1.0.jar
