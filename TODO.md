@@ -187,8 +187,8 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own World. All tests passed on 1 January 2027: 483 on 1.21.1 (usual, random
-662429, and with the other mods) and 463 on 26.1.2 (usual, random 926466).
+Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own World. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
+719501, 425000 and 45192, and with the other mods) and 487 on 26.1.2 (usual, random 90881 and 266261).
 
 - **A Bridge island, small and Large** (Arie's idea). Nobody has thrown one in the game yet: does it go where you look, and does it start well against the ground? The modpack has no quest for it yet: one belongs in the chapter
   "land", after the Ladder island.
@@ -201,7 +201,7 @@ Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own Wo
   against the wall, and whether the cart goes round if you push it: a picture can't show that.
 - **Better ground under a building** (`Groundwork`; the entrance and the bridge are Arie's ideas). A building says in its theme which side its front is (`front`, north if it doesn't). The
   test on the old round ground is gone, `GroundRules` came in its place. Not seen in the game yet.
-- **Small finds on one island in three** (Ceri's idea; Arie chose the number), `Finds.CHANCE`.
+- **Small finds on one island in three** (a friend's idea; Arie chose the number), `Finds.CHANCE`.
 - **Water over an ocean or a river half of the time** (an idea from playing on the server): in the Forest Skyseeds together with the waterfalls, and a Wild or Explore Skyseed becomes a Meadow or a
   Frozen island there as often as an Aquatic one. The ice lake of a Large Frozen island stayed.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
