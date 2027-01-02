@@ -45,12 +45,11 @@ This needs no code, only somebody in the game. It can go on beside everything el
 
 ## Right after Skyseed 0.235.0: the modpacks
 
-Both packs are ready in the repo. Grow Your Own World has Skyseed 0.235.0, the changed quests, twelve updated mods and **a biome finder**, Nature's Compass (Arie's idea; it goes
+Both packs went to CurseForge on 2 January 2027. Grow Your Own World has Skyseed 0.235.0, the changed quests, twelve updated mods and **a biome finder**, Nature's Compass (Arie's idea; it goes
 well with the bridge: one says where to, the other takes you there). SkySeed Vanilla only has Skyseed 0.235.0. What is left:
 
-1. A tag for each pack, after the merge. Ask Arie before.
-2. The server and everybody on it get the new pack at the same time. Until then, stay off the server with the new one.
-3. A quest for Nature's Compass, and one for the Bridge island. Say in the first one that a biome also has a height: the map shows the one at the very bottom (-64), so over
+1. The server and everybody on it get the new pack at the same time. Until then, stay off the server with the new one.
+2. A quest for Nature's Compass, and one for the Bridge island. Say in the first one that a biome also has a height: the map shows the one at the very bottom (-64), so over
    an Allium Shrubland it can say "Deep Dark". Go up, and look at the biome in F3.
 
 A biome finder of our own is only worth it if it can do more, such as starting from what you want to find ("where does this grow?").
