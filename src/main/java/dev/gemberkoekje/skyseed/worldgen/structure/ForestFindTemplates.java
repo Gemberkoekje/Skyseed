@@ -233,15 +233,19 @@ final class ForestFindTemplates {
      * @param aside how far it stands from the middle of its block, to the east and as far to the south
      */
     private static CompoundTag axe(float turn, float aside) {
-        final CompoundTag worn = new CompoundTag();
-        worn.putInt("minecraft:damage", WORN);
-        final CompoundTag tool = item("iron_axe");
-        tool.put("components", worn);
         // The game shows an item upright and from behind. Half a turn puts the blade below, a little less than that the handle up.
-        final Quaternionf down = new Quaternionf().rotateY((float) Math.toRadians(turn)).rotateZ((float) Math.toRadians(168));
+        return stuck("iron_axe", WORN, new Quaternionf().rotateY((float) Math.toRadians(turn)).rotateZ((float) Math.toRadians(168)), aside, 0.3f, aside);
+    }
+
+    /** A tool that stands on the block below it for as long as that is there. How {@code worn} it is counts down from new; x, y and z say where it is in its own block. */
+    static CompoundTag stuck(String id, int worn, Quaternionf turned, float x, float y, float z) {
+        final CompoundTag damage = new CompoundTag();
+        damage.putInt("minecraft:damage", worn);
+        final CompoundTag tool = item(id);
+        tool.put("components", damage);
         final CompoundTag pose = new CompoundTag();
-        pose.put("translation", numbers(aside, 0.3f, aside));
-        pose.put("left_rotation", numbers(down.x, down.y, down.z, down.w));
+        pose.put("translation", numbers(x, y, z));
+        pose.put("left_rotation", numbers(turned.x, turned.y, turned.z, turned.w));
         pose.put("scale", numbers(1, 1, 1));
         pose.put("right_rotation", numbers(0, 0, 0, 1));
         final ListTag marks = new ListTag();

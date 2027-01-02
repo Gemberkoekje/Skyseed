@@ -1,6 +1,7 @@
 package dev.gemberkoekje.skyseed.gametest_common;
 
 import com.mojang.authlib.GameProfile;
+import dev.gemberkoekje.skyseed.Skyseed;
 import dev.gemberkoekje.skyseed.compat.Entities;
 import dev.gemberkoekje.skyseed.event.StuckTools;
 import dev.gemberkoekje.skyseed.event.WaitingAnimals;
@@ -352,7 +353,14 @@ final class ForestFindRules {
         try {
             visitor.setGameMode(GameType.SURVIVAL);
             visitor.setShiftKeyDown(true);
-            Entities.place(visitor, cell.getX() + 3.5, cell.getY(), cell.getZ() + 0.5, 0, 0);
+            // It hears somebody behind the stump of its tree, and wakes up. But it only runs from whom it sees.
+            final List<Direction> inSight = Direction.Plane.HORIZONTAL.stream().filter(side -> {
+                standBeside(visitor, cell, side);
+                return fox.hasLineOfSight(visitor);
+            }).toList();
+            Skyseed.LOGGER.info("[skyseed] a fox on its log sees somebody in the {}", inSight);
+            helper.assertTrue(!inSight.isEmpty(), "the fox can't see anybody from its log");
+            standBeside(visitor, cell, inSight.get(0));
             letLive(fox, 40);
             restless(level, find).ifPresent(fault -> helper.fail("with somebody who sneaks: " + fault));
             // More than one, for now and then a fox made up its mind to run before it was awake. Half of them come back into the
@@ -379,6 +387,11 @@ final class ForestFindRules {
         } finally {
             level.getServer().getPlayerList().remove(visitor);
         }
+    }
+
+    /** Three blocks beside {@code cell}, on the {@code side} of it. */
+    private static void standBeside(ServerPlayer visitor, BlockPos cell, Direction side) {
+        Entities.place(visitor, cell.getX() + 0.5 + 3 * side.getStepX(), cell.getY(), cell.getZ() + 0.5 + 3 * side.getStepZ(), 0, 0);
     }
 
     static void letLive(Entity animal, int ticks) {
@@ -422,7 +435,7 @@ final class ForestFindRules {
         });
     }
 
-    private static List<Display.ItemDisplay> axes(ServerLevel level, PlacedFind find) {
+    static List<Display.ItemDisplay> axes(ServerLevel level, PlacedFind find) {
         return level.getEntitiesOfClass(Display.ItemDisplay.class, AABB.of(find.box()).inflate(3), axe -> !axe.isRemoved());
     }
 

@@ -26,7 +26,7 @@
   "rare_structure_chance": 0.05,
   "rare_structures": [
     { "weight": 3, "requires": ["mysticalagriculture"], "_comment": "Abandoned Inferium Plot (inert without Mystical Agriculture).",
-      "jigsaw": { "pool": "skyseed:inferium_plot/plot", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
+      "jigsaw": { "pool": "skyseed:inferium_plot/plot", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 1 } ] } ] },
     { "weight": 3, "requires": ["create"], "_comment": "Broken Windmill (Create-gated; inert without Create).",
       "jigsaw": { "pool": "skyseed:windmill/mill", "target": "minecraft:bottom", "depth": 1, "pad": 5 },

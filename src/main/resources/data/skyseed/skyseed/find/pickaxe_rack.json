@@ -1,0 +1,9 @@
+{
+  "size": "tiny",
+  "terrains": ["rocky"],
+  "designs": [
+    { "structure": "skyseed:find/pickaxe_rack/shelter", "weight": 2 },
+    { "structure": "skyseed:find/pickaxe_rack/in_the_stone", "weight": 2 },
+    { "structure": "skyseed:find/pickaxe_rack/grindstone", "weight": 2 }
+  ]
+}

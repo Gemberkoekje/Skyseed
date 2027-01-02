@@ -1,0 +1,18 @@
+{
+  "size": "small",
+  "terrains": ["rocky"],
+  "designs": [
+    { "structure": "skyseed:find/balanced_stone/on_a_point", "weight": 2 },
+    { "structure": "skyseed:find/balanced_stone/pile", "weight": 2 },
+    { "structure": "skyseed:find/balanced_stone/scales", "weight": 2 }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:stone": "minecraft:andesite", "minecraft:andesite": "minecraft:stone" } },
+      { "swap": { "minecraft:stone": "minecraft:granite", "minecraft:andesite": "minecraft:stone" } },
+      { "swap": { "minecraft:stone": "minecraft:diorite", "minecraft:andesite": "minecraft:stone" } },
+      { "swap": { "minecraft:stone": "minecraft:tuff", "minecraft:andesite": "minecraft:cobblestone" } }
+    ]
+  ]
+}

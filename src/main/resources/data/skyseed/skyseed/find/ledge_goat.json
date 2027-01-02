@@ -1,0 +1,18 @@
+{
+  "size": "small",
+  "terrains": ["rocky"],
+  "designs": [
+    { "structure": "skyseed:find/ledge_goat/lookout", "weight": 2 },
+    { "structure": "skyseed:find/ledge_goat/arch", "weight": 2 },
+    { "structure": "skyseed:find/ledge_goat/with_a_kid", "weight": 2 }
+  ],
+  "vary": [
+    [
+      {},
+      { "swap": { "minecraft:stone": "minecraft:andesite", "minecraft:andesite": "minecraft:stone" } },
+      { "swap": { "minecraft:stone": "minecraft:granite", "minecraft:andesite": "minecraft:stone" } },
+      { "swap": { "minecraft:stone": "minecraft:diorite", "minecraft:andesite": "minecraft:stone" } },
+      { "swap": { "minecraft:stone": "minecraft:tuff", "minecraft:andesite": "minecraft:cobblestone" } }
+    ]
+  ]
+}

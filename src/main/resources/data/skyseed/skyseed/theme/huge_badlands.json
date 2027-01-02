@@ -153,7 +153,7 @@
       "jigsaw": { "pool": "skyseed:distillery/distillery", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:necromancer", "adults": 1 } ] } ] },
     { "weight": 21, "suppress_pond": true, "requires": ["immersiveengineering", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN batch C: the large Distillery, on huge islands only. The top of the tower, the fire, the west end of the cellar and the yard each come in three looks. No pond: that would run into the cellar. Unturned: a water wheel of Immersive Engineering stops when it is turned.",
-      "jigsaw": { "pool": "skyseed:distillery/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
+      "jigsaw": { "pool": "skyseed:distillery/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:necromancer", "adults": 2 } ] } ] },
     { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "Cursed Obelisk (inert without Iron's Spells).",
       "jigsaw": { "pool": "skyseed:cursed_obelisk/obelisk", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
@@ -196,7 +196,7 @@
       "mobs": []
     },
     { "weight": 21, "suppress_pond": true, "requires": ["create", "immersiveengineering"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Sky-Freight Depot, as on huge_rocky.",
-      "jigsaw": { "pool": "skyseed:freight_depot/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
+      "jigsaw": { "pool": "skyseed:freight_depot/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 3 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] }
   ]
 }

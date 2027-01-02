@@ -26,7 +26,7 @@ import java.util.Set;
 final class BuildingSpot {
     /** How far the ground may rise above the plot, right beside it: one step is easy to walk up. */
     private static final int STEP_UP = 1;
-    /** How far the ground may drop below the plot. It is filled up and banked, see {@code IslandGenerator.bankPad}. */
+    /** How far the ground may drop below the plot. It is filled up and banked, see {@link Groundwork}. */
     private static final int STEP_DOWN = 3;
     /** How far the plot stays from open water, so that levelling it doesn't let a pond run out. */
     private static final int BANK = 2;

@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Tier-2 of the Basalt Deltas, and the most $(bold)dangerous$() island there is: a full-size jumble of $(item)basalt$() over blackstone, bristling with jagged $(item)basalt$() columns, scarred with $(item)magma block$() patches and shallow lava wells. $(item)Magma Cubes$() bounce between the spires and a $(item)Ghast$() drifts overhead.",
+      "text": "Tier-2 of the Basalt Deltas, and the most $(bold)dangerous$() island there is: a full-size jumble of $(item)basalt$() over blackstone, bristling with jagged $(item)basalt$() columns, scarred with $(item)magma block$() patches and shallow lava wells. $(item)Magma Cubes$() bounce between the spires. $(item)Ghasts$() only come to the Large one.",
       "advancement": "skyseed:craft_nether_basalt"
     },
     {

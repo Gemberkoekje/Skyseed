@@ -183,8 +183,10 @@ final class QuietFindRules {
         }
         // Where something else hangs in the air already there is no place for it.
         final BlockPos center = WorldRules.farAway(helper, LADDER_PLACE).offset(0, 0, -64 * n);
-        final IslandPlan crowded = Finds.wished(level, WorldRules.plan(level, "meadow", BIOMES.get("meadow"), center),
-                FindRules.where(level, "meadow", BIOMES.get("meadow"), center), Id.of("skyseed:rope_ladder"), 1, p -> p.getY() > center.getY() - 4);
+        final IslandPlan alone = WorldRules.plan(level, "meadow", BIOMES.get("meadow"), center);
+        final Set<BlockPos> ground = alone.blocks().stream().map(b -> b.pos().atY(0)).collect(Collectors.toSet());
+        final IslandPlan crowded = Finds.wished(level, alone, FindRules.where(level, "meadow", BIOMES.get("meadow"), center),
+                Id.of("skyseed:rope_ladder"), 1, p -> ground.contains(p.atY(0)));
         helper.assertTrue(crowded.finds().isEmpty(), "it hangs in another island");
         helper.succeed();
     }

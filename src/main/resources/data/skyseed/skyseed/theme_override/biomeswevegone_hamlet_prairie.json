@@ -5,7 +5,7 @@
     { "biomes": ["biomeswevegone:prairie"],
       "surface": "minecraft:grass_block",
       "shape": { "radius": { "min": 12, "max": 14 }, "rim_noise": 0.28, "underside": "teardrop", "top_dome": { "min": 1, "max": 1 } },
-      "jigsaw": { "pool": "skyseed:prairie_house/start", "target": "", "depth": 1, "pad": 9, "sink": 0 },
+      "jigsaw": { "pool": "skyseed:prairie_house/start", "front": "west", "target": "", "depth": 1, "pad": 9, "sink": 0 },
       "variants": [ { "weight": 1, "name": "prairie", "decoration": {
         "ground": [ { "block": "minecraft:short_grass", "chance": 0.25 }, { "block": "minecraft:dandelion", "chance": 0.05 }, { "block": "minecraft:cornflower", "chance": 0.04 }, { "block": "minecraft:oxeye_daisy", "chance": 0.03 } ] } } ] }
   ]

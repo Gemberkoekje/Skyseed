@@ -275,6 +275,13 @@ public final class Jigsaw {
         return pieces.stream().map(StructurePiece::getBoundingBox).toList();
     }
 
+    /** Which way the first of those pieces is turned. */
+    public static Rotation startRotation(ServerLevel level, Holder<StructureTemplatePool> pool, Id target,
+                                         int depth, BlockPos origin, Layout layout) {
+        final List<StructurePiece> pieces = assemble(level, pool, target, depth, origin, level.getSeed(), layout);
+        return pieces.isEmpty() ? Rotation.NONE : pieces.get(0).getRotation();
+    }
+
     /** How many blocks high the tallest element of {@code pool} is; 0 for an empty pool. */
     public static int tallest(ServerLevel level, Holder<StructureTemplatePool> pool) {
         return pool.value().getShuffledTemplates(RandomSource.create(0L)).stream()

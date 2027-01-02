@@ -322,7 +322,7 @@ public final class DebugIslands {
                 .map(shape -> shape.radius().max()).orElse(0);
         final Optional<Pond> pond = band.flatMap(BiomeOverride::pond).or(() -> home ? theme.pond() : Optional.empty());
         final boolean always = pond.filter(p -> p.chance() >= 1).isPresent();
-        final boolean runs = band.flatMap(BiomeOverride::waterfalls).filter(falls -> falls > 0).isPresent()
+        final boolean runs = (always || pond.isEmpty()) && band.flatMap(BiomeOverride::waterfalls).filter(falls -> falls > 0).isPresent()
                 || always && pond.get().isRiver() && pond.get().river().isEmpty();
         return radius < IslandShape.LEAST_RADIUS || runs ? Stream.of(IslandShape.ORDINARY) : IslandShape.options(always).stream();
     }

@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * A resumable descriptor for an in-progress island grow. It
  * carries the deterministic re-plan <em>inputs</em> — dimension, the RESOLVED theme id, the chosen centre (which keys
- * the plan RNG as {@code worldSeed ^ centre}), and the debug forced-biome + {@link DebugForce} flags — plus the live
+ * the {@link IslandDice}), and the debug forced-biome + {@link DebugForce} flags — plus the live
  * <em>progress</em> indices. So after a hard crash mid-grow, {@code CrashRecovery} can re-plan the identical island and
  * resume it exactly where the last world-save left off, instead of losing the (already-consumed) seed's island. What was
  * settled by chance is kept as well where chance would not give the same answer again: the {@code building}, because its
@@ -24,24 +24,25 @@ import java.util.Optional;
  * @param building the pool of its rare building, an empty string for an island without one, and nothing for an island
  *                 that was saved before this was kept
  * @param finds what there is to find on it, in the order it came
+ * @param dice which dice it was planned with, see {@link IslandDice}
  */
 public record PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ,
                             String forcedBiome, DebugForce force,
                             int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep,
-                            Optional<String> building, List<FindSite> finds) {
+                            Optional<String> building, List<FindSite> finds, int dice) {
 
     /** An island nothing more is known of than what it grows from. */
     public PendingIsland(String dimId, String themeId, int centerX, int centerY, int centerZ, String forcedBiome, DebugForce force,
                          int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
         this(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force, blockIndex, treeIndex, treesPlaced, scatterIndex,
-                finalizeStep, Optional.empty(), List.of());
+                finalizeStep, Optional.empty(), List.of(), IslandDice.MIXED);
     }
 
     /** This descriptor with what came by chance on {@code plan}. */
     public PendingIsland of(IslandPlan plan) {
         return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force.withShape(plan.shape().code()),
                 blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, Optional.of(plan.building().map(Id::value).orElse("")),
-                plan.finds().stream().map(PlacedFind::site).toList());
+                plan.finds().stream().map(PlacedFind::site).toList(), dice);
     }
 
     /** A fresh descriptor at progress 0. {@code forcedBiome} is {@code ""} for the normal planting biome. */
@@ -54,7 +55,7 @@ public record PendingIsland(String dimId, String themeId, int centerX, int cente
     /** A copy with updated progress indices, every input field preserved — written each tick as the grow advances. */
     public PendingIsland withProgress(int blockIndex, int treeIndex, int treesPlaced, int scatterIndex, int finalizeStep) {
         return new PendingIsland(dimId, themeId, centerX, centerY, centerZ, forcedBiome, force,
-                blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, building, finds);
+                blockIndex, treeIndex, treesPlaced, scatterIndex, finalizeStep, building, finds, dice);
     }
 
     public BlockPos center() {

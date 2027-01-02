@@ -3,6 +3,7 @@ package dev.gemberkoekje.skyseed.worldgen.theme;
 import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 
 import java.util.List;
@@ -119,6 +120,16 @@ public final class ExploreThemes {
             new Rule("#minecraft:is_jungle", "forest")
     );
 
+    // Over water the lake island of RULES comes only half of the time. Otherwise there is dry land, so that somebody who needs
+    // other things than water can throw there as well. Not the Forest, for that one has a lake of its own over water.
+    private static final List<Rule> DRY_RULES = List.of(
+            new Rule("minecraft:frozen_ocean", "frozen"),
+            new Rule("minecraft:deep_frozen_ocean", "frozen"),
+            new Rule("minecraft:frozen_river", "frozen"),
+            new Rule("#minecraft:is_ocean", "meadow"),
+            new Rule("#minecraft:is_deep_ocean", "meadow"),
+            new Rule("#minecraft:is_river", "meadow"));
+
     /** The biome-family name for {@code biome} (e.g. {@code "desert"}, {@code "forest"}), or {@code null} if no rule
      *  matches — the base tier then falls to {@code explore.json}, the large/huge tiers to Forest. */
     private static String family(Holder<Biome> biome) {
@@ -220,6 +231,27 @@ public final class ExploreThemes {
             return resolveNetherLarge(biome);
         }
         return resolve(biome);
+    }
+
+    /** Every theme that {@code marker} can grow at {@code biome}, one as likely as the other. Over most biomes that is one. */
+    public static List<Id> options(Id marker, Holder<Biome> biome) {
+        final Id first = resolveFor(marker, biome);
+        return DRY_RULES.stream().filter(rule -> Lookup.biomeMatches(biome, rule.biome())).findFirst()
+                .map(rule -> List.of(first, sized(marker, rule.theme()))).orElse(List.of(first));
+    }
+
+    /** One of the {@link #options}. */
+    public static Id pick(Id marker, Holder<Biome> biome, RandomSource dice) {
+        final List<Id> options = options(marker, biome);
+        return options.get(dice.nextInt(options.size()));
+    }
+
+    /** The theme of {@code family} in the size of {@code marker}. */
+    private static Id sized(Id marker, String family) {
+        if (marker.equals(MARKER_LARGE) || marker.equals(WILD_LARGE)) {
+            return Id.of("skyseed:" + family + "_large");
+        }
+        return Id.of("skyseed:" + (marker.equals(MARKER_HUGE) || marker.equals(WILD_HUGE) ? "huge_" : "") + family);
     }
 
     /** Whether the entity should <b>force</b> a rare structure for {@code marker}: {@code true} for the Explore markers

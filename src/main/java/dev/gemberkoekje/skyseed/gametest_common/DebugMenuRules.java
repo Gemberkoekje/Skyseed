@@ -22,6 +22,7 @@ import dev.gemberkoekje.skyseed.registry.ModItems;
 import dev.gemberkoekje.skyseed.registry.ThemeScanner;
 import dev.gemberkoekje.skyseed.registry.ThemeScanner.DebugSeedSpec;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.find.Finds;
@@ -751,6 +752,6 @@ public final class DebugMenuRules {
         final DebugChoice choice = new DebugChoice(Id.of("skyseed:" + island), "minecraft:plains", building, height);
         final IslandTheme theme = Themes.resolve(level.registryAccess(), choice.theme());
         return IslandGenerator.planIsland(level, center, theme, Lookup.biomeHolder(level.registryAccess(), Id.of(choice.biome())),
-                RandomSource.create(level.getSeed() ^ center.asLong()), choice.force(level.registryAccess()).orElseThrow());
+                IslandDice.at(level, center), choice.force(level.registryAccess()).orElseThrow());
     }
 }

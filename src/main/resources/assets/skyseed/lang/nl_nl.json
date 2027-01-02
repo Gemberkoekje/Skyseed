@@ -124,7 +124,7 @@
   "skyseed.configuration.growingSpeed": "Groeisnelheid",
   "skyseed.configuration.growingSpeed.tooltip": "Hoe snel eilanden groeien. 1 is normaal, 2 is twee keer zo snel, 0.5 is half zo snel. Lager is lichter voor een trage server.",
   "skyseed.configuration.finds": "Iets te vinden",
-  "skyseed.configuration.finds.tooltip": "Op elk nieuw eiland in de bovenwereld is iets kleins te vinden, zoals een kamp of een verloren kar.",
+  "skyseed.configuration.finds.tooltip": "Op ongeveer een op de drie nieuwe eilanden in de bovenwereld is iets kleins te vinden, zoals een kamp of een verloren kar.",
   "skyseed.configuration.guideForNewPlayers": "Gids voor nieuwe spelers",
   "skyseed.configuration.guideForNewPlayers.tooltip": "Iedereen krijgt de almanak van de luchtvaarder bij het eerste bezoek aan een wereld.",
   "skyseed.configuration.wildMeteorChance": "Wilde meteoren",

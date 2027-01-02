@@ -1,0 +1,9 @@
+{
+  "size": "medium",
+  "terrains": ["rocky"],
+  "designs": [
+    { "structure": "skyseed:find/mine_cart/round", "weight": 2 },
+    { "structure": "skyseed:find/mine_cart/out_of_the_rock", "weight": 2 },
+    { "structure": "skyseed:find/mine_cart/stone_on_the_track", "weight": 2 }
+  ]
+}

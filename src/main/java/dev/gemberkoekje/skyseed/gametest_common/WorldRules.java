@@ -12,6 +12,7 @@ import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.Footprint;
 import dev.gemberkoekje.skyseed.worldgen.GenerationJob;
 import dev.gemberkoekje.skyseed.worldgen.IslandClearance;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandGrowth;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
@@ -157,6 +158,14 @@ public final class WorldRules {
         TESTS.put("every_ladder_makes_a_ladder_seed", GuideRules::everyLadderMakesALadderSeed);
         TESTS.put("every_flower_makes_a_meadow_seed", GuideRules::everyFlowerMakesAMeadowSeed);
         TESTS.put("every_terracotta_and_egg_counts", GuideRules::everyTerracottaAndEggCounts);
+        TESTS.put("small_nether_islands_bring_less_danger", SmallIslandRules::smallNetherIslandsBringLessDanger);
+        TESTS.put("wild_monsters_need_room", SmallIslandRules::wildMonstersNeedRoom);
+        TESTS.put("islands_next_to_each_other_differ", DiceRules::islandsNextToEachOtherDiffer);
+        TESTS.put("an_island_from_before_keeps_its_dice", DiceRules::anIslandFromBeforeKeepsItsDice);
+        TESTS.put("an_island_from_before_keeps_its_round_ground", DiceRules::anIslandFromBeforeKeepsItsRoundGround);
+        TESTS.put("one_island_in_three_has_something_to_find", DiceRules::oneIslandInThreeHasSomethingToFind);
+        TESTS.put("water_comes_now_and_then_over_water", DiceRules::waterComesNowAndThenOverWater);
+        TESTS.put("a_wild_seed_finds_dry_land_over_water", DiceRules::aWildSeedFindsDryLandOverWater);
         TESTS.put("a_bridge_runs_the_way_one_looks", BridgeRules::aBridgeRunsTheWayOneLooks);
         TESTS.put("a_bridge_is_made_of_the_land_below", BridgeRules::aBridgeIsMadeOfTheLandBelow);
         TESTS.put("a_bridge_stops_at_an_island", BridgeRules::aBridgeStopsAtAnIsland);
@@ -189,6 +198,7 @@ public final class WorldRules {
         TESTS.putAll(BuildingMemoryRules.tests());
         TESTS.putAll(ShapeRules.tests());
         TESTS.putAll(SpotRules.tests());
+        TESTS.putAll(GroundRules.tests());
         TESTS.putAll(TrialChamberRules.tests());
         TESTS.putAll(LargeBuildingRules.tests());
         TESTS.putAll(NetherFortressRules.tests());
@@ -1051,7 +1061,7 @@ public final class WorldRules {
     static IslandPlan plan(ServerLevel level, String theme, String biome, BlockPos center) {
         return IslandGenerator.planIsland(level, center, Themes.resolve(level.registryAccess(), Id.of("skyseed:" + theme)),
                 Lookup.biomeHolder(level.registryAccess(), Id.of(biome)),
-                RandomSource.create(level.getSeed() ^ center.asLong()));
+                IslandDice.at(level, center));
     }
 
     /** Grow the whole island at once. */

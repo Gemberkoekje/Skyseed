@@ -31,7 +31,8 @@ _To understand this, start by reading "What a throw becomes" below, then
 | 6 | Shapes: terraces, crescent, ring, broken in two, hanging points, and a new one, the spiral | built | [#132](https://github.com/Gemberkoekje/Skyseed/pull/132) |
 | 7 | The forest: swing, tree stump, hut in a tree, den of branches, fox on its hollow log | built | [#130](https://github.com/Gemberkoekje/Skyseed/pull/130) |
 | 8 | The meadow: hay bales, scarecrow in a small field, beehives in a row, shepherd's bench, sunflower maze | built | [#134](https://github.com/Gemberkoekje/Skyseed/pull/134) |
-| 9-16 | Five finds for each of the other eight terrains, one terrain at a time | | |
+| 9 | The rocks: mine cart on ten blocks of rail, boulder with a drawing, balanced stone, goat on a ledge, pickaxe rack | built, for 0.235.0 | |
+| 10-16 | Five finds for each of the other seven terrains, one terrain at a time | | |
 | 17-23 | The mod finds, and mod versions of ordinary ones | | |
 | after that | Looks (D), needle and neighbours with part E, and last the Wool Carousel (F), first as a rough test | | |
 
@@ -103,6 +104,9 @@ Share of throws that bring a find the world hasn't had, against picking by pure 
 | 110, with mods | **growing chance** | **98%** | **90%** | 62% | 27% |
 | 150 | pure chance | 89% | 71% | 52% | 28% |
 | 150 | **growing chance** | **99%** | **95%** | **84%** | 39% |
+
+**Since 0.235.0 only one island in three gets a find** (`Finds.CHANCE`), because one without felt like bad luck. An island without one doesn't count for the memory, so
+read "throw" here and below as "island with a find": in the game it takes three times as many throws.
 
 _Simulated: ten kinds of terrain, thrown equally often. With 75 finds, 25 can come anywhere and each terrain has five of its own.
 With two players the throws go twice as fast, because they share the memory._
@@ -201,7 +205,7 @@ is a side step, not a step up.
 
 ### The first 75
 
-Built: all of Anywhere, Forest and Meadow. The other eight terrains are batches 9 to 16.
+Built: all of Anywhere, Forest, Meadow and Rocky. The other seven terrains are batches 10 to 16.
 
 | Where | Finds |
 |---|---|
@@ -593,6 +597,7 @@ three a huge island with three._
   Ours is now the first in the list. Only the game's own sleep can wake a fox, and running away can start before that, so ours wakes it.
 - **An animal on a high perch can't come down by itself:** animals don't walk down more than three blocks. The chicken gets a small hop when it is
   disturbed. It sits on the head of the scarecrow, because an arm is a fence, and that is higher than a block.
+- **A goat doesn't look at goals:** it decides in its brain. `StayUndisturbedGoal` makes it forget where it wanted to go, and puts off its leaps.
 - Loading an animal from a few lines of NBT puts everything else back to zero: a llama would always be creamy and weak. `Entities.change` puts the
   lines on top of what the animal already is.
 - The game looks at the biome of the world for the coat of a wolf. A debug seed can grow a savanna island in any biome, so `FindGuests.suited`

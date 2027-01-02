@@ -6,6 +6,7 @@ import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlacement;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
@@ -345,7 +346,7 @@ public final class ShapeRules {
             final BlockPos center = WorldRules.farAway(helper, 47).offset(n * 37, 0, n % 7 * 61);
             final Where where = where(helper, island, "minecraft:plains").orElseThrow();
             final DebugForce thrown = DebugForce.NONE.withShape(DebugForce.SHAPE_BY_CHANCE);
-            final IslandPlan plan = where.plan(center, level.getSeed() ^ center.asLong(), thrown);
+            final IslandPlan plan = where.plan(center, IslandDice.seed(level, center), thrown);
             seen.add(plan.shape());
             final PendingIsland growing = PendingIsland.fresh("minecraft:overworld", "skyseed:" + island, center, "minecraft:plains", thrown).of(plan);
             data.putPendingIsland(growing.withProgress(n, 0, 0, 0, 0));

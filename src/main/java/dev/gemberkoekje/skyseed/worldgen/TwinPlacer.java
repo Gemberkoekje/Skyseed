@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -149,7 +148,6 @@ public final class TwinPlacer {
 
     /** Plan the twin at {@code c} with the linked dimension's own biome, RNG keyed by the centre (deterministic). */
     private static IslandPlan planTwinAt(ServerLevel level, IslandTheme theme, BlockPos c) {
-        final RandomSource random = RandomSource.create(level.getSeed() ^ c.asLong());
-        return IslandGenerator.planIsland(level, c, theme, level.getBiome(c), random);
+        return IslandGenerator.planIsland(level, c, theme, level.getBiome(c), IslandDice.at(level, c));
     }
 }

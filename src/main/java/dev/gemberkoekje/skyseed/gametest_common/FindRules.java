@@ -15,6 +15,7 @@ import dev.gemberkoekje.skyseed.registry.ThemeScanner;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
 import dev.gemberkoekje.skyseed.worldgen.Footprint;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.PendingIsland;
@@ -139,6 +140,7 @@ final class FindRules {
         out.putAll(QuietFindRules.tests());
         out.putAll(ForestFindRules.tests());
         out.putAll(MeadowFindRules.tests());
+        out.putAll(RockyFindRules.tests());
         int n = 0;
         for (final String find : names()) {
             final int place = 100 + n++; // more finds come all the time, and other tests have the places up to 45
@@ -291,7 +293,13 @@ final class FindRules {
         // A real throw: the seed grows an island with a find, and only then the world remembers it.
         final ServerLevel level = helper.getLevel();
         final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
-        final BlockPos center = WorldRules.farAway(helper, 11);
+        // Only one island in three gets one, so first past those without, and they change nothing.
+        final BlockPos far = WorldRules.farAway(helper, 11);
+        final BlockPos without = IntStream.range(0, 100).mapToObj(n -> far.offset(0, 0, -n)).filter(at -> !Finds.comesTo(level, at)).findFirst().orElseThrow();
+        final FindMemory first = data.finds();
+        throwSeed(level, "skyseed:forest", without, DebugForce.NONE);
+        helper.assertTrue(data.finds().equals(first), "an island without a find changed what the world remembers");
+        final BlockPos center = IntStream.range(0, 100).mapToObj(n -> far.offset(0, 0, 200 + n)).filter(at -> Finds.comesTo(level, at)).findFirst().orElseThrow();
         final int before = data.finds().islands();
         throwSeed(level, "skyseed:forest", center, DebugForce.NONE);
         helper.assertTrue(data.finds().islands() == before + 1, "the world didn't notice the find");
@@ -299,7 +307,7 @@ final class FindRules {
         // What a debug seed asks for says nothing about the game, so it doesn't count.
         final FindMemory now = data.finds();
         for (final String wish : List.of("skyseed:lantern_post", DebugForce.NO_FIND)) {
-            throwSeed(level, "skyseed:forest", center.offset(0, 0, 60 * (wish.length() - 2)), new DebugForce(DebugForce.NO_BUILDING, false, DebugForce.REAL_HEIGHT, wish));
+            throwSeed(level, "skyseed:forest", center.offset(0, 0, 60 * (wish.length() + 4)), new DebugForce(DebugForce.NO_BUILDING, false, DebugForce.REAL_HEIGHT, wish));
             helper.assertTrue(data.finds().equals(now), "a debug seed changed what comes next: " + data.finds());
         }
         helper.succeed();
@@ -332,7 +340,7 @@ final class FindRules {
             final IslandTheme theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:" + island));
             final DebugForce force = n < 4 ? DebugForce.rare(0) : DebugForce.NONE;
             final IslandPlan bare = IslandGenerator.planIsland(level, center, theme, Lookup.biomeHolder(level.registryAccess(),
-                    Id.of("minecraft:plains")), RandomSource.create(level.getSeed() ^ center.asLong()), force);
+                    Id.of("minecraft:plains")), IslandDice.at(level, center), force);
             final Finds.Where where = where(level, island, "minecraft:plains", center);
             FindMemory memory = data.finds().knowing(Finds.all(level.registryAccess()).keySet());
             IslandPlan plan = bare;

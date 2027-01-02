@@ -4,7 +4,7 @@
   "palette": { "surface": "minecraft:grass_block", "fill": "minecraft:dirt", "core": "minecraft:stone", "fill_depth": 3,
     "surface_scatter": [ { "block": "minecraft:coarse_dirt", "chance": 0.18 }, { "block": "minecraft:podzol", "chance": 0.10 } ] },
   "ores": [],
-  "jigsaw": { "pool": "skyseed:outpost/tower", "target": "minecraft:bottom", "depth": 1, "pad": 9, "iron_golems": 1 },
+  "jigsaw": { "pool": "skyseed:outpost/tower", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 9, "iron_golems": 1 },
   "variants": [
     { "weight": 1, "name": "camp", "decoration": {
       "trees": [ { "feature": "minecraft:dark_oak", "tries": 2, "spacing": 4 } ],

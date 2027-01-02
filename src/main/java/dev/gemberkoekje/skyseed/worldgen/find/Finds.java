@@ -6,6 +6,7 @@ import dev.gemberkoekje.skyseed.compat.Id;
 import dev.gemberkoekje.skyseed.compat.Lookup;
 import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
 import dev.gemberkoekje.skyseed.worldgen.SkyseedWorldData;
 import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
@@ -25,7 +26,7 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 
 /**
- * Gives every new island something to find (SURPRISEPLAN part A). Which one comes is a matter of chance, but of a chance the
+ * Gives new islands something to find (SURPRISEPLAN part A). Which one comes is a matter of chance, but of a chance the
  * world has a say in: see {@link FindMemory}. A find that has no room on the island is passed over and keeps its chance for
  * the next throw.
  *
@@ -40,6 +41,8 @@ public final class Finds {
     private static final String STREET_TEST = "debug_streets";
     /** How often a find may try another design or version to fit, if it was asked for or if nothing else fits either. */
     private static final int TRIES = 12;
+    /** How many of the new islands get something to find: few enough that it stays special. */
+    public static final float CHANCE = 1 / 3f;
 
     private Finds() {}
 
@@ -93,7 +96,7 @@ public final class Finds {
     }
 
     /**
-     * The planned island of a seed that was just thrown, with something to find on it. If it came by chance, the world
+     * The planned island of a seed that was just thrown, one in three with something to find on it. If it came by chance, the world
      * remembers it from now on, so call this only for an island that really grows.
      *
      * @param wish the id of the find a debug seed asks for, {@link DebugForce#NO_FIND}, or empty for whatever comes. A wish
@@ -111,6 +114,9 @@ public final class Finds {
             if (!wish.isEmpty()) {
                 return wished(level, plan, where, Id.of(wish), level.getRandom().nextLong(), free);
             }
+            if (!comesTo(level, where.center())) {
+                return plan;
+            }
             final SkyseedWorldData data = SkyseedWorldData.get(level.getServer());
             final IslandPlan out = byChance(level, plan, where, data.finds(), free);
             data.setFinds(known(level, data.finds()).after(out.finds().stream().map(placed -> placed.site().find()).toList()));
@@ -120,6 +126,11 @@ public final class Finds {
             Skyseed.LOGGER.error("[skyseed] could not put anything to find on {} at {}", where.theme(), where.center().toShortString(), e);
             return plan;
         }
+    }
+
+    /** Whether an island at {@code center} gets something to find by itself, if there is room. */
+    public static boolean comesTo(ServerLevel level, BlockPos center) {
+        return IslandDice.at(level, center, "find").nextFloat() < CHANCE;
     }
 
     /** {@code memory} with every find in it that could ever come with the mods there are now. */

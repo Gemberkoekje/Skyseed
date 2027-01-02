@@ -16,7 +16,7 @@ All found while playing 0.234.0 on a server. They go out together, in a Skyseed 
    `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the outside of the core, and then it runs out. Rocky islands have oil 40 to 55%
    of the time, Ancient ones 15% when thrown low. The source stays, so nobody loses oil. Close the pockets with rock all around, and look at the
    lava veins (`theme/Lava.java`) too: they are placed the same way. No hurry, it may also go to the version after this one.
-   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean gets two waterfalls, a Large one three
+   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean can get two waterfalls, a Large one three
      (`DecorationPlanner.placeWaterfalls`). But it takes any place in the outer part of the island, not only the edge. Farther in, the water
      goes straight through the ground and comes out at the bottom. Put them at the real edge, so that they fall down along the side.
 
@@ -37,37 +37,49 @@ This needs no code, only somebody in the game. It can go on beside everything el
 4. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.234.0 on them, if they aren't there yet, and see whether both packs show 0.234.0
    ([modpack-tools/README.md](modpack-tools/README.md)).
 
+## Right after Skyseed 0.235.0: the modpacks
+
+Grow Your Own World gets Skyseed 0.235.0, the changed quests, eleven updated mods and **a biome finder** (Arie's idea; it goes well with the bridge: one says where to, the other
+takes you there). The mod Nature's Compass does it: choose a biome, and it points the way and says how far. SkySeed Vanilla only gets Skyseed 0.235.0.
+
+1. Wait until CurseForge has approved Skyseed 0.235.0.
+2. Arie, with the game closed: update Skyseed in the two profiles that are to be released, and nothing else. Nature's Compass 3.4.0 and the eleven updates are in Grow Your Own World
+   already: Advanced Core Info, Advanced Loot Info, Silent Gear JEI, Farmer's Delight, Iron's Lib, Papyrus, Quark, the three Sophisticated mods and Visual Health. With
+   them all 171 quests still work and need the same things (checked on 1 January 2027).
+3. Arie tried it in a void world on 1 January 2027, and it is right. But a biome also has a height: the map shows the one at the very bottom (-64), so over an Allium
+   Shrubland it can say "Deep Dark". Say so in the changelog of the pack, and later in the quest: fly up, and look at the biome in F3. Stay off the server with it until
+   the server has the mod too.
+4. `pack.py apply` for the quests, then `pack.py sync` and the check. Write the mod in the changelog and on the page of the pack. Keep Arie's photo settings out.
+5. A pull request, and a tag for each pack. Ask Arie before each of them.
+6. The server and everybody on it get the new pack at the same time.
+
+Its quest comes later, and so does one for the Bridge island. A biome finder of our own is only worth it if it can do more, such as starting from what you want to
+find ("where does this grow?").
+
 ## At the start of the next big version
 
-The first two change what grows at every place, or under every building, the fixed islands of the tests included. So they come before anything else of that
-version, and together: then the tests need new islands only once.
+1. **Two mods of Grow Your Own World that can't simply be updated.** The eleven small updates go out with the pack after Skyseed 0.235.0.
+   - **Iron's Spells 4.0.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: our KubeJS addon and Reliquified have no version for it
+     either. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it
+     splits up. Look again when all three addons have a version for it.
+   - **Create: Complete Immersive Aircraft 2.0.0** has a plan, see the next point.
+2. **The aircraft from Create parts, 2.0.0** (Arie asked for it on 1 January 2027). Only the modpack. After the pack update that follows Skyseed 0.235.0.
 
-1. **Better dice.** Islands exactly 64 blocks apart from west to east mostly get the same kind, such as glacier after glacier (80% instead of
-   33%). `IslandSeedEntity.planAt` makes the dice from the world seed and the place, and those are too much alike for the first
-   throw. Mix them better, in `CrashRecovery` and `TwinPlacer` too. Every place then gets another island than before, the fixed
-   ones of the tests included, so at the start of a new version. Wherever you happen to throw, the chances are right.
-2. **Better ground under a building.** It is a perfect circle, with rings round it that each go down one block. On Rocky islands you see
-   that best, because they are bare stone, but nearly every building has it (`IslandGenerator`: `levelStructurePad` and `bankPad`).
-   Let the level ground follow the shape of the building, with a ragged edge and a slope that differs from side to side. It
-   changes every island with a building, so first a picture, and best at the start of a new version. Found by Arie.
-3. **Small finds less often** (Ceri's idea, from playing on the server): on one island in two, or perhaps one in three. Now every island that has room gets
-   one (`Finds`), so one without feels like bad luck. When they are rarer, nothing is normal and a find is special. Seeing all of them then takes two
-   or three times as many throws, so look at the table in [SURPRISEPLAN.md](SURPRISEPLAN.md) again, and at the tests in `FindRules`.
-4. **Water over a river or an ocean only now and then** (an idea from playing on the server): on one island in two, or one in three. Now it always comes, so
-   whoever looks for something else keeps away from those places. It is about two things:
-   - A Forest Skyseed of every size always gets a lake with waterfalls over an ocean, and a river over a river. A Large Frozen one gets a lake over
-     their frozen kinds. `Pond` has a `chance` already, so this is only a number in the theme files; the waterfalls have to go along with it.
-   - A Wild or an Explore Skyseed always becomes an Aquatic island there (`ExploreThemes`). Let it become another land the rest of the time; choose
-     which ones.
-   - The Aquatic Skyseed keeps its water, so that there is a sure way to get some. The other seeds get no extra water there. Correct the
-     guide and the quests where they say that it always comes.
-5. **A round of updates for the mods in Grow Your Own World.** Thirteen had one on 1 January 2027. Not together with the repairs above, so that it is clear
-   where a new problem comes from. The check says when an update makes a quest wrong
-   ([#127](https://github.com/Gemberkoekje/Skyseed/pull/127)). Let `pack.py sync` leave Arie's photo settings (distance, field of view, fog) out of the
-   packs by itself, too.
-6. **A biome finder** (Arie's idea). The world map only names biomes where somebody has been. The mod Nature's Compass does it: choose a biome, and it
-   points the way and says how far. It exists for NeoForge on 1.21.1 and 26.1. Take it along with the round of updates, try it in a void world first, and
-   give it a quest. One of our own is only worth it if it can do more, such as starting from what you want to find ("where does this grow?").
+   *What we know.* Version 1.0.7 changes the parts (a hull of andesite casing) through recipe files. It also has a script for KubeJS with all seven aircraft in it, made in
+   Mechanical Crafters, but nothing loads that, so today you make the aircraft on a crafting table. Version 2 is "completely re-written, with all working recipes", and
+   needs KubeJS Create beside the KubeJS and Rhino that we have (on Modrinth 2101.3.1-build.18, from November 2025). So most likely every aircraft then needs Mechanical Crafters.
+   Nobody has looked inside 2.0.0 yet.
+
+   1. Arie: make a copy of the to-be-released profile, and in the copy update the mod and add KubeJS Create. Is KubeJS Create on CurseForge for 1.21.1? Without that it can't be in the
+      pack, and the plan stops here. Start the game once, and see whether it loads.
+   2. Read the recipes in the copy, and write the old and the new ones beside each other: what does each part and each aircraft need, and what must you have built before it?
+   3. **Arie chooses:** does the first flight come later, after the Mechanical Crafters, or do we keep one simple aircraft for the crafting table (the Gyrodyne, with a recipe of our own)?
+   4. Take away our own `rotary_cannon` and `telescope` (`kubejs/data/create_completeimmersiveaircraft`) if 2.0.0 makes them itself, or there are two recipes for each.
+   5. The quest check reads recipe files, not scripts, so it would call the aircraft quests impossible. Let it read a list of all recipes that the game writes, or put the
+      new recipes in our own data as files.
+   6. Go through "First Flight", "Build an Engine", "Take to the Skies", "The Airship", "Aviation Fuel" and the "Stuck?" page about aircraft: what they ask for, their order, and their texts.
+   7. Try it in the game: make the first aircraft from nothing, and fly. Then a pull request and a tag, and ask Arie before each of them.
+3. **Let `pack.py sync` leave Arie's photo settings** (distance, field of view, fog) out of the packs by itself.
 
 ## Later
 
@@ -89,7 +101,7 @@ In this order. The first is there because a huge seed costs the most, and often 
      room first. Found by Arie.
 2. **Something new with every throw:** small finds such as a camp, a well or a lost cart, other island shapes, and a building
    chance that grows with the number of buildings. It is built in batches, see "Progress" in [SURPRISEPLAN.md](SURPRISEPLAN.md). The first
-   eight have the building chance, thirty-five finds and six island shapes. Next are the finds of the other eight terrains. Large and huge
+   nine have the building chance, forty finds and six island shapes. Next are the finds of the other seven terrains. Large and huge
    islands then get several finds, and small houses too. At the end of it comes the Wool Carousel, a machine that runs in circles for ever
    and that a world gets only once.
    - The dog with its kennel, the pet's grave and the trader's rest have one design each; nearly all other finds have three or
@@ -154,6 +166,9 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 - **Waystones** (#70): something with a waystone mod. Undecided, and no code yet.
 - **The real Citadel of Iron's Spells** on an extra large island, or keep our own Mage's Sanctum? Leaning to keep ours.
 - **The Mangrove Hut** goes from Large to Huge Lush if it turns out not to fit in the game.
+- **Mix the other dice as well.** `IslandDice` is for the island itself. The shape, the wild meteor (`IslandGenerator`) and the layout of a building made of pieces
+  (`compat/Jigsaw`) still start with the place as it is, so they repeat every 1024 blocks from west to east. Nobody noticed yet. An island that was growing during the
+  update has to keep its old ones, see `PendingIsland.dice`.
 - **Tests through `compat/`** (#56): both suites still call some things of the game directly.
 - **Another Minecraft version** (#59), when one is worth it. [How to](docs/developing.md#adding-a-minecraft-version).
 - **The debug seed can't choose a height from 9 to 69.** That is where the blue and green corundum grows, so for those you have to throw from there.
@@ -172,12 +187,23 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-Since 0.234.0, and not released yet. All tests passed on 1 January 2027: 477 on 1.21.1 (usual, random
-14229, and with the other mods) and 457 on 26.1.2 (usual, random 68784).
+Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own World. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
+719501, 425000 and 45192, and with the other mods) and 487 on 26.1.2 (usual, random 90881 and 266261).
 
-- **A Bridge island, small and Large** (Arie's idea; on the branch `claude/bridge-island`). The modpack has no quest for it yet: one belongs in the chapter
+- **A Bridge island, small and Large** (Arie's idea). Nobody has thrown one in the game yet: does it go where you look, and does it start well against the ground? The modpack has no quest for it yet: one belongs in the chapter
   "land", after the Ladder island.
+- **Tiny and normal Nether islands are less dangerous** (Arie). No hoglin or ghast comes with them, fewer skeletons and magma cubes with the tiny ones, and `WildMobs` stops the
+  packs that the game brings by itself. Not seen in the game yet: stay a while on a normal island in a Crimson Forest, and on a tiny one in a Soul Sand Valley.
 - **A Large or Huge island counts for "Grow a ... island" too** (modpack only: `gyow:any_<name>_island`). Look in the game whether the step ticks.
+- **Better dice** (`IslandDice`). Of islands 64 blocks apart one in three is alike now, as it should be, instead of four in five. An island that was growing during the update
+  is finished with its old dice.
+- **Five finds on Rocky islands** (Arie asked for one more batch): mine cart, boulder with a drawing, balanced stone, goat on a ledge, pickaxe rack. Look in the game how the pickaxes stand
+  against the wall, and whether the cart goes round if you push it: a picture can't show that.
+- **Better ground under a building** (`Groundwork`; the entrance and the bridge are Arie's ideas). A building says in its theme which side its front is (`front`, north if it doesn't). The
+  test on the old round ground is gone, `GroundRules` came in its place. Not seen in the game yet.
+- **Small finds on one island in three** (a friend's idea; Arie chose the number), `Finds.CHANCE`.
+- **Water over an ocean or a river half of the time** (an idea from playing on the server): in the Forest Skyseeds together with the waterfalls, and a Wild or Explore Skyseed becomes a Meadow or a
+  Frozen island there as often as an Aquatic one. The ice lake of a Large Frozen island stayed.
 - **Every kind of ladder makes a Ladder Skyseed,** through the tag `skyseed:ladders`.
 - **Every flower makes a Meadow Skyseed,** also the tall ones, through the tag `skyseed:flowers`.
 - **Every terracotta makes a Badlands Skyseed, and every egg a Poultry one,** through the tags `skyseed:terracotta` and `skyseed:eggs`.

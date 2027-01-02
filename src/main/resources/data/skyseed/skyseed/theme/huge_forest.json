@@ -426,7 +426,8 @@
       "pond": {
         "block": "minecraft:water",
         "radius": 8,
-        "depth": 2
+        "depth": 2,
+        "chance": 0.5
       },
       "waterfalls": 2,
       "variants": [
@@ -494,6 +495,7 @@
         "block": "minecraft:water",
         "radius": 5,
         "depth": 2,
+        "chance": 0.5,
         "style": "river",
         "bank": [
           {
@@ -1148,7 +1150,7 @@
     { "weight": 6, "_comment": "Tuning — mirror the base-tier small commons onto the huge tier (it was rare-heavy at ~33% common; this rebalances toward 50/35/15 and dilutes the woodland-mansion flagship further).",
       "jigsaw": { "pool": "skyseed:hunters_blind/blind", "target": "minecraft:bottom", "depth": 1, "pad": 4 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
-    { "weight": 6, "jigsaw": { "pool": "skyseed:graveyard/plot", "target": "minecraft:bottom", "depth": 1, "pad": 7 },
+    { "weight": 6, "jigsaw": { "pool": "skyseed:graveyard/plot", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 7 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 } ] } ] },
     { "weight": 3, "requires": ["farmersdelight"], "_comment": "Overgrown Cook's Homestead (inert without Farmer's Delight; no mobs).",
       "jigsaw": { "pool": "skyseed:cook_homestead/homestead", "target": "minecraft:bottom", "depth": 1, "pad": 5 } },
@@ -1189,7 +1191,7 @@
       ]
     },
     { "weight": 24, "suppress_pond": true, "requires": ["create", "mysticalagriculture"], "_comment": "EPICSTRUCTUREPLAN, second islands: the large Essence Farm, as on huge_meadow.",
-      "jigsaw": { "pool": "skyseed:essence_farm/grand", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
+      "jigsaw": { "pool": "skyseed:essence_farm/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 4 } ] } ] }
   ]
 }

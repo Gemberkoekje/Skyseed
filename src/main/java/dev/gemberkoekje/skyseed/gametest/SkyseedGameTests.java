@@ -5474,71 +5474,6 @@ public final class SkyseedGameTests {
         helper.succeed();
     }
 
-    /** A building's levelled ground must not end in a ledge: next to it the island may lie one block lower, a block
-     *  further out two, and so on. On a domed island it used to drop three to five blocks at once. The islands grow
-     *  without caves and ponds here, since a ravine beside the building is no ledge. */
-    @GameTest(template = BIG_REGION)
-    public static void theGroundSlopesDownFromABuilding(GameTestHelper helper) {
-        final ServerLevel level = helper.getLevel();
-        final BlockPos center = helper.absolutePos(new BlockPos(8, 40, 8));
-        final var wrong = new java.util.ArrayList<String>();
-        for (final String[] host : new String[][]{{"huge_rocky", "citadel/keep"}, {"rocky_large", "mine_head/adit"},
-                {"rocky_large", "wizard_tower/tower"}, {"frozen_large", "igloo/igloo"}, {"stable", ""}, {"jungle_temple", ""}}) {
-            final IslandTheme theme = withoutOpenings(theme(level, host[0]));
-            for (long seed = 1; seed <= 3; seed++) {
-                final IslandPlan plan = host[1].isEmpty()
-                        ? IslandGenerator.planIsland(level, center, theme, level.getBiome(center), RandomSource.create(seed))
-                        : IslandGenerator.planIsland(level, center, theme, level.getBiome(center), RandomSource.create(seed),
-                                DebugForce.rare(rareIndex(theme, host[1])));
-                if (plan.jigsaws().isEmpty()) {
-                    continue; // this one came up without a building
-                }
-                final var tops = new java.util.HashMap<BlockPos, Integer>();
-                for (final var placed : plan.blocks()) {
-                    if (!plan.scatterPositions().contains(placed.pos()) && placed.state().isCollisionShapeFullBlock(level, placed.pos())) {
-                        tops.merge(placed.pos().atY(0), placed.pos().getY(), Math::max);
-                    }
-                }
-                final var site = plan.jigsaws().get(0);
-                final int pad = site.pad();
-                final int level0 = tops.get(site.origin().atY(0));
-                final var ground = new java.util.HashSet<BlockPos>();
-                plan.blocks().forEach(placed -> ground.add(placed.pos()));
-                int hollow = 0;
-                int ledges = 0;
-                int edge = 0;
-                for (final var column : tops.entrySet()) {
-                    final double out = Math.sqrt(column.getKey().distSqr(site.origin().atY(0))) - pad;
-                    if (out <= 0 && !ground.contains(column.getKey().atY(level0 - 3))
-                            && java.util.stream.IntStream.range(level0 - 12, level0 - 3)
-                                    .anyMatch(y -> ground.contains(column.getKey().atY(y)))) {
-                        hollow++;
-                    }
-                    if (out > 0 && out <= 2) {
-                        edge++;
-                        ledges += column.getValue() < level0 - Math.ceil(out) ? 1 : 0;
-                    }
-                }
-                if (hollow > 0) {
-                    wrong.add(String.join(" ", host) + " seed " + seed + ": " + hollow + " cells of the levelled ground have a gap under them");
-                }
-                if (ledges > 0) {
-                    wrong.add(String.join(" ", host) + " seed " + seed + ": " + ledges + " of " + edge + " cells beside the levelled ground lie too low");
-                }
-            }
-        }
-        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
-        helper.succeed();
-    }
-
-    /** {@code theme} without what may open its ground: caves, water and lava. Where a cave comes out depends on the place
-     *  in the world as well as on the seed, and every test run is somewhere else. */
-    private static IslandTheme withoutOpenings(IslandTheme theme) {
-        final var json = IslandTheme.CODEC.encodeStart(JsonOps.INSTANCE, theme).getOrThrow().getAsJsonObject();
-        java.util.List.of("caves", "pond", "lava").forEach(json::remove);
-        return IslandTheme.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-    }
-
     /** The Witch Hut stands on stilts, so every theme that grows one must lift its witch (and cat) to the hut's floor:
      *  the {@code height} in the theme, the floor in the template and the free room above it have to agree. */
     @GameTest(template = BIG_REGION)
@@ -6990,8 +6925,8 @@ public final class SkyseedGameTests {
             "gametest/island#1", "213/-3285534759166012883/1/2/0/0/23",
             "gametest/water#4", "1253/2695890774865438490/0/1/0/0/0",
             "gametest/features#4", "1356/2766402466658160625/0/0/0/0/0",
-            "gametest/structure#11", "570/-7915493066492988292/0/0/2/1/0",
-            "gametest/bad#4", "201/2058210443060955354/0/0/0/1/0"
+            "gametest/structure#11", "618/3272774780938265738/0/0/2/1/0",
+            "gametest/bad#4", "220/7947537082761437433/0/0/0/1/0"
     );
 
     // --- structure templates (guard the template de-duplication) ---

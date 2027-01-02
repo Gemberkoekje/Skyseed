@@ -73,7 +73,7 @@
         { "block": "minecraft:nether_gold_ore", "chance": 0.45, "count": { "min": 1, "max": 1 }, "vein_size": { "min": 2, "max": 3 }, "depth": "core" }
       ],
       "mobs": [
-        { "entity": "minecraft:magma_cube", "chance": 0.40, "count": { "min": 1, "max": 2 } }
+        { "entity": "minecraft:magma_cube", "chance": 0.20, "count": { "min": 1, "max": 1 } }
       ],
       "variants": [ { "weight": 1, "name": "delta", "decoration": {
         "ground": [ { "block": "minecraft:magma_block", "chance": 0.14 }, { "block": "minecraft:basalt", "chance": 0.08 } ] } } ] }
