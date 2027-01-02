@@ -4,7 +4,14 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
-## [Unreleased]
+## [0.235.0]
+
+**Do you play on a server?** Then update the server and everybody on it at the same time.
+
+### Added
+- **Nature's Compass: a compass that finds a biome.** Choose a biome, and it points the way and says how far it is. A Bridge island then takes you there.
+  You make it from a compass, four saplings and four logs.
+    - Does the map show another biome there, such as the Deep Dark? The map looks at the very bottom of the world. Go up there, and look at the biome in F3.
 
 ### Changed
 - **"Into the Deep" says how low to throw an Ancient Skyseed.** From the height where you start it has no redstone at all.

@@ -6,7 +6,7 @@
 
 At the heart of this pack is **Skyseed**, a skyblock mod where you grow your world instead of mining it. You craft a seed, throw it into open air, and a couple of seconds later it sprouts a floating island stocked with whatever that seed grows: trees, ore, a pond, a village, a dungeon. You start on a small island with one tree and grow your world out across the sky, into the Nether, and on to the End.
 
-No two islands are the same. They come in seven shapes, and every one in the overworld has something small to find, like a lost cart or a dog waiting by its kennel.
+No two islands are the same. They come in seven shapes, and about one in three in the overworld has something small to find, like a lost cart or a dog waiting by its kennel.
 
 New islands leave your builds alone: they grow around what's already there. If there's no room, you get the seed back.
 

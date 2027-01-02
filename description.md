@@ -25,7 +25,7 @@ This is where Skyseed came from. I soon realized I couldn't use the overworld ge
 3. **Watch it grow.** It germinates after a moment, then builds itself in over a few seconds.
 4. **Harvest, then craft the next.** Keep going and your archipelago spreads across the sky.
 
-No two islands of the same theme come out the same. They come in seven shapes, such as terraces, a bay or an island broken in two. And every island in the overworld has something small to find: a camp somebody left behind, a cart that lost its load, a dog waiting by its kennel.
+No two islands of the same theme come out the same. They come in seven shapes, such as terraces, a bay or an island broken in two. And about one in three islands in the overworld has something small to find: a camp somebody left behind, a cart that lost its load, a dog waiting by its kennel.
 
 **Not sure which seed you need?** With JEI installed, point at any item and press **R**. It shows which Skyseed grows it, how high to throw it, and in which biomes. Press **U** on a seed to see everything that grows from it.
 

@@ -34,31 +34,24 @@ This needs no code, only somebody in the game. It can go on beside everything el
    - The Large Magitech Workshop on Ancient, and the Large Sky-Freight Depot on Badlands.
    - Most of the finds.
    - The other new plants, sand, ice and ores of other mods ([where they grow](docs/blocks-of-other-mods.md)).
-4. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.234.0 on them, if they aren't there yet, and see whether both packs show 0.234.0
+4. **The pages on CurseForge** (Arie, by hand): put the new texts of 0.235.0 on them (the mod and both packs), and see whether both packs show 0.235.0
    ([modpack-tools/README.md](modpack-tools/README.md)).
 
 ## Right after Skyseed 0.235.0: the modpacks
 
-Grow Your Own World gets Skyseed 0.235.0, the changed quests, eleven updated mods and **a biome finder** (Arie's idea; it goes well with the bridge: one says where to, the other
-takes you there). The mod Nature's Compass does it: choose a biome, and it points the way and says how far. SkySeed Vanilla only gets Skyseed 0.235.0.
+Both packs are ready in the repo. Grow Your Own World has Skyseed 0.235.0, the changed quests, twelve updated mods and **a biome finder**, Nature's Compass (Arie's idea; it goes
+well with the bridge: one says where to, the other takes you there). SkySeed Vanilla only has Skyseed 0.235.0. What is left:
 
-1. Wait until CurseForge has approved Skyseed 0.235.0.
-2. Arie, with the game closed: update Skyseed in the two profiles that are to be released, and nothing else. Nature's Compass 3.4.0 and the eleven updates are in Grow Your Own World
-   already: Advanced Core Info, Advanced Loot Info, Silent Gear JEI, Farmer's Delight, Iron's Lib, Papyrus, Quark, the three Sophisticated mods and Visual Health. With
-   them all 171 quests still work and need the same things (checked on 1 January 2027).
-3. Arie tried it in a void world on 1 January 2027, and it is right. But a biome also has a height: the map shows the one at the very bottom (-64), so over an Allium
-   Shrubland it can say "Deep Dark". Say so in the changelog of the pack, and later in the quest: fly up, and look at the biome in F3. Stay off the server with it until
-   the server has the mod too.
-4. `pack.py apply` for the quests, then `pack.py sync` and the check. Write the mod in the changelog and on the page of the pack. Keep Arie's photo settings out.
-5. A pull request, and a tag for each pack. Ask Arie before each of them.
-6. The server and everybody on it get the new pack at the same time.
+1. A tag for each pack, after the merge. Ask Arie before.
+2. The server and everybody on it get the new pack at the same time. Until then, stay off the server with the new one.
+3. A quest for Nature's Compass, and one for the Bridge island. Say in the first one that a biome also has a height: the map shows the one at the very bottom (-64), so over
+   an Allium Shrubland it can say "Deep Dark". Go up, and look at the biome in F3.
 
-Its quest comes later, and so does one for the Bridge island. A biome finder of our own is only worth it if it can do more, such as starting from what you want to
-find ("where does this grow?").
+A biome finder of our own is only worth it if it can do more, such as starting from what you want to find ("where does this grow?").
 
 ## At the start of the next big version
 
-1. **Two mods of Grow Your Own World that can't simply be updated.** The eleven small updates go out with the pack after Skyseed 0.235.0.
+1. **Two mods of Grow Your Own World that can't simply be updated.** The twelve small updates go out with the pack for Skyseed 0.235.0.
    - **Iron's Spells 4.0.** Create: Wizardry doesn't accept it, and its makers say that addons for 3.x crash: our KubeJS addon and Reliquified have no version for it
      either. It needs a new mod, Skillcasting, and 3.x can't read its worlds, so there is no way back. Three places in the quests use `spell_container`, which it
      splits up. Look again when all three addons have a version for it.
