@@ -10,7 +10,7 @@ because the changelogs have it then._
 
 ## First: repairs for the next small version
 
-All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
+All found while playing. They go out together, in a Skyseed and a Grow Your Own World.
 
 1. **Oil runs out of an island.** Of the long streams in Arie's pictures one was oil, of Immersive Petroleum. The changelog calls its pockets "walled", but
    `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the outside of the core, and then it runs out. Rocky islands have oil 40 to 55%
@@ -19,6 +19,12 @@ All found while playing 0.234.0 on a server. They go out together, in a Skyseed 
    - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean can get two waterfalls, a Large one three
      (`DecorationPlanner.placeWaterfalls`). But it takes any place in the outer part of the island, not only the edge. Farther in, the water
      goes straight through the ground and comes out at the bottom. Put them at the real edge, so that they fall down along the side.
+2. **A bridge that has an island in its way goes to that island, however near it is** (Arie, 2 January 2027), instead of giving the seed back. It ends at the next
+   thing it meets already, but with less than 8 blocks of room there is no bridge at all (`BridgeRoute.SHORTEST`). A bridge begins where the seed lands, so that happens
+   when you aim at the air just in front of an island.
+   - Is there land at the end? Then a shorter bridge is good too. Without land it stays as it is: a few loose blocks aren't worth a seed.
+   - Look at the end as well. A bridge runs level, so it can end against the side of an island that lies higher. Can you step onto it?
+   - `BridgeRules.aBridgeStopsAtAnIsland` also says that a wall right in front of you gives the seed back. Keep that for a wall, and add an island that is near.
 
 ## While somebody plays
 
@@ -183,7 +189,7 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own World. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
 719501, 425000 and 45192, and with the other mods) and 487 on 26.1.2 (usual, random 90881 and 266261).
 
-- **A Bridge island, small and Large** (Arie's idea). Nobody has thrown one in the game yet: does it go where you look, and does it start well against the ground? The modpack has no quest for it yet: one belongs in the chapter
+- **A Bridge island, small and Large** (Arie's idea). Both work in the game (2 January 2027). The modpack has no quest for it yet: one belongs in the chapter
   "land", after the Ladder island.
 - **Tiny and normal Nether islands are less dangerous** (Arie). No hoglin or ghast comes with them, fewer skeletons and magma cubes with the tiny ones, and `WildMobs` stops the
   packs that the game brings by itself. Not seen in the game yet: stay a while on a normal island in a Crimson Forest, and on a tiny one in a Soul Sand Valley.
