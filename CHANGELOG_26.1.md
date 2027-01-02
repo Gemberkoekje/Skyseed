@@ -6,6 +6,15 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ## [Unreleased]
 
+### Added
+- **Six buildings have a second design.** You get one or the other, with the same loot and the same dangers:
+  - the ruined chapel can be a bell tower, with graves in front of it;
+  - the trail ruins can be a gate over an old street, where somebody has begun to dig;
+  - the cairn can be a ring of standing stones;
+  - the overgrown well can be a fountain that still runs;
+  - the Witch Hut can be a house in a giant mushroom;
+  - the Desert Temple can be a step pyramid with one corner gone.
+
 ### Changed
 - **A building on a huge island always pays off.** Four out of five buildings on a huge island are big ones, also when you throw many huge seeds. And is it a small one? Then two or three
   different ones stand there together, each in a place of its own.

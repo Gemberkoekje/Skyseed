@@ -201,6 +201,7 @@ public final class WorldRules {
         TESTS.putAll(LiquidRules.tests());
         TESTS.putAll(SpotRules.tests());
         TESTS.putAll(GroundRules.tests());
+        TESTS.putAll(SecondDesignRules.tests());
         TESTS.putAll(TrialChamberRules.tests());
         TESTS.putAll(LargeBuildingRules.tests());
         TESTS.putAll(NetherFortressRules.tests());

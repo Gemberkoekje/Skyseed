@@ -289,7 +289,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **CommonRuinsTemplates** — The small, common finds without other mods, such as a tool shed, a graveyard and a fishing camp.
 - **CreateRuinsTemplates** — Windmill, watermill, train shed and drill rig, with Create.
 - **DebugStreetTemplates** — Test pieces for streets that connect by themselves; can be picked in the debug menu. → PathSurfacer
-- **DesertTempleTemplates** — The desert temple, buried under the sand. → StructureWriter
+- **DesertTempleTemplates** — The desert temple, buried under the sand.
 - **DevStructureGenerator** — Has every building written to its file during development. → every *Templates class, StructureWriter
 - **DragonTrophyTemplates** — The Dragon Monument, a place for the dragon egg. → ReturnPortalTemplates
 - **DungeonComplexTemplates** — The sprawling dungeon: many rooms and corridors.
@@ -345,6 +345,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **RockyFindTemplates** — The finds of the rocks: mine cart on ten blocks of rail, boulder with a drawing, balanced stone, goat on a ledge, rack of pickaxes. → FindTemplates, ForestFindTemplates, LivingFindTemplates
 - **Round** — The middle of something round: how far and in which direction the cells round it lie.
 - **RuinedPortalTemplates** — The ruined Nether portal.
+- **SecondDesignTemplates** — The second design of the small buildings that come most: a bell tower, a gate, standing stones, a fountain and a mushroom house. The pyramid is in DesertTempleTemplates.
 - **StructureParts** — Shared parts for all buildings: the anchor, connections, chests, spawners and roofs. → StructureWriter
 - **StructureWriter** — Writes a building as a file that the game can read.
 - **TradePostTemplates** — The Trade Post, a small village with streets, in four styles. The Village Center grows from the same pieces. → BwgVillageTemplates, PathSurfacer, VillageLandmarks, VillageLots, VillageShop
@@ -483,6 +484,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **PastimeFindRules** — The finds one can do something with: a walk past the note blocks plays the tune, and a board game can be finished with what is in its barrel.
 - **QuietFindRules** — Those finds on grown islands: what lies under the moss, the missing stones of a wall, who sits on the seesaw, and a ladder one can climb down and up again.
 - **RockyFindRules** — The cart stands on its rails, the goat stays on its ledge until there is wheat, and the pickaxes can be taken.
+- **SecondDesignRules** — The buildings with two designs: both have the same loot and come equally often.
 - **SettingRules** — Tests of the settings, and of the texts in every language.
 - **ShapeRules** — The shapes of islands: one whole piece, no trees at the edge, no water that runs off, as much ground, rock and ore as an ordinary one, how often they come, and what comes back after a crash.
 - **Sheet** — A sheet to draw the menu on without a game.
@@ -546,7 +548,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | animal | AnimalTemplates | aquarium, pasture, poultry, stable, wool_farm | – | – |
 | bandit_camp | CommonRuinsTemplates | – | badlands (all sizes) | – |
 | bastion | BastionTemplates | bastion | nether_forest_large, nether_rocky_large, nether_soul_large | – |
-| cairn | CommonRuinsTemplates | – | ancient (all sizes), rocky (all sizes) | – |
+| cairn | CommonRuinsTemplates, SecondDesignTemplates | – | ancient (all sizes), rocky (all sizes) | – |
 | catacombs | CatacombsTemplates | – | huge_ancient | – |
 | citadel | CitadelTemplates | – | huge_rocky | – |
 | collapsed_cabin | CommonRuinsTemplates | – | frozen (all sizes) | – |
@@ -584,12 +586,12 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | ocean_monument | OceanMonumentTemplates | ocean_monument | aquatic_large, huge_aquatic | – |
 | ocean_ruin | RareStructureTemplates | – | aquatic, huge_aquatic | – |
 | outpost | OutpostTemplates | outpost | badlands_large, huge_meadow, meadow_large, trade_post | – |
-| overgrown_well | CommonRuinsTemplates | – | lush (all sizes), mushroom (all sizes) | – |
+| overgrown_well | CommonRuinsTemplates, SecondDesignTemplates | – | lush (all sizes), mushroom (all sizes) | – |
 | piglin_trading_post | PiglinTradingPostTemplates | piglin_trading_post | – | – |
 | powerline | IeRuinsTemplates | – | desert (all sizes), meadow (all sizes) | immersiveengineering |
 | prospectors_camp | CommonRuinsTemplates | – | desert (all sizes) | – |
 | return_portal | ReturnPortalTemplates | return_portal | – | – |
-| ruined_chapel | GrandChapelTemplates, RareStructureTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
+| ruined_chapel | GrandChapelTemplates, RareStructureTemplates, SecondDesignTemplates | – | lush (all sizes), meadow (all sizes), mushroom (all sizes), rocky (all sizes) | – |
 | ruined_portal | RuinedPortalTemplates | ruined_portal | ancient_large, badlands_large, desert_large, forest_large, frozen_large, lush_large, meadow_large, mushroom_large, rocky_large | – |
 | substation | GrandSubstationTemplates, MultiModRuinsTemplates | – | huge_frozen, rocky (all sizes) | immersiveengineering and ae2 |
 | tool_shed | CommonRuinsTemplates | – | meadow (all sizes) | – |
@@ -597,7 +599,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | trade_post_desert | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_savanna | TradePostTemplates | hamlet, trade_post, village_center | – | – |
 | trade_post_spruce | TradePostTemplates | hamlet, trade_post, village_center | – | – |
-| trail_ruins | TrailRuinsTemplates | – | ancient_large, huge_ancient, badlands_large, explore, forest, frozen_large, lush, lush_large, meadow_large, mushroom_large, rocky | – |
+| trail_ruins | SecondDesignTemplates, TrailRuinsTemplates | – | ancient_large, huge_ancient, badlands_large, explore, forest, frozen_large, lush, lush_large, meadow_large, mushroom_large, rocky | – |
 | train_shed | CreateRuinsTemplates | – | rocky (all sizes) | create |
 | trial_chamber | TrialChamberTemplates | trial_chamber | huge_badlands | – |
 | vault_cell | RareStructureTemplates | – | ancient, huge_ancient | – |
@@ -611,7 +613,7 @@ placed as they are. What there is to find, in `data/skyseed/structure/find/`, is
 | war_barrow | WarBarrowTemplates | – | huge_badlands | – |
 | watermill | CreateRuinsTemplates | – | aquatic (all sizes) | create |
 | windmill | CreateRuinsTemplates | – | hamlet, meadow (all sizes) | create |
-| witch_hut | WitchHutTemplates | witch_hut | aquatic_large, forest_large, mushroom (all sizes) | – |
+| witch_hut | SecondDesignTemplates, WitchHutTemplates | witch_hut | aquatic_large, forest_large, mushroom (all sizes) | – |
 | wither_arena | WitherArenaTemplates | wither_arena | – | – |
 | wizard_hut | IronsRuinsTemplates | – | forest (all sizes), meadow (all sizes) | irons_spellbooks |
 | wizard_tower | IronsRuinsTemplates | – | ancient (all sizes), rocky (all sizes) | irons_spellbooks |
