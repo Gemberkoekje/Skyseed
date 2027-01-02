@@ -20,6 +20,8 @@ the version-number sequence, so a version can appear in one changelog and not th
   - Lush Caves: a forest island with azalea trees, big dripleaves and glow berries.
 
 ### Changed
+- **A Wild Skyseed over a swamp grows a forest island with a pond.** It has swamp oaks, or mangroves over a mangrove swamp. It was a Lush island, and then you could skip the
+  Ancient island. An Explore Skyseed does the same. Islands you already have stay as they are.
 - **A building on a huge island always pays off.** Four out of five buildings on a huge island are big ones, also when you throw many huge seeds. And is it a small one? Then two or three
   different ones stand there together, each in a place of its own.
 - **More buildings on huge islands.** They now also get small ones that only came on smaller islands, such as the collapsed cabin, the jungle temple and the fishing camp.

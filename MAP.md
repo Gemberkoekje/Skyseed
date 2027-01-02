@@ -466,7 +466,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **BastionRules** — The bastion: every layout is whole, the treasure is where it belongs, the lava stays in its place, and you can walk everywhere and out again.
 - **BridgeRules** — The bridge islands: their direction, their ground, where they begin and end, and that one can walk them.
 - **BuildingMemoryRules** — That the same rare building doesn't come twice in a row, and that the memory is saved.
-- **CaveIslandRules** — what a Wild Skyseed grows in a cave biome: the right look, the same ores as elsewhere at that height, and nothing that skips a step.
+- **CaveIslandRules** — what a Wild Skyseed grows in a cave biome or a swamp: the right look, the same ores as elsewhere at that height, and nothing that skips a step.
 - **DebugMenuRules** — The debug seed and its menu.
 - **DiceRules** — What comes by chance: whether neighbouring islands differ, how often there is something to find, and how often water over water.
 - **EndCityRules** — The End City: every layout is whole, any floor fits on any other, every ship has its elytra, and you can walk everywhere and out again.

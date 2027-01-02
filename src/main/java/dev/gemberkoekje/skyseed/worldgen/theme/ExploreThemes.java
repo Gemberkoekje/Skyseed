@@ -72,11 +72,11 @@ public final class ExploreThemes {
             new Rule("#biomeswevegone:desert", "desert"),
             new Rule("#minecraft:is_badlands", "badlands"),
             new Rule("minecraft:mushroom_fields", "mushroom"),
-            new Rule("minecraft:swamp", "lush"),
-            new Rule("minecraft:mangrove_swamp", "lush"),
-            // Quark's glimmering_weald is an underground glow biome in no surface tag, so the
-            // adaptive seed fell to the Forest fallback. Route it to Lush (the glow-berry / moss family). Inert without Quark.
-            new Rule("quark:glimmering_weald", "lush"),
+            // Not the Lush island: that one is for after the Ancient island, where its moss comes from. The Forest has a form with a
+            // pond for both swamps. Quark's glimmering_weald is a glowing biome deep down, and looks like Lush Caves there.
+            new Rule("minecraft:swamp", "forest"),
+            new Rule("minecraft:mangrove_swamp", "forest"),
+            new Rule("quark:glimmering_weald", "forest"),
             // The cave biomes, for somebody who climbs down. Each grows an island that this seed also gives elsewhere at that
             // height, with the same ores and another look, so that nobody skips a step: not the Ancient or the Lush island,
             // and nothing that opens a next step (moss, amethyst, pointed dripstone, which gives endless lava).

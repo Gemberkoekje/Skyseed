@@ -8,6 +8,7 @@ import dev.gemberkoekje.skyseed.worldgen.theme.IslandTheme;
 import dev.gemberkoekje.skyseed.worldgen.theme.OreEntry;
 import dev.gemberkoekje.skyseed.worldgen.theme.Themes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 
@@ -19,16 +20,18 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-/** What a Wild Skyseed grows in a cave biome. Written once for both Minecraft versions, see {@link WorldRules#TESTS}. */
+/** What a Wild Skyseed grows in a cave biome or a swamp, and that it skips no step. Written once for both Minecraft versions, see {@link WorldRules#TESTS}. */
 final class CaveIslandRules {
-    /** A cave biome: its island, a biome where that island is an ordinary one, the blocks that make its look, and a height. */
+    /** A cave biome or a swamp: its island, a biome where that island is an ordinary one, the blocks that make its look, and a height. */
     private record Cave(String biome, String island, String ordinary, Set<String> look, int height) {}
 
     private static final List<Cave> CAVES = List.of(
             new Cave("minecraft:deep_dark", "rocky", "minecraft:windswept_hills", Set.of("minecraft:sculk"), -50),
             new Cave("minecraft:dripstone_caves", "rocky", "minecraft:windswept_hills", Set.of("minecraft:dripstone_block"), -50),
             new Cave("minecraft:dripstone_caves", "rocky", "minecraft:windswept_hills", Set.of("minecraft:dripstone_block"), 40),
-            new Cave("minecraft:lush_caves", "forest", "minecraft:forest", Set.of("minecraft:azalea_leaves", "minecraft:cave_vines"), 40));
+            new Cave("minecraft:lush_caves", "forest", "minecraft:forest", Set.of("minecraft:azalea_leaves", "minecraft:cave_vines"), 40),
+            new Cave("minecraft:swamp", "forest", "minecraft:forest", Set.of("minecraft:water", "minecraft:blue_orchid"), 90),
+            new Cave("minecraft:mangrove_swamp", "forest", "minecraft:forest", Set.of("minecraft:water", "minecraft:mangrove_log"), 90));
     private static final Map<Id, String> SEEDS = Map.of(ExploreThemes.WILD, "%s", ExploreThemes.WILD_LARGE, "%s_large", ExploreThemes.WILD_HUGE, "huge_%s",
             ExploreThemes.MARKER, "%s", ExploreThemes.MARKER_LARGE, "%s_large", ExploreThemes.MARKER_HUGE, "huge_%s");
     /** These come from an Ancient or a Lush island and lead to a next step: moss to the Lush island, pointed dripstone to endless lava. */
@@ -41,6 +44,7 @@ final class CaveIslandRules {
     static Map<String, Consumer<GameTestHelper>> tests() {
         final Map<String, Consumer<GameTestHelper>> tests = new LinkedHashMap<>();
         tests.put("a_wild_seed_knows_the_caves", CaveIslandRules::aWildSeedKnowsTheCaves);
+        tests.put("a_wild_seed_never_grows_a_later_island", CaveIslandRules::aWildSeedNeverGrowsALaterIsland);
         tests.put("a_cave_island_has_the_ores_of_an_ordinary_one", CaveIslandRules::aCaveIslandHasTheOresOfAnOrdinaryOne);
         tests.put("a_cave_island_skips_no_step", CaveIslandRules::aCaveIslandSkipsNoStep);
         return tests;
@@ -52,6 +56,18 @@ final class CaveIslandRules {
             final List<String> grows = ExploreThemes.options(seed, Lookup.biomeHolder(access, Id.of(cave.biome()))).stream().map(Id::value).toList();
             helper.assertTrue(grows.equals(List.of("skyseed:" + size.formatted(cave.island()))), seed.value() + " in " + cave.biome() + " grows " + grows);
         }));
+        helper.succeed();
+    }
+
+    /** In no biome at all, also not in those of other mods: the Ancient island needs deepslate, and the Lush island moss from there. */
+    private static void aWildSeedNeverGrowsALaterIsland(GameTestHelper helper) {
+        final var access = helper.getLevel().registryAccess();
+        final Set<String> wrong = new TreeSet<>();
+        for (final var biome : Lookup.registry(access, Registries.BIOME).keySet()) {
+            SEEDS.keySet().forEach(seed -> ExploreThemes.options(seed, Lookup.biomeHolder(access, Id.of(biome.toString()))).stream().map(Id::value)
+                    .filter(island -> island.contains("lush") || island.contains("ancient")).forEach(island -> wrong.add(seed.value() + " in " + biome + " grows " + island)));
+        }
+        helper.assertTrue(wrong.isEmpty(), "too early: " + wrong);
         helper.succeed();
     }
 

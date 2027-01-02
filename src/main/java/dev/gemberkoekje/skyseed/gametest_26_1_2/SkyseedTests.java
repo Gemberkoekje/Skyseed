@@ -3141,7 +3141,7 @@ public final class SkyseedTests {
         assertExplore(helper, "minecraft:jungle", "skyseed:forest");
         // Every theme the resolver can pick (dedicated targets + the explore fallback) must actually resolve.
         for (final String t : new String[]{"skyseed:desert", "skyseed:aquatic", "skyseed:frozen", "skyseed:badlands",
-                "skyseed:mushroom", "skyseed:meadow", "skyseed:forest", "skyseed:rocky", "skyseed:lush", "skyseed:explore"}) {
+                "skyseed:mushroom", "skyseed:meadow", "skyseed:forest", "skyseed:rocky", "skyseed:explore"}) {
             helper.assertTrue(Themes.resolve(helper.getLevel().registryAccess(), Id.of(t)) != null,
                     "Explore target theme must resolve: " + t);
         }

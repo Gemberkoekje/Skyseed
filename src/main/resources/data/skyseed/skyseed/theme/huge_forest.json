@@ -211,7 +211,7 @@
   ],
   "biome_overrides": [
     { "_comment": "Lush Caves: a Forest island that looks like one. No moss at all, for that leads to the Lush island.",
-      "biomes": [ "minecraft:lush_caves" ], "surface_scatter": [ { "block": "minecraft:rooted_dirt", "chance": 0.15 } ], "variants": [ { "weight": 1, "name": "lush_cave", "decoration": {
+      "biomes": [ "minecraft:lush_caves", "quark:glimmering_weald" ], "surface_scatter": [ { "block": "minecraft:rooted_dirt", "chance": 0.15 } ], "variants": [ { "weight": 1, "name": "lush_cave", "decoration": {
       "trees": [ { "feature": "skyseed:azalea", "tries": 32, "spacing": 3 } ],
       "ground": [ { "block": "minecraft:short_grass", "chance": 0.20 }, { "block": "minecraft:big_dripleaf", "chance": 0.06 }, { "block": "minecraft:azalea", "chance": 0.05 }, { "block": "minecraft:flowering_azalea", "chance": 0.03 } ],
       "underside": [ { "block": "minecraft:cave_vines", "chance": 0.20 }, { "block": "minecraft:hanging_roots", "chance": 0.12 }, { "block": "minecraft:spore_blossom", "chance": 0.05 } ] } } ] },
