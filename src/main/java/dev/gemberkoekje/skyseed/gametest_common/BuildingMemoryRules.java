@@ -9,6 +9,7 @@ import dev.gemberkoekje.skyseed.registry.SkyseedRegistries;
 import dev.gemberkoekje.skyseed.worldgen.BuildingMemory;
 import dev.gemberkoekje.skyseed.worldgen.CrashRecovery;
 import dev.gemberkoekje.skyseed.worldgen.DebugForce;
+import dev.gemberkoekje.skyseed.worldgen.Footprint;
 import dev.gemberkoekje.skyseed.worldgen.IslandDice;
 import dev.gemberkoekje.skyseed.worldgen.IslandGenerator;
 import dev.gemberkoekje.skyseed.worldgen.IslandPlan;
@@ -26,16 +27,20 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /** What a world remembers of its rare buildings, so that the same one doesn't come twice in a row. */
 public final class BuildingMemoryRules {
@@ -53,6 +58,7 @@ public final class BuildingMemoryRules {
         tests.put("a_building_gets_its_chance_back", BuildingMemoryRules::aBuildingGetsItsChanceBack);
         tests.put("no_normal_island_has_a_very_strong_enemy", BuildingMemoryRules::noNormalIslandHasAVeryStrongEnemy);
         tests.put("huge_islands_get_big_buildings", BuildingMemoryRules::hugeIslandsGetBigBuildings);
+        tests.put("a_small_building_on_a_huge_island_has_company", BuildingMemoryRules::aSmallBuildingOnAHugeIslandHasCompany);
         tests.put("the_world_remembers_its_buildings", BuildingMemoryRules::theWorldRemembersItsBuildings);
         tests.put("a_building_chosen_from_memory_survives_a_crash", BuildingMemoryRules::aBuildingChosenFromMemorySurvivesACrash);
         return tests;
@@ -176,20 +182,88 @@ public final class BuildingMemoryRules {
                 final int chosen = choice;
                 final Set<String> have = mods.stream().filter(mod -> (chosen >> mods.indexOf(mod) & 1) == 1).collect(Collectors.toCollection(TreeSet::new));
                 final List<RareStructure> here = anywhere.stream().filter(one -> have.containsAll(one.requires())).toList();
-                final int all = here.stream().mapToInt(RareStructure::weight).sum();
-                final int big = here.stream().filter(BuildingMemoryRules::isBig).mapToInt(RareStructure::weight).sum();
-                if (big * 5 < all * 4) {
-                    wrong.add(island + " with " + have + ": " + big + " of " + all);
+                // Also when all but one of the big ones have just been.
+                BuildingMemory memory = BuildingMemory.EMPTY;
+                for (final RareStructure one : here.stream().filter(RareStructure::isBig).skip(1).toList()) {
+                    memory = memory.after(one.jigsaw().pool());
+                }
+                for (final BuildingMemory now : List.of(BuildingMemory.EMPTY, memory)) {
+                    final long big = IntStream.range(0, 100).map(roll -> now.choose(here, RareStructure::weight, true, roll / 100f)).filter(n -> here.get(n).isBig()).count();
+                    if (big < 80 || big == 100 && here.stream().anyMatch(one -> !one.isBig())) {
+                        wrong.add(island + " with " + have + ": " + big + " of 100");
+                    }
                 }
             }
         }
         helper.assertTrue(islands >= 10, "the test found only " + islands + " huge islands with buildings");
-        helper.assertTrue(wrong.isEmpty(), "too many small buildings, raise the weight of the big ones: " + wrong);
+        helper.assertTrue(wrong.isEmpty(), "four out of five buildings should be big ones: " + wrong);
         helper.succeed();
     }
 
-    private static boolean isBig(RareStructure one) {
-        return one.jigsaw().pad() >= 8 || one.jigsaw().pad() == 0 || one.jigsaw().reach() > 0;
+    /** A huge island with a small building has two or three, all different, each in a place of its own. Growing it again after a crash gives the same. */
+    public static void aSmallBuildingOnAHugeIslandHasCompany(GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Set<String> wrong = new TreeSet<>();
+        final Map<String, Integer> counts = new TreeMap<>();
+        int islands = 0;
+        int alone = 0;
+        for (final String name : List.of("ancient", "aquatic", "badlands", "desert", "forest", "frozen", "lush", "meadow", "mushroom", "rocky")) {
+            final Id island = Id.of("skyseed:huge_" + name);
+            final IslandTheme theme = Themes.resolve(level.registryAccess(), island);
+            final String biome = ISLANDS.getOrDefault(name, "plains");
+            for (int k = 0; k < 6; k++) {
+                final int n = k;
+                final BlockPos center = WorldRules.farAway(helper, 77).offset(n * 200, 0, name.hashCode() % 1000 * 16);
+                final List<RareStructure> can = theme.rareStructures().stream().filter(one -> one.requiresPresent() && one.biomes().isEmpty()
+                        && Lookup.hasTemplatePool(level.registryAccess(), one.jigsaw().pool())).toList();
+                final List<RareStructure> size = can.stream().filter(one -> one.isBig() == (n == 0)).toList();
+                if (size.isEmpty()) {
+                    continue; // without other mods a huge Desert island has no big building
+                }
+                final RareStructure first = size.get(n % size.size());
+                final DebugForce force = DebugForce.NONE.withRare(theme.rareStructures().indexOf(first));
+                final PendingIsland fresh = PendingIsland.fresh("minecraft:overworld", island.value(), center, "minecraft:" + biome, force);
+                final IslandPlan plan = planAt(level, "huge_" + name, biome, center, force, BuildingMemory.EMPTY);
+                final String what = name + " " + n + " " + plan.jigsaws().stream().map(one -> one.pool().value()).toList();
+                if (first.isBig()) {
+                    if (plan.jigsaws().size() != 1) {
+                        wrong.add(what + ": a big building should be alone");
+                    }
+                    continue;
+                }
+                islands++;
+                alone += plan.jigsaws().size() == 1 ? 1 : 0;
+                counts.merge(name + " " + plan.jigsaws().size(), 1, Integer::sum);
+                if (plan.jigsaws().size() > 3 || plan.jigsaws().stream().map(one -> BuildingMemory.kind(one.pool())).distinct().count() != plan.jigsaws().size()) {
+                    wrong.add(what + ": too many, or the same twice");
+                }
+                for (int a = 0; a < plan.jigsaws().size(); a++) {
+                    final List<BoundingBox> boxes = Footprint.of(level, plan.jigsaws().get(a)).pieces();
+                    for (int b = a + 1; b < plan.jigsaws().size(); b++) {
+                        if (Footprint.of(level, plan.jigsaws().get(b)).pieces().stream().anyMatch(box -> boxes.stream().anyMatch(box::intersects))) {
+                            wrong.add(what + ": they stand in each other");
+                        }
+                    }
+                }
+                final Set<BlockPos> water = plan.blocks().stream().filter(block -> block.state().is(Blocks.WATER)).map(block -> block.pos().atY(0)).collect(Collectors.toSet());
+                plan.jigsaws().forEach(one -> {
+                    if (Footprint.of(level, one).pieces().stream().anyMatch(box -> BlockPos.betweenClosedStream(box.minX(), 0, box.minZ(), box.maxX(), 0, box.maxZ()).anyMatch(water::contains))) {
+                        wrong.add(what + ": " + one.pool() + " stands in the water");
+                    }
+                });
+                if (name.equals("aquatic") && water.isEmpty()) {
+                    wrong.add(what + ": an Aquatic island without water");
+                }
+                final Optional<IslandPlan> again = CrashRecovery.replan(level, fresh.of(plan));
+                if (again.isEmpty() || !again.get().blocks().equals(plan.blocks()) || !again.get().jigsaws().equals(plan.jigsaws())) {
+                    wrong.add(what + ": another island after a crash");
+                }
+            }
+        }
+        Skyseed.LOGGER.info("[skyseed] buildings together on huge islands: {}", counts);
+        helper.assertTrue(wrong.isEmpty(), wrong.size() + " islands are wrong: " + wrong.stream().limit(6).toList());
+        helper.assertTrue(islands >= 25 && alone * 10 <= islands, alone + " of " + islands + " small buildings have no company: " + counts);
+        helper.succeed();
     }
 
     public static void theWorldRemembersItsBuildings(GameTestHelper helper) {

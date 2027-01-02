@@ -2,7 +2,6 @@ package dev.gemberkoekje.skyseed.worldgen.structure;
 
 import static dev.gemberkoekje.skyseed.worldgen.structure.StructureParts.*;
 
-import dev.gemberkoekje.skyseed.Skyseed;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,17 +33,34 @@ public final class DesertTempleTemplates {
     private DesertTempleTemplates() {}
 
     public static void generateInto(Path dir) throws IOException {
-        final Path file = dir.resolve("chamber.nbt");
-        if (!Files.exists(file)) {
-            final Built b = chamber();
-            StructureWriter.write(b.blocks(), b.blockEntities(), file);
-            Skyseed.LOGGER.info("[skyseed] generated structure template {}", file.getFileName());
-        }
+        StructureParts.writeIfAbsent(dir.resolve("chamber.nbt"), chamber());
+        StructureParts.writeIfAbsent(dir.resolve("pyramid.nbt"), pyramid());
     }
 
     private static Built chamber() {
         final Map<BlockPos, BlockState> m = new HashMap<>();
         final Map<BlockPos, CompoundTag> bes = new HashMap<>();
+        vault(m, bes);
+        ruin(m);
+        // The anchor sits in the hole and turns to air, so the hole is the exact middle of the island and its pad.
+        StructureParts.anchor(m, bes, new BlockPos(2, 5, 2), "minecraft:air");
+        return shifted(new Built(m, bes), 2, 2); // the ruin reaches two blocks out on every side
+    }
+
+    /** The other temple: a step pyramid over the same vault. The needles at its entrance reach one block further out. */
+    private static Built pyramid() {
+        final Map<BlockPos, BlockState> m = new HashMap<>();
+        final Map<BlockPos, CompoundTag> bes = new HashMap<>();
+        vault(m, bes);
+        pyramidSteps(m);
+        pyramidCollapse(m);
+        pyramidFront(m);
+        StructureParts.anchor(m, bes, new BlockPos(2, 5, 2), "minecraft:air");
+        return shifted(new Built(m, bes), 2, 3);
+    }
+
+    /** The buried part: four chests in a painted chamber, with the trap under the hole in its roof. */
+    private static void vault(Map<BlockPos, BlockState> m, Map<BlockPos, CompoundTag> bes) {
         final BlockState sandstone = Blocks.SANDSTONE.defaultBlockState();
         final BlockState cut = Blocks.CUT_SANDSTONE.defaultBlockState();
         final BlockState tnt = Blocks.TNT.defaultBlockState();
@@ -90,10 +105,74 @@ public final class DesertTempleTemplates {
         m.put(new BlockPos(mid, 6, mid), air);
 
         paint(m);
-        ruin(m);
-        // The anchor sits in the hole and turns to air, so the hole is the exact middle of the island and its pad.
-        StructureParts.anchor(m, bes, new BlockPos(mid, 5, mid), "minecraft:air");
-        return shifted(new Built(m, bes), 2, 2); // the ruin reaches two blocks out on every side
+    }
+
+    /** Four rings on top of each other, each a block further in, with steps on the lower one. Hollow, with a tiled floor round the hole. */
+    private static void pyramidSteps(Map<BlockPos, BlockState> m) {
+        final BlockState orange = Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+        for (int x = -2; x <= 6; x++) {
+            for (int z = -2; z <= 6; z++) {
+                final int away = Math.abs(x - 2) + Math.abs(z - 2);
+                if (away > 0) { // the hole stays open
+                    m.put(new BlockPos(x, 6, z), away == 1 ? Blocks.BLUE_TERRACOTTA.defaultBlockState() : away == 3 ? orange
+                            : scatter(x, 6, z, 3) == 0 ? Blocks.SMOOTH_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState());
+                }
+            }
+        }
+        for (int step = 0; step < 4; step++) {
+            final int lo = step - 2;
+            final int hi = 6 - step;
+            final int y = 7 + 2 * step;
+            for (int x = lo; x <= hi; x++) {
+                for (int z = lo; z <= hi; z++) {
+                    if (x != lo && x != hi && z != lo && z != hi) {
+                        continue;
+                    }
+                    m.put(new BlockPos(x, y, z), scatter(x, y, z, 4) == 0 ? Blocks.CUT_SANDSTONE.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState());
+                    if (step < 3) {
+                        final boolean corner = (x == lo || x == hi) && (z == lo || z == hi);
+                        m.put(new BlockPos(x, y + 1, z), !corner && Math.floorMod(x + z, 4) == 0 ? orange : Blocks.CUT_SANDSTONE.defaultBlockState());
+                    }
+                }
+            }
+            if (step > 0) {
+                StructureParts.hipRoofCourse(m, Blocks.SANDSTONE_STAIRS, lo - 1, hi + 1, y, Half.BOTTOM);
+            }
+        }
+        m.put(new BlockPos(2, 13, 2), Blocks.CHISELED_SANDSTONE.defaultBlockState());
+        m.put(new BlockPos(2, 14, 2), Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState());
+        put(m, StructureParts.hangingLantern(), -1, 8, 5, 5, 8, 5); // without light monsters would appear in here
+    }
+
+    /** The corner beside the entrance has come down, so there is light inside. Its stones and the sand that blew in lie on the floor. */
+    private static void pyramidCollapse(Map<BlockPos, BlockState> m) {
+        final BlockState sand = Blocks.SAND.defaultBlockState();
+        m.keySet().removeIf(p -> p.getY() > 6 && (6 - p.getX()) + (p.getZ() + 2) <= 8
+                && (6 - p.getX()) * 1.1 + (p.getZ() + 2) * 0.8 + (p.getY() - 7) * 0.55 < 4.6 + scatter(p.getX(), p.getY(), p.getZ(), 10) * 0.09);
+        put(m, sand, 6, 7, -2, 6, 7, -1, 5, 7, -2, 6, 7, 0, 6, 8, 0, 4, 7, -1);
+        put(m, Blocks.CUT_SANDSTONE.defaultBlockState(), 5, 7, -1);
+        put(m, Blocks.SANDSTONE_SLAB.defaultBlockState(), 6, 8, -1, 4, 8, -1, 5, 7, 1);
+        put(m, Blocks.DEAD_BUSH.defaultBlockState(), 5, 8, -2);
+    }
+
+    /** The way in between two painted pillars, and a needle on each side of it, one of them broken. */
+    private static void pyramidFront(Map<BlockPos, BlockState> m) {
+        final BlockState cut = Blocks.CUT_SANDSTONE.defaultBlockState();
+        final BlockState chiseled = Blocks.CHISELED_SANDSTONE.defaultBlockState();
+        for (final int x : new int[] {1, 3}) {
+            fill(m, x, x, 7, 10, -2, -2, cut);
+            put(m, Blocks.BLUE_TERRACOTTA.defaultBlockState(), x, 9, -2);
+            put(m, Blocks.SMOOTH_SANDSTONE_SLAB.defaultBlockState(), x, 11, -2);
+        }
+        clear(m, 2, 7, -2, 2, 8, -2);
+        put(m, chiseled, 2, 9, -2, -1, 7, -3, 5, 7, -3);
+        put(m, Blocks.SANDSTONE_SLAB.defaultBlockState(), 2, 10, -2, 5, 9, -3);
+        put(m, Blocks.SANDSTONE.defaultBlockState(), -1, 6, -3, 5, 6, -3);
+        for (int y = 8; y <= 12; y++) {
+            put(m, y % 2 == 0 ? cut : Blocks.SMOOTH_SANDSTONE.defaultBlockState(), -1, y, -3);
+        }
+        put(m, cut, 5, 8, -3, 2, 6, -3);
+        put(m, Blocks.SANDSTONE_WALL.defaultBlockState(), -1, 13, -3);
     }
 
     /** The chamber's decoration: a painted band at eye height with a chiselled block over each chest, and a marked lid. */

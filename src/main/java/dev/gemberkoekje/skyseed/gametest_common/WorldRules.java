@@ -169,6 +169,7 @@ public final class WorldRules {
         TESTS.put("a_bridge_runs_the_way_one_looks", BridgeRules::aBridgeRunsTheWayOneLooks);
         TESTS.put("a_bridge_is_made_of_the_land_below", BridgeRules::aBridgeIsMadeOfTheLandBelow);
         TESTS.put("a_bridge_stops_at_an_island", BridgeRules::aBridgeStopsAtAnIsland);
+        TESTS.put("a_bridge_goes_to_land_however_near", BridgeRules::aBridgeGoesToLandHoweverNear);
         TESTS.put("a_bridge_starts_at_the_edge", BridgeRules::aBridgeStartsAtTheEdge);
         TESTS.put("a_bridge_survives_a_crash", BridgeRules::aBridgeSurvivesACrash);
         TESTS.put("a_thrown_bridge_grows", BridgeRules::aThrownBridgeGrows);
@@ -197,14 +198,18 @@ public final class WorldRules {
         TESTS.putAll(FindRules.tests());
         TESTS.putAll(BuildingMemoryRules.tests());
         TESTS.putAll(ShapeRules.tests());
+        TESTS.putAll(LiquidRules.tests());
         TESTS.putAll(SpotRules.tests());
         TESTS.putAll(GroundRules.tests());
+        TESTS.putAll(SecondDesignRules.tests());
         TESTS.putAll(TrialChamberRules.tests());
         TESTS.putAll(LargeBuildingRules.tests());
         TESTS.putAll(NetherFortressRules.tests());
         TESTS.putAll(EndCityRules.tests());
         TESTS.putAll(BastionRules.tests());
         TESTS.putAll(WhereRules.tests());
+        TESTS.putAll(CaveIslandRules.tests());
+        TESTS.putAll(BiomeLookRules.tests());
     }
 
     private static final Pattern LOOT_TABLE = Pattern.compile("(?:LootTable|loot_table\\w*)\"?:\\s*\"([^\"]+)\"");
@@ -444,7 +449,7 @@ public final class WorldRules {
                 {"forest_large", "taiga"}, {"aquatic_large", "mangrove_swamp"}, {"witch_hut", "swamp"}, {"mushroom", "plains"}};
         for (final String[] island : islands) {
             int mushrooms = 0;
-            for (int n = 0; n < 6; n++) { // a small island may happen to have none
+            for (int n = 0; n < 6 || mushrooms == 0 && n < 60; n++) { // only one of the two variants in a taiga has them
                 final Map<BlockPos, BlockState> blocks = new HashMap<>();
                 plan(level, island[0], "minecraft:" + island[1], center.offset(16 * n, 0, 0)).blocks()
                         .forEach(bp -> blocks.put(bp.pos(), bp.state()));

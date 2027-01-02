@@ -51,7 +51,7 @@ final class BridgePlanner {
                            RandomSource random, DebugForce force) {
         final Course course = force.course().isKnown() ? force.course() : new Course(random.nextFloat() * 360f, Course.WHOLE);
         final int length = course.length() == Course.WHOLE ? bridge.length() : Math.min(course.length(), bridge.length());
-        final Outline line = Outline.of(length, bridge.rest(), random);
+        final Outline line = Outline.of(length, course.climb(), bridge.rest(), random);
         // A debug seed can ask for a biome that isn't here. Then all of the bridge is made of that one.
         final boolean asked = !level.getBiome(center).equals(biome);
         final Map<Holder<Biome>, Stretch> stretches = new LinkedHashMap<>();
@@ -174,9 +174,9 @@ final class BridgePlanner {
     private record Stretch(IslandGenerator.Resolved cfg, TerrainBuffers ground, List<BlockPos> verge, List<BlockPos> treeSpots) {}
 
     /** What it looks like from above and from the side, in blocks along the path and beside it. */
-    private record Outline(List<Double> rests, List<Double> points, double[] phases) {
-        static Outline of(int length, int rest, RandomSource random) {
-            return new Outline(every(rest, rest - 1, length - REST_REACH, 2, random), every(POINTS, 6, length - 2, 2, random),
+    private record Outline(int length, int climb, List<Double> rests, List<Double> points, double[] phases) {
+        static Outline of(int length, int climb, int rest, RandomSource random) {
+            return new Outline(length, climb, every(rest, rest - 1, length - REST_REACH, 2, random), every(POINTS, 6, length - 2, 2, random),
                     IntStream.range(0, 5).mapToDouble(n -> random.nextDouble() * 2 * Math.PI).toArray());
         }
 
@@ -208,9 +208,14 @@ final class BridgePlanner {
             return along < HEAD ? Math.max(half, Math.sqrt(HEAD * HEAD - along * along)) : half;
         }
 
-        /** How much higher or lower the path is here. It begins level with where it starts. */
+        /** How much higher or lower the path is here. It begins level with where it starts, and ends level with land that lies higher or lower. */
         int rise(double along) {
-            return (int) Math.round(0.9 * wave(along, 13, 2) * Math.clamp(along / 8, 0, 1));
+            final double waves = 0.9 * wave(along, 13, 2) * Math.clamp(along / 8, 0, 1);
+            if (climb == 0) {
+                return (int) Math.round(waves);
+            }
+            final double last = Math.max(1, length - 2); // the one before the land itself
+            return (int) Math.round(climb * Math.clamp(along / last, 0, 1) + waves * Math.clamp((last - along) / 8, 0, 1));
         }
 
         double depth(double along, double aside) {

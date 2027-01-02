@@ -56,6 +56,7 @@ This is the form of Minecraft 1.21.1. Skyseed's own recipes are in `recipes/`, i
 | `jigsaw` | [Building](#building) | none | The island's own building |
 | `rare_structures` | [Rare building](#rare-building)[] | `[]` | Buildings that come now and then |
 | `rare_structure_chance` | chance | none | See [Rare building](#rare-building) |
+| `small_buildings` | range | none | For a huge island: how many small buildings come together. See [Rare building](#rare-building) |
 | `dimensions` | id[] | the Overworld | Where the seed works. Somewhere else it fizzles, unless a biome override covers that dimension |
 | `twin` | id | none | The theme that grows at the linked place in the other dimension, as with the Ruined Portal |
 | `ladder_shaft` | [Ladder shaft](#ladder-shaft) | none | A way down through the middle of the island |
@@ -120,7 +121,9 @@ those of the game don't grow on a floating island. `tries` (3) is how many to tr
 **A ground plant** (`ground`, `underside`, and everywhere else this page says "ground plant") has a `block` and a `chance` per column.
 `grow`, a range, is how often it gets bone meal after the island has landed, so that not every plant is equally old.
 
+- `strips` (`false`), only in `surface_scatter`: the block lies in wavy strips that take `chance` of the ground, not as loose blocks.
 - A plant of two blocks high, such as a pitcher plant, gets both halves.
+- `minecraft:water` in `ground` digs a tide pool: two to five blocks of water, one block deep, and only where it can't run out.
 - What is under `underside` hangs from the bottom of the island. Dripstone and cave vines become longer strands.
 
 ### Biome override
@@ -135,7 +138,7 @@ Every field in it then takes the place of the same field of the theme.
 | `dimension` | Only in this dimension |
 | `surface`, `fill`, `core`, `fill_depth`, `surface_scatter`, `fill_bands`, `snow` | As in the [palette](#palette) |
 | `shape`, `ores`, `variants`, `pond`, `mobs`, `jigsaw` | As in the theme. An empty list means none |
-| `waterfalls` | How many small waterfalls run off the rim. With a `pond` they only come when that comes |
+| `waterfalls` | How many small waterfalls run off the rim. They only come where the water can fall straight down. With a `pond` they only come when that comes |
 
 - **A list is replaced as a whole.** An override with one ore has only that ore, so repeat the others.
 - **In another dimension nothing comes along from the theme.** What the override doesn't say is left out there, so write it out in full.
@@ -155,7 +158,7 @@ diamonds. Rocky with `"dimension": "minecraft:the_nether"` is a small island of 
 | `river` | Pond | none | The river that comes instead of the pond half of the time |
 | `slope` | yes/no | `false` | Shallower toward the edge |
 | `contained` | yes/no | `false` | A wall where the land beside it is too low, for a lake that nearly fills the island |
-| `plants` | ground plant[] | `[]` | In the water: lily pads float, kelp grows up, the rest stands on the bottom |
+| `plants` | ground plant[] | `[]` | In the water: lily pads float, kelp grows up, `minecraft:ice` is a floe on top, the rest stands on the bottom |
 | `bank` | ground plant[] | `[]` | On the shore, such as sugar cane; only right beside the water |
 | `water_mobs` | [Mob](#mob)[] | `[]` | Animals in the water |
 
@@ -219,15 +222,19 @@ The game leaves out a piece that doesn't fit, without a word. With a `layout` th
 | `requires` | text[] | `[]` | The mods that have to be there. Without them it is as if this entry didn't exist |
 | `mobs` | [Animal pack](#animal-pack)[] | `[]` | Who lives there, instead of the theme's `animals` |
 | `suppress_pond` | yes/no | `false` | No pond and no lava lake. Needed for anything with a cellar |
+| `pond_radius` | number | none | A pond, but no larger than this, so that there is room beside it |
 | `explorable` | yes/no | `true` | `false` keeps it away from the Explore seed, for a building with nothing to win |
 | `twin` | id | none | As in the theme |
 
-An island gets at most one.
+An island gets at most one, unless it has `small_buildings`.
 
 - **With `rare_structure_chance`** there is one roll for all of them, and then a pick by weight. The number is the least it can be:
   every different building that can come here adds 1.5%, up to 20%. The building that came last in this world is left out, and
   gets its weight back while eight others come.
 - **Without it** each has its own `chance`, and the first one that comes up is it.
+- **With `small_buildings`,** which the huge islands have, the size is chosen first: four out of five are big. A building is big with a `pad` of 8 or more, without
+  one, or with a `reach`. So a `weight` only counts among buildings of the same size. Is it a small one? Then so many different small ones
+  come together, each in a place of its own. One that finds no room stays away.
 
 ### Ladder shaft
 

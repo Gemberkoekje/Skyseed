@@ -142,7 +142,7 @@ final class ShapeBuilder {
         for (int y = bottomY; y <= surfaceY; y++) {
             final BlockPos p = new BlockPos(wx, y, wz);
             if (y == surfaceY) {
-                blockMap.put(p, scatterSurface(layers.surface(), layers.scatter(), random));
+                blockMap.put(p, scatterSurface(layers.surface(), layers.scatter(), p, random));
                 buffers.surfaceList().add(p);
             } else if (y >= surfaceY - fillThickness) {
                 blockMap.put(p, bands.isEmpty() ? layers.fill() : bandAt(bands, y, layers.bandThickness()));
@@ -160,12 +160,18 @@ final class ShapeBuilder {
     }
 
     /** The surface block for a column: the default, unless a surface-scatter entry rolls in. */
-    static BlockState scatterSurface(BlockState surface, List<Scatter> scatter, RandomSource random) {
+    static BlockState scatterSurface(BlockState surface, List<Scatter> scatter, BlockPos at, RandomSource random) {
         if (scatter.isEmpty()) {
             return surface;
         }
         float roll = random.nextFloat();
         for (Scatter s : scatter) {
+            if (s.strips()) {
+                if (s.isStripAt(at.getX(), at.getY(), at.getZ())) {
+                    return s.state();
+                }
+                continue;
+            }
             roll -= s.chance();
             if (roll < 0) {
                 return s.state();

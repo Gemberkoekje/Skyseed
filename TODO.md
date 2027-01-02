@@ -5,20 +5,42 @@ says which plan holds the details, and has the decisions and rules that go for a
 
 What stops somebody comes first, then what puts them on the wrong track, then what only looks wrong, and then what is new.
 
-_Last checked against `main` on 1 January 2027. Finished something? Move it to "Done" below. After a release that list starts again,
+_Last checked against `main` on 2 January 2027. Finished something? Move it to "Done" below. After a release that list starts again,
 because the changelogs have it then._
 
 ## First: repairs for the next small version
 
-All found while playing 0.234.0 on a server. They go out together, in a Skyseed and a Grow Your Own World.
+All found while playing. They go out together, in a Skyseed and a Grow Your Own World. Three are built, see "Done": the bridge to a near island, the oil and lava, and the
+waterfalls. The freeze of Immersive Engineering is repaired on a branch of its own, `claude/grow-0.235.1`, because that can go out at once.
 
-1. **Oil runs out of an island.** Of the long streams in Arie's pictures one was oil, of Immersive Petroleum. The changelog calls its pockets "walled", but
-   `OrePlanner.growVein` treats oil like any ore: a pocket may lie at the outside of the core, and then it runs out. Rocky islands have oil 40 to 55%
-   of the time, Ancient ones 15% when thrown low. The source stays, so nobody loses oil. Close the pockets with rock all around, and look at the
-   lava veins (`theme/Lava.java`) too: they are placed the same way. No hurry, it may also go to the version after this one.
-   - The other streams are water, and most likely meant to be there: a Forest Skyseed over an ocean can get two waterfalls, a Large one three
-     (`DecorationPlanner.placeWaterfalls`). But it takes any place in the outer part of the island, not only the edge. Farther in, the water
-     goes straight through the ground and comes out at the bottom. Put them at the real edge, so that they fall down along the side.
+1. **Decide what every key does in Grow Your Own World** (Arie, 2 January 2027). Only the modpack: `overrides/options.txt`. 102 keys and combinations are in use, and 39 of them
+   do more than one thing. Another 115 actions have no key.
+   - *Most likely harmless:* the two belong to different screens, such as JEI, the editor of the quest book and the creative inventory.
+   - *In each other's way while you play*, going by their names, so look up in each mod when a key works:
+
+     | Key | What it does now |
+     |---|---|
+     | Left Alt | Create's toolbox and tool menu, the bogey and cycle menus of Steam 'n' Rails, Create Casing's material selector, the abilities of Relics, the spell bar, looking around in an aircraft |
+     | R | spell wheel, Quark's variant selector, getting out of an aircraft (and recipes in JEI) |
+     | B | backpack, new waypoint, aircraft boost |
+     | G | jetpack on and off, Curios (and the guide of an item) |
+     | K | shaders on and off, KubeJS's list, Quark's rotation lock |
+     | Z | large minimap, Quark's second hotbar, Silent Gear's previous part |
+     | C | Silent Gear's next part, using a backpack from the inventory |
+     | ` | vein mining, steering an aircraft with the mouse |
+     | N | reload the shaders, Rechiseled's chisel |
+     | M | world map, turning Immersive Petroleum's projector |
+     | U | list of waypoints (and uses in JEI) |
+     | End | FPS Reducer, the camera of an aircraft |
+     | Middle mouse button | pick a block, zoom of the railgun |
+
+   1. Make a list of every action: which mod, when it works (walking, flying, in a screen), and how often somebody needs it. What works only while flying may share a key with
+      something that works only on foot.
+   2. Propose one key for each, as a picture of the keyboard, and **let Arie choose** before anything changes. What nobody needs every day gets no key, and things that belong
+      together lie together (magic, flying, the map, storage).
+   3. Keep what the quests and the page say, or change it there too: they name B, E, G, H, I, J, M, R, U, V and W. J is there because V casts a spell.
+   4. Somebody who already has the pack may keep the old keys. Find out what the CurseForge app does with `options.txt` in an update, and say in the changelog what to change.
+   5. Let `pack.py check` say it when two actions that work at the same time get the same key, so that a new mod doesn't bring it back.
 
 ## While somebody plays
 
@@ -39,12 +61,11 @@ This needs no code, only somebody in the game. It can go on beside everything el
 
 ## Right after Skyseed 0.235.0: the modpacks
 
-Both packs are ready in the repo. Grow Your Own World has Skyseed 0.235.0, the changed quests, twelve updated mods and **a biome finder**, Nature's Compass (Arie's idea; it goes
+Both packs went to CurseForge on 2 January 2027. Grow Your Own World has Skyseed 0.235.0, the changed quests, twelve updated mods and **a biome finder**, Nature's Compass (Arie's idea; it goes
 well with the bridge: one says where to, the other takes you there). SkySeed Vanilla only has Skyseed 0.235.0. What is left:
 
-1. A tag for each pack, after the merge. Ask Arie before.
-2. The server and everybody on it get the new pack at the same time. Until then, stay off the server with the new one.
-3. A quest for Nature's Compass, and one for the Bridge island. Say in the first one that a biome also has a height: the map shows the one at the very bottom (-64), so over
+1. The server and everybody on it get the new pack at the same time. Until then, stay off the server with the new one.
+2. A quest for Nature's Compass, and one for the Bridge island. Say in the first one that a biome also has a height: the map shows the one at the very bottom (-64), so over
    an Allium Shrubland it can say "Deep Dark". Go up, and look at the biome in F3.
 
 A biome finder of our own is only worth it if it can do more, such as starting from what you want to find ("where does this grow?").
@@ -80,12 +101,9 @@ In this order. The first is there because a huge seed costs the most, and often 
 
 1. **Bigger, better and more varied buildings.** More ideas, and what we learned from building, are in
    [BUILDINGLOOKPLAN.md](BUILDINGLOOKPLAN.md).
-   - **A huge seed always pays off** (Arie's idea): when a huge island gets a small building, it gets two or three different ones,
-     each in a place of its own. It belongs with the small houses of point 2, and with the land that makes room below.
-     The test run showed that it is needed: six Huge Explore Skyseeds at one place gave three small buildings. The memory lets
-     the big ones rest, and a Meadow has only three, the Aquatic island one. So choose the size first, and then which one.
-     The Outpost counts as a big one in the weights, but it is more of a medium one.
-   - Together with that: **let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
+   - **A second design for more small buildings.** Six have one now (see Done). Next are the Hunter's Blind, the collapsed cabin and the fishing camp. The pictures come first.
+   - The Outpost counts as a big building, but it is more of a medium one.
+   - **Let the land make room for a building,** so that it can stand farther from the middle (Arie's idea). Now
      it only goes where its whole plot is almost level and inside the edge (`BuildingSpot`), so on a hill it stays on top, and a
      large one moves ten blocks at most. Cut a terrace in the slope, and let the island grow a bit where the plot is over the edge.
    - And then: **a shape for islands with a building too.** Now they are always the ordinary round hill (`rollShape` in
@@ -180,10 +198,44 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-Since 0.234.0; these go out with Skyseed 0.235.0, and then with Grow Your Own World. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
+For the next big version, on the branch `claude/bigger-buildings`. All tests passed on 2 January 2027 on commit 720e66e6: 26.1.2 505 (usual, and random 577428), 1.21.1 525 (usual, random 416541, and
+with the content mods). Not seen in the game yet. To understand it, start by reading `BuildingMemory`, `SecondDesignTemplates`, `CaveIslandRules` and `BiomeLookRules`.
+
+- **A huge seed always pays off** (Arie's idea). On a huge island the size comes first (`BuildingMemory.choose`): four out of five buildings are big, also while the big ones
+  rest. Instead of one small building there are two or three different ones (`Company`, and `small_buildings` in the theme). Huge islands also got small buildings that
+  only their smaller versions had. An ordinary huge seed still has a building only now and then, but that chance went up with the number of buildings.
+- **A second design for six small buildings** (`SecondDesignTemplates`, and `pyramid()` in `DesertTempleTemplates`): bell tower, gate, standing stones, fountain, mushroom house and step
+  pyramid. The pool of each building has both with the same weight, and `SecondDesignRules` checks that the loot is the same.
+- **A Wild Skyseed knows the caves** (Arie, 2 January 2027). Deep Dark and Dripstone Caves give the Rocky island, Lush Caves the Forest island, each with another look and the same ores
+  (`ExploreThemes`, `CaveIslandRules`). An Explore Skyseed follows the same table. Left out on purpose: moss, amethyst, pointed dripstone, sculk catalysts and shriekers, because those
+  come from the Ancient or the Lush island.
+- **No Wild or Explore Skyseed gives a Lush island any more** (Arie): over both swamps, and in Quark's Glimmering Weald, it is a Forest island. Moss comes from the Ancient island, and that
+  way one could skip it. The ground of a Large Aquatic island over a swamp and of a Witch Hut island had moss blocks too, and has mud and moss carpet now. Left as they are: the few moss
+  blocks in buildings, such as the cairn, and the ground of islands in the mossy biomes of Biomes We've Gone.
+- **The biome decides the look** (Arie asked which biomes should be special, 2 January 2027). New bands in the themes of Rocky, Aquatic, Meadow, Badlands and Frozen, in three sizes, and in
+  the patches for Biomes We've Gone. `BiomeLookRules` has the list. New in the code: `water` as a ground plant is a tide pool (`DecorationPlanner.digPool`), and `ice` as a water plant is a
+  floe. Coral only grows over warm oceans now. Every Minecraft biome has a form with at least one seed. `strips` on a block in `surface_scatter` makes
+  the calcite lie in strips. Known and left alone: in a swamp of Biomes We've Gone one or two lily pads pop off, because a tree that is planted later puts its roots in the pond. The picture
+  tool no longer paints cherry and azalea leaves green.
+- **Trail ruins stay something of Ancient islands.** On the first pictures they stood on nearly every huge island, because they fit everywhere.
+- **A building can ask for a smaller lake** (`pond_radius` in the theme) instead of none. A fishing camp on a dry huge Aquatic island looked odd.
+- **The ground of a building leaves the bank of a pond alone** (`Groundwork.findBanks`, for islands planned since `IslandDice.NOW`). It was already wrong in 0.235.0, most often on a
+  Large Desert island. Islands that exist stay as they are.
+
+Since 0.235.0; these go out with the next small version. Not seen in the game yet. All tests passed on 2 January 2027: 511 on 1.21.1 (usual, random 689307, and with the
+other mods) and 491 on 26.1.2 (usual, random 503073).
+
+- **A bridge goes to an island that is close by** (Arie, 2 January 2027), also with less than 8 blocks of room, and climbs or goes down to where one can step onto it: one
+  block up for every two along. Is the island too high for that, then it is as before: a bridge of 8 blocks or more ends against its side, and a shorter one gives the seed back.
+  The top of a wall doesn't count as land.
+- **Oil and lava stay in the island.** Pockets only grow where there is rock all around, and `OrePlanner.shutIn` closes what a cave, a crater or a shaft opens later. A
+  pool of lava at the very edge is closed too; water may still run over there. A cellar of a building comes after all that, and could still open a pocket. Nobody has seen that.
+- **Waterfalls start at the very edge** and run down the side. An island that was growing during the update is finished as it was begun (`IslandDice.LIQUIDS_STAY`).
+
+Went out with Skyseed 0.235.0 and both packs. All tests passed on 2 January 2027: 507 on 1.21.1 (usual, random
 719501, 425000 and 45192, and with the other mods) and 487 on 26.1.2 (usual, random 90881 and 266261).
 
-- **A Bridge island, small and Large** (Arie's idea). Nobody has thrown one in the game yet: does it go where you look, and does it start well against the ground? The modpack has no quest for it yet: one belongs in the chapter
+- **A Bridge island, small and Large** (Arie's idea). Both work in the game (2 January 2027). The modpack has no quest for it yet: one belongs in the chapter
   "land", after the Ladder island.
 - **Tiny and normal Nether islands are less dangerous** (Arie). No hoglin or ghast comes with them, fewer skeletons and magma cubes with the tiny ones, and `WildMobs` stops the
   packs that the game brings by itself. Not seen in the game yet: stay a while on a normal island in a Crimson Forest, and on a tiny one in a Soul Sand Valley.

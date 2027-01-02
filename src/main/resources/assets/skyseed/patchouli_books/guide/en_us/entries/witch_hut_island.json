@@ -24,7 +24,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A little spruce hut on a muddy island, home to a $(item)witch$() and a stray $(item)cat$(). No chest here — the witch is the reward, dropping brewing ingredients when killed.",
+      "text": "A little spruce hut, or a house in a giant mushroom with a ladder beside the door. It is home to a $(item)witch$() and a stray $(item)cat$(). No chest here — the witch is the reward, dropping brewing ingredients when killed.",
       "advancement": "skyseed:craft_witch_hut"
     },
     {

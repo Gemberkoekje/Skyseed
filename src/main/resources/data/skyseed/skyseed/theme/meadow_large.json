@@ -3,7 +3,24 @@
   "shape": { "radius": { "min": 11, "max": 15 }, "rim_noise": 0.40, "underside": "teardrop", "top_dome": { "min": 1, "max": 2 } },
   "palette": { "surface": "minecraft:grass_block", "fill": "minecraft:dirt", "core": "minecraft:stone", "fill_depth": 4 },
   "biome_overrides": [
-    { "_comment": "End form: a same-size, pure end-stone island (the overworld silhouette in end stone).", "dimension": "minecraft:the_end", "shape": { "radius": { "min": 11, "max": 15 }, "rim_noise": 0.40, "underside": "teardrop", "top_dome": { "min": 1, "max": 2 } } }
+    { "_comment": "End form: a same-size, pure end-stone island (the overworld silhouette in end stone).", "dimension": "minecraft:the_end", "shape": { "radius": { "min": 11, "max": 15 }, "rim_noise": 0.40, "underside": "teardrop", "top_dome": { "min": 1, "max": 2 } } },
+
+    { "_comment": "The biome chooses the look: cherry trees, sunflowers, or a dry meadow with acacias.",
+      "biomes": [ "minecraft:cherry_grove" ],
+      "variants": [
+        { "weight": 2, "name": "cherry", "decoration": { "trees": [ { "feature": "minecraft:cherry", "tries": 4, "spacing": 3 } ], "ground": [ { "block": "minecraft:pink_petals", "chance": 0.22 }, { "block": "minecraft:dandelion", "chance": 0.05 }, { "block": "minecraft:short_grass", "chance": 0.15 }, { "block": "minecraft:bee_nest", "chance": 0.03 } ] } }
+      ] },
+
+    { "biomes": [ "minecraft:sunflower_plains" ],
+      "variants": [
+        { "weight": 2, "name": "sunflower", "decoration": { "ground": [ { "block": "minecraft:sunflower", "chance": 0.28 }, { "block": "minecraft:short_grass", "chance": 0.15 }, { "block": "minecraft:dandelion", "chance": 0.04 }, { "block": "minecraft:bee_nest", "chance": 0.02 } ] } }
+      ] },
+
+    { "biomes": [ "#minecraft:is_savanna" ],
+      "surface_scatter": [ { "block": "minecraft:coarse_dirt", "chance": 0.12 } ],
+      "variants": [
+        { "weight": 1, "name": "savanna", "decoration": { "trees": [ { "feature": "minecraft:acacia", "tries": 6, "spacing": 4 } ], "ground": [ { "block": "minecraft:short_dry_grass", "chance": 0.12 }, { "block": "minecraft:tall_dry_grass", "chance": 0.08 }, { "block": "minecraft:short_grass", "chance": 0.28 }, { "block": "minecraft:tall_grass", "chance": 0.12 }, { "block": "minecraft:dandelion", "chance": 0.02 } ] } }
+      ] }
   ],
   "ores": [],
   "_comment_rare": "Flat 5% gate (was ~17% stacked); per-entry chances → weights (round chance×100), relative rarity preserved. Tool Shed (common, w6) mirrors base Meadow.",

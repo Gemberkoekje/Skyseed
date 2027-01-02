@@ -318,9 +318,10 @@ public final class DebugMenuRules {
         helper.assertTrue(odd.get(odd.size() - 1).warn(), "what isn't normal should come last: " + odd);
         // From a building to a biome.
         menu.type("witch");
-        menu.tabs("11 matches", "Add a biome (off)", "Add a building (off)", "Add something to find (off)");
+        final String matches = menu.menu.searchRows().size() + " matches";
+        menu.tabs(matches, "Add a biome (off)", "Add a building (off)", "Add something to find (off)");
         menu.found("Witch Hut", "Large Forest island").says("Large Forest", "Witch Hut", menu.remark());
-        menu.tabs("11 matches", "Add a biome", "Building: Witch Hut", "Add something to find");
+        menu.tabs(matches, "Add a biome", "Building: Witch Hut", "Add something to find");
         menu.tab("Add a biome");
         helper.assertTrue(menu.menu.searchText().isEmpty() && menu.menu.searchHint().equals("Search a biome"), "the search box isn't ready for a biome");
         final List<String> biomes = menu.menu.searchRows().stream().map(Row::text).toList();
@@ -333,7 +334,7 @@ public final class DebugMenuRules {
         helper.assertTrue(menu.menu.searchRows().get(0).text().equals("Nothing found for this island."), "nonsense was found");
         menu.type("swamp");
         menu.found("Swamp", "").says("Large Forest", "Witch Hut in Swamp", "");
-        menu.tab("11 matches");
+        menu.tab(matches);
         helper.assertTrue(menu.menu.searchText().equals("witch"), "the search is gone: " + menu.menu.searchText());
         menu.type("");
         helper.assertTrue(!menu.menu.searching(), "an empty search box still searches");

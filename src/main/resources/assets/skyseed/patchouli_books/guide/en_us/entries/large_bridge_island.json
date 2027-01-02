@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(item)Large Bridge Skyseed$() — a $(item)Small Bridge Skyseed$() with dirt and any wooden $(item)fences$(). A strip of land 100 blocks long, in the direction you look.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
+      "text": "The $(item)Large Bridge Skyseed$() — a $(item)Small Bridge Skyseed$() with dirt and any wooden $(item)fences$(). A strip of land 100 blocks long, in the direction you look. Is there an island in its way? Then it goes there, a few blocks up or down if it has to.$(br2)$(bold)Want the recipe?$() Have one of each in your inventory at the same time, and it appears in this book."
     },
     {
       "type": "patchouli:crafting",

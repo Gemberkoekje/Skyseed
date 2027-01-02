@@ -94,7 +94,7 @@ final class RockCasing {
         final Map<Long, Integer> surface = byColumn(buffers.surfaceList());
         final List<BoundingBox> above = pieces.stream().filter(b -> b.maxY() >= ground).toList();
         for (final BlockPos p : plot) {
-            buffers.blockMap().replace(p, rock.surface(), ShapeBuilder.scatterSurface(rock.surface(), scatter, dice));
+            buffers.blockMap().replace(p, rock.surface(), ShapeBuilder.scatterSurface(rock.surface(), scatter, p, dice));
             if (!surface.containsKey(BlockPos.asLong(p.getX(), 0, p.getZ()))
                     && above.stream().allMatch(b -> beside(b, p.getX(), p.getZ()) > CLEARING)) {
                 buffers.surfaceList().add(p);

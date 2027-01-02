@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -30,12 +31,15 @@ final class BuildingSpot {
     private static final int STEP_DOWN = 3;
     /** How far the plot stays from open water, so that levelling it doesn't let a pond run out. */
     private static final int BANK = 2;
+    /** How many blocks there are at least between two plots on one island. */
+    private static final int APART = 4;
     /** How many plots that look fine from above are tried with the building itself. */
     private static final int MOST_TRIES = 24;
 
     private final ServerLevel level;
     private final IslandPlan.JigsawSite inTheMiddle;
     private final int pad;
+    private final List<Plot> taken;
     private final List<BlockPos> ground;
     private final Map<Long, Integer> tops = new HashMap<>();
     private final Map<Long, Integer> bottoms = new HashMap<>();
@@ -43,7 +47,8 @@ final class BuildingSpot {
     /** The building's pieces, seen from its anchor. Which way it faces follows from the chunk its anchor is in. */
     private final Map<Long, List<BoundingBox>> pieces = new HashMap<>();
 
-    private BuildingSpot(ServerLevel level, TerrainBuffers buffers, IslandPlan.JigsawSite inTheMiddle) {
+    private BuildingSpot(ServerLevel level, TerrainBuffers buffers, IslandPlan.JigsawSite inTheMiddle, List<Plot> taken) {
+        this.taken = taken;
         this.level = level;
         this.inTheMiddle = inTheMiddle;
         this.pad = inTheMiddle.pad();
@@ -68,22 +73,34 @@ final class BuildingSpot {
      * @param dice        dice of its own, so that the rest of the island comes out the same
      */
     static BlockPos choose(ServerLevel level, TerrainBuffers buffers, IslandPlan.JigsawSite inTheMiddle, int floor, RandomSource dice) {
-        return new BuildingSpot(level, buffers, inTheMiddle).choose(floor, dice);
+        return new BuildingSpot(level, buffers, inTheMiddle, List.of()).choose(floor, dice).orElse(BlockPos.ZERO);
     }
 
-    private BlockPos choose(int floor, RandomSource dice) {
+    /** The plot of a building: a disc of {@code pad} blocks to each side of {@code spot}. */
+    record Plot(BlockPos spot, int pad) {}
+
+    /**
+     * As {@link #choose}, for one more building on an island that has some already. It keeps away from their plots.
+     *
+     * @return how far it moves from the middle, or nothing if there is no place for it
+     */
+    static Optional<BlockPos> besides(ServerLevel level, TerrainBuffers buffers, IslandPlan.JigsawSite inTheMiddle, int floor, List<Plot> taken, RandomSource dice) {
+        return new BuildingSpot(level, buffers, inTheMiddle, taken).choose(floor, dice);
+    }
+
+    private Optional<BlockPos> choose(int floor, RandomSource dice) {
         final BlockPos middle = inTheMiddle.origin().atY(floor);
         final int most = misfit(middle, middle); // it may not fit worse than it did there
         for (int margin = 1; margin >= 0; margin--) {
-            final BlockPos move = choose(middle, most, margin, dice);
-            if (!move.equals(BlockPos.ZERO)) {
+            final Optional<BlockPos> move = choose(middle, most, margin, dice);
+            if (move.isPresent() && !(taken.isEmpty() && move.get().equals(BlockPos.ZERO))) { // the middle is for when nothing else fits
                 return move;
             }
         }
-        return BlockPos.ZERO;
+        return Optional.empty();
     }
 
-    private BlockPos choose(BlockPos middle, int most, int margin, RandomSource dice) {
+    private Optional<BlockPos> choose(BlockPos middle, int most, int margin, RandomSource dice) {
         final List<BlockPos> left = new ArrayList<>(ground);
         int tries = 0;
         while (!left.isEmpty() && tries < MOST_TRIES) {
@@ -99,10 +116,10 @@ final class BuildingSpot {
             tries++;
             final BlockPos spot = at.atY(height);
             if (misfit(spot, middle) <= most) {
-                return spot.subtract(middle);
+                return Optional.of(spot.subtract(middle));
             }
         }
-        return BlockPos.ZERO;
+        return Optional.empty();
     }
 
     private static long column(int x, int z) {
@@ -117,6 +134,9 @@ final class BuildingSpot {
 
     /** At what height the plot around {@code at} would be levelled, or {@code MIN_VALUE} if there is no room for it and a margin. */
     private int plotHeight(BlockPos at, int margin) {
+        if (taken.stream().anyMatch(plot -> Math.hypot(at.getX() - plot.spot().getX(), at.getZ() - plot.spot().getZ()) < pad + plot.pad() + APART)) {
+            return Integer.MIN_VALUE;
+        }
         final int room = pad + BANK;
         int highest = Integer.MIN_VALUE;
         int lowest = Integer.MAX_VALUE;

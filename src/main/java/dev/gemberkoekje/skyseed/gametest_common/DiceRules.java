@@ -91,7 +91,7 @@ public final class DiceRules {
             final var theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:forest"));
             final var plains = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains"));
             final IslandPlan old = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE,
-                    BuildingMemory.EMPTY, Optional.empty(), IslandGenerator.Planned.SINCE_BUILDINGS_MOVE);
+                    BuildingMemory.EMPTY, Optional.empty(), Optional.empty(), IslandGenerator.Planned.SINCE_BUILDINGS_MOVE);
             final IslandPlan now = IslandGenerator.planIsland(level, center, theme, plains, IslandDice.at(level, center), DebugForce.NONE);
             final PendingIsland growing = PendingIsland.fresh("minecraft:overworld", "skyseed:forest", center, "minecraft:plains", DebugForce.NONE);
             final SkyseedWorldData data = new SkyseedWorldData();
@@ -112,7 +112,7 @@ public final class DiceRules {
         final var theme = Themes.resolve(level.registryAccess(), Id.of("skyseed:stable"));
         final var plains = Lookup.biomeHolder(level.registryAccess(), Id.of("minecraft:plains"));
         final IslandPlan plan = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE,
-                BuildingMemory.EMPTY, Optional.empty(), IslandGenerator.Planned.SINCE_BUILDINGS_MOVE);
+                BuildingMemory.EMPTY, Optional.empty(), Optional.empty(), IslandGenerator.Planned.SINCE_BUILDINGS_MOVE);
         final IslandPlan now = IslandGenerator.planIsland(level, center, theme, plains, RandomSource.create(level.getSeed() ^ center.asLong()), DebugForce.NONE);
         final SkyseedWorldData data = new SkyseedWorldData();
         data.putPendingIsland(PendingIsland.fresh("minecraft:overworld", "skyseed:stable", center, "minecraft:plains", DebugForce.NONE).of(plan));

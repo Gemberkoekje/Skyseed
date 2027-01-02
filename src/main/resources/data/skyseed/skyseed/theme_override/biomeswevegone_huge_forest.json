@@ -95,22 +95,35 @@
         "ground": [
           { "block": "minecraft:short_grass", "chance": 0.3 }, { "block": "biomeswevegone:fairy_slipper", "chance": 0.03 },
           { "block": "biomeswevegone:foxglove", "chance": 0.03 }, { "block": "biomeswevegone:crocus", "chance": 0.03 } ] } } ] },
-    { "biomes": ["biomeswevegone:pale_bog"],
+    { "_comment": "The two swamps that had no form of their own: a wood around a pond, with the trees that the Aquatic island has there.",
+      "biomes": [ "biomeswevegone:bayou" ],
+      "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.25 } ],
+      "pond": { "block": "minecraft:water", "radius": 8, "depth": 2, "plants": [ { "block": "minecraft:lily_pad", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.1 }, { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 }, { "block": "biomeswevegone:water_silk", "chance": 0.06 } ] },
+      "variants": [
+        { "weight": 1, "name": "willow", "decoration": { "trees": [ { "feature": "biomeswevegone:bayou_trees", "tries": 45, "spacing": 2 } ], "ground": [ { "block": "minecraft:blue_orchid", "chance": 0.04 }, { "block": "minecraft:short_grass", "chance": 0.12 }, { "block": "biomeswevegone:peach_leather_flower", "chance": 0.04 }, { "block": "biomeswevegone:violet_leather_flower", "chance": 0.04 } ] } }
+      ] },
+
+    { "biomes": [ "biomeswevegone:white_mangrove_marshes" ],
+      "surface_scatter": [ { "block": "minecraft:mud", "chance": 0.35 } ],
+      "pond": { "block": "minecraft:water", "radius": 8, "depth": 2, "plants": [ { "block": "minecraft:lily_pad", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.1 }, { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 }, { "block": "biomeswevegone:water_silk", "chance": 0.06 } ] },
+      "variants": [
+        { "weight": 1, "name": "white_mangrove", "decoration": { "trees": [ { "feature": "biomeswevegone:white_mangrove_trees", "tries": 45, "spacing": 2 } ], "ground": [ { "block": "minecraft:short_grass", "chance": 0.08 }, { "block": "biomeswevegone:peach_leather_flower", "chance": 0.04 }, { "block": "biomeswevegone:violet_leather_flower", "chance": 0.04 } ] } }
+      ] },
+
+    { "biomes": [ "biomeswevegone:pale_bog" ],
       "_verify": "verified: spirit wood grows in biome pale_bog (NOT spirit_woods) + configured feature spirit_trees",
-      "surface_scatter": [
-        { "block": "minecraft:podzol", "chance": 0.15 }, { "block": "biomeswevegone:bog_podzol", "chance": 0.2 },
-        { "block": "biomeswevegone:peat", "chance": 0.1 } ],
-      "variants": [ { "weight": 1, "name": "spirit", "decoration": {
-        "trees": [ { "feature": "biomeswevegone:spirit_trees", "tries": 120, "spacing": 2 } ],
-        "ground": [ { "block": "minecraft:short_grass", "chance": 0.25 }, { "block": "biomeswevegone:white_sage", "chance": 0.03 } ] } } ] },
-    { "biomes": ["biomeswevegone:cypress_swamplands", "biomeswevegone:cypress_wetlands"],
+      "surface_scatter": [ { "block": "minecraft:podzol", "chance": 0.15 }, { "block": "biomeswevegone:bog_podzol", "chance": 0.2 }, { "block": "biomeswevegone:peat", "chance": 0.1 } ],
+      "variants": [
+        { "weight": 1, "name": "spirit", "decoration": { "trees": [ { "feature": "biomeswevegone:spirit_trees", "tries": 120, "spacing": 2 } ], "ground": [ { "block": "minecraft:short_grass", "chance": 0.25 }, { "block": "biomeswevegone:white_sage", "chance": 0.03 } ] } }
+      ],
+      "pond": { "block": "minecraft:water", "radius": 8, "depth": 2, "plants": [ { "block": "minecraft:lily_pad", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.1 }, { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 }, { "block": "biomeswevegone:water_silk", "chance": 0.06 } ] } },
+    { "biomes": [ "biomeswevegone:cypress_swamplands", "biomeswevegone:cypress_wetlands" ],
       "_verify": "verified: multi-seed demo — biome cypress_swamplands + configured feature cypress_trees (trees-first here; water-first on the Aquatic family)",
       "surface_scatter": [ { "block": "biomeswevegone:peat", "chance": 0.1 } ],
-      "variants": [ { "weight": 1, "name": "cypress", "decoration": {
-        "trees": [ { "feature": "biomeswevegone:cypress_trees", "tries": 120, "spacing": 2 } ],
-        "ground": [
-          { "block": "minecraft:short_grass", "chance": 0.2 }, { "block": "minecraft:fern", "chance": 0.08 },
-          { "block": "biomeswevegone:peach_leather_flower", "chance": 0.03 }, { "block": "biomeswevegone:violet_leather_flower", "chance": 0.03 } ] } } ] },
+      "variants": [
+        { "weight": 1, "name": "cypress", "decoration": { "trees": [ { "feature": "biomeswevegone:cypress_trees", "tries": 120, "spacing": 2 } ], "ground": [ { "block": "minecraft:short_grass", "chance": 0.2 }, { "block": "minecraft:fern", "chance": 0.08 }, { "block": "biomeswevegone:peach_leather_flower", "chance": 0.03 }, { "block": "biomeswevegone:violet_leather_flower", "chance": 0.03 } ] } }
+      ],
+      "pond": { "block": "minecraft:water", "radius": 8, "depth": 2, "plants": [ { "block": "minecraft:lily_pad", "chance": 0.16 }, { "block": "minecraft:seagrass", "chance": 0.1 }, { "block": "biomeswevegone:tiny_lily_pads", "chance": 0.06 }, { "block": "biomeswevegone:flowering_tiny_lily_pads", "chance": 0.04 }, { "block": "biomeswevegone:water_silk", "chance": 0.06 } ] } },
     { "_comment": "PLANK-COVERAGE woods (backlog #63) — HUGE tier, tries scaled up. See biomeswevegone_forest.json for the full rationale + id verification (BWG 2.6.0, 2026-07-01). florus/holly/pine/mahogany/rainbow_eucalyptus target dedicated features; fir has bands of its own at the end of this file. Ground flower sprinkle mirrors the base tier.",
       "biomes": ["biomeswevegone:forgotten_forest"],
       "_verify": "verified: biome forgotten_forest + dedicated configured feature florus_trees",

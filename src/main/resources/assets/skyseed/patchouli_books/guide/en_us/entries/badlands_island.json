@@ -29,7 +29,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Looks$()$(br)Mesa (red sand), eroded (terracotta top), and wooded (a green, dark-oak-topped plateau) variants.",
+      "text": "$(bold)Looks$()$(br)Mesa (red sand), eroded (terracotta top), and wooded (a green, dark-oak-topped plateau) variants. Over Eroded or Wooded Badlands you always get that one.",
       "advancement": "skyseed:craft_badlands"
     },
     {

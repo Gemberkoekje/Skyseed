@@ -76,6 +76,17 @@
         { "entity": "minecraft:magma_cube", "chance": 0.20, "count": { "min": 1, "max": 1 } }
       ],
       "variants": [ { "weight": 1, "name": "delta", "decoration": {
-        "ground": [ { "block": "minecraft:magma_block", "chance": 0.14 }, { "block": "minecraft:basalt", "chance": 0.08 } ] } } ] }
+        "ground": [ { "block": "minecraft:magma_block", "chance": 0.14 }, { "block": "minecraft:basalt", "chance": 0.08 } ] } } ] },
+
+    { "_comment": "The biome chooses the look.",
+      "biomes": [ "minecraft:eroded_badlands" ],
+      "variants": [
+        { "weight": 2, "name": "eroded", "surface_override": "minecraft:terracotta", "decoration": { "ground": [ { "block": "minecraft:dead_bush", "chance": 0.1 }, { "block": "minecraft:cactus", "chance": 0.03 }, { "block": "minecraft:short_dry_grass", "chance": 0.15 } ] } }
+      ] },
+
+    { "biomes": [ "minecraft:wooded_badlands" ],
+      "variants": [
+        { "weight": 1, "name": "wooded", "surface_override": "minecraft:coarse_dirt", "decoration": { "trees": [ { "feature": "minecraft:dark_oak", "tries": 4, "spacing": 5 } ], "ground": [ { "block": "minecraft:dead_bush", "chance": 0.06 }, { "block": "minecraft:short_grass", "chance": 0.04 } ] } }
+      ] }
   ]
 }

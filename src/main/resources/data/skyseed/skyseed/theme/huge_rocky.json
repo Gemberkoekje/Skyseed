@@ -41,6 +41,40 @@
     { "weight": 1, "name": "tuff", "surface_override": "minecraft:tuff", "fill_override": "minecraft:tuff", "core_override": "minecraft:tuff" }
   ],
   "biome_overrides": [
+    { "_comment": "The Deep Dark: the deep form below with sculk on top. The same ores (also those of other mods, see BiomeOverride.canAbsorb), so that a Wild Skyseed there skips no step. No catalyst and no shrieker: those are for the Ancient island. Keep the ores equal to the deep band.",
+      "biomes": [ "minecraft:deep_dark" ], "max_y": 8,
+      "surface": "minecraft:deepslate", "fill": "minecraft:cobbled_deepslate", "core": "minecraft:deepslate",
+      "surface_scatter": [ { "block": "minecraft:sculk", "chance": 0.55 } ], "mobs": [],
+      "variants": [ { "weight": 1, "name": "deep_dark", "decoration": { "ground": [ { "block": "minecraft:sculk_sensor", "chance": 0.03 } ] } } ],
+      "ores": [
+        { "block": "minecraft:deepslate_diamond_ore", "chance": 0.7, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_redstone_ore", "chance": 0.9, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_lapis_ore", "chance": 0.6, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" },
+        { "block": "minecraft:deepslate_gold_ore", "chance": 0.55, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_iron_ore", "chance": 0.75, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:deepslate_coal_ore", "chance": 0.25, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_copper_ore", "chance": 0.3, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" }
+      ] },
+
+    { "_comment": "Dripstone Caves, deep: the deep form below between dripstone. Dripstone blocks only: pointed dripstone gives endless lava, and that is for the Ancient island. Keep the ores equal to the deep band.",
+      "biomes": [ "minecraft:dripstone_caves" ], "max_y": 8,
+      "surface": "minecraft:deepslate", "fill": "minecraft:cobbled_deepslate", "core": "minecraft:deepslate",
+      "surface_scatter": [ { "block": "minecraft:dripstone_block", "chance": 0.45 } ], "mobs": [], "variants": [],
+      "ores": [
+        { "block": "minecraft:deepslate_diamond_ore", "chance": 0.7, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 1, "max": 3 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_redstone_ore", "chance": 0.9, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_lapis_ore", "chance": 0.6, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "core" },
+        { "block": "minecraft:deepslate_gold_ore", "chance": 0.55, "count": { "min": 1, "max": 3 }, "vein_size": { "min": 2, "max": 4 }, "depth": "deep_core" },
+        { "block": "minecraft:deepslate_iron_ore", "chance": 0.75, "count": { "min": 2, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:deepslate_coal_ore", "chance": 0.25, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" },
+        { "block": "minecraft:deepslate_copper_ore", "chance": 0.3, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 5 }, "depth": "core" }
+      ] },
+
+    { "_comment": "Dripstone Caves, higher up: an ordinary Rocky island with its own ores, between dripstone.",
+      "biomes": [ "minecraft:dripstone_caves" ], "max_y": 69,
+      "surface_scatter": [ { "block": "minecraft:dripstone_block", "chance": 0.45 } ], "mobs": [],
+      "variants": [ { "weight": 3, "name": "stone" }, { "weight": 1, "name": "dripstone", "surface_override": "minecraft:dripstone_block", "fill_override": "minecraft:dripstone_block" } ] },
+
     { "_comment": "Deep-throw reward — placed BEFORE the biome bands so a low germination (y<=8) grows a DEEPSLATE island regardless of surface biome (a frozen-ocean deep throw still yields deepslate, not the snowy form).",
       "max_y": 8,
       "surface": "minecraft:deepslate", "fill": "minecraft:cobbled_deepslate", "core": "minecraft:deepslate",
@@ -198,6 +232,63 @@
         }
       ]
     },
+    { "_comment": "Stony Shore: rock and gravel, with tide pools. Two heights, each with its own ores: keep those equal to the layer for 70 and higher.",
+      "biomes": [ "minecraft:stony_shore" ],
+      "min_y": 70,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.28 }, { "block": "minecraft:andesite", "chance": 0.14 }, { "block": "minecraft:cobblestone", "chance": 0.08 } ],
+      "variants": [ { "weight": 1, "name": "stony_shore", "decoration": { "ground": [ { "block": "minecraft:water", "chance": 0.01 } ] } } ],
+      "ores": [
+        { "block": "minecraft:coal_ore", "chance": 0.95, "count": { "min": 3, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:iron_ore", "chance": 0.8, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:copper_ore", "chance": 0.4, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "minecraft:emerald_ore", "chance": 0.08, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
+      ] },
+
+    { "biomes": [ "minecraft:stony_shore" ],
+      "max_y": 69,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.28 }, { "block": "minecraft:andesite", "chance": 0.14 }, { "block": "minecraft:cobblestone", "chance": 0.08 } ],
+      "variants": [ { "weight": 1, "name": "stony_shore", "decoration": { "ground": [ { "block": "minecraft:water", "chance": 0.01 } ] } } ] },
+
+    { "_comment": "Stony Peaks: bands of calcite. Two heights, each with its own ores: keep those equal to the layer for 70 and higher.",
+      "biomes": [ "minecraft:stony_peaks" ],
+      "min_y": 70,
+      "fill": "minecraft:stone",
+      "fill_depth": 6,
+      "fill_bands": [ "minecraft:calcite", "minecraft:stone", "minecraft:stone" ],
+      "surface_scatter": [ { "block": "minecraft:calcite", "chance": 0.35, "strips": true } ],
+      "variants": [ { "weight": 1, "name": "calcite", "decoration": { "ground": [] } } ],
+      "ores": [
+        { "block": "minecraft:coal_ore", "chance": 0.95, "count": { "min": 3, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:iron_ore", "chance": 0.8, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:copper_ore", "chance": 0.4, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "minecraft:emerald_ore", "chance": 0.08, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
+      ] },
+
+    { "biomes": [ "minecraft:stony_peaks" ],
+      "max_y": 69,
+      "fill": "minecraft:stone",
+      "fill_depth": 6,
+      "fill_bands": [ "minecraft:calcite", "minecraft:stone", "minecraft:stone" ],
+      "surface_scatter": [ { "block": "minecraft:calcite", "chance": 0.35, "strips": true } ],
+      "variants": [ { "weight": 1, "name": "calcite", "decoration": { "ground": [] } } ] },
+
+    { "_comment": "Windswept Gravelly Hills. Two heights, each with its own ores: keep those equal to the layer for 70 and higher.",
+      "biomes": [ "minecraft:windswept_gravelly_hills" ],
+      "min_y": 70,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.65 } ],
+      "variants": [ { "weight": 1, "name": "gravel", "decoration": { "ground": [ { "block": "minecraft:short_grass", "chance": 0.03 } ] } } ],
+      "ores": [
+        { "block": "minecraft:coal_ore", "chance": 0.95, "count": { "min": 3, "max": 4 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:iron_ore", "chance": 0.8, "count": { "min": 2, "max": 3 }, "vein_size": { "min": 4, "max": 8 }, "depth": "core" },
+        { "block": "minecraft:copper_ore", "chance": 0.4, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 3, "max": 6 }, "depth": "core" },
+        { "block": "minecraft:emerald_ore", "chance": 0.08, "count": { "min": 1, "max": 2 }, "vein_size": { "min": 1, "max": 1 }, "depth": "core" }
+      ] },
+
+    { "biomes": [ "minecraft:windswept_gravelly_hills" ],
+      "max_y": 69,
+      "surface_scatter": [ { "block": "minecraft:gravel", "chance": 0.65 } ],
+      "variants": [ { "weight": 1, "name": "gravel", "decoration": { "ground": [ { "block": "minecraft:short_grass", "chance": 0.03 } ] } } ] },
+
     {
       "min_y": 70,
       "ores": [
@@ -294,8 +385,9 @@
     }
   },
   "_comment": "Huge Rocky: a huge rocky island scaled from the base theme — biome adaptation (4 forms) + internal caves. radius 24-30, dome 12-20. Overworld.",
-  "_comment_rare": "The big buildings weigh 5 times what they would elsewhere, so that at least four out of five buildings on a huge island are big ones, with and without the other mods (test huge_islands_get_big_buildings). Flat 5% gate (was ~13% stacked); per-entry chances → weights (round chance×100). The Citadel (w4 of 14) now germinates at ~1.4% — the intended flagship dilution.",
+  "_comment_rare": "The size comes first: four out of five are big buildings, and instead of one small one there are two or three (small_buildings). The weights only count among those of the same size. Flat 5% gate (was ~13% stacked); per-entry chances → weights (round chance×100). The Citadel (w4 of 14) now germinates at ~1.4% — the intended flagship dilution.",
   "rare_structure_chance": 0.05,
+  "small_buildings": { "min": 2, "max": 3 },
   "rare_structures": [
     { "weight": 6, "_comment": "Tuning — mirror the base-tier small commons onto the huge tier (it had 0% common — all rares/dungeons/flagship). This gives huge Rocky islands ordinary vanilla variety and dilutes the citadel further (its whole point). User OK'd small structures on large islands.",
       "jigsaw": { "pool": "skyseed:mine_head/adit", "target": "minecraft:bottom", "depth": 1, "pad": 7 },
@@ -304,25 +396,25 @@
     { "weight": 1, "requires": ["create", "immersiveengineering"], "_comment": "Sky-Freight Depot (inert without Create + Immersive Engineering).",
       "jigsaw": { "pool": "skyseed:freight_depot/depot", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 } ] } ] },
-    { "weight": 15, "suppress_pond": true, "requires": ["create", "immersiveengineering"], "_comment": "EPICSTRUCTUREPLAN batch B: the large Sky-Freight Depot, on huge islands only. Train, wagon load, west end and yard each come in three looks. No pond: that would run into the cellar.",
+    { "weight": 3, "suppress_pond": true, "requires": ["create", "immersiveengineering"], "_comment": "EPICSTRUCTUREPLAN batch B: the large Sky-Freight Depot, on huge islands only. Train, wagon load, west end and yard each come in three looks. No pond: that would run into the cellar.",
       "jigsaw": { "pool": "skyseed:freight_depot/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 17 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 3 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
     { "weight": 1, "requires": ["immersiveengineering", "ae2"], "_comment": "FE→ME Substation (inert without Immersive Engineering + AE2).",
       "jigsaw": { "pool": "skyseed:substation/substation", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:creeper", "adults": 1 } ] } ] },
-    { "weight": 15, "suppress_pond": true, "requires": ["immersiveengineering", "ae2"], "_comment": "EPICSTRUCTUREPLAN batch C: the large Substation, on huge islands only. What stands on the dome, the empty place in the middle, the yard and the west room each come in three looks. No pond: that would run into the cellar. Unturned: a windmill of Immersive Engineering stops when it is turned.",
+    { "weight": 3, "suppress_pond": true, "requires": ["immersiveengineering", "ae2"], "_comment": "EPICSTRUCTUREPLAN batch C: the large Substation, on huge islands only. What stands on the dome, the empty place in the middle, the yard and the west room each come in three looks. No pond: that would run into the cellar. Unturned: a windmill of Immersive Engineering stops when it is turned.",
       "jigsaw": { "pool": "skyseed:substation/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 17, "layout": { "unturned": true } },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:creeper", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
     { "weight": 1, "requires": ["create", "irons_spellbooks"], "_comment": "Magitech Workshop (inert without Create + Iron's Spells).",
       "jigsaw": { "pool": "skyseed:magitech_workshop/workshop", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:archevoker", "adults": 1 }, { "entity": "irons_spellbooks:magehunter_vindicator", "adults": 1 } ] } ] },
-    { "weight": 15, "suppress_pond": true, "requires": ["create", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN batch B: the large Magitech Workshop, on huge islands only. Tower top, west wing, vault and yard each come in three looks. No pond: that would run into the cellar.",
+    { "weight": 3, "suppress_pond": true, "requires": ["create", "irons_spellbooks"], "_comment": "EPICSTRUCTUREPLAN batch B: the large Magitech Workshop, on huge islands only. Tower top, west wing, vault and yard each come in three looks. No pond: that would run into the cellar.",
       "jigsaw": { "pool": "skyseed:magitech_workshop/grand", "front": "south", "target": "minecraft:bottom", "depth": 1, "pad": 16 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:archevoker", "adults": 1 }, { "entity": "irons_spellbooks:magehunter_vindicator", "adults": 2 } ] } ] },
     { "weight": 1, "_comment": "Ruined Chapel (vanilla epic; explorable Explore-floor).",
       "jigsaw": { "pool": "skyseed:ruined_chapel/chapel", "target": "minecraft:bottom", "depth": 1, "pad": 6 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 1 } ] } ] },
-    { "weight": 15, "suppress_pond": true, "_comment": "EPICSTRUCTUREPLAN batch A: the large Ruined Chapel, on huge islands only. Tower, east arm, crypt room and churchyard each come in three looks. No pond: that would run into the crypt.",
+    { "weight": 3, "suppress_pond": true, "_comment": "EPICSTRUCTUREPLAN batch A: the large Ruined Chapel, on huge islands only. Tower, east arm, crypt room and churchyard each come in three looks. No pond: that would run into the crypt.",
       "jigsaw": { "pool": "skyseed:ruined_chapel/grand", "target": "minecraft:bottom", "depth": 1, "pad": 16 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:zombie", "adults": 2 }, { "entity": "minecraft:skeleton", "adults": 2 } ] } ] },
     { "weight": 3, "requires": ["irons_spellbooks"], "_comment": "Wizard's Tower (inert without Iron's Spells).",
@@ -338,16 +430,16 @@
       "jigsaw": { "pool": "skyseed:train_shed/shed", "target": "minecraft:bottom", "depth": 1, "pad": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "minecraft:spider", "adults": 1 } ] } ] },
     { "_comment": "Iron's Spells (experimental) — 1:1 reuse of the mod's Mountain Tower (the 'wizard's tower'). MOVED here from rocky_large, which it outgrew (it clipped the smaller island's rim). A lone archmage + a mage-hunter guard defend it (the mod's own structure carries no spawns on our jigsaw copies). INERT without Iron's Spells (rollRare hasTemplatePool guard). Auto-centred on the island (blank-target re-centre in Jigsaw). Playtest the fit; tune pad/depth if needed.",
-      "weight": 20,
+      "weight": 4,
       "jigsaw": { "pool": "irons_spellbooks:mountain_tower_pool", "front": "west", "target": "", "depth": 2, "pad": 8, "sink": 3 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:archevoker", "adults": 1 }, { "entity": "irons_spellbooks:magehunter_vindicator", "adults": 1 } ] } ] },
     { "_comment": "Mage's Sanctum — skyseed's home-curated rebuild of Iron's Spells' Citadel (the mod's flagship fortress was too big even for this tier — owner playtest). One bounded ~15×15 × ~25-tall keep: rampart skirt + corner turrets, an entrance hall, a double-height LIBRARY (bookshelf walls, mezzanine, chandeliers — the showpiece), a keeper's chamber (throne + ominous-reward chest), a deepslate spire, and a buried Vault (trial Vault + mansion chest), all linked by a ladder core. sink 4 seats the hall floor at the surface + buries the vault. The citadel_keeper (boss) presides; a hostile priest, two animated cursed armour stands, and a lurking mimic (Artifacts) guard the halls and vault — all from the mobs pack (inert-safe; unknown ids skip). Not a mod pool — always present.",
-      "weight": 20,
+      "weight": 4,
       "jigsaw": { "pool": "skyseed:citadel/keep", "target": "minecraft:bottom", "depth": 1, "pad": 15, "sink": 5 },
       "mobs": [ { "weight": 1, "entries": [ { "entity": "irons_spellbooks:citadel_keeper", "adults": 1 }, { "entity": "irons_spellbooks:priest", "adults": 1 }, { "entity": "irons_spellbooks:cursed_armor_stand", "adults": 2 }, { "entity": "artifacts:mimic", "adults": 1 } ] } ] },
     {
       "_comment": "2.5% — a Sprawling Dungeon complex (dungeon_complex/) sunk into the mountain: cobble/mossy rooms + corridors, spawners, loot, a treasure vault.",
-      "weight": 15,
+      "weight": 3,
       "jigsaw": {
         "pool": "skyseed:dungeon_complex/start",
         "target": "minecraft:bottom",
@@ -360,7 +452,7 @@
     },
     {
       "_comment": "2.5% — an Abandoned Mineshaft (mineshaft/) carved through the mountain: oak-plank tunnels with support arches, rails, cobwebs, cave-spider nests + chest minecarts.",
-      "weight": 15,
+      "weight": 3,
       "jigsaw": {
         "pool": "skyseed:mineshaft/start",
         "target": "minecraft:bottom",

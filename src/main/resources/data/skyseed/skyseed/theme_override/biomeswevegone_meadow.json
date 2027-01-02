@@ -90,6 +90,12 @@
         "trees": [ { "feature": "biomeswevegone:tuscany_cypress_trees", "tries": 3, "spacing": 4 } ],
         "ground": [
           { "block": "biomeswevegone:olive_moss_carpet", "chance": 0.08 }, { "block": "biomeswevegone:shrub", "chance": 0.04 },
-          { "block": "minecraft:short_grass", "chance": 0.2 } ] } } ] }
+          { "block": "minecraft:short_grass", "chance": 0.2 } ] } } ] },
+
+    { "_comment": "Crimson Tundra: a cool grassland with a few autumn spruces.",
+      "biomes": [ "biomeswevegone:crimson_tundra" ],
+      "variants": [
+        { "weight": 1, "name": "crimson_tundra", "decoration": { "trees": [ { "feature": "biomeswevegone:autumnal_spruce_trees", "tries": 2, "spacing": 5 } ], "ground": [ { "block": "minecraft:short_grass", "chance": 0.3 }, { "block": "minecraft:large_fern", "chance": 0.05 }, { "block": "minecraft:dead_bush", "chance": 0.03 }, { "block": "biomeswevegone:clover_patch", "chance": 0.05 }, { "block": "biomeswevegone:rose", "chance": 0.03 }, { "block": "minecraft:brown_mushroom", "chance": 0.02 }, { "block": "minecraft:red_mushroom", "chance": 0.02 }, { "block": "minecraft:pumpkin", "chance": 0.004 } ] } }
+      ] }
   ]
 }

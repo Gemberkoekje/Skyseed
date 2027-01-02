@@ -53,4 +53,10 @@ public record Pond(Id block, int radius, int depth, List<GroundEntry> plants,
     public boolean isRiver() {
         return "river".equalsIgnoreCase(style);
     }
+
+    /** This pool with a radius of {@code most} at the most, so that there is ground beside it. A river stays as it is. */
+    public Pond noLargerThan(int most) {
+        return isRiver() || radius <= most ? this
+                : new Pond(block, most, depth, plants, bank, waterMobs, style, extent, slope, chance, river, contained);
+    }
 }

@@ -4,6 +4,7 @@
     python island-check/check.py village_center@minecraft:desert@7 this biome and seed
     python island-check/check.py huge_rocky@@1@ie_factory          with this rare structure
     python island-check/check.py forest@@1@@camp                   with this small thing to find; "any" for whichever comes
+    python island-check/check.py rocky@minecraft:deep_dark@1@@@@-30 at this height (only in the overworld), instead of 120
     python island-check/check.py hamlet dungeon --seeds 3          seeds 1, 2 and 3 of both
     python island-check/check.py --list                            all island themes with their rare structures, and all finds
 
@@ -61,13 +62,14 @@ def list_themes():
 def requests(islands, seeds):
     known, lines = themes(), []
     for island in islands:
-        theme, biome, seed, rare, find, shape = (island.split('@') + [''] * 5)[:6]
+        theme, biome, seed, rare, find, shape, height = (island.split('@') + [''] * 6)[:7]
         if theme not in known:
             close = [name for name in known if theme in name] or difflib.get_close_matches(theme, known, 3, .5)
             sys.exit(f"There is no island theme '{theme}'." + (f' Did you mean {", ".join(close)}?' if close else '')
                      + ' See --list.')
         for number in [seed] if seed else range(1, seeds + 1):
-            lines.append(f'{theme}|{biome}|{int(number)}|{rare}|{find}|{shape}')
+            # Without a height the line stays as it always was, for it decides on the layout.
+            lines.append(f'{theme}|{biome}|{int(number)}|{rare}|{find}|{shape}' + (f'|{int(height)}' if height else ''))
     return list(dict.fromkeys(lines))
 
 

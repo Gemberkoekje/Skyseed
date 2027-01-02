@@ -412,6 +412,12 @@ final class PondCarver {
             // The last three are of Biomes We've Gone; they float too.
             case "lily_pad", "tiny_lily_pads", "flowering_tiny_lily_pads", "water_silk" ->
                     blockMap.put(new BlockPos(wx, waterY + 1, wz), Lookup.blockState(id));
+            case "ice", "packed_ice" -> { // a floe; what grows below it stays there, so only where there is room
+                final BlockPos top = new BlockPos(wx, waterY, wz);
+                if (waterY > bottomY && blockMap.getOrDefault(top, Blocks.WATER.defaultBlockState()).is(Blocks.WATER)) {
+                    blockMap.put(top, Lookup.blockState(id));
+                }
+            }
             case "kelp", "kelp_plant" -> {
                 for (int y = bottomY; y <= waterY; y++) {
                     blockMap.put(new BlockPos(wx, y, wz), (y == waterY ? Blocks.KELP : Blocks.KELP_PLANT).defaultBlockState());

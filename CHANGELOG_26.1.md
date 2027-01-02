@@ -4,6 +4,51 @@ Notable changes to the **26.1.2** Skyseed build. Skyseed is one codebase built f
 [docs/developing.md](docs/developing.md)); the **1.21.1** build's history is in [CHANGELOG_1.21.1.md](CHANGELOG_1.21.1.md). Both builds share
 the version-number sequence, so a version can appear in one changelog and not the other.
 
+## [Unreleased]
+
+### Added
+- **Six buildings have a second design.** You get one or the other, with the same loot and the same dangers:
+  - the ruined chapel can be a bell tower, with graves in front of it;
+  - the trail ruins can be a gate over an old street, where somebody has begun to dig;
+  - the cairn can be a ring of standing stones;
+  - the overgrown well can be a fountain that still runs;
+  - the Witch Hut can be a house in a giant mushroom;
+  - the Desert Temple can be a step pyramid with one corner gone.
+- **A Wild Skyseed knows the caves.** Climb down and throw it in a cave biome, and the island looks like it. It has the same ores as other islands at that height.
+  - Deep Dark: a rocky island with sculk.
+  - Dripstone Caves: a rocky island with dripstone.
+  - Lush Caves: a forest island with azalea trees, big dripleaves and glow berries.
+- **More biomes have a look of their own.** In all three sizes:
+  - Rocky Skyseed: gravel and tide pools at a Stony Shore, bands of white calcite in Stony Peaks, and lots of gravel in Windswept Gravelly Hills.
+  - Aquatic Skyseed: a sandy island with turtles at a beach, a lake between rocks at a Stony Shore, and snow and ice floes in a cold or frozen ocean.
+  - Meadow Skyseed: a dry meadow with acacias in a savanna.
+  - With Biomes We've Gone: a wood around a pond in the Bayou and the White Mangrove Marshes, a pond in the Cypress swamps and the Pale Bog, and autumn trees in the
+    Crimson Tundra.
+
+### Changed
+- **The biome decides the look.** A Meadow Skyseed has cherry trees in a Cherry Grove and sunflowers in Sunflower Plains. A Badlands Skyseed has trees in Wooded Badlands, and is worn
+  down in Eroded Badlands. A Frozen Skyseed has ice spikes in Ice Spikes. Everywhere else it is still a surprise.
+- **Coral grows over warm oceans only:** Warm, Lukewarm and Deep Lukewarm Ocean. Over other oceans the lake of an Aquatic island has kelp, seagrass, cod and salmon.
+- **A Wild Skyseed at a Stony Shore grows a rocky island.** It was a forest island.
+- **A Wild Skyseed over a swamp grows a forest island with a pond.** It has swamp oaks, or mangroves over a mangrove swamp. It was a Lush island, and then you could skip the
+  Ancient island. An Explore Skyseed does the same. Islands you already have stay as they are.
+- **Moss blocks come from the Ancient island.** The ground of a Large Aquatic island over a swamp had some, and so did that of a Witch Hut island. Now it has mud and moss
+  carpet instead.
+- **A building on a huge island always pays off.** Four out of five buildings on a huge island are big ones, also when you throw many huge seeds. And is it a small one? Then two or three
+  different ones stand there together, each in a place of its own.
+- **More buildings on huge islands.** They now also get small ones that only came on smaller islands, such as the collapsed cabin, the jungle temple and the fishing camp.
+- **A bridge goes to an island that is close by.** With less than 8 blocks of room you got the seed back. Now the bridge runs to that island, however near it is.
+- **You can walk off a bridge onto the island at its end.** The path climbs or goes down a few blocks if that island lies higher or lower. Is it much higher, and close
+  by? Then you still have to build the last bit.
+
+### Fixed
+- **Lava no longer runs out of an island.** A pocket could lie at the outside of the rock, and then it ran down into the void. Now there is rock all around
+  every pocket, also where a cave or a crater comes close. A pool no longer runs over the edge either. Islands you already have stay as they are.
+- **A pond no longer runs out beside a building.** The ground around a building was made level, and that could take away the bank of a pond. Then the water ran out
+  over the land. Now the bank stays.
+- **A watermill on a huge Aquatic island has a lake beside it.** There was no lake at all.
+- **A waterfall runs down the side of its island.** It could also start farther in. Then the water went straight through the ground and came out at the bottom.
+
 ## [0.235.0] - 2027-01-02
 
 ### In short

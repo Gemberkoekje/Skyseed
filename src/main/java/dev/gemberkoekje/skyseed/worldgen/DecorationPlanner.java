@@ -27,11 +27,14 @@ import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * Plants a variant's surface decoration onto an island: trees (vanilla configured features deferred to
@@ -45,6 +48,10 @@ final class DecorationPlanner {
     //?} else {
     private static final TagKey<Block> MUSHROOM_SOIL = BlockTags.MUSHROOM_GROW_BLOCK;
     //?}
+
+    /** How far the falling water of a waterfall is put down. From there on it falls by itself. */
+    private static final int WATERFALL = 6;
+    private static final int WATERFALLS_APART = 5;
 
     private DecorationPlanner() {}
 
@@ -102,8 +109,14 @@ final class DecorationPlanner {
         // snow layer can't claim a tree's spot and make the vanilla tree feature fail (which left a snowy Forest bare).
         // Hand-built trees are already in blockMap and skipped.
         if (!deco.ground().isEmpty()) {
+            final Set<BlockPos> dry = new HashSet<>(treeGround); // what may become a pool: not beside a building, and not under a tree
+            treeBases.forEach(base -> BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 0, 1)).forEach(dry::remove));
+            final Set<BlockPos> pools = new HashSet<>();
             for (BlockPos grass : surfaceList) {
                 final BlockPos above = grass.above();
+                if (pools.contains(grass)) {
+                    continue; // nothing stands on water
+                }
                 if (blockMap.containsKey(above)) {
                     continue; // already a trunk/leaf/etc. from a hand-built tree
                 }
@@ -111,7 +124,9 @@ final class DecorationPlanner {
                 for (GroundEntry g : deco.ground()) {
                     roll -= g.chance();
                     if (roll < 0) {
-                        if (Lookup.hasBlock(g.block())) {
+                        if (g.block().path().equals("water")) {
+                            digPool(blockMap, grass, dry, pools, random);
+                        } else if (Lookup.hasBlock(g.block())) {
                             placeGround(blockMap, above, Lookup.block(g.block()), scatter);
                             // A crop with `grow` is bonemealed to a varied stage once the island lands (the powdery cane,
                             // whose configured feature won't place directly): record the spot + a rolled boost count.
@@ -124,6 +139,31 @@ final class DecorationPlanner {
         }
 
         planUnderside(blockMap, bottomList, deco.underside(), random);
+    }
+
+    /**
+     * A tide pool: a few blocks of the ground become water, one block deep, with seagrass in some of them. Only where the water stays: every
+     * block of it has solid ground below it, and solid ground or more of the pool on all four sides.
+     */
+    private static void digPool(Map<BlockPos, BlockState> blockMap, BlockPos start, Set<BlockPos> dry, Set<BlockPos> pools, RandomSource random) {
+        final List<BlockPos> next = new ArrayList<>(List.of(start));
+        int left = 2 + random.nextInt(4);
+        while (left > 0 && !next.isEmpty()) {
+            final BlockPos at = next.remove(random.nextInt(next.size()));
+            if (pools.contains(at) || !dry.contains(at) || blockMap.containsKey(at.above()) || !isSolidAt(blockMap, at.below())
+                    || !Direction.Plane.HORIZONTAL.stream().map(at::relative).allMatch(side -> pools.contains(side) || isSolidAt(blockMap, side))) {
+                continue;
+            }
+            blockMap.put(at, (random.nextInt(4) == 0 ? Blocks.SEAGRASS : Blocks.WATER).defaultBlockState());
+            pools.add(at);
+            left--;
+            Direction.Plane.HORIZONTAL.stream().map(at::relative).forEach(next::add);
+        }
+    }
+
+    private static boolean isSolidAt(Map<BlockPos, BlockState> blockMap, BlockPos at) {
+        final BlockState state = blockMap.get(at);
+        return state != null && state.canOcclude() && state.getFluidState().isEmpty();
     }
 
     /** Place a ground plant, expanding two-tall plants (dripleaves, pitcher plant, tall flowers) into both halves. */
@@ -308,8 +348,43 @@ final class DecorationPlanner {
                 || state.is(Blocks.GLOW_LICHEN) && state.getValue(BlockStateProperties.UP);
     }
 
-    /** Short static cascades off the rim — a spring at the lip + a falling-water column down the side. */
-    static void placeWaterfalls(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList,
+    /**
+     * Short cascades over the edge: a spring at the lip, and falling water down the side. They only come where the water has one way to go: with
+     * ground on the other sides and below it, and nothing at all below the side where it falls.
+     *
+     * @param ground the surface where one may come
+     */
+    static void placeWaterfalls(Map<BlockPos, BlockState> blockMap, List<BlockPos> ground, int count, RandomSource random) {
+        final int lowest = blockMap.keySet().stream().mapToInt(BlockPos::getY).min().orElse(0);
+        final Map<BlockPos, Direction> lips = new LinkedHashMap<>();
+        for (final BlockPos p : ground) {
+            if (blockMap.containsKey(p.above()) || !holdsWater(blockMap, p.below())) {
+                continue; // something grows here, or the water would go straight down
+            }
+            final List<Direction> open = Direction.Plane.HORIZONTAL.stream().filter(side -> !holdsWater(blockMap, p.relative(side))).toList();
+            if (open.size() == 1 && IntStream.rangeClosed(lowest, p.getY()).noneMatch(y -> blockMap.containsKey(p.relative(open.get(0)).atY(y)))) {
+                lips.put(p, open.get(0));
+            }
+        }
+        for (int n = 0; n < count && !lips.isEmpty(); n++) {
+            final List<BlockPos> choice = List.copyOf(lips.keySet());
+            final BlockPos lip = choice.get(random.nextInt(choice.size()));
+            final BlockPos beside = lip.relative(lips.get(lip));
+            blockMap.put(lip, Blocks.WATER.defaultBlockState());
+            for (int down = 0; down <= WATERFALL; down++) {
+                blockMap.put(beside.below(down), Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8));
+            }
+            lips.keySet().removeIf(other -> other.distManhattan(lip) < WATERFALLS_APART);
+        }
+    }
+
+    private static boolean holdsWater(Map<BlockPos, BlockState> blockMap, BlockPos pos) {
+        final BlockState state = blockMap.get(pos);
+        return state != null && state.blocksMotion();
+    }
+
+    /** The waterfalls from before 0.235.1, for the islands that were growing when the mod was updated. Farther in they went through the ground. */
+    static void placeWaterfallsAnywhere(Map<BlockPos, BlockState> blockMap, List<BlockPos> surfaceList,
                                 BlockPos center, int baseRadius, int count, RandomSource random) {
         final BlockState source = Blocks.WATER.defaultBlockState();
         final BlockState falling = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8);
