@@ -198,7 +198,8 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-For the next big version, on the branch `claude/bigger-buildings`:
+For the next big version, on the branch `claude/bigger-buildings`. All tests passed on 2 January 2027 on commit 720e66e6: 26.1.2 505 (usual, and random 577428), 1.21.1 525 (usual, random 416541, and
+with the content mods). Not seen in the game yet. To understand it, start by reading `BuildingMemory`, `SecondDesignTemplates`, `CaveIslandRules` and `BiomeLookRules`.
 
 - **A huge seed always pays off** (Arie's idea). On a huge island the size comes first (`BuildingMemory.choose`): four out of five buildings are big, also while the big ones
   rest. Instead of one small building there are two or three different ones (`Company`, and `small_buildings` in the theme). Huge islands also got small buildings that
