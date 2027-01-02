@@ -13,7 +13,7 @@ the version-number sequence, so a version can appear in one changelog and not th
 
 ### Fixed
 - **Lava no longer runs out of an island.** A pocket could lie at the outside of the rock, and then it ran down into the void. Now there is rock all around
-  every pocket, also where a cave or a crater comes close. Islands you already have stay as they are.
+  every pocket, also where a cave or a crater comes close. A pool no longer runs over the edge either. Islands you already have stay as they are.
 - **A waterfall runs down the side of its island.** It could also start farther in. Then the water went straight through the ground and came out at the bottom.
 
 ## [0.235.0] - 2027-01-02

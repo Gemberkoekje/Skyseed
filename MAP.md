@@ -207,7 +207,7 @@ In `src/main/java/dev/gemberkoekje/skyseed/`. Left out after the arrows, because
 - **MeteorPlacer** — A crater with a meteor of Applied Energistics 2 in it. → MeteoriteCoreBlock, ModBlocks
 - **MissingContent** — Says once which blocks, mobs and trees in the island files this game doesn't have: a warning if the mod is there, otherwise only in the debug log.
 - **MobPlanner** — Which mobs and animals an island gets, and where. → AnimalPack, IslandPlan, MissingContent, MobEntry, Pond
-- **OrePlanner** — Ore veins through the inside of an island. Pockets of oil and lava stay shut on all sides. → MissingContent, OreDepth, OreEntry
+- **OrePlanner** — Ore veins through the inside of an island. Pockets and pools of oil and lava stay shut. → MissingContent, OreDepth, OreEntry
 - **PendingIsland** — What has to be remembered to finish an island after a crash. → DebugForce, FindSite, IslandDice, IslandPlan, PlacedFind
 - **PondCarver** — Ponds, rivers and lava lakes, with their banks and plants. → GroundEntry, Pond, RimNoise
 - **RimNoise** — The irregular edge of an island or pond.

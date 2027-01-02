@@ -5,10 +5,12 @@ import dev.gemberkoekje.skyseed.worldgen.theme.OreDepth;
 import dev.gemberkoekje.skyseed.worldgen.theme.OreEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -123,26 +125,35 @@ final class OrePlanner {
     }
 
     /**
-     * Closes every pocket that something opened after it was made: a cave, a crater, a shaft, a pond or the ground of a building. What would
-     * run out of it is rock again.
+     * Closes what something opened after it was made, such as a cave, a crater, a shaft or the ground of a building: what would run out is rock
+     * again. A pocket has to be closed on all sides, and a pool of anything but water on all sides but the top.
      */
-    static void shutPockets(Map<BlockPos, BlockState> blockMap, Set<BlockPos> pockets, BlockState rock) {
-        final List<BlockPos> open = pockets.stream().filter(pos -> {
-            final BlockState state = blockMap.getOrDefault(pos, rock);
-            return !state.getFluidState().isEmpty() && !isShut(blockMap, pos, state);
-        }).toList();
+    static void shutIn(Map<BlockPos, BlockState> blockMap, Set<BlockPos> pockets, BlockState rock) {
+        final List<BlockPos> open = new ArrayList<>();
+        blockMap.forEach((pos, state) -> {
+            final boolean pocket = pockets.contains(pos);
+            if (!state.getFluidState().isEmpty() && (pocket || !state.getFluidState().is(FluidTags.WATER))
+                    && !(isShut(blockMap, pos, state) || !pocket && staysIn(blockMap, pos, state))) {
+                open.add(pos);
+            }
+        });
         open.forEach(pos -> blockMap.put(pos, rock));
     }
 
-    /** Whether {@code liquid} stays where it is at {@code pos}: on every side is a block that stops it, or more of the same. */
+    /** Whether {@code liquid} has nowhere to go from {@code pos}, with a block on top of it too. */
     private static boolean isShut(Map<BlockPos, BlockState> blockMap, BlockPos pos, BlockState liquid) {
-        for (final Direction side : Direction.values()) {
-            final BlockState beside = blockMap.get(pos.relative(side));
-            if (beside == null || (beside.getFluidState().isEmpty() ? !beside.blocksMotion() : !beside.is(liquid.getBlock()))) {
-                return false;
-            }
-        }
-        return true;
+        return isStopped(blockMap, pos, Direction.UP, liquid) && staysIn(blockMap, pos, liquid);
+    }
+
+    /** Whether {@code liquid} stays where it is at {@code pos}. It may be open at the top, like a pool. */
+    private static boolean staysIn(Map<BlockPos, BlockState> blockMap, BlockPos pos, BlockState liquid) {
+        return Arrays.stream(Direction.values()).allMatch(side -> side == Direction.UP || isStopped(blockMap, pos, side, liquid));
+    }
+
+    /** Whether a block on this side stops {@code liquid}, or there is more of the same. */
+    private static boolean isStopped(Map<BlockPos, BlockState> blockMap, BlockPos pos, Direction side, BlockState liquid) {
+        final BlockState beside = blockMap.get(pos.relative(side));
+        return beside != null && (beside.getFluidState().isEmpty() ? beside.blocksMotion() : beside.is(liquid.getBlock()));
     }
 
     private static BlockPos pickSeed(List<BlockPos> coreList, Set<Long> coreSet, OreDepth depth,

@@ -175,7 +175,7 @@ public final class IslandGenerator {
             }
             shaped.bridge().ifPresent(bridge -> FallenTrunk.lay(buffers, treeGround, center, bridge, cfg.variant(), cfg.core()));
         }
-        final Water water = planWater(buffers, cfg, theme, center, topDome, baseRadius, wet, shape != IslandShape.ORDINARY, random);
+        final Water water = planWater(buffers, cfg, theme, center, topDome, baseRadius, wet, shape != IslandShape.ORDINARY, liquidsStay, random);
 
         // Caves (huge islands): hollow the interior, keeping a solid skin below the surface + above the underside, and
         // roll a reachability (hidden / sinkhole / gash). Before the structure/decoration so a breach drops those columns.
@@ -217,15 +217,15 @@ public final class IslandGenerator {
         final List<BlockPos> fluidTicks = new ArrayList<>();
         theme.ladderShaft().ifPresent(shaft -> ShaftPlanner.carve(blockMap, center, shaft, random, fluidTicks, force));
 
-        // Standing rule: no oil or lava may run out of the island. Anything above may have opened a pocket of it.
-        pockets.ifPresent(all -> OrePlanner.shutPockets(blockMap, all, cfg.core()));
-
         // Standing rule: no sugar cane may be left where it would pop. The banks are planted with the pond, and any pass
         // since (meteor crater, structure pad, mangrove roots, waterfall) may have taken a cane's soil or its water.
         PondCarver.dropStranded(blockMap);
 
         // The same for what hangs under the island and in its caves, dripstone above all: it would come down.
         DecorationPlanner.dropLoose(blockMap);
+
+        // Standing rule: no oil or lava may run out of the island. Anything above may have opened a place with it, also the dripstone that came down.
+        pockets.ifPresent(all -> OrePlanner.shutIn(blockMap, all, cfg.core()));
 
         // Standing rule: no sand/gravel-type block may hang over the void. Stamp a solid base under any that would
         // (the island underside, a carved pond/cave/shaft floor). Runs last, so it sees every block any pass placed.
@@ -603,10 +603,11 @@ public final class IslandGenerator {
      * theme/override pond (or river) is carved, contained and dressed. {@link #rollWater} has said which of them comes.
      * Returns what the later mob pass needs to seed pond/river mobs.
      *
-     * @param closed whether nothing may run over the edge of the island
+     * @param closed     whether nothing may run over the edge of the island
+     * @param onlyWater  whether nothing but water may
      */
     private static Water planWater(TerrainBuffers buffers, Resolved cfg, IslandTheme theme, BlockPos center, int topDome, int baseRadius,
-                                   WaterRoll rolled, boolean closed, RandomSource random) {
+                                   WaterRoll rolled, boolean closed, boolean onlyWater, RandomSource random) {
         final Map<BlockPos, BlockState> blockMap = buffers.blockMap();
         final List<BlockPos> surfaceList = buffers.surfaceList();
         if (rolled.lake().isPresent()) {
@@ -616,7 +617,7 @@ public final class IslandGenerator {
             final BlockState lavaState = resolveBlock(pool.block(), Blocks.LAVA).defaultBlockState();
             final Set<Long> carved = PondCarver.carvePond(blockMap, surfaceList, center, topDome, lakeY, baseRadius, pool, lavaState, random);
             PondCarver.containPond(blockMap, surfaceList, center, lakeY, lakeBottom, cfg.surface(), cfg.fill(), carved, random, false);
-            if (closed) {
+            if (closed || onlyWater) {
                 PondCarver.closeRim(blockMap, surfaceList, center, lakeY, cfg.surface(), cfg.fill(), carved);
             }
             // The pond would have come if the lake hadn't: roll its dice too, so that the rest of the island stays the same.
@@ -637,7 +638,7 @@ public final class IslandGenerator {
             // sand/clay/gravel — before decorations, so cane and lily pads sit on contained ground.
             PondCarver.containPond(blockMap, surfaceList, center, waterY, bottomY, cfg.surface(), cfg.fill(), carved, random,
                     pond.isRiver() || pond.contained());
-            if (closed) {
+            if (closed || onlyWater && !pondWater.is(Blocks.WATER)) {
                 carved = PondCarver.closeRim(blockMap, surfaceList, center, waterY, cfg.surface(), cfg.fill(), carved);
             }
             // Soften the banks (steep / sloped / mixed per island) so a sheer channel can become a gentle shore.

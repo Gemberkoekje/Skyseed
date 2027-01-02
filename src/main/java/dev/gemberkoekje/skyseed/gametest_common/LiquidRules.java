@@ -32,12 +32,13 @@ import java.util.stream.Collectors;
 
 /** Water, oil and lava stay where they belong. Written once for both Minecraft versions, see {@link WorldRules#TESTS}. */
 public final class LiquidRules {
-    /** Islands with pockets of lava, and of oil if Immersive Petroleum is there, and how high they are thrown: that decides what is in them. */
+    /** Islands with pockets or pools of lava, and with oil if Immersive Petroleum is there, and how high they are thrown: that decides what is in them. */
     private static final List<Pockets> POCKETS = List.of(new Pockets("rocky", "minecraft:windswept_hills", -20, 10), new Pockets("rocky", "minecraft:windswept_hills", 90, 10),
             new Pockets("rocky_large", "minecraft:windswept_hills", 90, 4), new Pockets("huge_rocky", "minecraft:windswept_hills", 60, 1),
             new Pockets("ancient", "minecraft:dark_forest", -20, 10), new Pockets("ancient_large", "minecraft:dark_forest", -20, 4),
             new Pockets("huge_ancient", "minecraft:dark_forest", -10, 1), new Pockets("nether_rocky", "minecraft:nether_wastes", 70, 6),
-            new Pockets("nether_basalt_large", "minecraft:basalt_deltas", 70, 3));
+            new Pockets("nether_basalt_large", "minecraft:basalt_deltas", 70, 3),
+            new Pockets("aquatic", "minecraft:ocean", -20, 10), new Pockets("nether_lava", "minecraft:nether_wastes", 70, 10));
     /** So many islands without any means that there is none. One in twenty has a pocket of lava. */
     private static final int ENOUGH = 400;
 
@@ -63,6 +64,7 @@ public final class LiquidRules {
             int seen = 0;
             for (int n = 0; seen < island.islands(); n++) {
                 helper.assertTrue(n < ENOUGH, "only " + seen + " of the first " + n + " islands have oil or lava: " + island);
+                final int number = n;
                 final BlockPos center = home.offset(n * 97, 0, n * 61);
                 final Map<BlockPos, BlockState> blocks = blocks(plan(level, island.theme(), island.biome(), center, n * 7919L));
                 final Map<BlockPos, BlockState> liquids = blocks.entrySet().stream().filter(block -> block.getValue().getBlock() instanceof LiquidBlock && !block.getValue().is(Blocks.WATER))
@@ -72,7 +74,8 @@ public final class LiquidRules {
                     for (final Direction side : Direction.values()) {
                         final BlockState beside = blocks.get(pos.relative(side));
                         if (side != Direction.UP && (beside == null || beside.getFluidState().isEmpty() && !beside.blocksMotion())) {
-                            wrong.add(island.theme() + " at " + island.height() + ": " + Lookup.blockId(state.getBlock()) + " runs out to the " + side + " at " + pos.subtract(center));
+                            wrong.add(island.theme() + " at " + island.height() + ": " + Lookup.blockId(state.getBlock()) + " runs out to the " + side + " at " + pos.subtract(center).toShortString() + " of island " + number
+                                    + ", into " + (beside == null ? "nothing" : Lookup.blockId(beside.getBlock())));
                         }
                     }
                 });
