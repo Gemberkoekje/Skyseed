@@ -201,7 +201,8 @@ None of these has to happen. The numbers are the ones older notes and changelogs
 
 ## Done
 
-Since 0.235.0; these go out with the next small version. Not seen in the game yet.
+Since 0.235.0; these go out with the next small version. Not seen in the game yet. All tests passed on 2 January 2027: 511 on 1.21.1 (usual, random 689307, and with the
+other mods) and 491 on 26.1.2 (usual, random 503073).
 
 - **A bridge goes to an island that is close by** (Arie, 2 January 2027), also with less than 8 blocks of room, and climbs or goes down to where one can step onto it: one
   block up for every two along. Is the island too high for that, then it is as before: a bridge of 8 blocks or more ends against its side, and a shorter one gives the seed back.
