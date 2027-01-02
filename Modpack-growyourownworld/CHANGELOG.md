@@ -4,6 +4,14 @@ What players see on CurseForge. Each heading is a pack version; the pack follows
 Write only what changed in the pack itself. `modpack-tools/pack.py` puts Skyseed's own changes above it, and the list of
 changed mods below it from the second version on.
 
+## [Unreleased]
+
+### Fixed
+- **The game doesn't freeze any more while Immersive Engineering adds mineral veins to land you already have.** It did that every time the land
+  loaded, and could get stuck when new land was made at the same moment. On a server, everybody lost the connection.
+    - New land still has veins, and the veins you have stay.
+    - Is your land from before Skyseed 0.232.0, and does your Core Sample Drill find nothing there? Then take it to new land.
+
 ## [0.235.0]
 
 **Do you play on a server?** Then update the server and everybody on it at the same time.

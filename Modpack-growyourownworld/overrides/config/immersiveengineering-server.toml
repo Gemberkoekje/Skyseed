@@ -425,7 +425,7 @@
 
 [ores]
 	#Set to true to generate excavator veins in chunks not generated with IE
-	retrogen_excavator_veins = true
+	retrogen_excavator_veins = false
 	#The retrogeneration key. Basically IE checks if this key is saved in the chunks data. If it isn't, it will perform retrogen on all ores marked for retrogen.
 	#Change this in combination with the retrogen booleans to regen only some of the ores.
 	retrogen_key = "DEFAULT"

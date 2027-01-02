@@ -6,7 +6,8 @@
   "recommendedRam": 8192,
   "mustStay": {
     "config/skyseed-client.toml": "preciseThrowMode = true",
-    "config/iaie-common.toml": "disableSolidFuel = false"
+    "config/iaie-common.toml": "disableSolidFuel = false",
+    "config/immersiveengineering-server.toml": "retrogen_excavator_veins = false"
   },
   "flagship": {
     "name": "Skyseed",
